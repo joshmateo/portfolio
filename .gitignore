@@ -22,3 +22,7 @@ npm-debug.log*
 
 # CI staging directory
 _site/
+
+# Local experiments & scratch pages
+*-lab.html
+experiment/
