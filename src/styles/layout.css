@@ -1128,9 +1128,9 @@ main > section:has(+ .next-section) {
 .next-glyph .g-fill { fill: var(--ink); fill-opacity: 0.12; }
 .next-glyph .g-dot { fill: var(--ink); fill-opacity: 0.92; }
 
-.next-card[data-brand="spotify-web"]           { --next-accent: var(--brand-spotify); --next-ink: var(--brand-spotify-ink); }
-.next-card[data-brand="square-online-store"]   { --next-accent: var(--brand-square); --next-ink: var(--brand-square-ink); }
-.next-card[data-brand="amplify-market"]        { --next-accent: var(--brand-amplify); --next-ink: var(--brand-amplify-ink); }
+.next-card[data-brand="spotify"] { --next-accent: var(--brand-spotify); --next-ink: var(--brand-spotify-ink); }
+.next-card[data-brand="square"]  { --next-accent: var(--brand-square); --next-ink: var(--brand-square-ink); }
+.next-card[data-brand="amplify"] { --next-accent: var(--brand-amplify); --next-ink: var(--brand-amplify-ink); }
 
 .next-card:hover .next-glyph .g-base { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 0.45; }
 .next-card:hover .next-glyph .g-accent { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
@@ -1202,6 +1202,7 @@ main > section:has(+ .next-section) {
   font-size: 0.86rem;
   line-height: 1.45;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 
 /* RESUME EXPERIENCE LEDGER (AUTHOR PORTRAIT + REVERSE-CHRONOLOGICAL NARRATIVE) */

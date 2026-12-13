@@ -13,9 +13,9 @@
 
 ## Case Studies
 
-- [Spotify Central Design](https://joshmateo.com/spotify-web.html): Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify. (Product Design Lead, 2016 — 2019 — Brand · Web Funnel · Encore Catalyst)
-- [Square Online Store](https://joshmateo.com/square-online-store.html): Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem. (Product Designer, 2015 — 2016 — Merchant eCommerce · Template System)
-- [Amplify Market](https://joshmateo.com/amplify-market.html): Empowering a shared learning platform and content delivery system for teachers. (Senior Visual Designer, 2013 — 2015 — Learning Platform · Delivery System)
+- [Spotify Central Design](https://joshmateo.com/spotify.html): Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify. (Product Design Lead, 2016 — 2019 — Brand · Web Funnel · Encore Catalyst)
+- [Square Online Store](https://joshmateo.com/square.html): Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem. (Product Designer, 2015 — 2016 — Merchant eCommerce · Template System)
+- [Amplify Market](https://joshmateo.com/amplify.html): Empowering a shared learning platform and content delivery system for teachers. (Senior Visual Designer, 2013 — 2015 — Learning Platform · Delivery System)
 
 ## Writing & Speaking
 

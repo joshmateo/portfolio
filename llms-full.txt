@@ -139,9 +139,9 @@ Agency craft to global platform scale
 
 Systems Built
 Encore & Hawkins
-Spotify and Netflix Design Systems. Enterprise and Consumer.
+Spotify and Netflix Design Systems
 
-Consumer Reach
+Platform Expertise
 5 Surfaces
 TV · iOS · Android · Web · Email
 
@@ -269,7 +269,7 @@ A good sing-along, provided it comes with heavy guitars and metal overtures. Cur
 ---
 
 ## Page: Spotify Central Design — Josh Mateo
-URL: https://joshmateo.com/spotify-web.html
+URL: https://joshmateo.com/spotify.html
 
 # Building a case for infrastructure that creates scalable cohesion between brand and product.
 
@@ -499,7 +499,7 @@ A community ensures teams buy into a shared point of view. This vision directly 
 ---
 
 ## Page: Square Online Store — Josh Mateo
-URL: https://joshmateo.com/square-online-store.html
+URL: https://joshmateo.com/square.html
 
 # Extending a Square merchant's capabilities beyond brick & mortar.
 
@@ -678,7 +678,7 @@ The project also catalyzed an early exploration into shared design systems—art
 ---
 
 ## Page: Amplify Market — Josh Mateo
-URL: https://joshmateo.com/amplify-market.html
+URL: https://joshmateo.com/amplify.html
 
 # Empowering a shared learning platform for teachers.
 

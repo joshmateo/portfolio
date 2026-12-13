@@ -384,15 +384,15 @@
   var caseStage = document.getElementById('case-stage');
   var caseCanvas = document.getElementById('case-hero-canvas');
   var caseCtx = caseCanvas ? caseCanvas.getContext('2d') : null;
-  var caseSlug = caseCanvas ? (caseCanvas.getAttribute('data-case') || 'spotify-web') : '';
+  var caseSlug = caseCanvas ? (caseCanvas.getAttribute('data-case') || 'spotify') : '';
   var chW = 1440, chH = 440, chDpr = 1;
   var chPtrX = 0, chPtrY = 0, chSmoothX = 0, chSmoothY = 0, chPtrActive = 0, chPtrTarget = 0;
 
   var casePalettes = {
     'netflix-hawkins': { dark: [229, 9, 20], light: [192, 16, 26] },
-    'spotify-web': { dark: [29, 185, 84], light: [18, 138, 61] },
-    'square-online-store': { dark: [0, 106, 255], light: [0, 82, 204] },
-    'amplify-market': { dark: [243, 115, 33], light: [198, 86, 16] }
+    'spotify': { dark: [29, 185, 84], light: [18, 138, 61] },
+    'square': { dark: [0, 106, 255], light: [0, 82, 204] },
+    'amplify': { dark: [243, 115, 33], light: [198, 86, 16] }
   };
 
   function resizeCaseHero() {
@@ -427,16 +427,16 @@
 
   var caseSeeds = {
     'netflix-hawkins': { rot0: 0.62, twist: -2.08, fA: 0.41, fB: 0.35, s1: 0.9, s2: 2.3, s3: 4.1 },
-    'spotify-web': { rot0: 1.18, twist: 2.15, fA: 0.42, fB: 0.37, s1: 0.4, s2: 1.7, s3: 3.1 },
-    'square-online-store': { rot0: 2.72, twist: -1.95, fA: 0.36, fB: 0.44, s1: 1.3, s2: 2.9, s3: 4.4 },
-    'amplify-market': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 }
+    'spotify': { rot0: 1.18, twist: 2.15, fA: 0.42, fB: 0.37, s1: 0.4, s2: 1.7, s3: 3.1 },
+    'square': { rot0: 2.72, twist: -1.95, fA: 0.36, fB: 0.44, s1: 1.3, s2: 2.9, s3: 4.4 },
+    'amplify': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 }
   };
 
   function renderExtrudedContour(ctx, w, h, dpr, slug, p, activePtr, smoothX, smoothY, slices, ptsCount, alphaBoost, radiusScale) {
     if (!ctx || !w || !h) return;
     var isPaper = isPaperTheme;
-    var pal = casePalettes[slug] || casePalettes['spotify-web'];
-    var seed = caseSeeds[slug] || caseSeeds['spotify-web'];
+    var pal = casePalettes[slug] || casePalettes['spotify'];
+    var seed = caseSeeds[slug] || caseSeeds['spotify'];
     var acc = isPaper ? pal.light : pal.dark;
     var neu = isPaper ? [46, 40, 30] : [186, 156, 118];
     var aBoost = alphaBoost || 1;
@@ -555,7 +555,7 @@
   var hoverLabel = document.getElementById('hover-plate-label');
   var hoverAction = document.getElementById('hover-plate-action');
   var plateVisible = false;
-  var activePlateCase = 'spotify-web';
+  var activePlateCase = 'spotify';
   var plW = 420, plH = 289, plDpr = 1;
   var px = -999, py = -999, tx = -999, ty = -999;
 
@@ -607,7 +607,7 @@
         posterItems.forEach(function (el) { el.classList.remove('is-hovered'); });
         item.classList.add('is-hovered');
         var brand = row.getAttribute('data-brand') || 'spotify';
-        activePlateCase = row.getAttribute('data-plate-case') || 'spotify-web';
+        activePlateCase = row.getAttribute('data-plate-case') || 'spotify';
         hoverPlate.setAttribute('data-brand', brand);
         for (var g = 0; g < plateGlyphs.length; g++) {
           var hideGlyph = plateGlyphs[g].getAttribute('data-brand') !== brand;

@@ -1358,9 +1358,9 @@
   .next-glyph .g-fill { fill: var(--ink); fill-opacity: 0.12; }
   .next-glyph .g-dot { fill: var(--ink); fill-opacity: 0.92; }
 
-  .next-card[data-brand="spotify-web"]           { --next-accent: var(--brand-spotify); --next-ink: var(--brand-spotify-ink); }
-  .next-card[data-brand="square-online-store"]   { --next-accent: var(--brand-square); --next-ink: var(--brand-square-ink); }
-  .next-card[data-brand="amplify-market"]        { --next-accent: var(--brand-amplify); --next-ink: var(--brand-amplify-ink); }
+  .next-card[data-brand="spotify"] { --next-accent: var(--brand-spotify); --next-ink: var(--brand-spotify-ink); }
+  .next-card[data-brand="square"]  { --next-accent: var(--brand-square); --next-ink: var(--brand-square-ink); }
+  .next-card[data-brand="amplify"] { --next-accent: var(--brand-amplify); --next-ink: var(--brand-amplify-ink); }
 
   .next-card:hover .next-glyph .g-base { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 0.45; }
   .next-card:hover .next-glyph .g-accent { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
@@ -1432,6 +1432,7 @@
     font-size: 0.86rem;
     line-height: 1.45;
     color: var(--ink-soft);
+    text-wrap: pretty;
   }
 
   /* RESUME EXPERIENCE LEDGER (AUTHOR PORTRAIT + REVERSE-CHRONOLOGICAL NARRATIVE) */
@@ -3755,9 +3756,9 @@
     height: 16px;
   }
 
-  .mast-crumb-logo--spotify-web { height: 18px; }
-  .mast-crumb-logo--square-online-store { height: 14px; }
-  .mast-crumb-logo--amplify-market { height: 16px; }
+  .mast-crumb-logo--spotify { height: 18px; }
+  .mast-crumb-logo--square { height: 14px; }
+  .mast-crumb-logo--amplify { height: 16px; }
 
   /* Experience ledger SVG logos on About page */
   .about-exp-logo {
@@ -3785,7 +3786,7 @@
     filter: brightness(0);
   }
 
-  .next-brand-logo--spotify-web { height: 24px; }
-  .next-brand-logo--square-online-store { height: 20px; }
-  .next-brand-logo--amplify-market { height: 22px; }
+  .next-brand-logo--spotify { height: 24px; }
+  .next-brand-logo--square { height: 20px; }
+  .next-brand-logo--amplify { height: 22px; }
 }

@@ -84,9 +84,9 @@
   height: 16px;
 }
 
-.mast-crumb-logo--spotify-web { height: 18px; }
-.mast-crumb-logo--square-online-store { height: 14px; }
-.mast-crumb-logo--amplify-market { height: 16px; }
+.mast-crumb-logo--spotify { height: 18px; }
+.mast-crumb-logo--square { height: 14px; }
+.mast-crumb-logo--amplify { height: 16px; }
 
 /* Experience ledger SVG logos on About page */
 .about-exp-logo {
@@ -114,6 +114,6 @@
   filter: brightness(0);
 }
 
-.next-brand-logo--spotify-web { height: 24px; }
-.next-brand-logo--square-online-store { height: 20px; }
-.next-brand-logo--amplify-market { height: 22px; }
+.next-brand-logo--spotify { height: 24px; }
+.next-brand-logo--square { height: 20px; }
+.next-brand-logo--amplify { height: 22px; }

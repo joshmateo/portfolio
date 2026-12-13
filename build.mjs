@@ -308,7 +308,7 @@ function createRegistry(siteData, cssHash, jsHash) {
 
   // Single source of truth for case-study brand glyphs & hover palette
   const brandGlyphBody = {
-    'spotify-web': `<g class="g-base" stroke-width="1.4">
+    'spotify': `<g class="g-base" stroke-width="1.4">
                   <rect x="4" y="4" width="24" height="24"/>
                   <rect x="32" y="4" width="24" height="24"/>
                   <rect x="60" y="4" width="24" height="24"/>
@@ -320,11 +320,11 @@ function createRegistry(siteData, cssHash, jsHash) {
                 </g>
                 <rect class="g-fill g-accent g-spin" x="32" y="32" width="24" height="24" stroke-width="1.6"/>
                 <circle class="g-dot g-pulse" cx="44" cy="44" r="4.5"/>`,
-    'square-online-store': `<circle class="g-base g-shift" cx="34" cy="54" r="28" stroke-width="1.5"/>
+    'square': `<circle class="g-base g-shift" cx="34" cy="54" r="28" stroke-width="1.5"/>
                 <circle class="g-accent g-spin" cx="54" cy="34" r="28" stroke-width="1.6"/>
                 <circle class="g-fill g-pulse" cx="54" cy="34" r="14"/>
                 <circle class="g-dot" cx="54" cy="34" r="4"/>`,
-    'amplify-market': `<rect class="g-base" x="4" y="4" width="80" height="80" stroke-width="1.5"/>
+    'amplify': `<rect class="g-base" x="4" y="4" width="80" height="80" stroke-width="1.5"/>
                 <path class="g-accent g-spin" d="M12 76 A64 64 0 0 1 76 12" stroke-width="1.8"/>
                 <path class="g-fill g-accent g-lift" d="M24 76 A40 40 0 0 1 64 36 L64 76 Z" stroke-width="1.5"/>
                 <circle class="g-dot g-pulse" cx="26" cy="26" r="5"/>`
