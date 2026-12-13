@@ -1,0 +1,202 @@
+{
+  "site": {
+    "name": "Josh Mateo",
+    "domain": "https://joshmateo.com",
+    "author": "Josh Mateo",
+    "defaultDescription": "Josh Mateo is a design systems leader at Netflix, architecting the intelligence within Hawkins — a multi-platform design system powering Consumer product experiences across TV, Email, mobile, and web. Previously at Spotify and Square.",
+    "keywords": "Josh Mateo, Design Systems Leader, Netflix Hawkins, Product Design Infrastructure, Design System Architecture, Design Systems Strategy, Spotify Design Systems, Encore Design System, Square Product Design",
+    "favicon": "/media/favicon.png",
+    "gtagId": "G-KST7P7P0W0",
+    "fallbackYear": 2026,
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Josh Mateo",
+      "url": "https://joshmateo.com",
+      "jobTitle": "Senior Manager, Design Intelligence",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Netflix"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/joshmateo/",
+        "https://www.threads.net/@joshmateo"
+      ],
+      "knowsAbout": [
+        "Design Systems",
+        "Product Design",
+        "Design System Architecture",
+        "Design Infrastructure",
+        "Design Leadership",
+        "Design Intelligence",
+        "AI Enablement"
+      ]
+    }
+  },
+  "nav": [
+    { "id": "work", "label": "Work", "href": "/" },
+    { "id": "about", "label": "About", "href": "/about.html" },
+    { "id": "resume", "label": "Resume", "href": "/media/JoshMateo-Resume.pdf", "external": true }
+  ],
+  "footerNav": [
+    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/joshmateo/", "external": true },
+    { "label": "Threads", "href": "https://www.threads.net/@joshmateo", "external": true }
+  ],
+  "projects": [
+    {
+      "slug": "spotify-web",
+      "tag": "Spotify",
+      "figure": "01",
+      "years": "2016 — 2019",
+      "role": "Product Design Lead",
+      "responsibilities": "Strategic vision · Product design · Project management",
+      "scope": "Brand · Web Funnel · Encore Catalyst",
+      "accent": "var(--brand-spotify)",
+      "heroLead": "Central",
+      "heroEm": "Design",
+      "heroTitle": "Central Design",
+      "heroLogo": "/media/logos/spotify.svg",
+      "heroLogoW": 512,
+      "heroLogoH": 123,
+      "label": "Spotify Central Design",
+      "cardTitle": "Central Design—building a case for infrastructure that creates scalable cohesion between brand and product.",
+      "href": "/spotify-web.html",
+      "cardImage": "/media/home/spotify-02.webp",
+      "cardImageWidth": 2368,
+      "cardImageHeight": 1332,
+      "cardAlt": "Spotify Design System infrastructure project by Josh Mateo",
+      "sitemapPriority": "0.9"
+    },
+    {
+      "slug": "square-online-store",
+      "tag": "Square",
+      "figure": "02",
+      "years": "2015 — 2016",
+      "role": "Product Designer",
+      "responsibilities": "Product design · Visual design · Project management · Writing",
+      "scope": "Merchant eCommerce · Template System",
+      "accent": "var(--brand-square)",
+      "heroLead": "Online",
+      "heroEm": "Store",
+      "heroTitle": "Online Store",
+      "heroLogo": "/media/logos/square.svg",
+      "heroLogoW": 88,
+      "heroLogoH": 22,
+      "label": "Square Online Store",
+      "cardTitle": "Online Store—extending a merchant's capabilities beyond brick & mortar.",
+      "href": "/square-online-store.html",
+      "cardImage": "/media/home/square.webp",
+      "cardImageWidth": 2368,
+      "cardImageHeight": 1332,
+      "cardAlt": "Square Online Store product design case study by Josh Mateo",
+      "sitemapPriority": "0.9"
+    },
+    {
+      "slug": "amplify-market",
+      "tag": "Amplify",
+      "figure": "03",
+      "years": "2013 — 2015",
+      "role": "Senior Visual Designer",
+      "responsibilities": "Product design · Visual design",
+      "scope": "Learning Platform · Delivery System",
+      "accent": "var(--brand-amplify)",
+      "heroLead": "Amplify",
+      "heroEm": "Market",
+      "heroTitle": "Amplify Market",
+      "heroLogo": "/media/logos/amplify.svg",
+      "heroLogoW": 120,
+      "heroLogoH": 30,
+      "label": "Amplify Market",
+      "cardTitle": "Market—empowering a shared learning platform for teachers.",
+      "href": "/amplify-market.html",
+      "cardImage": "/media/home/amplify.webp",
+      "cardImageWidth": 2368,
+      "cardImageHeight": 1332,
+      "cardAlt": "Amplify Market learning platform case study by Josh Mateo",
+      "sitemapPriority": "0.9"
+    },
+    {
+      "slug": "personal-illustration",
+      "tag": "Personal",
+      "figure": "04",
+      "years": "Ongoing",
+      "role": "I made these",
+      "responsibilities": "Illustration · Ink · Mixed media",
+      "scope": "Ink & Mixed Media Experiments",
+      "accent": "var(--kw-rose)",
+      "heroLead": "Personal",
+      "heroEm": "Illustration",
+      "heroTitle": "Personal Illustration",
+      "label": "Personal Illustration",
+      "cardTitle": "Illustration—some weird, mildly violent experiments across different mediums.",
+      "href": "/personal-illustration.html",
+      "cardImage": "/media/home/personal.webp",
+      "cardImageWidth": 2368,
+      "cardImageHeight": 1332,
+      "cardAlt": "Personal illustrations by Josh Mateo",
+      "sitemapPriority": "0.9"
+    }
+  ],
+  "pages": {
+    "index": {
+      "output": "index.html",
+      "url": "/",
+      "title": "Josh Mateo — Design Systems Leader at Netflix | Hawkins Design System",
+      "description": "Josh Mateo is a design systems leader at Netflix, architecting the intelligence within Hawkins — a multi-platform design system powering Consumer product experiences across TV, Email, mobile, and web. Previously at Spotify and Square.",
+      "ogTitle": "Josh Mateo — Design Systems Leader at Netflix",
+      "ogDescription": "Architecting Hawkins, Netflix's design system powering product experiences across platforms.",
+      "ogImage": "/media/cover.png",
+      "sitemapPriority": "1.0"
+    },
+    "about": {
+      "output": "about.html",
+      "url": "/about.html",
+      "title": "Josh Mateo — About | Design Systems Leader at Netflix",
+      "ogTitle": "Josh Mateo — About | Design Systems Leader at Netflix",
+      "ogDescription": "Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.",
+      "ogImage": "/media/about/about-intro.jpg",
+      "sitemapPriority": "0.8"
+    },
+    "spotify-web": {
+      "output": "spotify-web.html",
+      "url": "/spotify-web.html",
+      "title": "Josh Mateo: Spotify Central Design",
+      "ogTitle": "Josh Mateo: Spotify Central Design",
+      "ogDescription": "Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.",
+      "ogImage": "/media/spotify-central-design.png"
+    },
+    "square-online-store": {
+      "output": "square-online-store.html",
+      "url": "/square-online-store.html",
+      "title": "Josh Mateo: Square Online Store",
+      "ogTitle": "Josh Mateo: Square Online Store",
+      "ogDescription": "Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.",
+      "ogImage": "/media/square-online-store.png"
+    },
+    "amplify-market": {
+      "output": "amplify-market.html",
+      "url": "/amplify-market.html",
+      "title": "Josh Mateo: Amplify Market",
+      "ogTitle": "Josh Mateo: Amplify Market",
+      "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
+      "ogImage": "/media/amplify-market.png"
+    },
+    "personal-illustration": {
+      "output": "personal-illustration.html",
+      "url": "/personal-illustration.html",
+      "title": "Josh Mateo: Personal Illustration",
+      "ogTitle": "Josh Mateo: Personal Illustration",
+      "ogDescription": "Some weird, mildly violent experiments across different mediums.",
+      "ogImage": "/media/illustration.png"
+    },
+    "404": {
+      "output": "404.html",
+      "url": "/404.html",
+      "title": "Page Not Found — Josh Mateo",
+      "ogTitle": "Page Not Found — Josh Mateo",
+      "ogDescription": "The page you are looking for could not be found.",
+      "ogImage": "/media/cover.png",
+      "noindex": true
+    }
+  }
+}

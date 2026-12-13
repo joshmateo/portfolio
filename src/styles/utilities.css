@@ -1,0 +1,119 @@
+/* Editorial prose, list utilities & high-priority logo sizing overrides */
+.prose p {
+  margin: 0 0 20px;
+  font-size: 1.04rem;
+  line-height: 1.68;
+  color: var(--ink-secondary);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.prose a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.prose a:hover {
+  color: var(--kw-brass);
+  border-bottom-color: var(--kw-brass);
+}
+
+.t-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.t-subheading {
+  margin: 0 0 22px;
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  max-width: 44ch;
+}
+
+.arrow-list {
+  list-style: none;
+  margin: 16px 0 24px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.arrow-list li {
+  position: relative;
+  padding: 14px 0 14px 24px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.arrow-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--kw-brass);
+}
+
+.pad-bottom {
+  padding-bottom: clamp(56px, 8vh, 96px);
+}
+
+.poster-row--static {
+  cursor: default;
+}
+
+/* Case study breadcrumb logos inside .masthead */
+.mast-crumb-logo {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 16px;
+}
+
+.mast-crumb-logo--spotify-web { height: 18px; }
+.mast-crumb-logo--square-online-store { height: 14px; }
+.mast-crumb-logo--amplify-market { height: 16px; }
+
+/* Experience ledger SVG logos on About page */
+.about-exp-logo {
+  width: auto;
+  max-width: none;
+  height: 22px;
+}
+
+.about-exp-logo--netflix { height: 20px; }
+.about-exp-logo--spotify { height: 23px; }
+.about-exp-logo--square { height: 19px; }
+.about-exp-logo--amplify { height: 21px; }
+
+/* Next Case Study card brand wordmark logos */
+.next-brand-logo {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 22px;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+[data-theme="paper"] .next-brand-logo {
+  filter: brightness(0);
+}
+
+.next-brand-logo--spotify-web { height: 24px; }
+.next-brand-logo--square-online-store { height: 20px; }
+.next-brand-logo--amplify-market { height: 22px; }
