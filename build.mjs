@@ -36,11 +36,101 @@ function resolveTokenValue(value, primitives, keyName) {
   });
 }
 
+function parseCssColor(str, bgRgb = [12, 13, 15]) {
+  const s = String(str).trim();
+  if (s.startsWith('#')) {
+    const h = s.slice(1);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (m) {
+    const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+    const a = m[4] !== undefined ? Number(m[4]) : 1;
+    return [
+      Math.round(r * a + bgRgb[0] * (1 - a)),
+      Math.round(g * a + bgRgb[1] * (1 - a)),
+      Math.round(b * a + bgRgb[2] * (1 - a)),
+    ];
+  }
+  return null;
+}
+
+function relativeLuminance([r, g, b]) {
+  const [rs, gs, bs] = [r, g, b].map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
+
+function contrastRatio(c1, c2) {
+  const l1 = relativeLuminance(c1);
+  const l2 = relativeLuminance(c2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function validateWcagContrast(tokens) {
+  const { primitives = {}, themes = {} } = tokens;
+  const failures = [];
+
+  for (const themeName of ['ink', 'paper']) {
+    const merged = { ...themes.ink, ...themes[themeName] };
+    const getVal = (key) => {
+      let v = resolveTokenValue(merged[key], primitives, key);
+      if (typeof v === 'string' && v.startsWith('var(--') && v.endsWith(')')) {
+        const ref = v.slice(6, -1);
+        v = resolveTokenValue(merged[ref], primitives, ref);
+      }
+      return v;
+    };
+
+    const bg = parseCssColor(getVal('bg'));
+    const card = parseCssColor(getVal('surface-card'));
+
+    // WCAG 2.2 AA (1.4.3): text tokens >= 4.5:1 on both --bg and --surface-card
+    const textKeys = ['ink', 'ink-secondary', 'ink-muted', 'ink-subtle', 'ink-caption', 'ink-soft', 'ink-body', 'ink-copy'];
+    for (const k of textKeys) {
+      const rBg = contrastRatio(parseCssColor(getVal(k), bg), bg);
+      const rCard = contrastRatio(parseCssColor(getVal(k), card), card);
+      if (rBg < 4.5) failures.push(`${themeName}: --${k} on --bg is ${rBg.toFixed(2)}:1 (requires >= 4.5:1)`);
+      if (rCard < 4.5) failures.push(`${themeName}: --${k} on --surface-card is ${rCard.toFixed(2)}:1 (requires >= 4.5:1)`);
+    }
+
+    // WCAG 2.2 AA (1.4.11): focus ring (--accent-brass) >= 3.0:1 on both --bg and --surface-card
+    const focusRgb = parseCssColor(getVal('accent-brass'), bg);
+    const focusBg = contrastRatio(focusRgb, bg);
+    const focusCard = contrastRatio(focusRgb, card);
+    if (focusBg < 3.0) failures.push(`${themeName}: focus ring --accent-brass on --bg is ${focusBg.toFixed(2)}:1 (requires >= 3.0:1)`);
+    if (focusCard < 3.0) failures.push(`${themeName}: focus ring --accent-brass on --surface-card is ${focusCard.toFixed(2)}:1 (requires >= 3.0:1)`);
+
+    // WCAG 2.2 AA (1.4.3): filled interactive accent + ink pairs >= 4.5:1
+    const filledPairs = [
+      ['kw-rose', 'kw-rose-ink'],
+      ['kw-brass', 'kw-brass-ink'],
+      ['kw-slate', 'kw-slate-ink'],
+      ['brand-netflix', 'brand-netflix-ink'],
+      ['brand-spotify', 'brand-spotify-ink'],
+      ['brand-square', 'brand-square-ink'],
+      ['brand-amplify', 'brand-amplify-ink'],
+      ['brand-illustration', 'brand-illustration-ink'],
+    ];
+    for (const [accKey, inkKey] of filledPairs) {
+      const r = contrastRatio(parseCssColor(getVal(inkKey)), parseCssColor(getVal(accKey)));
+      if (r < 4.5) failures.push(`${themeName}: --${inkKey} on --${accKey} is ${r.toFixed(2)}:1 (requires >= 4.5:1)`);
+    }
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`WCAG 2.2 AA contrast validation failed:\n- ${failures.join('\n- ')}`);
+  }
+}
+
 function buildCss(tokens) {
   const { primitives = {}, themes = {} } = tokens;
   if (!themes.ink || !themes.paper) {
     throw new Error('src/tokens.json must define themes.ink and themes.paper');
   }
+  validateWcagContrast(tokens);
 
   const sharedVars = {
     ...Object.fromEntries(Object.entries(primitives.font || {}).map(([k, v]) => [`font-${k}`, v])),

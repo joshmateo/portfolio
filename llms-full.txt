@@ -137,6 +137,8 @@ Download Resume ↗
 
 Fifteen years across consumer platforms, brand systems, and creative teams—always focused on making great design repeatable without making it generic.
 
+From early agency craft in New York to catalyzing Encore at Spotify and leading Design Intelligence at Netflix, my work sits at the intersection of creative direction, systems architecture, and organizational leverage.
+
 2019— Present
 
 Senior Manager, Design Intelligence
@@ -164,13 +166,9 @@ Senior Product Designer · Design System Lead
 
 ### Catalyzed Spotify's Encore design system and formalized the Central Design Systems organization.
 
-- Defined the creative strategy and Premium web vision uniting Brand campaigns and Product from Campaign to Play.
+At Spotify, I led the creative strategy and Premium web vision uniting Brand campaigns and Product from Campaign to Play. Partnering closely with Growth engineering, I replaced legacy Bootstrap templates with reusable merchandising cards—lifting Premium upgrades and Web Player plays while art directing seasonal and evergreen campaigns directly alongside the payment team.
 
-- Served as Web Design System Lead across Consumer, Enterprise, and Marketing—shipping unified guidelines, toolkits, and accessible React components.
-
-- Partnered with Growth engineering to replace legacy Bootstrap templates with reusable merchandising cards, lifting Premium upgrades and Web Player plays.
-
-- Art directed seasonal and evergreen Premium campaigns integrated directly with the payment product team.
+That cross-functional work sparked a larger organizational shift: as Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped unified guidelines, toolkits, and accessible React components—ultimately catalyzing Encore and helping formalize Spotify's Central Design Systems team.
 
 Read Spotify case study →
 
@@ -180,13 +178,9 @@ Product Designer
 
 ### Launched Square Online Store beta—extending brick-and-mortar merchants into digital commerce.
 
-- Designed theme-agnostic storefront templates and an in-page AJAX editing experience supporting physical items, ticketed events, and tax-deductible donations.
+I joined Square to help extend brick-and-mortar merchants into digital commerce—designing the Square Online Store beta from theme-agnostic storefront templates to an in-page AJAX editing experience supporting physical items, ticketed events, and tax-deductible donations.
 
-- Streamlined checkout and order management patterns later adopted across the broader Square Dashboard ecosystem.
-
-- Built workflow optimizations for search and scan interaction patterns in Square Retail POS.
-
-- Prototyped early shared style-guide tooling and Chrome extensions linking live UI directly to component documentation.
+Beyond the storefront, I streamlined checkout and order management patterns later adopted across the broader Square Dashboard, optimized search and scan workflows in Square Retail POS, and prototyped early style-guide tooling and Chrome extensions linking live UI directly to component documentation.
 
 Read Square case study →
 
@@ -196,9 +190,7 @@ Senior Visual Designer
 
 ### Designed Amplify Market—a shared lesson and app platform for classroom teachers.
 
-- Created the core web and tablet product experience for educators to discover, curate, and share standards-aligned lesson playlists and approved apps.
-
-- Unveiled the Amplify Market concept at SXSW and designed a self-serve developer CMS portal for third-party educational app publishing.
+At Amplify, I designed the core web and tablet product experience for Amplify Market—a shared platform where educators could discover, curate, and share standards-aligned lesson playlists and approved apps. I unveiled the concept at SXSW and designed a self-serve developer CMS portal for third-party educational app publishing.
 
 Read Amplify case study →
 
@@ -210,9 +202,7 @@ Designer · New York
 
 ### Agency foundation in brand, digital campaigns, and visual craft.
 
-- Developed hands-on craft across digital products and campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis.
-
-- Built the creative direction and typographic rigor that later anchored every design system and architectural role.
+My foundation was forged at Barbarian in New York—building hands-on craft across digital products and campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis. Those years established the creative direction and typographic rigor that still anchor my design systems and architectural work today.
 
 ## 02 / Elsewhere
 
@@ -221,6 +211,15 @@ Designer · New York
 - Willow Glen, CA
 
 - Brooklyn, NY
+
+FIG. 01
+Lion · Ink Study →
+
+FIG. 02
+Chrysanthemum · Ink →
+
+FIG. 03
+Antlered Skull · Ink →
 
 ### 01 / Home & Ink
 

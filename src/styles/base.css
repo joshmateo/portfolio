@@ -10,6 +10,12 @@ html {
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+}
+
+/* WCAG 2.4.11 Focus Not Obscured: keep focused elements & anchor targets clear of sticky nav */
+[id], a, button, [tabindex] {
+  scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 
 body {

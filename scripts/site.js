@@ -356,12 +356,12 @@
       var outerFade = Math.sin(Math.min(1, d * 2.2) * Math.PI * 0.5);
       var innerFade = Math.pow(1 - d, 1.65);
       var depthBell = outerFade * innerFade;
-      var alpha = isPaper ? (0.28 * depthBell) : (0.34 * depthBell);
+      var alpha = isPaper ? (0.36 * depthBell) : (0.46 * depthBell);
       var sr = isPaper ? Math.round(96 + 44 * d) : Math.round(172 + 35 * d);
       var sg = isPaper ? Math.round(78 + 31 * d) : Math.round(146 + 31 * d);
       var sb = isPaper ? Math.round(48 + 8 * d) : Math.round(106 + 11 * d);
       ctx.strokeStyle = 'rgba(' + sr + ', ' + sg + ', ' + sb + ', ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.84 - d * 0.32;
+      ctx.lineWidth = 1.08 - d * 0.36;
       ctx.stroke();
     }
     ctx.restore();
@@ -718,7 +718,6 @@
       var outerRamp = Math.sin(Math.min(1, d * 3.2) * Math.PI * 0.5);
       var abyssFade = Math.pow(1 - d, 2.25);
 
-      // Quiet warm-bronze monochrome at rest (matching Homepage Hero) -> gentle Brass highlight on hover
       var restR = neu[0] * 0.72 + brass[0] * 0.28;
       var restG = neu[1] * 0.72 + brass[1] * 0.28;
       var restB = neu[2] * 0.72 + brass[2] * 0.28;
