@@ -680,20 +680,20 @@
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
     ctx.clearRect(0, 0, abW, abH);
 
-    var slices = 54;
+    var slices = 48;
     var ptsCount = 84;
-    var baseR = Math.min(abW, abH) * 0.56;
+    var baseR = Math.min(abW, abH) * 0.62;
     var cx0 = abW * 0.5;
-    var cy0 = abH * 0.5;
+    var cy0 = abH * 0.44;
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1);
-      // Scale recedes smoothly into z-space
-      var scale = 1.24 - d * 1.06;
+      // Outer extruded framing rings tapering into an open center over the reflection portrait
+      var scale = 1.32 - d * 0.72;
       // Subtle vanishing-point parallax shift toward cursor on hover
-      var cx = cx0 + abSmoothNx * (34 * d) * abHover;
-      var cy = cy0 + abSmoothNy * (26 * d) * abHover;
-      // Swiss superellipse exponent: sharp brutalist square (n=7) on outer slices -> pure circle (n=2) in the core
+      var cx = cx0 + abSmoothNx * (28 * d) * abHover;
+      var cy = cy0 + abSmoothNy * (22 * d) * abHover;
+      // Swiss superellipse exponent: sharp brutalist square (n=7) on outer slices -> pure circle (n=2) around the face
       var n = 2.0 + Math.pow(1 - d, 1.55) * 5.2;
       // Gentle living twist that opens playfully on hover
       var rot = 0.22 + d * (0.78 + abHover * 0.55) + Math.sin(p * 0.45 + d * 1.4) * 0.08;
@@ -714,13 +714,13 @@
       }
       ctx.closePath();
 
-      // True fade-to-abyss falloff (outer ramp + deep exponential fade to 0.000)
-      var outerRamp = Math.sin(Math.min(1, d * 3.2) * Math.PI * 0.5);
-      var abyssFade = Math.pow(1 - d, 2.25);
+      // Natural mathematical fade: outer ramp + deep exponential abyss fade to 0.000 right around his head
+      var outerRamp = Math.sin(Math.min(1, d * 3.0) * Math.PI * 0.5);
+      var abyssFade = Math.pow(1 - d, 2.15);
 
-      var restR = neu[0] * 0.72 + brass[0] * 0.28;
-      var restG = neu[1] * 0.72 + brass[1] * 0.28;
-      var restB = neu[2] * 0.72 + brass[2] * 0.28;
+      var restR = neu[0] * 0.68 + brass[0] * 0.32;
+      var restG = neu[1] * 0.68 + brass[1] * 0.32;
+      var restB = neu[2] * 0.68 + brass[2] * 0.32;
 
       var hovR = brass[0];
       var hovG = brass[1];
@@ -729,10 +729,10 @@
       var sr = Math.round(restR * (1 - abHover) + hovR * abHover);
       var sg = Math.round(restG * (1 - abHover) + hovG * abHover);
       var sb = Math.round(restB * (1 - abHover) + hovB * abHover);
-      var alpha = (isPaper ? 0.38 : 0.44) * (1 + abHover * 0.22) * outerRamp * abyssFade;
+      var alpha = (isPaper ? 0.40 : 0.46) * (1 + abHover * 0.22) * outerRamp * abyssFade;
 
       ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.88;
       ctx.stroke();
     }
     ctx.restore();

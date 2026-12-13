@@ -20,7 +20,8 @@
       },
       "sameAs": [
         "https://www.linkedin.com/in/joshmateo/",
-        "https://www.threads.net/@joshmateo"
+        "https://www.threads.net/@joshmateo",
+        "https://github.com/joshmateo"
       ],
       "knowsAbout": [
         "Design Systems",
@@ -166,53 +167,59 @@
     "index": {
       "output": "index.html",
       "url": "/",
-      "title": "Josh Mateo — Design Systems Leader at Netflix | Hawkins Design System",
-      "description": "Josh Mateo is a design systems leader at Netflix, architecting the intelligence within Hawkins — a multi-platform design system powering Consumer product experiences across TV, Email, mobile, and web. Previously at Spotify and Square.",
+      "title": "Josh Mateo — Design Systems Leader at Netflix",
+      "description": "Josh Mateo leads Design Intelligence for Netflix's Hawkins design system across TV, mobile, web, and email. Previously Spotify and Square.",
       "ogTitle": "Josh Mateo — Design Systems Leader at Netflix",
       "ogDescription": "Architecting Hawkins, Netflix's design system powering product experiences across platforms.",
       "ogImage": "/media/cover.png",
+      "ogImageAlt": "Josh Mateo portfolio cover — Design Systems Leader at Netflix",
       "sitemapPriority": "1.0"
     },
     "about": {
       "output": "about.html",
       "url": "/about.html",
-      "title": "Josh Mateo — About | Design Systems Leader at Netflix",
-      "ogTitle": "Josh Mateo — About | Design Systems Leader at Netflix",
+      "title": "About — Josh Mateo | Design Systems Leader at Netflix",
+      "ogTitle": "About — Josh Mateo | Design Systems Leader at Netflix",
       "ogDescription": "Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.",
       "ogImage": "/media/about/about-intro.jpg",
+      "ogImageAlt": "Portrait of Josh Mateo, Design Systems Leader",
       "sitemapPriority": "0.8"
     },
     "spotify-web": {
       "output": "spotify-web.html",
       "url": "/spotify-web.html",
-      "title": "Josh Mateo: Spotify Central Design",
-      "ogTitle": "Josh Mateo: Spotify Central Design",
+      "title": "Spotify Central Design — Josh Mateo",
+      "ogTitle": "Spotify Central Design — Josh Mateo",
       "ogDescription": "Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.",
-      "ogImage": "/media/spotify-central-design.png"
+      "ogImage": "/media/spotify-central-design.png",
+      "ogImageAlt": "Spotify Central Design case study preview by Josh Mateo"
     },
     "square-online-store": {
       "output": "square-online-store.html",
       "url": "/square-online-store.html",
-      "title": "Josh Mateo: Square Online Store",
-      "ogTitle": "Josh Mateo: Square Online Store",
+      "title": "Square Online Store — Josh Mateo",
+      "ogTitle": "Square Online Store — Josh Mateo",
       "ogDescription": "Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.",
-      "ogImage": "/media/square-online-store.png"
+      "ogImage": "/media/square-online-store.png",
+      "ogImageAlt": "Square Online Store case study preview by Josh Mateo"
     },
     "amplify-market": {
       "output": "amplify-market.html",
       "url": "/amplify-market.html",
-      "title": "Josh Mateo: Amplify Market",
-      "ogTitle": "Josh Mateo: Amplify Market",
+      "title": "Amplify Market — Josh Mateo",
+      "ogTitle": "Amplify Market — Josh Mateo",
       "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
-      "ogImage": "/media/amplify-market.png"
+      "ogImage": "/media/amplify-market.png",
+      "ogImageAlt": "Amplify Market case study preview by Josh Mateo"
     },
     "personal-illustration": {
       "output": "personal-illustration.html",
       "url": "/personal-illustration.html",
-      "title": "Josh Mateo: Personal Illustration",
-      "ogTitle": "Josh Mateo: Personal Illustration",
+      "title": "Personal Illustration — Josh Mateo",
+      "ogTitle": "Personal Illustration — Josh Mateo",
       "ogDescription": "Some weird, mildly violent experiments across different mediums.",
-      "ogImage": "/media/illustration.png"
+      "ogImage": "/media/illustration.png",
+      "ogImageAlt": "Personal illustration series preview by Josh Mateo"
     },
     "404": {
       "output": "404.html",
@@ -221,6 +228,7 @@
       "ogTitle": "Page Not Found — Josh Mateo",
       "ogDescription": "The page you are looking for could not be found.",
       "ogImage": "/media/cover.png",
+      "ogImageAlt": "Josh Mateo portfolio cover",
       "noindex": true
     }
   }

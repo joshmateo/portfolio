@@ -15,21 +15,25 @@
   <script>
     (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=5bd5f90f">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="stylesheet" href="/styles/main.css?v=4d85d62d">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"]}
+  {"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://joshmateo.com/about.html#profile","url":"https://joshmateo.com/about.html","name":"About — Josh Mateo | Design Systems Leader at Netflix","description":"Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.","mainEntity":{"@id":"https://joshmateo.com/#person"}},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
 
-  <meta property="og:title" content="Josh Mateo — About | Design Systems Leader at Netflix">
+  <meta property="og:site_name" content="Josh Mateo">
+  <meta property="og:title" content="About — Josh Mateo | Design Systems Leader at Netflix">
   <meta property="og:description" content="Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.">
   <meta property="og:image" content="https://joshmateo.com/media/about/about-intro.jpg">
+  <meta property="og:image:alt" content="Portrait of Josh Mateo, Design Systems Leader">
   <meta property="og:url" content="https://joshmateo.com/about.html">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="profile">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Josh Mateo — About | Design Systems Leader at Netflix">
+  <meta name="twitter:title" content="About — Josh Mateo | Design Systems Leader at Netflix">
   <meta name="twitter:description" content="Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.">
   <meta name="twitter:image" content="https://joshmateo.com/media/about/about-intro.jpg">
+  <meta name="twitter:image:alt" content="Portrait of Josh Mateo, Design Systems Leader">
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-KST7P7P0W0"></script>
@@ -40,7 +44,7 @@
     gtag('config', 'G-KST7P7P0W0');
   </script>
 
-  <title>Josh Mateo — About | Design Systems Leader at Netflix</title>
+  <title>About — Josh Mateo | Design Systems Leader at Netflix</title>
 </head>
 
 <body>
@@ -84,29 +88,24 @@
           </div>
         </div>
 
-        <!-- Living Extruded 3D Swiss Square-to-Circle Sculpture + Concentric Emblem -->
+        <!-- Living Extruded 3D Swiss Square-to-Circle Sculpture + Responsive Family Portrait -->
         <div class="case-mono-right" id="about-hero-stage">
+          <picture class="about-hero-portrait">
+            <source media="(max-width: 1120px)" srcset="/media/about/josh-margot-frankie-wide.jpg" width="1344" height="756">
+            <img src="/media/about/josh-margot-frankie.jpg" width="1536" height="2048" fetchpriority="high" decoding="async" alt="Josh Mateo with Margot and Frankie in front of blooming pink rhododendrons in Seattle">
+          </picture>
           <canvas class="case-stage-canvas" id="about-hero-extrude" aria-hidden="true"></canvas>
-          <svg class="case-hero-glyph" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-            <rect class="g-base g-spin-neg" x="6" y="6" width="76" height="76" stroke-width="1"/>
-            <circle class="g-accent g-spin" cx="44" cy="44" r="26" stroke-width="1.2"/>
-            <circle class="g-fill g-accent g-pulse" cx="44" cy="44" r="12" stroke-width="1.1"/>
-            <circle class="g-dot g-pulse" cx="44" cy="44" r="3.5"/>
-          </svg>
         </div>
       </div>
     </header>
 
     <!-- =======================================================================
-         01 / EXPERIENCE — AUTHOR PORTRAIT + REVERSE-CHRONOLOGICAL NARRATIVE
+         01 / EXPERIENCE — REVERSE-CHRONOLOGICAL NARRATIVE
          ======================================================================= -->
     <section class="ab-resume-band" id="experience">
       <div class="frame grid-12 ab-intro-grid">
         <div class="ab-intro-rail">
           <h2 class="case-chapter-title">01 / Experience</h2>
-          <figure class="ab-author-plate">
-            <img src="/media/about/josh-echo-portrait.jpg" width="1024" height="1024" loading="lazy" decoding="async" alt="Triple-exposure portrait of Josh Mateo">
-          </figure>
         </div>
         <div class="ab-intro-body">
           <p class="case-chapter-lead">Fifteen years across consumer platforms, brand systems, and creative teams—always focused on making great design repeatable without making it generic.</p>
@@ -402,7 +401,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=478ecb89"></script>
+  <script defer src="/scripts/site.js?v=0224e35e"></script>
 </body>
 </html>
 

@@ -415,9 +415,82 @@ function createRegistry(siteData, cssHash, jsHash) {
         ? `\n      <div class="mast-case-crumb"><a class="mast-crumb-back" href="/#work">← Selected Work</a><span class="mast-crumb-sep" aria-hidden="true">/</span>${navCrumbLogoHtml}</div>`
         : '';
 
-      const jsonLdHtml = pageMeta.noindex
-        ? ''
-        : `\n  <script type="application/ld+json">\n  ${JSON.stringify(site.jsonLd).replace(/</g, '\\u003c')}\n  </script>\n`;
+      const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
+      const ogType = proj ? 'article' : pageKey === 'about' ? 'profile' : 'website';
+      const articleAuthorHtml = proj
+        ? `\n  <meta property="article:author" content="${escapeHtml(site.author)}">`
+        : '';
+
+      const personNode = {
+        ...site.jsonLd,
+        '@id': `${site.domain}/#person`,
+      };
+      delete personNode['@context'];
+
+      let jsonLdGraph = null;
+      if (!pageMeta.noindex) {
+        if (pageKey === 'index') {
+          jsonLdGraph = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebSite',
+                '@id': `${site.domain}/#website`,
+                url: `${site.domain}/`,
+                name: site.name,
+                description,
+                publisher: { '@id': `${site.domain}/#person` },
+              },
+              personNode,
+            ],
+          };
+        } else if (pageKey === 'about') {
+          jsonLdGraph = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'ProfilePage',
+                '@id': `${canonical}#profile`,
+                url: canonical,
+                name: pageMeta.title,
+                description,
+                mainEntity: { '@id': `${site.domain}/#person` },
+              },
+              personNode,
+            ],
+          };
+        } else if (proj) {
+          jsonLdGraph = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'Article',
+                '@id': `${canonical}#article`,
+                url: canonical,
+                headline: proj.label,
+                description,
+                image: ogImage,
+                author: { '@id': `${site.domain}/#person` },
+                publisher: { '@id': `${site.domain}/#person` },
+                keywords: proj.scope,
+                isPartOf: { '@id': `${site.domain}/#website` },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Work', item: `${site.domain}/` },
+                  { '@type': 'ListItem', position: 2, name: proj.label, item: canonical },
+                ],
+              },
+              personNode,
+            ],
+          };
+        }
+      }
+
+      const jsonLdHtml = jsonLdGraph
+        ? `\n  <script type="application/ld+json">\n  ${JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c')}\n  </script>\n`
+        : '';
 
       const headerAndMain = isCustom
         ? `  <main id="main">
@@ -474,17 +547,21 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <script>
     (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
   </script>
+  <meta name="theme-color" content="#0c0d0f">
   <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${jsonLdHtml}
+  <meta property="og:site_name" content="${escapeHtml(site.name)}">
   <meta property="og:title" content="${escapeHtml(pageMeta.ogTitle)}">
   <meta property="og:description" content="${escapeHtml(pageMeta.ogDescription)}">
   <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
   <meta property="og:url" content="${escapeHtml(ogUrl)}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${ogType}">${articleAuthorHtml}
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(pageMeta.ogTitle)}">
   <meta name="twitter:description" content="${escapeHtml(pageMeta.ogDescription)}">
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
+  <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${escapeHtml(site.gtagId)}"></script>
