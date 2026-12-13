@@ -16,7 +16,7 @@
     (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
   </script>
   <meta name="theme-color" content="#0c0d0f">
-  <link rel="stylesheet" href="/styles/main.css?v=663ef107">
+  <link rel="stylesheet" href="/styles/main.css?v=a71ecdca">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/square.html#article","url":"https://joshmateo.com/square.html","headline":"Square Online Store","description":"Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.","image":"https://joshmateo.com/media/square-online-store.png","author":{"@id":"https://joshmateo.com/#person"},"publisher":{"@id":"https://joshmateo.com/#person"},"keywords":"Merchant eCommerce · Template System","isPartOf":{"@id":"https://joshmateo.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Work","item":"https://joshmateo.com/"},{"@type":"ListItem","position":2,"name":"Square Online Store","item":"https://joshmateo.com/square.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -41,7 +41,6 @@
   <meta name="twitter:image" content="https://joshmateo.com/media/square-online-store.png">
   <meta name="twitter:image:alt" content="Square Online Store case study preview by Josh Mateo">
 
-  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-KST7P7P0W0"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -72,13 +71,12 @@
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
           <span class="theme-opt theme-opt--ink" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
-              <path d="M11.8 10.1A4.8 4.8 0 0 1 5.9 4.2a4.8 4.8 0 1 0 5.9 5.9Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="currentColor" stroke-width="1.3"/>
             </svg>
           </span>
           <span class="theme-opt theme-opt--paper" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="2.6" stroke="currentColor" stroke-width="1.2"/>
-              <path d="M8 2.2v1.5M8 12.3v1.5M2.2 8h1.5M12.3 8h1.5M3.9 3.9l1.05 1.05M11.05 11.05l1.05 1.05M12.1 3.9l-1.05 1.05M4.95 11.05L3.9 12.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+              <circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.3"/>
             </svg>
           </span>
         </button>
@@ -212,19 +210,16 @@
         <div class="ed-index-grid ed-principles-grid">
           <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- 3x2 architectural SKU inventory grid (height 52px = 28.9% of 180px 16:9 canvas) -->
             <rect class="d-hair" x="115" y="64" width="22" height="22"/>
             <rect class="d-hair" x="145" y="64" width="22" height="22"/>
             <rect class="d-hair" x="115" y="94" width="22" height="22"/>
             <rect class="d-hair" x="145" y="94" width="22" height="22"/>
             <rect class="d-hair" x="175" y="94" width="22" height="22"/>
-            <!-- Origin slot revealed underneath as active SKU lifts into live online catalog on hover -->
             <rect class="d-hair d-sq-slot" x="175" y="64" width="22" height="22" stroke-dasharray="2 3"/>
             <g class="d-sq-item">
               <rect class="d-fill-bg d-focal" x="175" y="64" width="22" height="22"/>
               <rect class="d-focal-solid" x="184" y="73" width="4" height="4"/>
             </g>
-            <!-- Live stock & pricing readout ticks emerging on hover -->
             <g class="d-sq-meta">
               <line class="d-focal" x1="212" y1="62" x2="232" y2="62"/>
               <line class="d-hair" x1="212" y1="68" x2="226" y2="68"/>
@@ -235,15 +230,12 @@
         </div>
     <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Architectural ticket body + detachable admission stub (height 48px = 26.7% of 180px 16:9 canvas) -->
             <rect class="d-fill-bg d-hair" x="96" y="66" width="88" height="48"/>
             <line class="d-hair" x1="110" y1="82" x2="164" y2="82"/>
             <line class="d-hair" x1="110" y1="90" x2="148" y2="90"/>
             <line class="d-hair" x1="110" y1="100" x2="132" y2="100"/>
-            <!-- Perforation seam ticks -->
             <line class="d-hair d-sq-seam" x1="184" y1="60" x2="184" y2="66"/>
             <line class="d-hair d-sq-seam" x1="184" y1="114" x2="184" y2="120"/>
-            <!-- Detachable stub: flush at rest, peels cleanly right & rotates on hover -->
             <g class="d-sq-stub">
               <rect class="d-fill-bg d-focal" x="184" y="66" width="40" height="48"/>
               <line class="d-focal" x1="184" y1="66" x2="184" y2="114" stroke-dasharray="3 3"/>
@@ -255,16 +247,13 @@
         </div>
     <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Concentric architectural cradle arcs + rising contribution beacon (height 60px = 33.3% of 180px) -->
             <path class="d-hair" d="M122 92 A38 38 0 0 0 198 92"/>
             <path class="d-hair" d="M134 92 A26 26 0 0 0 186 92"/>
-            <!-- Upward contribution hairlines (draw in on hover) -->
             <g class="d-sq-rays">
               <line class="d-hair" x1="160" y1="104" x2="160" y2="92"/>
               <line class="d-hair" x1="148" y1="100" x2="152" y2="92"/>
               <line class="d-hair" x1="172" y1="100" x2="168" y2="92"/>
             </g>
-            <!-- Expanding halo + focal circle rising cleanly on hover -->
             <g class="d-sq-don">
               <circle class="d-focal d-sq-halo" cx="160" cy="84" r="21" stroke-dasharray="3 3"/>
               <circle class="d-fill-bg d-focal" cx="160" cy="84" r="12"/>
@@ -557,7 +546,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=9cb2ce96"></script>
+  <script defer src="/scripts/site.js?v=2ecc8d1b"></script>
 </body>
 </html>
 

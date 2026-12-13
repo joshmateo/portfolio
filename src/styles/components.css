@@ -184,7 +184,7 @@
   transform: translateY(1.5px);
 }
 
-/* Mechanical geometric theme switch: Ink (crescent) / Paper (reticle sun) */
+/* Mechanical geometric theme switch: Ink (filled circle) / Paper (unfilled circle) */
 .theme-toggle {
   appearance: none;
   background: transparent;
@@ -443,8 +443,8 @@
 }
 
 .bay-scroll-link:hover {
-  color: var(--accent-brass);
-  border-bottom-color: var(--accent-brass);
+  color: var(--kw-plum);
+  border-bottom-color: var(--kw-plum);
 }
 
 /* Delayed Swiss Scroll Toast (appears after 2s at y = 0; dismisses on first scroll) */
@@ -768,7 +768,7 @@
 .poster-row[data-brand="amplify"] { --row-accent: var(--brand-amplify); --row-ink: var(--brand-amplify-ink); }
 
 .approach-row[data-tenet="0"] { --kw-color: var(--kw-rose); --kw-ink: var(--kw-rose-ink); }
-.approach-row[data-tenet="1"] { --kw-color: var(--kw-brass); --kw-ink: var(--kw-brass-ink); }
+.approach-row[data-tenet="1"] { --kw-color: var(--kw-plum); --kw-ink: var(--ink-on-dark); }
 .approach-row[data-tenet="2"] { --kw-color: var(--kw-slate); --kw-ink: var(--kw-slate-ink); }
 
 h2.section-num {
@@ -777,7 +777,7 @@ h2.section-num {
 }
 
 .pub-card {
-  --card-accent: var(--kw-brass);
+  --card-accent: var(--kw-plum);
 }
 
 .poster-row:hover,
@@ -1177,7 +1177,7 @@ a.pub-card:hover .pub-shape-c {
   transform: rotate(12deg);
 }
 
-/* 04.1 Breaking the Monotony: 5th bar sits inline at rest, lifts & rotates in brass on hover */
+/* 03.1 Breaking the Monotony: 5th bar sits inline at rest, lifts & rotates in brass on hover */
 .pub-break-bar {
   transform-box: fill-box;
   transform-origin: center;
@@ -1336,8 +1336,8 @@ footer .grid-12 {
   font-size: 10.5px;
   font-weight: 400;
   letter-spacing: 0.08em;
-  fill: var(--kw-brass);
-  opacity: 0.56;
+  fill: var(--kw-plum);
+  opacity: 0.64;
 }
 
 .footer-texture-canvas {
@@ -1445,7 +1445,7 @@ footer .grid-12 {
 
 .footer-links a:hover,
 .footer-top-link:hover {
-  color: var(--accent-brass);
+  color: var(--kw-plum);
 }
 
 [data-theme="paper"] .footer-links a:hover,

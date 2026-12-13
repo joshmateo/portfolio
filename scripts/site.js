@@ -16,7 +16,7 @@
   var caseBufX = new Float32Array(120);
   var caseBufY = new Float32Array(120);
 
-  // 1. Mechanical INK / PAPER theme toggle (persisted across all pages, tabs & reloads)
+  // 1. Theme toggle (persisted across all pages, tabs & reloads)
   var btn = document.getElementById('theme-toggle');
   var repaintAllCanvases = function () {
     if (typeof drawSculpture === 'function') drawSculpture(phase);
@@ -53,7 +53,7 @@
     }
   });
 
-  // 1d. Dynamic tenure calculation (auto-updates over time from career start year)
+  // 2. Dynamic tenure calculation (auto-updates from career start year)
   var tenureEls = document.querySelectorAll('[data-tenure-start]');
   if (tenureEls.length) {
     var nowYear = new Date().getFullYear();
@@ -65,7 +65,7 @@
     });
   }
 
-  // 1b. Activate contained nav blur + bottom divider only after scrolling
+  // 3. Activate contained nav blur + bottom divider after scrolling
   var navBlurStack = document.querySelector('.nav-blur-stack');
   var mastheadEl = document.querySelector('.masthead');
   if (navBlurStack || mastheadEl) {
@@ -78,7 +78,7 @@
     window.addEventListener('scroll', syncNavBlur, { passive: true });
   }
 
-  // 1c. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
+  // 4. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
   var scrollPlates = document.querySelectorAll('.ed-scroll-plate');
   if (scrollPlates.length) {
     var deactivatePlate = function (plate) {
@@ -127,7 +127,7 @@
     });
   }
 
-  // 2. Hero: 3D Receding Extruded Topographic Sculpture centered behind #hero-h1
+  // 5. Hero: 3D receding extruded topographic sculpture behind #hero-h1
   var heroStage = document.getElementById('hero-stage');
   var heroH1 = document.getElementById('hero-h1');
   var sculptCanvas = document.getElementById('hero-sculpture');
@@ -254,14 +254,17 @@
       var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
       if (isPaper) {
         ctx.fillStyle = 'rgba(234, 232, 225, 0.08)';
-        var pAlpha = 0.035 + 0.23 * depthBell;
-        ctx.strokeStyle = 'rgba(46, 40, 30, ' + pAlpha.toFixed(3) + ')';
+        var pAlpha = 0.035 + 0.24 * depthBell;
+        var pr = Math.round(58 + 75 * d);
+        var pg = Math.round(42 - 9 * d);
+        var pb = Math.round(50 + 32 * d);
+        ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
       } else {
         ctx.fillStyle = 'rgba(12, 13, 15, 0.09)';
-        var dAlpha = 0.03 + 0.27 * depthBell;
-        var rCol = Math.round(186 + 18 * d);
-        var gCol = Math.round(156 + 16 * d);
-        var bCol = Math.round(118 + 6 * d);
+        var dAlpha = 0.03 + 0.28 * depthBell;
+        var rCol = Math.round(202 - 6 * d);
+        var gCol = Math.round(142 - 65 * d);
+        var bCol = Math.round(168 - 33 * d);
         ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
       }
 
@@ -286,7 +289,7 @@
   }
   drawSculpture(0);
 
-  // 3. Footer Full-Width Extruded Contour Texture concentrated dead-center inside the vinyl colophon
+  // 6. Footer full-width extruded contour texture centered inside the vinyl colophon
   var ftCanvas = document.getElementById('footer-sculpture');
   var ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
   var vinylEl = document.querySelector('.vinyl-bleed');
@@ -369,9 +372,9 @@
       var innerFade = Math.pow(1 - d, 1.65);
       var depthBell = outerFade * innerFade;
       var alpha = isPaper ? (0.36 * depthBell) : (0.46 * depthBell);
-      var sr = isPaper ? Math.round(96 + 44 * d) : Math.round(172 + 35 * d);
-      var sg = isPaper ? Math.round(78 + 31 * d) : Math.round(146 + 31 * d);
-      var sb = isPaper ? Math.round(48 + 8 * d) : Math.round(106 + 11 * d);
+      var sr = isPaper ? Math.round(78 + 55 * d) : Math.round(182 + 14 * d);
+      var sg = isPaper ? Math.round(48 - 15 * d) : Math.round(126 - 49 * d);
+      var sb = isPaper ? Math.round(62 + 20 * d) : Math.round(152 - 17 * d);
       ctx.strokeStyle = 'rgba(' + sr + ', ' + sg + ', ' + sb + ', ' + alpha.toFixed(3) + ')';
       ctx.lineWidth = 1.08 - d * 0.36;
       ctx.stroke();
@@ -380,7 +383,7 @@
   }
   drawFooterSculpture(0);
 
-  // 6b. Dynamic Case Study Hero Line Illustration (#case-hero-canvas)
+  // 7. Dynamic case study hero line illustration (#case-hero-canvas)
   var caseStage = document.getElementById('case-stage');
   var caseCanvas = document.getElementById('case-hero-canvas');
   var caseCtx = caseCanvas ? caseCanvas.getContext('2d') : null;
@@ -546,7 +549,7 @@
   }
   drawCaseHero(0);
 
-  // 7. Floating Extruded-Contour + Visual-Identifier Preview Plate for Selected Work
+  // 8. Floating preview plate for Selected Work
   var posterList = document.getElementById('poster-list');
   var hoverPlate = document.getElementById('hover-plate');
   var plateCanvas = document.getElementById('hover-plate-canvas');
@@ -649,7 +652,7 @@
     });
   }
 
-  // 8. Unified Animation Loop (zero scroll hijacking, pauses when offscreen or tab hidden)
+  // 9. Unified animation loop (pauses when offscreen or tab hidden)
   var phase = 0;
   // About Hero — Extruded 3D Swiss Geometric-to-Circle Sculpture (abyss fade + playful hover bloom)
   var abCanvas = document.getElementById('about-hero-extrude');
@@ -692,8 +695,7 @@
     var ctx = abCtx;
     var isPaper = isPaperTheme;
     var neu = isPaper ? [38, 35, 30] : [215, 210, 200];
-    var brass = isPaper ? [154, 114, 52] : [199, 155, 89];
-    var crim = isPaper ? [184, 42, 54] : [230, 57, 70];
+    var plum = isPaper ? [133, 33, 82] : [196, 77, 135];
 
     ctx.save();
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
@@ -737,13 +739,13 @@
       var outerRamp = Math.sin(Math.min(1, d * 3.0) * Math.PI * 0.5);
       var abyssFade = Math.pow(1 - d, 2.15);
 
-      var restR = neu[0] * 0.68 + brass[0] * 0.32;
-      var restG = neu[1] * 0.68 + brass[1] * 0.32;
-      var restB = neu[2] * 0.68 + brass[2] * 0.32;
+      var restR = neu[0] * 0.64 + plum[0] * 0.36;
+      var restG = neu[1] * 0.64 + plum[1] * 0.36;
+      var restB = neu[2] * 0.64 + plum[2] * 0.36;
 
-      var hovR = brass[0];
-      var hovG = brass[1];
-      var hovB = brass[2];
+      var hovR = plum[0];
+      var hovG = plum[1];
+      var hovB = plum[2];
 
       var sr = Math.round(restR * (1 - abHover) + hovR * abHover);
       var sg = Math.round(restG * (1 - abHover) + hovG * abHover);

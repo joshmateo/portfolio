@@ -169,12 +169,16 @@ Building and leading Netflix's Design Intelligence team—encoding institutional
 2024— 2026
 Systems & Standards Lead
 
-Led two core functions within Hawkins: Systems (multi-platform foundations across TV, Mobile, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
+Led two core functions within Hawkins: Systems (multi-platform foundations across TV, iOS, Android, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
 
 2019— 2024
 Design Architect & Creative Director
 
 Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms, and operated as Creative Director defining Enterprise's original visual language across 150+ studio apps.
+
+Reflection · On Scaling Craft
+
+Systems only matter if they raise the floor of craft without lowering the ceiling of taste.
 
 2016— 2019
 
@@ -199,6 +203,10 @@ Square was where my instinct for visual craft first collided with true system de
 Because every pattern had to hold up across hundreds of merchant variations, I began treating UI as shared infrastructure: streamlining checkout and order management for Square Dashboard, refining Retail POS search and scan flows, and prototyping Chrome extensions that linked live production UI directly to component documentation.
 
 Read Square case study →
+
+Reflection · On Repetition
+
+Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one.
 
 2013— 2015
 
@@ -226,45 +234,78 @@ Those early years gave me an enduring conviction: systems only matter if they ra
 
 ## 02 / Elsewhere
 
-- Seattle, WA
+Outside of digital systems and governance, I gravitate toward things that are physical, permanent, and a little unruly—the counterpoint that keeps my eye honest.
+
+Seattle, WA
+47.6062° N · 122.3321° W
 
 - Willow Glen, CA
 
 - Brooklyn, NY
 
-I live in Seattle—by way of Brooklyn and Willow Glen—with my wife, our daughter Margot, and Frankie, a Bernese Mountain Dog who keeps life loud and grounded. Most days outside of work are spent longing for Pacific Northwest summers, chasing good food around the city, and soaking up the small, chaotic moments of family life.
+- Rochester, NY
 
-Away from digital systems and governance, I still crave things that are physical, permanent, and a little unruly. I collect blackwork death-and-nature tattoos by artists I admire and spend quiet hours making pen-and-ink drawings of my own—a deliberate counterpoint to platform architecture: slow, tactile, and answerable to no one.
+- Medford, NJ
 
-*
-FIG. 01
-Margot & Frankie · Seattle
-*
+02.1 Home & Pace
 
-*
-FIG. 02
-Portrait · Downtown Seattle
-*
+### Rooted in Seattle—loud mornings, grey skies, and longing for summer.
 
-*
-FIG. 03
-Lion · Pen & Ink
-*
+After chapters in New Jersey, New York, and California, home is Seattle—shared with my wife, our daughters, and Frankie, a Bernese Mountain Dog who keeps every room loud, muddy, and grounded.
 
-*
-FIG. 04
-Chrysanthemum · Pen & Ink
-*
+Most weekends are spent cooking and baking together, chasing good food around the city, and soaking up the small, chaotic moments of family life—usually while waiting for the Pacific Northwest sun to come back out.
 
-### 01 / Ink & Craft
+* FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle. *
 
-Collecting blackwork death-and-nature tattoos by Victor Webster, Ray Hauer, Erik Jacobsen, Damien Thorn, Hon Gak, and Sue Jieven—alongside occasional weird, mildly violent ink experiments of my own.
+* FIG. 02 Walking out onto a wooden ocean pier toward the horizon in search of sun and slower rhythms. *
 
-47.6062° N · 122.3321° W · Seattle, WA
+02.2 The Counterweight
 
-### 02 / On Rotation
+### Stepping away from screens—travel, open water, and things that can't be undone.
 
-A good sing-along, provided it comes with heavy guitars and metal overtures. Curated with Tyce Clee.
+Between Seattle's long grey stretches, we're usually plotting a trip somewhere warmer in search of good food, open water, and slower rhythms—space to zoom out from roadmaps and back into real life.
+
+Software is endlessly reversible—every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
+
+“Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one.”
+
+02.3 Pen, Ink & Permanence
+
+### Weird, mildly violent experiments—from sketchbook studies to skin.
+
+I've always been drawn to the tension between nature and bodily forms—lions, skulls, botanicals, and sharp geometry rendered in dense black ink. Most drawings start with no brief and no intended meaning; half the joy is seeing what other people project onto them.
+
+That same obsession carries into a fairly large blackwork tattoo collection—slow, permanent collaborations with artists whose linework and restraint I admire, including a piece by Ray Hauer that once landed on the front page of Reddit.
+
+* FIG. 03A Chrysanthemum & arrow sketchbook study. *
+
+* FIG. 03B Arrowhead line-weight detail. *
+
+* FIG. 03C Hand-cut studio transfer stencil. *
+
+* FIG. 04A Raw pencil and ink lion anatomy study. *
+
+* FIG. 04B Finished blackwork lion and eye illustration. *
+
+### 02.4 Collected Tattoo Artists
+
+Blackwork death-and-nature pieces collected over the years from artists whose craft shaped my own eye.
+
+- Victor Webster ↗
+
+- Ray Hauer ↗
+
+- Erik Jacobsen ↗
+
+- Damien Thorn ↗
+
+- Hon Gak ↗
+
+- Sue Jeiven ↗
+
+### 02.5 On Rotation
+
+I love a good sing-along—provided it comes with heavy guitars and metal overtures. Curated with a good friend, Tyce Clee.
 
 ---
 

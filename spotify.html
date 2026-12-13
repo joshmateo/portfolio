@@ -16,7 +16,7 @@
     (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
   </script>
   <meta name="theme-color" content="#0c0d0f">
-  <link rel="stylesheet" href="/styles/main.css?v=663ef107">
+  <link rel="stylesheet" href="/styles/main.css?v=a71ecdca">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/spotify.html#article","url":"https://joshmateo.com/spotify.html","headline":"Spotify Central Design","description":"Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.","image":"https://joshmateo.com/media/spotify-central-design.png","author":{"@id":"https://joshmateo.com/#person"},"publisher":{"@id":"https://joshmateo.com/#person"},"keywords":"Brand · Web Funnel · Encore Catalyst","isPartOf":{"@id":"https://joshmateo.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Work","item":"https://joshmateo.com/"},{"@type":"ListItem","position":2,"name":"Spotify Central Design","item":"https://joshmateo.com/spotify.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -41,7 +41,6 @@
   <meta name="twitter:image" content="https://joshmateo.com/media/spotify-central-design.png">
   <meta name="twitter:image:alt" content="Spotify Central Design case study preview by Josh Mateo">
 
-  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-KST7P7P0W0"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -72,13 +71,12 @@
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
           <span class="theme-opt theme-opt--ink" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
-              <path d="M11.8 10.1A4.8 4.8 0 0 1 5.9 4.2a4.8 4.8 0 1 0 5.9 5.9Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="currentColor" stroke-width="1.3"/>
             </svg>
           </span>
           <span class="theme-opt theme-opt--paper" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="2.6" stroke="currentColor" stroke-width="1.2"/>
-              <path d="M8 2.2v1.5M8 12.3v1.5M2.2 8h1.5M12.3 8h1.5M3.9 3.9l1.05 1.05M11.05 11.05l1.05 1.05M12.1 3.9l-1.05 1.05M4.95 11.05L3.9 12.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+              <circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.3"/>
             </svg>
           </span>
         </button>
@@ -245,19 +243,16 @@
         <div class="ed-index-grid ed-principles-grid">
           <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Linear 5-node hairline sequence (height 62px = 34.4% of 180px 16:9 canvas) -->
             <line class="d-hair" x1="68" y1="90" x2="108" y2="90"/>
             <line class="d-hair" x1="116" y1="90" x2="156" y2="90"/>
             <line class="d-hair" x1="164" y1="90" x2="204" y2="90"/>
             <line class="d-hair" x1="212" y1="90" x2="252" y2="90"/>
-            <!-- Illuminated flow progress line (draws from start to step 4 on hover) -->
             <line class="d-focal d-ctx-progress" x1="64" y1="90" x2="201" y2="90"/>
             <circle class="d-fill-bg d-hair" cx="64" cy="90" r="3.5"/>
             <circle class="d-fill-bg d-hair" cx="112" cy="90" r="3.5"/>
             <circle class="d-fill-bg d-hair" cx="160" cy="90" r="3.5"/>
             <circle class="d-fill-bg d-hair" cx="208" cy="90" r="3.5"/>
             <circle class="d-fill-bg d-hair" cx="256" cy="90" r="3.5"/>
-            <!-- Resting focal node at step 3; glides to step 4 on hover as reticle + context inputs lock in -->
             <g class="d-ctx-active">
               <circle class="d-fill-bg d-focal" cx="160" cy="90" r="6"/>
               <circle class="d-focal-solid" cx="160" cy="90" r="2.2"/>
@@ -282,9 +277,7 @@
         </div>
     <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Origin dot on left -->
             <circle class="d-hair" cx="64" cy="90" r="3"/>
-            <!-- Asymmetric cluster of overlapping wireframe rectangles obstructing the middle; collapses flat on hover -->
             <g class="d-simp-noise">
               <rect class="d-hair d-simp-r1" x="92" y="64" width="48" height="26"/>
               <rect class="d-hair d-simp-r2" x="114" y="75" width="56" height="32"/>
@@ -292,11 +285,9 @@
               <rect class="d-hair d-simp-r4" x="148" y="59" width="38" height="38"/>
               <rect class="d-hair d-simp-r5" x="166" y="84" width="38" height="30"/>
             </g>
-            <!-- Faint guide rail at rest; crisp white unobstructed straight signal line shoots across on hover -->
             <line class="d-hair d-simp-rail" x1="68" y1="90" x2="230" y2="90" stroke-dasharray="2 4"/>
             <line class="d-focal d-simp-beam" x1="68" y1="90" x2="226" y2="90"/>
             <polyline class="d-focal d-simp-tip" points="220,85 226,90 220,95"/>
-            <!-- Target square on right (quiet outline at rest; illuminated crisp white + core on hover) -->
             <g class="d-simp-target">
               <rect class="d-fill-bg d-focal" x="234" y="78" width="24" height="24"/>
               <rect class="d-focal-solid d-simp-core" x="244" y="88" width="4" height="4"/>
@@ -307,9 +298,7 @@
         </div>
     <div class="ed-index-item">
           <div class="ed-principle-box"><svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Subtle axis guideline connecting the fanned layers (appears on hover) -->
             <line class="d-hair d-eng-axis" x1="88" y1="59" x2="232" y2="121" stroke-dasharray="2 4"/>
-            <!-- Layer 3 (deepest) — tucked closely behind at rest; slides right & reveals geometric tokens on hover -->
             <g class="d-eng-p3">
               <rect class="d-fill-bg d-hair" x="128" y="71" width="76" height="46"/>
               <circle class="d-hair d-eng-tok" cx="184" cy="86" r="4.5"/>
@@ -317,7 +306,6 @@
               <line class="d-hair d-eng-tok" x1="172" y1="106" x2="186" y2="106"/>
               <rect class="d-hair d-eng-tok" x="140" y="82" width="12" height="12"/>
             </g>
-            <!-- Layer 2 (middle) — tucked closely behind at rest; exposed cleanly on hover -->
             <g class="d-eng-p2">
               <rect class="d-fill-bg d-hair" x="124" y="68" width="76" height="46"/>
               <rect class="d-hair d-eng-tok" x="176" y="78" width="10" height="10"/>
@@ -326,7 +314,6 @@
               <circle class="d-hair d-eng-tok" cx="144" cy="99" r="3"/>
               <line class="d-hair d-eng-tok" x1="138" y1="81" x2="162" y2="81"/>
             </g>
-            <!-- Layer 1 (top plane) — minimalist white focal plane centered at rest; glides left-up on hover -->
             <g class="d-eng-p1">
               <rect class="d-fill-bg d-focal" x="120" y="65" width="76" height="46"/>
               <line class="d-hair" x1="132" y1="77" x2="154" y2="77"/>
@@ -676,7 +663,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=9cb2ce96"></script>
+  <script defer src="/scripts/site.js?v=2ecc8d1b"></script>
 </body>
 </html>
 
