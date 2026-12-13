@@ -53,6 +53,18 @@
     }
   });
 
+  // 1d. Dynamic tenure calculation (auto-updates over time from career start year)
+  var tenureEls = document.querySelectorAll('[data-tenure-start]');
+  if (tenureEls.length) {
+    var nowYear = new Date().getFullYear();
+    tenureEls.forEach(function (el) {
+      var start = parseInt(el.getAttribute('data-tenure-start'), 10);
+      if (start && nowYear >= start) {
+        el.textContent = (nowYear - start) + '+ Years';
+      }
+    });
+  }
+
   // 1b. Activate contained nav blur + bottom divider only after scrolling
   var navBlurStack = document.querySelector('.nav-blur-stack');
   var mastheadEl = document.querySelector('.masthead');

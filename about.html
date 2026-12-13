@@ -16,20 +16,25 @@
     (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
   </script>
   <meta name="theme-color" content="#0c0d0f">
-  <link rel="stylesheet" href="/styles/main.css?v=72affad5">
+  <link rel="stylesheet" href="/styles/main.css?v=3a2075d7">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://joshmateo.com/about.html#profile","url":"https://joshmateo.com/about.html","name":"About — Josh Mateo | Design Systems Leader at Netflix","description":"Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.","mainEntity":{"@id":"https://joshmateo.com/#person"}},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
 
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Josh Mateo">
   <meta property="og:title" content="About — Josh Mateo | Design Systems Leader at Netflix">
   <meta property="og:description" content="Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.">
   <meta property="og:image" content="https://joshmateo.com/media/about/about-intro.jpg">
+  <meta property="og:image:width" content="2560">
+  <meta property="og:image:height" content="1038">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="Portrait of Josh Mateo, Design Systems Leader">
   <meta property="og:url" content="https://joshmateo.com/about.html">
   <meta property="og:type" content="profile">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://joshmateo.com/about.html">
   <meta name="twitter:title" content="About — Josh Mateo | Design Systems Leader at Netflix">
   <meta name="twitter:description" content="Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.">
   <meta name="twitter:image" content="https://joshmateo.com/media/about/about-intro.jpg">
@@ -60,11 +65,20 @@
           <a href="/#work">Work</a>
           <a href="/#writing">Writing</a>
           <a href="/about.html" aria-current="page">About</a>
-          <a href="/media/JoshMateo-Resume.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
+          <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" aria-pressed="false">
-          <span class="theme-opt theme-opt--ink">Ink</span>
-          <span class="theme-opt theme-opt--paper">Paper</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
+          <span class="theme-opt theme-opt--ink" aria-hidden="true">
+            <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
+              <path d="M11.8 10.1A4.8 4.8 0 0 1 5.9 4.2a4.8 4.8 0 1 0 5.9 5.9Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="theme-opt theme-opt--paper" aria-hidden="true">
+            <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="2.6" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 2.2v1.5M8 12.3v1.5M2.2 8h1.5M12.3 8h1.5M3.9 3.9l1.05 1.05M11.05 11.05l1.05 1.05M12.1 3.9l-1.05 1.05M4.95 11.05L3.9 12.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+            </svg>
+          </span>
         </button>
       </div>
     </div>
@@ -109,23 +123,23 @@
         <dl class="ab-scale-grid">
           <div class="ab-scale-item">
             <dt class="ab-scale-label">Tenure</dt>
-            <dd class="ab-scale-val">15+ Years</dd>
+            <dd class="ab-scale-val" data-tenure-start="2011">15+ Years</dd>
             <dd class="ab-scale-note">Agency craft to global platform scale</dd>
           </div>
           <div class="ab-scale-item">
-            <dt class="ab-scale-label">Enterprise Scale</dt>
-            <dd class="ab-scale-val">150+ Apps</dd>
-            <dd class="ab-scale-note">Original Netflix Studio design language</dd>
+            <dt class="ab-scale-label">Systems Built</dt>
+            <dd class="ab-scale-val">Encore &amp; Hawkins</dd>
+            <dd class="ab-scale-note">Spotify and Netflix Design Systems. Enterprise and Consumer.</dd>
           </div>
           <div class="ab-scale-item">
             <dt class="ab-scale-label">Consumer Reach</dt>
-            <dd class="ab-scale-val">4 Surfaces</dd>
-            <dd class="ab-scale-note">TV · Mobile · Web · Email foundations</dd>
+            <dd class="ab-scale-val">5 Surfaces</dd>
+            <dd class="ab-scale-note">TV · iOS · Android · Web · Email</dd>
           </div>
           <div class="ab-scale-item">
-            <dt class="ab-scale-label">Systems Catalyzed</dt>
-            <dd class="ab-scale-val">Encore &amp; Hawkins</dd>
-            <dd class="ab-scale-note">Spotify Central Design · Netflix Design Intelligence</dd>
+            <dt class="ab-scale-label">Current Focus</dt>
+            <dd class="ab-scale-val">Design Intelligence</dd>
+            <dd class="ab-scale-note">Encoding craft, standards, and context for teams and agents</dd>
           </div>
         </dl>
       </div>
@@ -441,7 +455,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=b78864de"></script>
+  <script defer src="/scripts/site.js?v=f2884a2b"></script>
 </body>
 </html>
 

@@ -412,6 +412,10 @@ function createRegistry(siteData, cssHash, jsHash) {
         : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
+      const ogImageType = pageMeta.ogImage.endsWith('.jpg') || pageMeta.ogImage.endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
+      const ogImageDimsHtml = pageMeta.ogImageWidth && pageMeta.ogImageHeight
+        ? `\n  <meta property="og:image:width" content="${escapeHtml(pageMeta.ogImageWidth)}">\n  <meta property="og:image:height" content="${escapeHtml(pageMeta.ogImageHeight)}">\n  <meta property="og:image:type" content="${ogImageType}">`
+        : '';
       const ogType = proj ? 'article' : pageKey === 'about' ? 'profile' : 'website';
       const articleAuthorHtml = proj
         ? `\n  <meta property="article:author" content="${escapeHtml(site.author)}">`
@@ -545,15 +549,17 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   </script>
   <meta name="theme-color" content="#0c0d0f">
   <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${jsonLdHtml}
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">
   <meta property="og:title" content="${escapeHtml(pageMeta.ogTitle)}">
   <meta property="og:description" content="${escapeHtml(pageMeta.ogDescription)}">
-  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">${ogImageDimsHtml}
   <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
   <meta property="og:url" content="${escapeHtml(ogUrl)}">
   <meta property="og:type" content="${ogType}">${articleAuthorHtml}
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="${escapeHtml(ogUrl)}">
   <meta name="twitter:title" content="${escapeHtml(pageMeta.ogTitle)}">
   <meta name="twitter:description" content="${escapeHtml(pageMeta.ogDescription)}">
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
@@ -584,11 +590,20 @@ ${slot.trim()}${renderNextBanner(pageKey)}
           <a href="${workHref}"${active === 'work' ? ' aria-current="page"' : ''}>Work</a>
           <a href="${writingHref}">Writing</a>
           <a href="/about.html"${active === 'about' ? ' aria-current="page"' : ''}>About</a>
-          <a href="/media/JoshMateo-Resume.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a>
+          <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" aria-pressed="false">
-          <span class="theme-opt theme-opt--ink">Ink</span>
-          <span class="theme-opt theme-opt--paper">Paper</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
+          <span class="theme-opt theme-opt--ink" aria-hidden="true">
+            <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
+              <path d="M11.8 10.1A4.8 4.8 0 0 1 5.9 4.2a4.8 4.8 0 1 0 5.9 5.9Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="theme-opt theme-opt--paper" aria-hidden="true">
+            <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="2.6" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8 2.2v1.5M8 12.3v1.5M2.2 8h1.5M12.3 8h1.5M3.9 3.9l1.05 1.05M11.05 11.05l1.05 1.05M12.1 3.9l-1.05 1.05M4.95 11.05L3.9 12.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+            </svg>
+          </span>
         </button>
       </div>
     </div>
@@ -1238,9 +1253,51 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
 // ---------------------------------------------------------------------------
 // 5. Run Build
 // ---------------------------------------------------------------------------
+function validateSocialMetadata(siteData) {
+  const { pages, site } = siteData;
+  const errors = [];
+  const seen = {
+    title: new Map(),
+    description: new Map(),
+    ogTitle: new Map(),
+    ogDescription: new Map(),
+    ogImage: new Map(),
+  };
+
+  for (const [key, meta] of Object.entries(pages)) {
+    if (!meta.ogImage || !meta.ogImageAlt || !meta.ogImageWidth || !meta.ogImageHeight) {
+      errors.push(`${key}: missing ogImage, ogImageAlt, ogImageWidth, or ogImageHeight`);
+    }
+    if (meta.noindex) continue;
+
+    const desc = meta.description || meta.ogDescription || site.defaultDescription;
+    const checks = [
+      ['title', meta.title],
+      ['description', desc],
+      ['ogTitle', meta.ogTitle],
+      ['ogDescription', meta.ogDescription],
+      ['ogImage', meta.ogImage],
+    ];
+    for (const [field, val] of checks) {
+      if (!val || !String(val).trim()) {
+        errors.push(`${key}: empty ${field}`);
+      } else if (seen[field].has(val)) {
+        errors.push(`${key}: duplicate ${field} shared with "${seen[field].get(val)}" ("${val}")`);
+      } else {
+        seen[field].set(val, key);
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Social & metadata uniqueness validation failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
 function main() {
   const tokens = JSON.parse(read('src/tokens.json'));
   const siteData = JSON.parse(read('src/data/site.json'));
+  validateSocialMetadata(siteData);
 
   const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
   write('styles/main.css', compiledCss);

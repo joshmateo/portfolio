@@ -1,0 +1,20 @@
+{
+  "name": "joshmateo-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Josh Mateo portfolio — two-tier design token system, WCAG 2.2 AA contrast enforcement, and zero-dependency static compiler.",
+  "homepage": "https://joshmateo.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joshmateo/portfolio.git"
+  },
+  "author": "Josh Mateo <https://joshmateo.com>",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

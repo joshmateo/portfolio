@@ -137,17 +137,17 @@ Tenure
 15+ Years
 Agency craft to global platform scale
 
-Enterprise Scale
-150+ Apps
-Original Netflix Studio design language
+Systems Built
+Encore & Hawkins
+Spotify and Netflix Design Systems. Enterprise and Consumer.
 
 Consumer Reach
-4 Surfaces
-TV · Mobile · Web · Email foundations
+5 Surfaces
+TV · iOS · Android · Web · Email
 
-Systems Catalyzed
-Encore & Hawkins
-Spotify Central Design · Netflix Design Intelligence
+Current Focus
+Design Intelligence
+Encoding craft, standards, and context for teams and agents
 
 ## 01 / Experience
 

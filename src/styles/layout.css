@@ -64,8 +64,8 @@
 .case-monograph {
   position: relative;
   padding-top: var(--nav-h);
-  min-height: 80vh;
-  min-height: 80svh;
+  min-height: clamp(560px, 80vh, 820px);
+  min-height: clamp(560px, 80svh, 820px);
   display: flex;
   flex-direction: column;
   border-bottom: 1px solid var(--line);

@@ -151,6 +151,8 @@
       "ogTitle": "Josh Mateo — Design Systems Leader at Netflix",
       "ogDescription": "Architecting Hawkins, Netflix's design system powering product experiences across platforms.",
       "ogImage": "/media/cover.png",
+      "ogImageWidth": 1200,
+      "ogImageHeight": 627,
       "ogImageAlt": "Josh Mateo portfolio cover — Design Systems Leader at Netflix",
       "sitemapPriority": "1.0"
     },
@@ -161,6 +163,8 @@
       "ogTitle": "About — Josh Mateo | Design Systems Leader at Netflix",
       "ogDescription": "Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.",
       "ogImage": "/media/about/about-intro.jpg",
+      "ogImageWidth": 2560,
+      "ogImageHeight": 1038,
       "ogImageAlt": "Portrait of Josh Mateo, Design Systems Leader",
       "sitemapPriority": "0.8"
     },
@@ -171,6 +175,8 @@
       "ogTitle": "Spotify Central Design — Josh Mateo",
       "ogDescription": "Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.",
       "ogImage": "/media/spotify-central-design.png",
+      "ogImageWidth": 1200,
+      "ogImageHeight": 627,
       "ogImageAlt": "Spotify Central Design case study preview by Josh Mateo"
     },
     "square-online-store": {
@@ -180,6 +186,8 @@
       "ogTitle": "Square Online Store — Josh Mateo",
       "ogDescription": "Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.",
       "ogImage": "/media/square-online-store.png",
+      "ogImageWidth": 1200,
+      "ogImageHeight": 627,
       "ogImageAlt": "Square Online Store case study preview by Josh Mateo"
     },
     "amplify-market": {
@@ -189,6 +197,8 @@
       "ogTitle": "Amplify Market — Josh Mateo",
       "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
       "ogImage": "/media/amplify-market.png",
+      "ogImageWidth": 1200,
+      "ogImageHeight": 627,
       "ogImageAlt": "Amplify Market case study preview by Josh Mateo"
     },
     "404": {
@@ -198,6 +208,8 @@
       "ogTitle": "Page Not Found — Josh Mateo",
       "ogDescription": "The page you are looking for could not be found.",
       "ogImage": "/media/cover.png",
+      "ogImageWidth": 1200,
+      "ogImageHeight": 627,
       "ogImageAlt": "Josh Mateo portfolio cover",
       "noindex": true
     }
