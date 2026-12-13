@@ -1,36 +1,106 @@
-# Josh Mateo — Portfolio & Design System
-
-A zero-dependency static portfolio built on a two-tier design token architecture, CSS cascade layers, and a custom Node.js static compiler.
-
-## Architecture
-
-- **`src/tokens.json`** — Two-tier token system:
-  - `primitives` — Color scales, IBM Plex font stacks (`sans`, `serif`, `mono`), layout geometry, fluid type scale, and vertical rhythm.
-  - `themes.ink` / `themes.paper` — Semantic surface, ink, border, contour, shadow, scrim, and WCAG-adaptive brand accent tokens.
-- **`src/styles/`** — Layered CSS compiled into a single content-hashed `styles/main.css` in strict cascade order:
-  `@layer tokens, base, layout, components, utilities;`
-- **`src/data/site.json`** — Navigation, footer links, SEO/JSON-LD metadata, ordered project registry, and per-page configuration.
-- **`src/pages/`** — Source HTML templates composed with build-time `<ui-*>` components (`<ui-layout>`, `<ui-chapter>`, `<ui-media>`, `<ui-principles>`, etc.).
-- **`scripts/site.js`** — Lightweight client interactions (Ink/Paper theme toggle, hover plates, scroll choreography).
-- **`build.mjs`** — Zero-dependency compiler (Node built-ins only) that:
-  1. Resolves primitive references and compiles `styles/main.css` with a SHA-256 content hash.
-  2. Enforces token discipline (flags hardcoded hex/rgb colors in `src/styles/`).
-  3. Renders all 7 root `.html` pages and verifies every page imports the hashed stylesheet, script, valid internal routes, existing media files, and image `width`/`height` attributes.
-  4. Generates `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt` (AI/LLM-readable portfolio index and full-text export).
-- **`media/`** — WebP-optimized portfolio imagery, brand SVGs, and resume PDF.
-
-## Workflow
-
-Edit files inside `src/` or `scripts/`, then rebuild:
-
-```bash
-node build.mjs
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│  JOSH MATEO  ·  DESIGN INTELLIGENCE  ·  JOSHMATEO.COM          [ 00 / DS ] │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│      +──────────────────────────────────────────────────────────────+      │
+│      │   PRIMITIVES        ──▶   SEMANTIC THEMES    ──▶   OUTPUT    │      │
+│      │   tokens.json             ink  /  paper            static    │      │
+│      │   ────────────            ──────────────           ──────    │      │
+│      │   #0C0D0F  ink-950        --bg / --ink             /         │      │
+│      │   #EAE8E1  paper-150      --surface-card           /about    │      │
+│      │   #EC3E51  rose           --kw-rose                /spotify  │      │
+│      │   #CFB175  brass          --kw-brass  [focus]      /square   │      │
+│      │   #73849C  slate          --kw-slate               /amplify  │      │
+│      │   #C44D87  plum           --kw-plum                llms.txt  │      │
+│      +──────────────────────────────────────────────────────────────+      │
+│                                                                            │
+│  ◎ ZERO DEPENDENCIES   ◎ WCAG 2.2 AA   ◎ INK / PAPER   ◎ AUTO-DEPLOY       │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Preview locally:
+<div align="left">
 
-```bash
-python3 -m http.server 8000
+`JOSH MATEO` &nbsp;·&nbsp; `PORTFOLIO & DESIGN SYSTEM` &nbsp;·&nbsp; **[joshmateo.com ↗](https://joshmateo.com)**
+
+# Improve quality at scale through *craft* and *intelligence*.
+
+> Leading Design Intelligence at Netflix—turning product decisions into the shared architecture, standards, and evidence powering TV, mobile, and web.
+
+`ZERO DEPENDENCIES` &nbsp;/&nbsp; `TWO-TIER TOKENS` &nbsp;/&nbsp; `WCAG 2.2 AA` &nbsp;/&nbsp; `INK & PAPER` &nbsp;/&nbsp; `LLM-READY`
+
+</div>
+
+---
+
+### `01 / ARCHITECTURE`
+
+A static portfolio engineered like a design system—built on a custom zero-dependency Node.js compiler (`build.mjs`), strict CSS cascade layers, and automated accessibility and metadata guardrails.
+
+```text
+@layer tokens, base, layout, components, utilities;
 ```
 
-Then open `http://localhost:8000`.
+| Layer | Source | Role |
+|---|---|---|
+| **Tokens** | `src/tokens.json` | Two-tier `primitives` → semantic `ink` & `paper` themes |
+| **Styles** | `src/styles/*.css` | Layered CSS compiled into content-hashed `styles/main.css` |
+| **Data** | `src/data/site.json` | Single source of truth for routes, projects, writing, SEO, and JSON-LD |
+| **Templates** | `src/pages/*.html` | Semantic markup composed with build-time `<ui-*>` components |
+| **Runtime** | `scripts/site.js` | Ink/Paper theme switcher, hover plates, and scroll choreography |
+| **Compiler** | `build.mjs` | Validates tokens, WCAG 2.2 AA contrast, routes, assets, and AI indexes |
+
+---
+
+### `02 / TOKEN SYSTEM`
+
+All colors, typography (`IBM Plex Sans` / `Serif` / `Mono`), layout measures, and vertical rhythm live in `src/tokens.json`. Raw hex or `rgba()` literals inside `src/styles/` fail the build.
+
+#### Themes & Chroma Key
+
+| Token | Ink (Default) | Paper | Purpose |
+|---|---|---|---|
+| `--bg` | `#0C0D0F` | `#EAE8E1` | Primary page canvas |
+| `--surface-card` | `#111111` | `#E3E1DA` | Elevated editorial plates & cards |
+| `--ink` | `#F5F3EE` | `#0C0D0F` | Primary display & body typography |
+| `--kw-rose` | `#EC3E51` | `#C9253A` | Tenet `01.1` / primary editorial accent |
+| `--kw-brass` | `#CFB175` | `#765A20` | Focus ring, publication accents & chrome |
+| `--kw-slate` | `#73849C` | `#4C607A` | Tenet `01.3` / structural accent |
+| `--kw-plum` | `#C44D87` | `#852152` | Registration chroma key |
+
+#### Brand Accents (WCAG-Adaptive)
+
+| Case Study | Route | Ink Accent | Paper Accent |
+|---|---|---|---|
+| **Spotify Central Design** | [`/spotify`](https://joshmateo.com/spotify) | `#1DB954` | `#0F7A35` |
+| **Square Online Store** | [`/square`](https://joshmateo.com/square) | `#0064F0` | `#0064F0` |
+| **Amplify Market** | [`/amplify`](https://joshmateo.com/amplify) | `#F37321` | `#B54A0B` |
+
+---
+
+### `03 / BUILD GUARDRAILS & MACHINE READABILITY`
+
+Every local build and GitHub Actions run enforces the following gates before deployment:
+
+- **Token Discipline** — Rejects unresolved `{primitive}` references and hardcoded hex/`rgb()` colors in `src/styles/`.
+- **WCAG 2.2 AA Contrast** — Computes relative luminance across both `ink` and `paper` themes (`≥ 4.5:1` for text and filled interactive states; `≥ 3.0:1` for focus rings).
+- **Asset & Layout Integrity** — Verifies every internal route, media file on disk, `alt` attribute, and image `width`/`height` for zero CLS.
+- **Unique Social & SEO Attribution** — Enforces unique titles, descriptions, and Open Graph preview cards across every public page, plus page-specific Schema.org `JSON-LD`.
+- **AI / LLM Indexes** — Generates [`llms.txt`](https://joshmateo.com/llms.txt), [`llms-full.txt`](https://joshmateo.com/llms-full.txt), [`sitemap.xml`](https://joshmateo.com/sitemap.xml), and [`robots.txt`](https://joshmateo.com/robots.txt).
+
+---
+
+### `04 / WORKFLOW`
+
+Edit files in `src/` or `scripts/`, then compile and preview locally:
+
+```bash
+npm run build   # compiles styles, pages, sitemap, and llms.txt
+npm run serve   # local preview at http://localhost:8000
+```
+
+Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which validates the full design system and deploys directly to **https://joshmateo.com**.
+
+---
+
+<sub>`JOSH MATEO` &nbsp;·&nbsp; Seattle, WA &nbsp;·&nbsp; <a href="https://joshmateo.com">Portfolio</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/joshmateo/">LinkedIn</a> &nbsp;·&nbsp; <a href="https://www.threads.net/@joshmateo">Threads</a></sub>
