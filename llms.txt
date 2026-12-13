@@ -1,14 +1,14 @@
 # Josh Mateo
 
-> Josh Mateo is a design systems leader at Netflix, architecting the intelligence within Hawkins — a multi-platform design system powering Consumer product experiences across TV, Email, mobile, and web. Previously at Spotify and Square.
+> Josh Mateo is a Product Design Leader leading Design Intelligence at Netflix, turning product decisions into the shared architecture, standards, and evidence that power the consumer experience across TV, mobile, and web. Built both Netflix's Hawkins and Spotify's Encore from the ground up.
 
 - **Current Role:** Senior Manager, Design Intelligence at Netflix
 - **Core Expertise:** Design Systems, Product Design, Design System Architecture, Design Infrastructure, Design Leadership, Design Intelligence, AI Enablement
 
 ## Pages
 
-- [Home](https://joshmateo.com/): Architecting Hawkins, Netflix's design system powering product experiences across platforms.
-- [About](https://joshmateo.com/about.html): Design systems leader at Netflix, previously at Spotify, Square, Amplify, and Barbarian — creating the systems, standards, and shared language behind great design.
+- [Home](https://joshmateo.com/): Leading Design Intelligence at Netflix—turning product decisions into the shared architecture, standards, and evidence powering TV, mobile, and web.
+- [About](https://joshmateo.com/about.html): Product Design Leader who built Netflix's Hawkins and Spotify's Encore from the ground up—leading with trust, transparency, and curiosity.
 - [Resume (PDF)](https://joshmateo.com/media/JoshMateo-Resume.pdf): Full career history and experience.
 
 ## Case Studies
