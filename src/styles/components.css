@@ -511,7 +511,7 @@
 }
 
 .approach-row:hover .kw-callout {
-  color: var(--kw-color);
+  color: var(--tenet-accent);
 }
 
 .approach-copy {
@@ -577,9 +577,9 @@
 .poster-row[data-brand="square"]  { --row-accent: var(--brand-square); --row-ink: var(--brand-square-ink); }
 .poster-row[data-brand="amplify"] { --row-accent: var(--brand-amplify); --row-ink: var(--brand-amplify-ink); }
 
-.approach-row[data-tenet="0"] { --kw-color: var(--accent-rose); --kw-ink: var(--accent-rose-ink); }
-.approach-row[data-tenet="1"] { --kw-color: var(--accent-plum); --kw-ink: var(--ink-on-dark); }
-.approach-row[data-tenet="2"] { --kw-color: var(--accent-slate); --kw-ink: var(--accent-slate-ink); }
+.approach-row[data-tenet="0"] { --tenet-accent: var(--accent-rose); --tenet-ink: var(--accent-rose-ink); }
+.approach-row[data-tenet="1"] { --tenet-accent: var(--accent-plum); --tenet-ink: var(--ink-on-dark); }
+.approach-row[data-tenet="2"] { --tenet-accent: var(--accent-slate); --tenet-ink: var(--accent-slate-ink); }
 
 h2.section-num {
   margin: 0;
