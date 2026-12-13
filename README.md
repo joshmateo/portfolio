@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="media/readme/header-ink.svg">
-  <source media="(prefers-color-scheme: light)" srcset="media/readme/header-paper.svg">
-  <img alt="Josh Mateo — Portfolio and Design System" src="media/readme/header-ink.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="media/readme/banner-ink.svg">
+  <source media="(prefers-color-scheme: light)" srcset="media/readme/banner-paper.svg">
+  <img alt="Josh Mateo — Portfolio and Design System" src="media/readme/banner-ink.svg" width="100%">
 </picture>
 
 <p align="left">
