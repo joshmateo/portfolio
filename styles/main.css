@@ -47,15 +47,20 @@
     --accent-brass: #cfb175;
     --accent-slate: #73849c;
     --accent-slate-ink: #0c0d0f;
-    --accent-plum: #c44d87;
+    --accent-plum: #c7568d;
+    --focus-ring: #c7568d;
     --brand-netflix: #e50914;
     --brand-netflix-ink: #ffffff;
+    --brand-netflix-text: #ea3841;
     --brand-spotify: #1db954;
     --brand-spotify-ink: #0c0d0f;
+    --brand-spotify-text: #1db954;
     --brand-square: #0064f0;
     --brand-square-ink: #ffffff;
+    --brand-square-text: #247af2;
     --brand-amplify: #f37321;
     --brand-amplify-ink: #0c0d0f;
+    --brand-amplify-text: #f37321;
     --paper-tray: #f5f3ee;
     --draft-bg: #111111;
     --draft-hair: #555555;
@@ -82,16 +87,21 @@
     --ink-copy: rgba(18, 19, 21, 0.86);
     --line: rgba(12, 13, 15, 0.14);
     --line-strong: rgba(12, 13, 15, 0.42);
-    --accent-rose: #c9253a;
+    --accent-rose: #bd2337;
     --accent-rose-ink: #ffffff;
     --accent-brass: #765a20;
     --accent-slate: #4c607a;
     --accent-slate-ink: #ffffff;
     --accent-plum: #852152;
-    --brand-spotify: #0f7a35;
+    --focus-ring: #852152;
+    --brand-netflix-text: #c70811;
+    --brand-spotify: #0e7131;
     --brand-spotify-ink: #ffffff;
-    --brand-amplify: #b54a0b;
+    --brand-spotify-text: #0e7131;
+    --brand-square-text: #005ad8;
+    --brand-amplify: #a7440a;
     --brand-amplify-ink: #ffffff;
+    --brand-amplify-text: #a7440a;
     --paper-tray: #ffffff;
     --draft-bg: #e3e1da;
     --draft-hair: #8b8981;
@@ -110,15 +120,10 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    /* WCAG 2.4.11 Focus Not Obscured: keep focused elements & anchor targets clear of the fixed nav */
     scroll-padding-top: calc(var(--nav-h) + 24px);
-  }
-
-  /* WCAG 2.4.11 Focus Not Obscured: keep focused elements & anchor targets clear of sticky nav */
-  [id], a, button, [tabindex] {
-    scroll-margin-top: calc(var(--nav-h) + 24px);
   }
 
   body {
@@ -166,7 +171,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-plum);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
 
@@ -197,8 +202,10 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -304,7 +311,7 @@
     font-family: var(--font-serif);
     font-style: italic;
     font-weight: 400;
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
   }
 
   .case-mono-bottom-bar {
@@ -531,8 +538,9 @@
     transition: color 0.14s ease, border-color 0.14s ease;
   }
 
-  .editorial-body a:hover {
-    color: var(--case-accent, var(--accent-brass));
+  .editorial-body a:hover,
+  .editorial-body a:focus-visible {
+    color: var(--case-accent-text, var(--accent-brass));
     border-bottom-color: var(--case-accent, var(--accent-brass));
   }
 
@@ -1363,12 +1371,12 @@
     align-items: start;
   }
 
-  /* Primary brand colors revealed strictly on hover (monochrome at rest) */
-  .about-role--netflix   { --role-accent: var(--brand-netflix); }
-  .about-role--spotify   { --role-accent: var(--brand-spotify); }
-  .about-role--square    { --role-accent: var(--brand-square); }
-  .about-role--amplify   { --role-accent: var(--brand-amplify); }
-  .about-role--barbarian { --role-accent: var(--accent-plum); }
+  /* Primary brand colors revealed strictly on hover (monochrome at rest); *-text variants stay >= 4.5:1 as text */
+  .about-role--netflix   { --role-accent: var(--brand-netflix); --role-accent-text: var(--brand-netflix-text); }
+  .about-role--spotify   { --role-accent: var(--brand-spotify); --role-accent-text: var(--brand-spotify-text); }
+  .about-role--square    { --role-accent: var(--brand-square);  --role-accent-text: var(--brand-square-text); }
+  .about-role--amplify   { --role-accent: var(--brand-amplify); --role-accent-text: var(--brand-amplify-text); }
+  .about-role--barbarian { --role-accent: var(--accent-plum);   --role-accent-text: var(--accent-plum); }
 
   .about-spine-rail {
     grid-column: 1 / span 3;
@@ -1486,7 +1494,7 @@
   }
 
   .about-spine-item:hover .about-role-years {
-    color: var(--role-accent);
+    color: var(--role-accent-text);
   }
 
   .about-role-title {
@@ -1573,7 +1581,7 @@
   }
 
   .about-spine-item:hover .about-role-headline em {
-    color: var(--role-accent);
+    color: var(--role-accent-text);
   }
 
   .about-role-tracks {
@@ -1655,8 +1663,9 @@
     transition: color 0.16s ease, border-color 0.16s ease, transform 0.2s ease;
   }
 
-  .about-role-link:hover {
-    color: var(--role-accent);
+  .about-role-link:hover,
+  .about-role-link:focus-visible {
+    color: var(--role-accent-text);
     border-bottom-color: var(--role-accent);
     transform: translateX(4px);
   }
@@ -1714,7 +1723,6 @@
 
   .about-coda-cities li.is-past {
     color: var(--ink-muted);
-    opacity: 0.56;
     text-decoration: line-through;
     text-decoration-thickness: 1.25px;
   }
@@ -1848,11 +1856,12 @@
   .about-spotify-frame iframe {
     display: block;
     border: 0;
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   .case-monograph--about {
     --case-accent: var(--accent-plum);
+    --case-accent-text: var(--accent-plum);
   }
 
   .resume-link {
@@ -1874,12 +1883,6 @@
     color: var(--accent-plum);
     border-bottom-color: var(--accent-plum);
     transform: translateX(4px);
-  }
-
-  .about-spotify-frame iframe {
-    display: block;
-    border: 0;
-    border-radius: 6px;
   }
 
   @media (max-width: 1120px) {
@@ -2210,7 +2213,8 @@
     transition: color 0.16s ease;
   }
 
-  .mast-crumb-back:hover {
+  .mast-crumb-back:hover,
+  .mast-crumb-back:focus-visible {
     color: var(--ink);
   }
 
@@ -2270,6 +2274,7 @@
   }
 
   .mast-nav a:hover,
+  .mast-nav a:focus-visible,
   .mast-nav a[aria-current="page"] {
     color: var(--ink);
     border-bottom-color: var(--ink);
@@ -2341,7 +2346,8 @@
     color: var(--bg);
   }
 
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
     border-color: var(--ink);
   }
 
@@ -2456,7 +2462,7 @@
     font-weight: 500;
   }
 
-  /* Delayed Swiss Scroll Toast (appears after 2s at y = 0; dismisses on first scroll) */
+  /* Delayed Swiss Scroll Toast (appears after 900ms at y = 0; dismisses on first scroll) */
   .scroll-toast {
     position: fixed;
     left: 50%;
@@ -2479,18 +2485,22 @@
     text-decoration: none;
     white-space: nowrap;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transform: translate(-50%, 14px);
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s, border-color 0.2s ease, color 0.2s ease;
   }
 
   .scroll-toast.is-visible {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, 0);
+    transition-delay: 0s;
   }
 
-  .scroll-toast:hover {
+  .scroll-toast:hover,
+  .scroll-toast:focus-visible {
     border-color: var(--ink);
   }
 
@@ -2501,7 +2511,8 @@
     transition: color 0.2s ease;
   }
 
-  .scroll-toast:hover .scroll-toast-arrow {
+  .scroll-toast:hover .scroll-toast-arrow,
+  .scroll-toast:focus-visible .scroll-toast-arrow {
     color: var(--ink);
   }
 
@@ -2687,11 +2698,19 @@
 
   .poster-item {
     border-bottom: 1px solid var(--line);
-    transition: opacity 0.16s ease;
   }
 
-  .poster-list.has-hover .poster-item:not(.is-hovered) {
+  /* Dim the other rows without dropping their text below WCAG 4.5:1: decorative marks fade, text steps to --ink-muted */
+  .poster-item :is(.poster-logo, .poster-link-icon, .poster-project-name, .poster-desc) {
+    transition: opacity 0.16s ease, color 0.16s ease;
+  }
+
+  .poster-list.has-hover .poster-item:not(.is-hovered) :is(.poster-logo, .poster-link-icon) {
     opacity: 0.34;
+  }
+
+  .poster-list.has-hover .poster-item:not(.is-hovered) :is(.poster-project-name, .poster-desc) {
+    color: var(--ink-muted);
   }
 
   .poster-row {
@@ -2908,7 +2927,7 @@
   }
 
   .hover-plate-glyph[hidden] {
-    display: none !important;
+    display: none;
   }
 
   .hover-plate-glyph .g-base {
@@ -3031,8 +3050,8 @@
     transition: background-color 0.24s ease;
   }
 
-  .publication-card:hover .publication-card-dot,
-  .publication-card:focus-visible .publication-card-dot {
+  a.publication-card:hover .publication-card-dot,
+  a.publication-card:focus-visible .publication-card-dot {
     background: var(--card-accent);
   }
 
@@ -3052,19 +3071,19 @@
     transition: stroke 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .publication-card:hover .publication-accent-fill,
-  .publication-card:focus-visible .publication-accent-fill {
+  a.publication-card:hover .publication-accent-fill,
+  a.publication-card:focus-visible .publication-accent-fill {
     fill: var(--card-accent);
   }
 
-  .publication-card:hover .publication-accent-fill-soft,
-  .publication-card:focus-visible .publication-accent-fill-soft {
+  a.publication-card:hover .publication-accent-fill-soft,
+  a.publication-card:focus-visible .publication-accent-fill-soft {
     fill: var(--card-accent);
     fill-opacity: 0.45;
   }
 
-  .publication-card:hover .publication-accent-stroke,
-  .publication-card:focus-visible .publication-accent-stroke {
+  a.publication-card:hover .publication-accent-stroke,
+  a.publication-card:focus-visible .publication-accent-stroke {
     stroke: var(--card-accent);
   }
 
@@ -3095,15 +3114,18 @@
     transform-origin: center;
   }
 
-  a.publication-card:hover .publication-shape-a {
+  a.publication-card:hover .publication-shape-a,
+  a.publication-card:focus-visible .publication-shape-a {
     transform: translateX(10px);
   }
 
-  a.publication-card:hover .publication-shape-b {
+  a.publication-card:hover .publication-shape-b,
+  a.publication-card:focus-visible .publication-shape-b {
     transform: translateX(-10px);
   }
 
-  a.publication-card:hover .publication-shape-c {
+  a.publication-card:hover .publication-shape-c,
+  a.publication-card:focus-visible .publication-shape-c {
     transform: rotate(12deg);
   }
 
@@ -3119,11 +3141,13 @@
     transition: opacity 0.36s ease, stroke 0.32s ease;
   }
 
-  .publication-card:hover .publication-break-bar {
+  a.publication-card:hover .publication-break-bar,
+  a.publication-card:focus-visible .publication-break-bar {
     transform: translateY(-16px) rotate(-14deg);
   }
 
-  .publication-card:hover .publication-break-arc {
+  a.publication-card:hover .publication-break-arc,
+  a.publication-card:focus-visible .publication-break-arc {
     opacity: 1;
   }
 
@@ -3351,12 +3375,16 @@
   }
 
   .footer-links a:hover,
-  .footer-top-link:hover {
+  .footer-links a:focus-visible,
+  .footer-top-link:hover,
+  .footer-top-link:focus-visible {
     color: var(--accent-plum);
   }
 
   [data-theme="paper"] .footer-links a:hover,
-  [data-theme="paper"] .footer-top-link:hover {
+  [data-theme="paper"] .footer-links a:focus-visible,
+  [data-theme="paper"] .footer-top-link:hover,
+  [data-theme="paper"] .footer-top-link:focus-visible {
     color: var(--ink);
   }
 

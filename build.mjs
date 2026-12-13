@@ -25,40 +25,65 @@ const escapeHtml = (str = '') =>
 // ---------------------------------------------------------------------------
 // 1. Token Compiler (Primitives -> Semantic Themes: Ink default + Paper)
 // ---------------------------------------------------------------------------
-function resolveTokenValue(value, primitives, keyName) {
+function resolveTokenValue(value, primitives, keyName, depth = 0) {
   if (typeof value !== 'string') return value;
-  return value.replace(/\{([a-z0-9_-]+)\.([a-z0-9_-]+)\}/gi, (_, group, token) => {
-    const resolved = primitives?.[group]?.[token];
-    if (resolved === undefined) {
+  if (depth > 8) throw new Error(`Token reference cycle detected while resolving "${keyName}"`);
+  const resolved = value.replace(/\{([a-z0-9_-]+)\.([a-z0-9_-]+)\}/gi, (_, group, token) => {
+    const hit = primitives?.[group]?.[token];
+    if (hit === undefined) {
       throw new Error(`Unknown token reference "{${group}.${token}}" in "${keyName}"`);
     }
-    return resolved;
+    return hit;
   });
+  return /\{[a-z0-9_-]+\.[a-z0-9_-]+\}/i.test(resolved)
+    ? resolveTokenValue(resolved, primitives, keyName, depth + 1)
+    : resolved;
 }
 
-function parseCssColor(str, bgRgb = [12, 13, 15]) {
+// Resolve a theme token to a literal value, following {primitive} refs and var(--x[, fallback]) chains.
+function resolveThemeValue(key, theme, primitives, seen = new Set()) {
+  if (seen.has(key)) throw new Error(`Token var() cycle: ${[...seen, key].join(' -> ')}`);
+  seen.add(key);
+  if (!(key in theme)) throw new Error(`Unknown theme token "--${key}"`);
+  const value = resolveTokenValue(theme[key], primitives, key);
+  const m = typeof value === 'string' && value.trim().match(/^var\(\s*--([a-z0-9_-]+)\s*(?:,\s*(.+))?\)$/i);
+  if (!m) return value;
+  if (m[1] in theme) return resolveThemeValue(m[1], theme, primitives, seen);
+  if (m[2] !== undefined) return m[2].trim();
+  throw new Error(`"--${key}" references undefined token "--${m[1]}"`);
+}
+
+// Parse a CSS color to opaque sRGB, compositing any alpha over `backdrop`. Throws on anything unparseable.
+function parseCssColor(str, backdrop, label = str) {
   const s = String(str).trim();
-  if (s.startsWith('#')) {
-    const h = s.slice(1);
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  let rgba = null;
+  const hex = s.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('');
+    rgba = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    rgba.push(h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1);
+  } else {
+    const fn = s.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?))?\s*\)$/i);
+    if (fn) {
+      const alphaRaw = fn[4];
+      const alpha = alphaRaw === undefined ? 1 : alphaRaw.endsWith('%') ? Number(alphaRaw.slice(0, -1)) / 100 : Number(alphaRaw);
+      rgba = [Number(fn[1]), Number(fn[2]), Number(fn[3]), alpha];
+    }
   }
-  const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-  if (m) {
-    const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
-    const a = m[4] !== undefined ? Number(m[4]) : 1;
-    return [
-      Math.round(r * a + bgRgb[0] * (1 - a)),
-      Math.round(g * a + bgRgb[1] * (1 - a)),
-      Math.round(b * a + bgRgb[2] * (1 - a)),
-    ];
+  if (!rgba || rgba.some((n) => !Number.isFinite(n)) || rgba.slice(0, 3).some((n) => n < 0 || n > 255) || rgba[3] < 0 || rgba[3] > 1) {
+    throw new Error(`Contrast check cannot parse color "${s}" (${label}). Use hex or rgb()/rgba().`);
   }
-  return null;
+  const [r, g, b, a] = rgba;
+  if (a === 1) return [r, g, b];
+  if (!backdrop) throw new Error(`Translucent color "${s}" (${label}) needs a backdrop to check contrast`);
+  return [r, g, b].map((c, i) => Math.round(c * a + backdrop[i] * (1 - a)));
 }
 
 function relativeLuminance([r, g, b]) {
   const [rs, gs, bs] = [r, g, b].map((c) => {
     const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 }
@@ -69,52 +94,39 @@ function contrastRatio(c1, c2) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
+// WCAG 2.2 AA contrast, driven by the "contrast" block in src/tokens.json.
 function validateWcagContrast(tokens) {
-  const { primitives = {}, themes = {} } = tokens;
+  const { primitives = {}, themes = {}, contrast } = tokens;
+  if (!contrast || !Array.isArray(contrast.text) || !contrast.focus || !Array.isArray(contrast.fills)) {
+    throw new Error('src/tokens.json must define contrast.text, contrast.focus, and contrast.fills');
+  }
   const failures = [];
+  const fmt = (n) => n.toFixed(2);
 
   for (const themeName of ['ink', 'paper']) {
-    const merged = { ...themes.ink, ...themes[themeName] };
-    const getVal = (key) => {
-      let v = resolveTokenValue(merged[key], primitives, key);
-      if (typeof v === 'string' && v.startsWith('var(--') && v.endsWith(')')) {
-        const ref = v.slice(6, -1);
-        v = resolveTokenValue(merged[ref], primitives, ref);
+    const theme = { ...themes.ink, ...themes[themeName] };
+    const color = (key, backdrop) => parseCssColor(resolveThemeValue(key, theme, primitives), backdrop, `${themeName} --${key}`);
+    const surfaces = { bg: color('bg'), 'surface-card': color('surface-card') };
+
+    // 1.4.3 text tokens >= 4.5:1 on every surface
+    for (const key of contrast.text) {
+      for (const [name, rgb] of Object.entries(surfaces)) {
+        const r = contrastRatio(color(key, rgb), rgb);
+        if (r < 4.5) failures.push(`${themeName}: --${key} on --${name} is ${fmt(r)}:1 (text requires >= 4.5:1)`);
       }
-      return v;
-    };
-
-    const bg = parseCssColor(getVal('bg'));
-    const card = parseCssColor(getVal('surface-card'));
-
-    // WCAG 2.2 AA (1.4.3): text tokens >= 4.5:1 on both --bg and --surface-card
-    const textKeys = ['ink', 'ink-secondary', 'ink-muted', 'ink-subtle', 'ink-caption', 'ink-soft', 'ink-body', 'ink-copy'];
-    for (const k of textKeys) {
-      const rBg = contrastRatio(parseCssColor(getVal(k), bg), bg);
-      const rCard = contrastRatio(parseCssColor(getVal(k), card), card);
-      if (rBg < 4.5) failures.push(`${themeName}: --${k} on --bg is ${rBg.toFixed(2)}:1 (requires >= 4.5:1)`);
-      if (rCard < 4.5) failures.push(`${themeName}: --${k} on --surface-card is ${rCard.toFixed(2)}:1 (requires >= 4.5:1)`);
     }
 
-    // WCAG 2.2 AA (1.4.11): focus ring (--accent-brass) >= 3.0:1 on both --bg and --surface-card
-    const focusRgb = parseCssColor(getVal('accent-brass'), bg);
-    const focusBg = contrastRatio(focusRgb, bg);
-    const focusCard = contrastRatio(focusRgb, card);
-    if (focusBg < 3.0) failures.push(`${themeName}: focus ring --accent-brass on --bg is ${focusBg.toFixed(2)}:1 (requires >= 3.0:1)`);
-    if (focusCard < 3.0) failures.push(`${themeName}: focus ring --accent-brass on --surface-card is ${focusCard.toFixed(2)}:1 (requires >= 3.0:1)`);
+    // 1.4.11 focus indicator >= 3:1 on every surface
+    for (const [name, rgb] of Object.entries(surfaces)) {
+      const r = contrastRatio(color(contrast.focus, rgb), rgb);
+      if (r < 3) failures.push(`${themeName}: focus ring --${contrast.focus} on --${name} is ${fmt(r)}:1 (requires >= 3:1)`);
+    }
 
-    // WCAG 2.2 AA (1.4.3): filled interactive accent + ink pairs >= 4.5:1
-    const filledPairs = [
-      ['accent-rose', 'accent-rose-ink'],
-      ['accent-slate', 'accent-slate-ink'],
-      ['brand-netflix', 'brand-netflix-ink'],
-      ['brand-spotify', 'brand-spotify-ink'],
-      ['brand-square', 'brand-square-ink'],
-      ['brand-amplify', 'brand-amplify-ink'],
-    ];
-    for (const [accKey, inkKey] of filledPairs) {
-      const r = contrastRatio(parseCssColor(getVal(inkKey)), parseCssColor(getVal(accKey)));
-      if (r < 4.5) failures.push(`${themeName}: --${inkKey} on --${accKey} is ${r.toFixed(2)}:1 (requires >= 4.5:1)`);
+    // 1.4.3 text on filled accents >= 4.5:1
+    for (const [fillKey, inkKey] of contrast.fills) {
+      const fill = color(fillKey, surfaces.bg);
+      const r = contrastRatio(color(inkKey, fill), fill);
+      if (r < 4.5) failures.push(`${themeName}: --${inkKey} on --${fillKey} is ${fmt(r)}:1 (requires >= 4.5:1)`);
     }
   }
 
@@ -150,17 +162,20 @@ function buildCss(tokens) {
   const layerCss = layerNames.map((name) => {
     const css = read(`src/styles/${name}.css`).trim();
 
-    // Token discipline check: disallow raw hex/rgb(a) colors outside comments and alpha mask-image
-    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    const lines = stripped.split('\n');
-    let inMaskImage = false;
-    lines.forEach((line, idx) => {
-      if (/mask-image\s*:/.test(line)) inMaskImage = true;
-      if (!inMaskImage && /(#[0-9a-fA-F]{3,8}\b|rgba?\s*\()/i.test(line)) {
-        styleErrors.push(`src/styles/${name}.css:${idx + 1}: hardcoded color "${line.trim()}" (use a token from src/tokens.json)`);
+    // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
+    // Comments are blanked but their newlines kept so reported line numbers stay accurate.
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+    const literalColor = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i;
+    const declRe = /(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
+    let decl;
+    while ((decl = declRe.exec(stripped)) !== null) {
+      const [, prop, value] = decl;
+      if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
+      if (literalColor.test(value)) {
+        const line = stripped.slice(0, decl.index).split('\n').length;
+        styleErrors.push(`src/styles/${name}.css:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
       }
-      if (inMaskImage && line.includes(';')) inMaskImage = false;
-    });
+    }
 
     const indented = css
       .split('\n')
@@ -410,7 +425,10 @@ function createRegistry(siteData, cssHash, jsHash) {
         : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
-      const ogImageType = pageMeta.ogImage.endsWith('.jpg') || pageMeta.ogImage.endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
+      const mimeMap = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' };
+      const ogExt = path.extname(pageMeta.ogImage).toLowerCase();
+      const ogImageType = mimeMap[ogExt];
+      if (!ogImageType) throw new Error(`Unsupported ogImage extension "${ogExt}" on "${pageKey}"`);
       const ogImageDimsHtml = pageMeta.ogImageWidth && pageMeta.ogImageHeight
         ? `\n  <meta property="og:image:width" content="${escapeHtml(pageMeta.ogImageWidth)}">\n  <meta property="og:image:height" content="${escapeHtml(pageMeta.ogImageHeight)}">\n  <meta property="og:image:type" content="${ogImageType}">`
         : '';
@@ -495,7 +513,7 @@ function createRegistry(siteData, cssHash, jsHash) {
 ${slot.trim()}
   </main>`
         : proj
-          ? `  <main id="main" data-case="${escapeHtml(proj.slug)}" style="--case-accent:${escapeHtml(proj.accent || 'var(--accent-brass)')};">
+          ? `  <main id="main" data-case="${escapeHtml(proj.slug)}" style="--case-accent:${escapeHtml(proj.accent || 'var(--accent-brass)')}; --case-accent-text:${escapeHtml(proj.accentText || proj.accent || 'var(--accent-brass)')};">
     <header class="case-monograph">
       <div class="frame grid-12 case-mono-grid">
         <div class="case-mono-left">
@@ -542,10 +560,10 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
-  <script>
-    (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
-  </script>
   <meta name="theme-color" content="#0c0d0f">
+  <script>
+    (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
+  </script>
   <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${jsonLdHtml}
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">
@@ -564,12 +582,12 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
 
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=${escapeHtml(site.gtagId)}"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(site.gtagId)}"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '${escapeHtml(site.gtagId)}');
+    gtag('config', ${JSON.stringify(site.gtagId)});
   </script>
 
   <title>${escapeHtml(pageMeta.title)}</title>
@@ -590,7 +608,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
           <a href="/about.html"${active === 'about' ? ' aria-current="page"' : ''}>About</a>
           <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Paper theme" title="Switch between Ink and Paper themes" aria-pressed="false">
           <span class="theme-opt theme-opt--ink" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="currentColor" stroke-width="1.3"/>
@@ -964,7 +982,7 @@ ${headerAndMain}
         const plate = `<figure class="editorial-scroll-plate"${scrollH}>
           <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
-            <span class="editorial-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
           </div>
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="${scrollAria}">${img}</div>${scrollCap}
         </figure>`;
@@ -1031,7 +1049,7 @@ function buildSitemap(siteData) {
     .filter(([, meta]) => !meta.noindex)
     .map(([key, meta]) => {
       const priority = meta.sitemapPriority || projectMap[key]?.sitemapPriority || '0.8';
-      return `  <url>\n    <loc>${site.domain}${meta.url}</loc>\n    <priority>${priority}</priority>\n  </url>`;
+      return `  <url>\n    <loc>${escapeHtml(`${site.domain}${meta.url}`)}</loc>\n    <priority>${priority}</priority>\n  </url>`;
     });
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${urls.join('\n\n')}\n\n</urlset>\n`;
@@ -1045,40 +1063,66 @@ function htmlToMarkdownText(html) {
   const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
   let body = mainMatch ? mainMatch[1] : html;
 
-  // Strip non-content elements (SVG graphics, scripts, styles, next-case-study banner)
+  // Strip non-content elements (SVG graphics, scripts, styles, next-case-study banner, UI chrome)
   body = body
     .replace(/<section class="next-section">[\s\S]*?<\/section>/gi, '')
+    .replace(/<div class="hover-plate"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
+    .replace(/<a class="scroll-toast"[\s\S]*?<\/a>/gi, '')
+    .replace(/<span class="editorial-scroll-cue">[\s\S]*?<\/span>/gi, '')
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
-  // Convert structural tags to clean Markdown lines
+  // Preserve external links as Markdown links
+  body = body.replace(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, url, inner) => {
+    const label = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    return label ? `[${label}](${url})` : url;
+  });
+
+  // Convert structural tags to clean Markdown lines (skip bullet prefix for block-card <li> items)
   body = body
+    .replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, inner) => {
+      const text = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return text ? `\n\n> ${text}\n\n` : '';
+    })
     .replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n')
     .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
     .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n')
-    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_, inner) => {
+      if (/<(?:h[1-6]|p|div|article)\b/i.test(inner)) return `\n\n${inner}\n\n`;
+      const text = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return text ? `\n- ${text}` : '';
+    })
     .replace(/<p\b[^>]*>([\s\S]*?)<\/p>/gi, '\n\n$1\n\n')
-    .replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, '\n*$1*\n')
+    .replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, (_, inner) => {
+      const text = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return text ? `\n*${text}*\n` : '';
+    })
     .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<[^>]+>/g, ' ');
 
-  // Decode HTML entities
+  // Decode HTML entities (decode &amp; LAST to prevent double-decoding)
   body = body
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, '’')
+    .replace(/&lsquo;/g, '‘')
+    .replace(/&ldquo;/g, '“')
+    .replace(/&rdquo;/g, '”')
+    .replace(/&hellip;/g, '…')
+    .replace(/&rarr;/g, '→')
     .replace(/&nbsp;/g, ' ')
     .replace(/&mdash;/g, '—')
-    .replace(/&ndash;/g, '–');
+    .replace(/&ndash;/g, '–')
+    .replace(/&amp;/g, '&');
 
-  // Normalize whitespace per line, fix spacing before punctuation, and collapse excessive blank lines
+  // Normalize whitespace per line (keep space around em dashes) and collapse blank lines
   return body
     .split('\n')
-    .map((line) => line.replace(/[ \t]+/g, ' ').replace(/\s+([.,;:!?—])/g, '$1').trim())
+    .map((line) => line.replace(/[ \t]+/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim())
     .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
     .join('\n')
     .trim();
@@ -1194,8 +1238,11 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
     }
   }
 
-  // Check local assets and internal links (including data-plate-img)
-  for (const m of html.matchAll(/(?:src|href|data-plate-img)="(\/[^"?#]+)(?:\?[^"]*)?"/g)) {
+  // Collect all id attributes on this page for same-page #fragment verification
+  const pageIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+
+  // Check local assets, internal routes (including ?query and #fragment), and same-page #fragments
+  for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?(?:#([^"]*))?"/g)) {
     const target = m[1];
     if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/scripts/')) {
       const diskPath = path.join(ROOT, target.slice(1));
@@ -1206,6 +1253,12 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
       if (!validRoutes.has(target)) {
         errors.push(`${fileName}: broken internal route ${target}`);
       }
+    }
+  }
+
+  for (const m of html.matchAll(/\bhref="#([^"]+)"/g)) {
+    if (!pageIds.has(m[1])) {
+      errors.push(`${fileName}: broken same-page anchor #${m[1]}`);
     }
   }
 
@@ -1297,7 +1350,6 @@ function main() {
   validateSocialMetadata(siteData);
 
   const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
-  write('styles/main.css', compiledCss);
 
   const jsContent = read('scripts/site.js');
   const jsHash = crypto.createHash('sha256').update(jsContent).digest('hex').slice(0, 8);
@@ -1308,29 +1360,51 @@ function main() {
     validRoutes.add(`/${p.output}`);
   }
 
+  // Ensure every template in src/pages/ is registered in site.json
+  const pageFilesOnDisk = fs.readdirSync(path.join(SRC, 'pages')).filter((f) => f.endsWith('.html'));
+  for (const f of pageFilesOnDisk) {
+    const key = f.replace(/\.html$/, '');
+    if (!siteData.pages[key]) {
+      throw new Error(`Unregistered template src/pages/${f} (add "${key}" to src/data/site.json or remove the file)`);
+    }
+  }
+
+  // Render and validate every page in memory before writing any output (atomic build)
   const pageEntries = Object.entries(siteData.pages);
   const compiledPages = {};
+  const pendingWrites = [['styles/main.css', compiledCss]];
+  const allPageErrors = [];
+
   for (const [key, meta] of pageEntries) {
     const srcHtml = read(`src/pages/${key}.html`);
+    const declaredPage = srcHtml.match(/<ui-layout\b[^>]*\bpage="([^"]+)"/)?.[1];
+    if (declaredPage !== key) {
+      allPageErrors.push(`src/pages/${key}.html: <ui-layout page="${declaredPage}"> does not match filename "${key}"`);
+    }
     const rendered = renderTemplate(srcHtml, registry);
-    // Strip internal template comments from compiled output while keeping the top generated banner
-    const compiledHtml = rendered.replace(/\n?[ \t]*<!--(?! GENERATED BY build\.mjs)[\s\S]*?-->[ \t]*/g, '');
-    validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash);
-    write(meta.output, compiledHtml);
+    // Strip whole-line internal template comments while keeping the top generated banner and inline spacing
+    const compiledHtml = rendered.replace(/^[ \t]*<!--(?! GENERATED BY build\.mjs)[\s\S]*?-->[ \t]*\r?\n/gm, '');
+    try {
+      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash);
+    } catch (err) {
+      allPageErrors.push(err.message);
+    }
+    pendingWrites.push([meta.output, compiledHtml]);
     compiledPages[key] = compiledHtml;
   }
 
-  const sitemap = buildSitemap(siteData);
-  write('sitemap.xml', sitemap);
+  if (allPageErrors.length > 0) {
+    throw new Error(allPageErrors.join('\n\n'));
+  }
 
-  const robots = buildRobots(siteData);
-  write('robots.txt', robots);
+  pendingWrites.push(['sitemap.xml', buildSitemap(siteData)]);
+  pendingWrites.push(['robots.txt', buildRobots(siteData)]);
+  pendingWrites.push(['llms.txt', buildLlmsTxt(siteData)]);
+  pendingWrites.push(['llms-full.txt', buildLlmsFullTxt(siteData, compiledPages)]);
 
-  const llmsTxt = buildLlmsTxt(siteData);
-  write('llms.txt', llmsTxt);
-
-  const llmsFullTxt = buildLlmsFullTxt(siteData, compiledPages);
-  write('llms-full.txt', llmsFullTxt);
+  for (const [relPath, content] of pendingWrites) {
+    write(relPath, content);
+  }
 
   console.log(
     `Built styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`

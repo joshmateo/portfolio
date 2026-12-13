@@ -17,8 +17,8 @@ This repository is the source for **[joshmateo.com](https://joshmateo.com)**, en
 All visual decisions—color, typography (`IBM Plex Sans` / `Serif` / `Mono`), layout measures, and vertical rhythm—live in a two-tier schema inside [`src/tokens.json`](src/tokens.json):
 
 - **Primitives:** Raw neutral scales (`ink-950` → `paper-50`), editorial chroma accents (Rose, Brass, Slate, Plum), and brand hues (Netflix, Spotify, Square, Amplify).
-- **Semantic Themes (`ink` & `paper`):** Surface, ink, hairline, shadow, scrim, focus-ring, and WCAG-adaptive brand tokens that switch cleanly via `[data-theme="paper"]`.
-- **Strict CSS Cascade:** Compiled into a single content-hashed stylesheet (`styles/main.css`) in explicit layer order: `@layer tokens, base, layout, components, utilities;`. Raw hex or `rgba()` literals inside `src/styles/` fail the build.
+- **Semantic Themes (`ink` & `paper`):** Surface, ink, hairline, shadow, focus-ring, and WCAG-adaptive brand tokens that switch cleanly via `[data-theme="paper"]`.
+- **Strict CSS Cascade:** Compiled into a single cache-busted stylesheet (`styles/main.css?v=...`) in explicit layer order: `@layer tokens, base, layout, components, utilities;`. Raw color literals inside `src/styles/` fail the build (except alpha `mask-image` gradients).
 
 ---
 

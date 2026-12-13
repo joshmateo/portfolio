@@ -1,11 +1,31 @@
 (function () {
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = reducedMotionQuery.matches;
   var isPaperTheme = false;
+  var phase = 0;
 
   function angDiff(a, b) {
     var d = (a - b + Math.PI) % (Math.PI * 2);
     if (d < 0) d += Math.PI * 2;
     return d - Math.PI;
+  }
+
+  function lerpFactor(rate, dtFrames) {
+    return 1 - Math.pow(1 - rate, dtFrames);
+  }
+
+  // Cap DPR at 2 and total backing-store pixels at 4 MP; skip reallocation when unchanged
+  function fitCanvas(canvas, w, h, maxPixels) {
+    var limit = maxPixels || 4000000;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (w * h * dpr * dpr > limit) {
+      dpr = Math.max(1, Math.sqrt(limit / (w * h)));
+    }
+    var targetW = Math.round(w * dpr);
+    var targetH = Math.round(h * dpr);
+    if (canvas.width !== targetW) canvas.width = targetW;
+    if (canvas.height !== targetH) canvas.height = targetH;
+    return dpr;
   }
 
   // Reusable scratch buffers to avoid per-frame Float32Array GC allocations
@@ -25,14 +45,17 @@
     if (typeof drawAboutHeroExtrude === 'function') drawAboutHeroExtrude(phase);
     if (typeof drawHoverPlate === 'function') drawHoverPlate(phase);
   };
+  var themeColorMeta = document.querySelector('meta[name="theme-color"]');
   var applyTheme = function (theme) {
     isPaperTheme = theme === 'paper';
     if (isPaperTheme) {
       document.documentElement.setAttribute('data-theme', 'paper');
       if (btn) btn.setAttribute('aria-pressed', 'true');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', '#eae8e1');
     } else {
       document.documentElement.removeAttribute('data-theme');
       if (btn) btn.setAttribute('aria-pressed', 'false');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', '#0c0d0f');
     }
   };
   var savedTheme = null;
@@ -69,8 +92,11 @@
   var navBlurStack = document.querySelector('.nav-blur-stack');
   var mastheadEl = document.querySelector('.masthead');
   if (navBlurStack || mastheadEl) {
+    var lastScrolled = null;
     var syncNavBlur = function () {
       var scrolled = window.scrollY > 12;
+      if (scrolled === lastScrolled) return;
+      lastScrolled = scrolled;
       if (navBlurStack) navBlurStack.classList.toggle('is-scrolled', scrolled);
       if (mastheadEl) mastheadEl.classList.toggle('is-scrolled', scrolled);
     };
@@ -85,7 +111,7 @@
       if (!plate.classList.contains('is-interactive')) return;
       plate.classList.remove('is-interactive');
       var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Click to scroll ↓';
+      if (cue) cue.textContent = 'Click or press Enter to scroll ↓';
     };
     var activatePlate = function (plate) {
       scrollPlates.forEach(function (other) {
@@ -93,7 +119,7 @@
       });
       plate.classList.add('is-interactive');
       var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Scroll active ↓';
+      if (cue) cue.textContent = 'Scroll active (Esc to exit) ↓';
     };
     scrollPlates.forEach(function (plate) {
       var vp = plate.querySelector('.editorial-scroll-viewport');
@@ -102,12 +128,12 @@
           activatePlate(plate);
         }
       });
-      plate.addEventListener('pointerleave', function () {
-        deactivatePlate(plate);
+      plate.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse') deactivatePlate(plate);
       });
       if (vp) {
         vp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === 'Enter') {
             e.preventDefault();
             if (plate.classList.contains('is-interactive')) deactivatePlate(plate);
             else activatePlate(plate);
@@ -138,14 +164,13 @@
   var ptrActive = 0, ptrTargetActive = 0;
 
   function resizeSculpture() {
-    if (!sculptCanvas || !heroStage) return;
-    var rect = heroStage.getBoundingClientRect();
-    scDpr = Math.min(window.devicePixelRatio || 1, 2);
-    scW = Math.max(320, rect.width);
-    scH = Math.max(480, rect.height);
-    sculptCanvas.width = Math.round(scW * scDpr);
-    sculptCanvas.height = Math.round(scH * scDpr);
-    if (heroH1 && rect.width && rect.height) {
+    if (!sculptCanvas) return;
+    var rect = sculptCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    scW = rect.width;
+    scH = rect.height;
+    scDpr = fitCanvas(sculptCanvas, scW, scH);
+    if (heroH1) {
       var hr = heroH1.getBoundingClientRect();
       h1CenterX = ((hr.left - rect.left) + hr.width * 0.5) / rect.width;
       h1CenterY = ((hr.top - rect.top) + hr.height * 0.5) / rect.height;
@@ -293,17 +318,15 @@
   var ftCanvas = document.getElementById('footer-sculpture');
   var ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
   var vinylEl = document.querySelector('.vinyl-bleed');
-  var ftW = 1440, ftH = 220, ftDpr = 1;
-  var ftCenterX = 720, ftCenterY = 200;
+  var ftW = 0, ftH = 0, ftDpr = 1;
+  var ftCenterX = 0, ftCenterY = 0;
   function resizeFooterSculpture() {
     if (!ftCanvas) return;
     var r = ftCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    ftDpr = Math.min(window.devicePixelRatio || 1, 2);
     ftW = r.width;
     ftH = r.height;
-    ftCanvas.width = Math.round(ftW * ftDpr);
-    ftCanvas.height = Math.round(ftH * ftDpr);
+    ftDpr = fitCanvas(ftCanvas, ftW, ftH);
     ftCenterX = ftW * 0.5;
     ftCenterY = ftH * 0.92;
     if (vinylEl) {
@@ -388,7 +411,7 @@
   var caseCanvas = document.getElementById('case-hero-canvas');
   var caseCtx = caseCanvas ? caseCanvas.getContext('2d') : null;
   var caseSlug = caseCanvas ? (caseCanvas.getAttribute('data-case') || 'spotify') : '';
-  var chW = 1440, chH = 440, chDpr = 1;
+  var chW = 0, chH = 0, chDpr = 1;
   var chPtrX = 0, chPtrY = 0, chSmoothX = 0, chSmoothY = 0, chPtrActive = 0, chPtrTarget = 0;
 
   var casePalettes = {
@@ -402,11 +425,9 @@
     if (!caseCanvas) return;
     var r = caseCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    chDpr = Math.min(window.devicePixelRatio || 1, 2);
     chW = r.width;
     chH = r.height;
-    caseCanvas.width = Math.round(chW * chDpr);
-    caseCanvas.height = Math.round(chH * chDpr);
+    chDpr = fitCanvas(caseCanvas, chW, chH);
   }
   if (caseCanvas) {
     resizeCaseHero();
@@ -560,17 +581,15 @@
   var plateVisible = false;
   var activePlateCase = 'spotify';
   var plW = 420, plH = 289, plDpr = 1;
-  var px = -999, py = -999, tx = -999, ty = -999;
+  var plateX = -999, plateY = -999, plateTX = -999, plateTY = -999;
 
   function resizeHoverPlate() {
     if (!plateCanvas) return;
     var r = plateCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    plDpr = Math.min(window.devicePixelRatio || 1, 2);
     plW = r.width;
     plH = r.height;
-    plateCanvas.width = Math.round(plW * plDpr);
-    plateCanvas.height = Math.round(plH * plDpr);
+    plDpr = fitCanvas(plateCanvas, plW, plH);
   }
 
   function drawHoverPlate(p) {
@@ -586,26 +605,30 @@
       var row = item.querySelector('.poster-row');
       var logoEl = item.querySelector('.poster-logo');
       if (!row) return;
+      var cachedLogoRight = 0;
       var computePlatePos = function (e) {
         var vw = window.innerWidth;
         var vh = window.innerHeight;
         var plateW = Math.min(440, Math.max(320, vw * 0.25));
         var plateH = plateW * (11 / 16);
-        var rect = row.getBoundingClientRect();
-        var logoRight = logoEl ? logoEl.getBoundingClientRect().right : vw * 0.44;
+        var logoRight = cachedLogoRight || (logoEl ? logoEl.getBoundingClientRect().right : vw * 0.44);
         var minX = Math.max(vw * 0.50, logoRight + 56);
         var maxX = Math.max(minX, vw - plateW - 48);
         var nx = e && typeof e.clientX === 'number' ? Math.max(0, Math.min(1, e.clientX / vw)) : 0.35;
-        tx = minX + nx * (maxX - minX);
-        var rawY = e && typeof e.clientY === 'number' ? e.clientY - plateH * 0.5 : rect.top + rect.height * 0.5 - plateH * 0.5;
-        ty = Math.max(76, Math.min(vh - plateH - 28, rawY));
+        plateTX = minX + nx * (maxX - minX);
+        var rawY = e && typeof e.clientY === 'number'
+          ? e.clientY - plateH * 0.5
+          : (function () { var rect = row.getBoundingClientRect(); return rect.top + rect.height * 0.5 - plateH * 0.5; })();
+        plateTY = Math.max(76, Math.min(vh - plateH - 28, rawY));
         if (reduced && plateVisible) {
-          px = tx;
-          py = ty;
-          hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+          plateX = plateTX;
+          plateY = plateTY;
+          hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
         }
       };
       var enter = function (e) {
+        if (e && e.pointerType && e.pointerType !== 'mouse') return;
+        cachedLogoRight = logoEl ? logoEl.getBoundingClientRect().right : 0;
         posterList.classList.add('has-hover');
         posterItems.forEach(function (el) { el.classList.remove('is-hovered'); });
         item.classList.add('is-hovered');
@@ -619,22 +642,27 @@
         }
         hoverLabel.textContent = row.getAttribute('data-plate-label');
         if (hoverAction) {
-          hoverAction.textContent = row.getAttribute('data-plate-action') || 'Inspect ↗';
+          hoverAction.textContent = row.getAttribute('data-plate-action') || 'Inspect →';
         }
         computePlatePos(e);
         if (!plateVisible) {
-          px = tx;
-          py = ty;
+          plateX = plateTX;
+          plateY = plateTY;
         }
         plateVisible = true;
         hoverPlate.classList.add('is-visible');
-        hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
-        resizeHoverPlate();
+        hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
         drawHoverPlate(phase);
+        if (typeof ensureLoop === 'function') ensureLoop();
       };
       row.addEventListener('pointerenter', enter);
-      row.addEventListener('focus', function () { enter(null); });
-      row.addEventListener('pointermove', function (e) { computePlatePos(e); }, { passive: true });
+      row.addEventListener('focus', function () {
+        if (row.matches && row.matches(':focus-visible')) enter(null);
+      });
+      row.addEventListener('pointermove', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        computePlatePos(e);
+      }, { passive: true });
     });
 
     var hidePlate = function () {
@@ -653,7 +681,6 @@
   }
 
   // 9. Unified animation loop (pauses when offscreen or tab hidden)
-  var phase = 0;
   // About Hero — Extruded 3D Swiss Geometric-to-Circle Sculpture (abyss fade + playful hover bloom)
   var abCanvas = document.getElementById('about-hero-extrude');
   var abStage = document.getElementById('about-hero-stage');
@@ -666,11 +693,9 @@
     if (!abCanvas) return;
     var r = abCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    abDpr = Math.min(window.devicePixelRatio || 1, 2);
     abW = r.width;
     abH = r.height;
-    abCanvas.width = Math.round(abW * abDpr);
-    abCanvas.height = Math.round(abH * abDpr);
+    abDpr = fitCanvas(abCanvas, abW, abH);
   }
   if (abCanvas) {
     resizeAboutHero();
@@ -801,16 +826,27 @@
       if (!target) return;
       e.preventDefault();
       dismissToast();
+      var navOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       var startY = window.scrollY;
-      var targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64);
+      var targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
+      // Move focus to the destination so keyboard and screen reader users land where the page scrolled
+      var settle = function () {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        if (history.replaceState) history.replaceState(null, '', '#approach');
+      };
       if (reduced) {
         window.scrollTo(0, targetY);
+        settle();
         return;
       }
       var cancelled = false;
-      var cancelScroll = function () { cancelled = true; };
-      window.addEventListener('wheel', cancelScroll, { passive: true, once: true });
-      window.addEventListener('touchstart', cancelScroll, { passive: true, once: true });
+      var cancelEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+      var cancelScroll = function () { cancelled = true; cleanup(); };
+      var cleanup = function () {
+        cancelEvents.forEach(function (type) { window.removeEventListener(type, cancelScroll); });
+      };
+      cancelEvents.forEach(function (type) { window.addEventListener(type, cancelScroll, { passive: true }); });
       var duration = 760;
       var startTime = performance.now();
       var step = function (now) {
@@ -818,7 +854,12 @@
         var elapsed = Math.min(1, (now - startTime) / duration);
         var eased = 1 - Math.pow(1 - elapsed, 3);
         window.scrollTo(0, startY + (targetY - startY) * eased);
-        if (elapsed < 1) window.requestAnimationFrame(step);
+        if (elapsed < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          cleanup();
+          settle();
+        }
       };
       window.requestAnimationFrame(step);
     });
@@ -826,6 +867,19 @@
 
   // Track viewport visibility per canvas so offscreen canvases & hidden tabs use 0% CPU
   var vis = { sculpt: !!sculptCanvas, footer: !!ftCanvas, caseHero: !!caseCanvas, about: !!abCanvas };
+  var rafId = 0;
+  var lastFrameTime = 0;
+
+  function hasActiveCanvas() {
+    return !!((sculptCtx && vis.sculpt) || (ftCtx && vis.footer) || (caseCtx && vis.caseHero) || (abCtx && vis.about) || (plateVisible && hoverPlate));
+  }
+
+  function ensureLoop() {
+    if (reduced || document.hidden || rafId || !hasActiveCanvas()) return;
+    lastFrameTime = 0;
+    rafId = window.requestAnimationFrame(tick);
+  }
+
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
@@ -836,6 +890,7 @@
         else if (el === caseCanvas) vis.caseHero = on;
         else if (el === abCanvas) vis.about = on;
       }
+      ensureLoop();
     }, { rootMargin: '150px 0px' });
     if (sculptCanvas) io.observe(sculptCanvas);
     if (ftCanvas) io.observe(ftCanvas);
@@ -843,62 +898,86 @@
     if (abCanvas) io.observe(abCanvas);
   }
 
-  if (!reduced) {
-    if (heroStage) {
-      heroStage.addEventListener('pointermove', function (e) {
-        var rect = heroStage.getBoundingClientRect();
-        targetPtrX = e.clientX - rect.left;
-        targetPtrY = e.clientY - rect.top;
-        if (ptrActive < 0.01) {
-          smoothPtrX = targetPtrX;
-          smoothPtrY = targetPtrY;
-        }
-        ptrTargetActive = 1;
-      }, { passive: true });
-      heroStage.addEventListener('pointerleave', function () {
-        ptrTargetActive = 0;
-      }, { passive: true });
+  if (heroStage && sculptCanvas) {
+    heroStage.addEventListener('pointermove', function (e) {
+      if (reduced) return;
+      var rect = sculptCanvas.getBoundingClientRect();
+      targetPtrX = e.clientX - rect.left;
+      targetPtrY = e.clientY - rect.top;
+      if (ptrActive < 0.01) {
+        smoothPtrX = targetPtrX;
+        smoothPtrY = targetPtrY;
+      }
+      ptrTargetActive = 1;
+    }, { passive: true });
+    heroStage.addEventListener('pointerleave', function () {
+      ptrTargetActive = 0;
+    }, { passive: true });
+  }
+
+  var tick = function (now) {
+    rafId = 0;
+    if (reduced || document.hidden || !hasActiveCanvas()) {
+      lastFrameTime = 0;
+      return;
     }
 
-    var rafId = 0;
-    var tick = function () {
-      rafId = 0;
-      if (document.hidden) return;
+    var dt = lastFrameTime ? Math.min(50, Math.max(0, now - lastFrameTime)) : 16.667;
+    lastFrameTime = now;
+    var dtFrames = dt / 16.667;
 
-      phase += 0.0055;
-      ptrActive += (ptrTargetActive - ptrActive) * 0.05;
-      chPtrActive += (chPtrTarget - chPtrActive) * 0.06;
-      smoothPtrX += (targetPtrX - smoothPtrX) * 0.08;
-      smoothPtrY += (targetPtrY - smoothPtrY) * 0.08;
-      chSmoothX += (chPtrX - chSmoothX) * 0.08;
-      chSmoothY += (chPtrY - chSmoothY) * 0.08;
-      abHover += (abHoverTarget - abHover) * 0.06;
-      abSmoothNx += (abNx - abSmoothNx) * 0.08;
-      abSmoothNy += (abNy - abSmoothNy) * 0.08;
+    phase += 0.0055 * dtFrames;
+    ptrActive += (ptrTargetActive - ptrActive) * lerpFactor(0.05, dtFrames);
+    chPtrActive += (chPtrTarget - chPtrActive) * lerpFactor(0.06, dtFrames);
+    var k8 = lerpFactor(0.08, dtFrames);
+    smoothPtrX += (targetPtrX - smoothPtrX) * k8;
+    smoothPtrY += (targetPtrY - smoothPtrY) * k8;
+    chSmoothX += (chPtrX - chSmoothX) * k8;
+    chSmoothY += (chPtrY - chSmoothY) * k8;
+    abHover += (abHoverTarget - abHover) * lerpFactor(0.06, dtFrames);
+    abSmoothNx += (abNx - abSmoothNx) * k8;
+    abSmoothNy += (abNy - abSmoothNy) * k8;
 
-      if (sculptCtx && vis.sculpt) drawSculpture(phase);
-      if (ftCtx && vis.footer) drawFooterSculpture(phase);
-      if (caseCtx && vis.caseHero) drawCaseHero(phase);
-      if (abCtx && vis.about) drawAboutHeroExtrude(phase);
+    if (sculptCtx && vis.sculpt) drawSculpture(phase);
+    if (ftCtx && vis.footer) drawFooterSculpture(phase);
+    if (caseCtx && vis.caseHero) drawCaseHero(phase);
+    if (abCtx && vis.about) drawAboutHeroExtrude(phase);
 
-      if (plateVisible && hoverPlate) {
-        px += (tx - px) * 0.14;
-        py += (ty - py) * 0.14;
-        hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
-        drawHoverPlate(phase);
+    if (plateVisible && hoverPlate) {
+      var k14 = lerpFactor(0.14, dtFrames);
+      if (Math.abs(plateTX - plateX) >= 0.1 || Math.abs(plateTY - plateY) >= 0.1) {
+        plateX += (plateTX - plateX) * k14;
+        plateY += (plateTY - plateY) * k14;
+        hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
       }
-      rafId = window.requestAnimationFrame(tick);
-    };
+      drawHoverPlate(phase);
+    }
+    rafId = window.requestAnimationFrame(tick);
+  };
 
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden && rafId) {
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      lastFrameTime = 0;
+    } else if (!document.hidden) {
+      ensureLoop();
+    }
+  });
+
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', function (e) {
+      reduced = e.matches;
+      if (reduced && rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
-      } else if (!document.hidden && !rafId) {
-        rafId = window.requestAnimationFrame(tick);
+        lastFrameTime = 0;
+        repaintAllCanvases();
+      } else if (!reduced) {
+        ensureLoop();
       }
     });
-
-    rafId = window.requestAnimationFrame(tick);
   }
+
+  ensureLoop();
 })();

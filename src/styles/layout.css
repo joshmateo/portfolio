@@ -97,7 +97,7 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--case-accent, var(--accent-brass));
+  color: var(--case-accent-text, var(--accent-brass));
 }
 
 .case-mono-bottom-bar {
@@ -324,8 +324,9 @@ main > section:has(+ .next-section) {
   transition: color 0.14s ease, border-color 0.14s ease;
 }
 
-.editorial-body a:hover {
-  color: var(--case-accent, var(--accent-brass));
+.editorial-body a:hover,
+.editorial-body a:focus-visible {
+  color: var(--case-accent-text, var(--accent-brass));
   border-bottom-color: var(--case-accent, var(--accent-brass));
 }
 
@@ -1156,12 +1157,12 @@ main > section:has(+ .next-section) {
   align-items: start;
 }
 
-/* Primary brand colors revealed strictly on hover (monochrome at rest) */
-.about-role--netflix   { --role-accent: var(--brand-netflix); }
-.about-role--spotify   { --role-accent: var(--brand-spotify); }
-.about-role--square    { --role-accent: var(--brand-square); }
-.about-role--amplify   { --role-accent: var(--brand-amplify); }
-.about-role--barbarian { --role-accent: var(--accent-plum); }
+/* Primary brand colors revealed strictly on hover (monochrome at rest); *-text variants stay >= 4.5:1 as text */
+.about-role--netflix   { --role-accent: var(--brand-netflix); --role-accent-text: var(--brand-netflix-text); }
+.about-role--spotify   { --role-accent: var(--brand-spotify); --role-accent-text: var(--brand-spotify-text); }
+.about-role--square    { --role-accent: var(--brand-square);  --role-accent-text: var(--brand-square-text); }
+.about-role--amplify   { --role-accent: var(--brand-amplify); --role-accent-text: var(--brand-amplify-text); }
+.about-role--barbarian { --role-accent: var(--accent-plum);   --role-accent-text: var(--accent-plum); }
 
 .about-spine-rail {
   grid-column: 1 / span 3;
@@ -1279,7 +1280,7 @@ main > section:has(+ .next-section) {
 }
 
 .about-spine-item:hover .about-role-years {
-  color: var(--role-accent);
+  color: var(--role-accent-text);
 }
 
 .about-role-title {
@@ -1366,7 +1367,7 @@ main > section:has(+ .next-section) {
 }
 
 .about-spine-item:hover .about-role-headline em {
-  color: var(--role-accent);
+  color: var(--role-accent-text);
 }
 
 .about-role-tracks {
@@ -1448,8 +1449,9 @@ main > section:has(+ .next-section) {
   transition: color 0.16s ease, border-color 0.16s ease, transform 0.2s ease;
 }
 
-.about-role-link:hover {
-  color: var(--role-accent);
+.about-role-link:hover,
+.about-role-link:focus-visible {
+  color: var(--role-accent-text);
   border-bottom-color: var(--role-accent);
   transform: translateX(4px);
 }
@@ -1507,7 +1509,6 @@ main > section:has(+ .next-section) {
 
 .about-coda-cities li.is-past {
   color: var(--ink-muted);
-  opacity: 0.56;
   text-decoration: line-through;
   text-decoration-thickness: 1.25px;
 }
@@ -1641,11 +1642,12 @@ main > section:has(+ .next-section) {
 .about-spotify-frame iframe {
   display: block;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 
 .case-monograph--about {
   --case-accent: var(--accent-plum);
+  --case-accent-text: var(--accent-plum);
 }
 
 .resume-link {
@@ -1667,12 +1669,6 @@ main > section:has(+ .next-section) {
   color: var(--accent-plum);
   border-bottom-color: var(--accent-plum);
   transform: translateX(4px);
-}
-
-.about-spotify-frame iframe {
-  display: block;
-  border: 0;
-  border-radius: 6px;
 }
 
 @media (max-width: 1120px) {

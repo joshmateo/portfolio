@@ -80,7 +80,8 @@
   transition: color 0.16s ease;
 }
 
-.mast-crumb-back:hover {
+.mast-crumb-back:hover,
+.mast-crumb-back:focus-visible {
   color: var(--ink);
 }
 
@@ -140,6 +141,7 @@
 }
 
 .mast-nav a:hover,
+.mast-nav a:focus-visible,
 .mast-nav a[aria-current="page"] {
   color: var(--ink);
   border-bottom-color: var(--ink);
@@ -211,7 +213,8 @@
   color: var(--bg);
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
   border-color: var(--ink);
 }
 
@@ -326,7 +329,7 @@
   font-weight: 500;
 }
 
-/* Delayed Swiss Scroll Toast (appears after 2s at y = 0; dismisses on first scroll) */
+/* Delayed Swiss Scroll Toast (appears after 900ms at y = 0; dismisses on first scroll) */
 .scroll-toast {
   position: fixed;
   left: 50%;
@@ -349,18 +352,22 @@
   text-decoration: none;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translate(-50%, 14px);
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s, border-color 0.2s ease, color 0.2s ease;
 }
 
 .scroll-toast.is-visible {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translate(-50%, 0);
+  transition-delay: 0s;
 }
 
-.scroll-toast:hover {
+.scroll-toast:hover,
+.scroll-toast:focus-visible {
   border-color: var(--ink);
 }
 
@@ -371,7 +378,8 @@
   transition: color 0.2s ease;
 }
 
-.scroll-toast:hover .scroll-toast-arrow {
+.scroll-toast:hover .scroll-toast-arrow,
+.scroll-toast:focus-visible .scroll-toast-arrow {
   color: var(--ink);
 }
 
@@ -557,11 +565,19 @@
 
 .poster-item {
   border-bottom: 1px solid var(--line);
-  transition: opacity 0.16s ease;
 }
 
-.poster-list.has-hover .poster-item:not(.is-hovered) {
+/* Dim the other rows without dropping their text below WCAG 4.5:1: decorative marks fade, text steps to --ink-muted */
+.poster-item :is(.poster-logo, .poster-link-icon, .poster-project-name, .poster-desc) {
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.poster-list.has-hover .poster-item:not(.is-hovered) :is(.poster-logo, .poster-link-icon) {
   opacity: 0.34;
+}
+
+.poster-list.has-hover .poster-item:not(.is-hovered) :is(.poster-project-name, .poster-desc) {
+  color: var(--ink-muted);
 }
 
 .poster-row {
@@ -778,7 +794,7 @@ h2.section-num {
 }
 
 .hover-plate-glyph[hidden] {
-  display: none !important;
+  display: none;
 }
 
 .hover-plate-glyph .g-base {
@@ -901,8 +917,8 @@ a.publication-card:focus-visible {
   transition: background-color 0.24s ease;
 }
 
-.publication-card:hover .publication-card-dot,
-.publication-card:focus-visible .publication-card-dot {
+a.publication-card:hover .publication-card-dot,
+a.publication-card:focus-visible .publication-card-dot {
   background: var(--card-accent);
 }
 
@@ -922,19 +938,19 @@ a.publication-card:focus-visible {
   transition: stroke 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.publication-card:hover .publication-accent-fill,
-.publication-card:focus-visible .publication-accent-fill {
+a.publication-card:hover .publication-accent-fill,
+a.publication-card:focus-visible .publication-accent-fill {
   fill: var(--card-accent);
 }
 
-.publication-card:hover .publication-accent-fill-soft,
-.publication-card:focus-visible .publication-accent-fill-soft {
+a.publication-card:hover .publication-accent-fill-soft,
+a.publication-card:focus-visible .publication-accent-fill-soft {
   fill: var(--card-accent);
   fill-opacity: 0.45;
 }
 
-.publication-card:hover .publication-accent-stroke,
-.publication-card:focus-visible .publication-accent-stroke {
+a.publication-card:hover .publication-accent-stroke,
+a.publication-card:focus-visible .publication-accent-stroke {
   stroke: var(--card-accent);
 }
 
@@ -965,15 +981,18 @@ a.publication-card:focus-visible {
   transform-origin: center;
 }
 
-a.publication-card:hover .publication-shape-a {
+a.publication-card:hover .publication-shape-a,
+a.publication-card:focus-visible .publication-shape-a {
   transform: translateX(10px);
 }
 
-a.publication-card:hover .publication-shape-b {
+a.publication-card:hover .publication-shape-b,
+a.publication-card:focus-visible .publication-shape-b {
   transform: translateX(-10px);
 }
 
-a.publication-card:hover .publication-shape-c {
+a.publication-card:hover .publication-shape-c,
+a.publication-card:focus-visible .publication-shape-c {
   transform: rotate(12deg);
 }
 
@@ -989,11 +1008,13 @@ a.publication-card:hover .publication-shape-c {
   transition: opacity 0.36s ease, stroke 0.32s ease;
 }
 
-.publication-card:hover .publication-break-bar {
+a.publication-card:hover .publication-break-bar,
+a.publication-card:focus-visible .publication-break-bar {
   transform: translateY(-16px) rotate(-14deg);
 }
 
-.publication-card:hover .publication-break-arc {
+a.publication-card:hover .publication-break-arc,
+a.publication-card:focus-visible .publication-break-arc {
   opacity: 1;
 }
 
@@ -1221,12 +1242,16 @@ footer .grid-12 {
 }
 
 .footer-links a:hover,
-.footer-top-link:hover {
+.footer-links a:focus-visible,
+.footer-top-link:hover,
+.footer-top-link:focus-visible {
   color: var(--accent-plum);
 }
 
 [data-theme="paper"] .footer-links a:hover,
-[data-theme="paper"] .footer-top-link:hover {
+[data-theme="paper"] .footer-links a:focus-visible,
+[data-theme="paper"] .footer-top-link:hover,
+[data-theme="paper"] .footer-top-link:focus-visible {
   color: var(--ink);
 }
 

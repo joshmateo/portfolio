@@ -13,14 +13,11 @@ URL: https://joshmateo.com/
 
 Current Role
 
-Senior Manager, Design Intelligence Netflix · 2019— Present
+Senior Manager, Design Intelligence Netflix · 2019 — Present
 
 Experience
 
 Netflix · Spotify · Square · Amplify · Barbarian
-
-Scroll to explore
-↓
 
 ## 01 / Approach
 
@@ -34,7 +31,7 @@ The real measure of a design organization isn't ticket output—it's whether peo
 
 01.2 / Transparency
 
-### Systems were the backbone—not the ceiling.
+### Systems were the backbone —not the ceiling.
 
 Years spent architecting Hawkins at Netflix and Encore at Spotify shaped a broader thesis: durable design connects brand intent, product behavior, and engineering under one shared language.
 
@@ -46,40 +43,27 @@ Design Intelligence turns institutional craft into adaptive context—multiplyin
 
 ## 02 / Selected Work
 
--
-
 ### Hawkins
 
 Design intelligence & unified system across TV, mobile, web, and 150+ enterprise tools.
 
 NDA
 
--
-
 ### Encore
 
 Central Design leadership uniting brand and product cohesion across the organization.
-
--
 
 ### Online Store
 
 Merchant eCommerce and template system extending Square beyond brick & mortar.
 
--
-
 ### Amplify Market
 
 Web and tablet learning platform uniting K–12 curriculum and app delivery.
 
-FIG. 01 / SPOTIFY— ENCORE
-Inspect ↗
-
 ## 03 / Writing & Speaking
 
 Keynotes and essays on design leverage, brand-product cohesion, and building organizations that outlast trends.
-
--
 
 03.1
 DSW Day · Keynote · 2023
@@ -90,38 +74,11 @@ Reframing design systems beyond routine upkeep—keeping teams energized around 
 
 Keynote · Archive
 
--
+- [03.2 Essay · 2021 Blending Brand and Product By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time. Read the article ↗](https://www.designsystemsforfigma.com/blog/blending-brand-and-product)
 
-03.2
-Essay · 2021
+- [03.3 Spotify Design · 2018 The Paradox of Design Systems Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors. Read the article ↗](https://spotify.design/article/the-paradox-of-design-systems)
 
-### Blending Brand and Product
-
-By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.
-
-Read the article ↗
-
--
-
-03.3
-Spotify Design · 2018
-
-### The Paradox of Design Systems
-
-Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
-
-Read the article ↗
-
--
-
-03.4
-Spotify Design · 2018
-
-### A Design System Isn't One-Size-Fits-All
-
-A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
-
-Read the article ↗
+- [03.4 Spotify Design · 2018 A Design System Isn't One-Size-Fits-All A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community. Read the article ↗](https://spotify.design/article/a-design-system-isnt-one-size-fits-all)
 
 ---
 
@@ -156,32 +113,32 @@ Each chapter shifted the lever I pulled: from hand-crafting individual campaigns
 
 Download Resume ↗
 
-2019— Present
+2019 — Present
 
 Senior Manager, Design Intelligence
 
-### Turning a career rooted in visual craft into Design Intelligence—encoding taste, standards, and context so quality scales across Netflix.
+### Turning a career rooted in visual craft into Design Intelligence —encoding taste, standards, and context so quality scales across Netflix.
 
-2026— Present
+2026 — Present
 Design Intelligence
 
 Building and leading Netflix's Design Intelligence team—encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
 
-2024— 2026
+2024 — 2026
 Systems & Standards Lead
 
 Led two core functions within Hawkins: Systems (multi-platform foundations across TV, iOS, Android, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
 
-2019— 2024
+2019 — 2024
 Design Architect & Creative Director
 
 Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms, and operated as Creative Director defining Enterprise's original visual language across 150+ studio apps.
 
 Reflection · On Scaling Craft
 
-Systems only matter if they raise the floor of craft without lowering the ceiling of taste.
+> Systems only matter if they raise the floor of craft without lowering the ceiling of taste.
 
-2016— 2019
+2016 — 2019
 
 Senior Product Designer · Design System Lead
 
@@ -193,7 +150,7 @@ That proved craft didn't have to slow teams down. Stepping into Web Design Syste
 
 Read Spotify case study →
 
-2015— 2016
+2015 — 2016
 
 Product Designer
 
@@ -207,9 +164,9 @@ Read Square case study →
 
 Reflection · On Repetition
 
-Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one.
+> Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one.
 
-2013— 2015
+2013 — 2015
 
 Senior Visual Designer
 
@@ -221,7 +178,7 @@ Unveiling the concept at SXSW and designing a self-serve developer CMS portal fo
 
 Read Amplify case study →
 
-2011— 2013
+2011 — 2013
 
 Barbarian
 
@@ -255,9 +212,9 @@ After chapters in New Jersey, New York, and California, home is Seattle—shared
 
 Most weekends are spent cooking and baking together, chasing good food around the city, and soaking up the small, chaotic moments of family life—usually while waiting for the Pacific Northwest sun to come back out.
 
-* FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle. *
+*FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle.*
 
-* FIG. 02 Walking out onto a wooden ocean pier toward the horizon in search of sun and slower rhythms. *
+*FIG. 02 Walking out onto a wooden ocean pier toward the horizon in search of sun and slower rhythms.*
 
 02.2 The Counterweight
 
@@ -267,7 +224,7 @@ Between Seattle's long grey stretches, we're usually plotting a trip somewhere w
 
 Software is endlessly reversible—every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
 
-“Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one.”
+> “Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one.”
 
 02.3 Pen, Ink & Permanence
 
@@ -277,31 +234,31 @@ I've always been drawn to the tension between nature and bodily forms—lions, s
 
 That same obsession carries into a fairly large blackwork tattoo collection—slow, permanent collaborations with artists whose linework and restraint I admire, including a piece by Ray Hauer that once landed on the front page of Reddit.
 
-* FIG. 03A Chrysanthemum & arrow sketchbook study. *
+*FIG. 03A Chrysanthemum & arrow sketchbook study.*
 
-* FIG. 03B Arrowhead line-weight detail. *
+*FIG. 03B Arrowhead line-weight detail.*
 
-* FIG. 03C Hand-cut studio transfer stencil. *
+*FIG. 03C Hand-cut studio transfer stencil.*
 
-* FIG. 04A Raw pencil and ink lion anatomy study. *
+*FIG. 04A Raw pencil and ink lion anatomy study.*
 
-* FIG. 04B Finished blackwork lion and eye illustration. *
+*FIG. 04B Finished blackwork lion and eye illustration.*
 
 ### 02.4 Collected Tattoo Artists
 
 Blackwork death-and-nature pieces collected over the years from artists whose craft shaped my own eye.
 
-- Victor Webster ↗
+- [Victor Webster ↗](https://www.instagram.com/victorjwebster/)
 
-- Ray Hauer ↗
+- [Ray Hauer ↗](https://www.instagram.com/club_hauer/)
 
-- Erik Jacobsen ↗
+- [Erik Jacobsen ↗](https://www.instagram.com/erik_jacobsen_tattoo/)
 
-- Damien Thorn ↗
+- [Damien Thorn ↗](https://www.tattoodo.com/artists/damien.j.thorn)
 
-- Hon Gak ↗
+- [Hon Gak ↗](https://www.instagram.com/hongakart/)
 
-- Sue Jeiven ↗
+- [Sue Jeiven ↗](https://www.instagram.com/sweetsuetattoo/)
 
 ### 02.5 On Rotation
 
@@ -314,7 +271,7 @@ URL: https://joshmateo.com/spotify.html
 
 # Building a case for infrastructure that creates scalable cohesion between brand and product.
 
-Product Design Lead
+Senior Product Designer · Design System Lead
 Strategic vision · Product design · Project management
 
 00 Overview
@@ -339,13 +296,13 @@ In order to pay for Spotify, users had to go through the website—making the Pr
 
 Analyzing February 2017 data, the Growth team learned that a majority of traffic were new visitors or existing listeners looking for music. Sessions didn't last long and interactions were limited.
 
-* FIG. 02 Comparison of fragmented Spotify brand styles across an evergreen ad, Premium landing page, and payment form *
+*FIG. 02 Comparison of fragmented Spotify brand styles across an evergreen ad, Premium landing page, and payment form*
 
-* FIG. 03 Audit diagram of Spotify's existing web conversion flow across Homepage, Premium landing page, Login, Payment, Payment Success, and Account Overview *
+*FIG. 03 Audit diagram of Spotify's existing web conversion flow across Homepage, Premium landing page, Login, Payment, Payment Success, and Account Overview*
 
-“So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand?”
+> “So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand?”
 
-* FIG. 04 Whiteboard sketch from the design workshop titled Team Heros of Headers outlining layout, styling, and image optimization principles *
+*FIG. 04 Whiteboard sketch from the design workshop titled Team Heros of Headers outlining layout, styling, and image optimization principles*
 
 01.2 Global Cross-Functional Workshop
 
@@ -371,11 +328,11 @@ Misinterpretations or old assets from the Spotify brand reused in product.
 
 Several different versions of components and styles leading to accessibility issues.
 
-* FIG. 05A Sticky-note component inventory on a whiteboard grouping navigation, buttons, modules, and forms across Spotify web pages *
+*FIG. 05A Sticky-note component inventory on a whiteboard grouping navigation, buttons, modules, and forms across Spotify web pages*
 
-* FIG. 05B Hand-drawn wireframe sketch exploring open navigation, release carousels, and play bar placement *
+*FIG. 05B Hand-drawn wireframe sketch exploring open navigation, release carousels, and play bar placement*
 
-* FIG. 05C Cross-functional team members collaborating in front of a whiteboard mapped with user journey sticky notes *
+*FIG. 05C Cross-functional team members collaborating in front of a whiteboard mapped with user journey sticky notes*
 
 ## 02 / Conceptual Development
 
@@ -396,14 +353,12 @@ Users should get what they came for, easily.
 If users explore, content should be discoverable.
 
 FIG. 07A
-Click to scroll ↓
 
-* Spotify homepage exploration with an interactive album and playlist grid layout *
+*Spotify homepage exploration with an interactive album and playlist grid layout*
 
 FIG. 07B
-Click to scroll ↓
 
-* Dark-themed Spotify homepage exploration highlighting Kendrick Lamar, Bruce Springsteen search results, and new releases *
+*Dark-themed Spotify homepage exploration highlighting Kendrick Lamar, Bruce Springsteen search results, and new releases*
 
 02.2 Homepage Explorations
 
@@ -422,29 +377,26 @@ To change gears, I explored making Spotify.com a destination for more than Premi
 This opened opportunities with artists to uplevel their content and drive editorial-based revenue with labels. Ultimately too drastic for v1, it was tested by Growth and pushed the team's thinking.
 
 FIG. 08A
-Click to scroll ↓
 
-* Concept design for a content-forward Spotify homepage showcasing New Music Friday, artist news, and Spotify for Artists *
+*Concept design for a content-forward Spotify homepage showcasing New Music Friday, artist news, and Spotify for Artists*
 
 FIG. 08B
-Click to scroll ↓
 
-* Concept design for the Spotify Premium page integrating editorial album previews and plan comparison cards *
+*Concept design for the Spotify Premium page integrating editorial album previews and plan comparison cards*
 
 FIG. 08C
-Click to scroll ↓
 
-* Concept editorial interview article page on Spotify featuring Kendrick Lamar and an embedded tracklist *
+*Concept editorial interview article page on Spotify featuring Kendrick Lamar and an embedded tracklist*
 
 ## 03 / Prototyping
 
 Building interactive prototypes validated the concept and demonstrated the potential of a music-driven experience.
 
-* FIG. 09A Animated prototype of the Spotify homepage concept with interactive navigation and playlist preview *
+*FIG. 09A Animated prototype of the Spotify homepage concept with interactive navigation and playlist preview*
 
-* FIG. 09B Animated prototype demonstrating playable music tracks and top tracks sidebar on the Spotify web concept *
+*FIG. 09B Animated prototype demonstrating playable music tracks and top tracks sidebar on the Spotify web concept*
 
-* FIG. 10 Spotify Premium hero exploration with rewritten copy reading Your music, your way and album artwork below *
+*FIG. 10 Spotify Premium hero exploration with rewritten copy reading Your music, your way and album artwork below*
 
 03.1 Narrative & Copy Alignment
 
@@ -461,16 +413,14 @@ Creating a shared perspective tightened the relationship between brand vision an
 Scroll inside each full-page desktop template to inspect the unified visual hierarchy across Home and Premium.
 
 FIG. 11A
-Click to scroll ↓
 
-* Redesigned desktop Spotify homepage featuring a warm gradient hero, New Releases carousel, and plan cards *
+*Redesigned desktop Spotify homepage featuring a warm gradient hero, New Releases carousel, and plan cards*
 
 FIG. 11B
-Click to scroll ↓
 
-* Redesigned desktop Spotify Premium page highlighting offline listening, Release Radar tracks, and plan options *
+*Redesigned desktop Spotify Premium page highlighting offline listening, Release Radar tracks, and plan options*
 
-04.2 Beyond MVP— The Technical Layer
+04.2 Beyond MVP — The Technical Layer
 
 01 / Live Data
 
@@ -488,9 +438,9 @@ Reusable styles and components deployable across business areas.
 
 Flexible formats matching the different ways visitors enter Spotify.com.
 
-* FIG. 12A Redesigned desktop Spotify Premium checkout page with credit card payment form *
+*FIG. 12A Redesigned desktop Spotify Premium checkout page with credit card payment form*
 
-* FIG. 12B Redesigned desktop plan selection screen showing Student, Individual Premium, and Family plan cards *
+*FIG. 12B Redesigned desktop plan selection screen showing Student, Individual Premium, and Family plan cards*
 
 04.3 Adaptive Merchandising
 
@@ -498,14 +448,13 @@ Flexible formats matching the different ways visitors enter Spotify.com.
 
 Creating adaptive components, like cards, provided a consistent way to merchandise Spotify Premium offerings—becoming a brandable element connecting users through payment and into the consumer product.
 
-* FIG. 13 Modular Spotify Premium plan card components shown in multiple sizes, layouts, and selected states *
+*FIG. 13 Modular Spotify Premium plan card components shown in multiple sizes, layouts, and selected states*
 
-* FIG. 14A Redesigned desktop Welcome to Premium confirmation page with receipt details and app download links *
+*FIG. 14A Redesigned desktop Welcome to Premium confirmation page with receipt details and app download links*
 
 FIG. 14B
-Click to scroll ↓
 
-* Redesigned desktop Spotify Account overview page displaying subscription plan, student upgrade card, and payment details *
+*Redesigned desktop Spotify Account overview page displaying subscription plan, student upgrade card, and payment details*
 
 04.4 Responsive Mobile Web
 
@@ -513,11 +462,11 @@ Click to scroll ↓
 
 Using adaptive design techniques to align patterns across mobile experiences and lower cognitive load—bringing payment selection, plan switching, and recommended tiers into one consistent mobile web flow.
 
-* FIG. 15A Animated mobile web prototype of the Spotify Premium landing page and trial signup flow *
+*FIG. 15A Animated mobile web prototype of the Spotify Premium landing page and trial signup flow*
 
-* FIG. 15B Animated mobile web prototype demonstrating plan selection between Individual, Student, and Family tiers *
+*FIG. 15B Animated mobile web prototype demonstrating plan selection between Individual, Student, and Family tiers*
 
-* FIG. 15C Mobile web Recommended Plan card for Spotify Premium at $9.99 per month with a 30-day free trial *
+*FIG. 15C Mobile web Recommended Plan card for Spotify Premium at $9.99 per month with a 30-day free trial*
 
 ## 05 / Impact
 
@@ -533,9 +482,9 @@ Engineering constructed reusable cards in React, moving away from Bootstrap and 
 
 A community ensures teams buy into a shared point of view. This vision directly influenced and formalized a team within Central Design to focus on centralizing and distributing Design Systems at Spotify.
 
-* FIG. 16 Side-by-side comparison of the updated Spotify Homepage and Premium landing page used for Growth baseline testing *
+*FIG. 16 Side-by-side comparison of the updated Spotify Homepage and Premium landing page used for Growth baseline testing*
 
-* FIG. 17 End-to-end unified desktop and mobile flow diagram across Homepage, Premium, Login, Payment, Success, and Account Overview *
+*FIG. 17 End-to-end unified desktop and mobile flow diagram across Homepage, Premium, Login, Payment, Success, and Account Overview*
 
 ---
 
@@ -549,16 +498,15 @@ Product design · Visual design · Project management · Writing
 
 00 Overview
 
-Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online—tied directly to the tools they already used.
+Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online —tied directly to the tools they already used.
 
 This was my first project at Square, shipped on a rapid timeline with a small, largely remote team.
 
 The beta focused on a simple, customized web editing UI while extending Square's offering from standard items to donation campaigns and ticketed events.
 
 FIG. 01
-Click to scroll ↓
 
-* Full-page Square Online Store storefront template showing hero photography, catalog grid, and live pricing *
+*Full-page Square Online Store storefront template showing hero photography, catalog grid, and live pricing*
 
 ## 01 / Context
 
@@ -570,7 +518,7 @@ Merchants were eager to reach customers outside their storefront and connect onl
 
 Internal research showed merchants wanted to expand their reach in a financially responsible way—setting up an online presence without hiring an agency or learning web development.
 
-* FIG. 02 In-store Square POS merchant environment bridging physical inventory with an online storefront *
+*FIG. 02 In-store Square POS merchant environment bridging physical inventory with an online storefront*
 
 01.2 Research Highlights
 
@@ -594,7 +542,7 @@ Low overhead and minimal setup time to start selling online.
 
 Balancing technical constraints with ease of use for non-technical merchants.
 
-* FIG. 03 Early WYSIWYG layout editing concepts evaluated against engineering and structured item-model constraints *
+*FIG. 03 Early WYSIWYG layout editing concepts evaluated against engineering and structured item-model constraints*
 
 02.1 In-Page Editing vs. WYSIWYG
 
@@ -618,11 +566,11 @@ Classes and guest speakers sold with native event metadata instead of generic SK
 
 Nonprofit and community fundraisers able to capture donor Tax IDs cleanly.
 
-* FIG. 04A In-page Edit Item Section modal for managing inventory options, pricing, modifiers, and taxes *
+*FIG. 04A In-page Edit Item Section modal for managing inventory options, pricing, modifiers, and taxes*
 
-* FIG. 04B In-page Edit Event Section modal supporting venue details, schedules, ticket tiers, and delivery options *
+*FIG. 04B In-page Edit Event Section modal supporting venue details, schedules, ticket tiers, and delivery options*
 
-* FIG. 04C In-page Add New Donation Section modal with preset contribution tiers, custom amounts, and Tax ID capture *
+*FIG. 04C In-page Add New Donation Section modal with preset contribution tiers, custom amounts, and Tax ID capture*
 
 ## 03 / Outcome
 
@@ -635,20 +583,18 @@ A customizable template ecosystem taking merchants from inventory management to 
 Uploading an entire catalog during onboarding is daunting. Instead, merchants pick a general layout that fits their brand, verify business details, select a few starter items from inventory, and connect a domain.
 
 FIG. 05A
-Click to scroll ↓
 
-* End-to-end Square Online Store onboarding flow taking merchants from template choice to live storefront *
+*End-to-end Square Online Store onboarding flow taking merchants from template choice to live storefront*
 
-* FIG. 05B Lightweight horizontal step-progression bar guiding merchants through storefront setup checkpoints *
+*FIG. 05B Lightweight horizontal step-progression bar guiding merchants through storefront setup checkpoints*
 
-* FIG. 05C Merchant business details, storefront verification, and custom domain configuration screen *
+*FIG. 05C Merchant business details, storefront verification, and custom domain configuration screen*
 
 FIG. 06A
-Click to scroll ↓
 
-* Visual explorations across ten theme-agnostic storefront template directions for distinct merchant brands *
+*Visual explorations across ten theme-agnostic storefront template directions for distinct merchant brands*
 
-* FIG. 06B Beta launch template picker presenting three curated themes powered by one shared item architecture *
+*FIG. 06B Beta launch template picker presenting three curated themes powered by one shared item architecture*
 
 03.2 Theme-Agnostic Templates
 
@@ -660,29 +606,29 @@ Merchants have wildly different brand aesthetics. I explored roughly ten templat
 
 Using AJAX loading to bring structured form editing directly into the storefront without page reloads.
 
-* FIG. 07A In-page add-content module letting merchants insert items, events, or donations directly in context *
+*FIG. 07A In-page add-content module letting merchants insert items, events, or donations directly in context*
 
-* FIG. 07B Structured inline item editor form loaded via AJAX without leaving the storefront canvas *
+*FIG. 07B Structured inline item editor form loaded via AJAX without leaving the storefront canvas*
 
-* FIG. 07C Inline media upload, inventory stock, and pricing controls inside the merchant item drawer *
+*FIG. 07C Inline media upload, inventory stock, and pricing controls inside the merchant item drawer*
 
-* FIG. 07D Live storefront preview updating immediately after saving item changes *
+*FIG. 07D Live storefront preview updating immediately after saving item changes*
 
-“Was there a simpler way to construct checkout and allow customers to flow through with ease?”
+> “Was there a simpler way to construct checkout and allow customers to flow through with ease?”
 
 03.4 Checkout & Order Management
 
 Simplifying staggered form layouts into a clear checkout flow, paired with proactive email alerts so merchants never have to babysit the Dashboard.
 
-* FIG. 08A Streamlined Square checkout cart summary and customer shipping details form *
+*FIG. 08A Streamlined Square checkout cart summary and customer shipping details form*
 
-* FIG. 08B Single-column payment entry and delivery review step reducing checkout friction *
+*FIG. 08B Single-column payment entry and delivery review step reducing checkout friction*
 
-* FIG. 08C Clean order confirmation receipt summarizing items, totals, and merchant contact details *
+*FIG. 08C Clean order confirmation receipt summarizing items, totals, and merchant contact details*
 
-* FIG. 09A Square Dashboard order queue showing pending and fulfilled online purchases *
+*FIG. 09A Square Dashboard order queue showing pending and fulfilled online purchases*
 
-* FIG. 09B Detailed order fulfillment panel with shipping status, buyer details, and receipt controls *
+*FIG. 09B Detailed order fulfillment panel with shipping status, buyer details, and receipt controls*
 
 ## 04 / Impact
 
@@ -692,29 +638,29 @@ Setting up an online store should only take two minutes.
 
 ### Scaling Online Store adoption and prototyping shared tooling.
 
-Online Store adoption surged and Square continued investing in it as a core merchant platform.
+Online Store adoption surged and Square [continued investing](https://squareup.com/us/en/online-store) in it as a core merchant platform.
 
 The project also catalyzed an early exploration into shared design systems—articulating a common visual language and prototyping Chrome extensions that let designers and engineers inspect live pages and jump directly into component documentation.
 
-* FIG. 11 Square add to cart prototype *
+*FIG. 11 Animated prototype of Square Online Store add-to-cart interaction and slide-out checkout drawer*
 
 04.2 Design System & Tooling Explorations
 
-* FIG. 12A Early Square shared component style guide documenting typography, color, and UI primitives *
+*FIG. 12A Early Square shared component style guide documenting typography, color, and UI primitives*
 
-* FIG. 12B Component usage patterns, spacing specifications, and interactive states in the Square style guide *
+*FIG. 12B Component usage patterns, spacing specifications, and interactive states in the Square style guide*
 
-* FIG. 12C Chrome browser extension concept highlighting live design system components directly on production pages *
+*FIG. 12C Chrome browser extension concept highlighting live design system components directly on production pages*
 
-* FIG. 12D In-browser component inspector linking live DOM elements directly to style guide documentation *
+*FIG. 12D In-browser component inspector linking live DOM elements directly to style guide documentation*
 
 04.3 Style Guide Search Extension
 
-* FIG. 13A Browser extension quick-search bar for instant Square component and token lookup *
+*FIG. 13A Browser extension quick-search bar for instant Square component and token lookup*
 
-* FIG. 13B Filtered pattern search results showing live previews of matching Square UI components *
+*FIG. 13B Filtered pattern search results showing live previews of matching Square UI components*
 
-* FIG. 13C Embedded code snippets and design token specifications surfaced directly in the search extension *
+*FIG. 13C Embedded code snippets and design token specifications surfaced directly in the search extension*
 
 ---
 
@@ -735,9 +681,8 @@ I visualized our assignment model, support system, and playful classroom interac
 That work culminated in designing Amplify Market—a content delivery platform and social curation network for educators.
 
 FIG. 01
-Click to scroll ↓
 
-* Amplify Market educator homepage showcasing featured classroom apps, curated collections, and teacher spotlights *
+*Amplify Market educator homepage showcasing featured classroom apps, curated collections, and teacher spotlights*
 
 ## 01 / Context
 
@@ -751,13 +696,13 @@ We began investigating the web as a path beyond a single native tablet experienc
 
 These explorations sparked a leadership conversation to invest dedicated resources into a new content delivery system.
 
-* FIG. 02 The 1:1 Amplify classroom tablet hardware that Amplify Market expanded onto the web *
+*FIG. 02 The 1:1 Amplify classroom tablet hardware that Amplify Market expanded onto the web*
 
 ## 02 / Challenges
 
 Teachers had no centralized way to aggregate, share, and distribute lesson plans to their students.
 
-* FIG. 03 Diagram illustrating how educators stitched together lesson plans across disconnected external sites outside Amplify *
+*FIG. 03 Diagram illustrating how educators stitched together lesson plans across disconnected external sites outside Amplify*
 
 02.1 Key Research Takeaways
 
@@ -777,9 +722,9 @@ Peer reviews and ratings grounded in real classroom use.
 
 Centralized curation ready for instant 1:1 tablet deployment.
 
-* FIG. 04A Full-page Amplify educator portal concept featuring assignment updates, school case studies, and teacher highlights *
+*FIG. 04A Full-page Amplify educator portal concept featuring assignment updates, school case studies, and teacher highlights*
 
-* FIG. 04B Expanded dark slide-out navigation drawer organizing class periods, app requests, and curriculum tools *
+*FIG. 04B Expanded dark slide-out navigation drawer organizing class periods, app requests, and curriculum tools*
 
 ## 03 / Outcome
 
@@ -788,19 +733,16 @@ An app store and social network empowering teachers to curate and share standard
 03.1 Discovery & App Store
 
 FIG. 05A
-Click to scroll ↓
 
-* Amplify Market Discover feed surfacing peer-reviewed classroom apps, grade filters, and educator collections *
+*Amplify Market Discover feed surfacing peer-reviewed classroom apps, grade filters, and educator collections*
 
 FIG. 05B
-Click to scroll ↓
 
-* App detail page displaying screenshots, curriculum standards alignment, teacher ratings, and classroom deployment controls *
+*App detail page displaying screenshots, curriculum standards alignment, teacher ratings, and classroom deployment controls*
 
 FIG. 06
-Click to scroll ↓
 
-* Amplify playlist / lesson plan view *
+*Amplify Market lesson playlist interface allowing teachers to bundle and sequence classroom apps for students*
 
 03.2 Curated Lesson Playlists
 
@@ -822,24 +764,24 @@ At SXSW, Amplify unveiled its first Amplify Market concept. We partnered with ed
 
 I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market—including a dedicated CMS portal for engineers to upload and manage their apps.
 
-* FIG. 07 Amplify Market current product *
+*FIG. 07 Animated walkthrough of the shipped Amplify Market educator storefront and app discovery flow*
 
 04.2 Iterative UI Explorations
 
-* FIG. 08A Early Amplify Market course switcher and subject-filtered app browser exploration *
+*FIG. 08A Early Amplify Market course switcher and subject-filtered app browser exploration*
 
-* FIG. 08B Middle School App Store search and curated editorial feature exploration *
+*FIG. 08B Middle School App Store search and curated editorial feature exploration*
 
-* FIG. 08C App detail layout wireframe showing screenshots, ratings, and related educational apps *
+*FIG. 08C App detail layout wireframe showing screenshots, ratings, and related educational apps*
 
 04.3 Portrait Tablet Experience
 
-* FIG. 08D Amplify Market portrait launch and loading screen for 1:1 classroom tablets *
+*FIG. 08D Amplify Market portrait launch and loading screen for 1:1 classroom tablets*
 
-* FIG. 08E Portrait tablet storefront highlighting Bridge Constructor, Highlights of the Month, and popular apps *
+*FIG. 08E Portrait tablet storefront highlighting Bridge Constructor, Highlights of the Month, and popular apps*
 
-* FIG. 08F Portrait Duolingo app detail view displaying peer teacher reviews and classroom install button *
+*FIG. 08F Portrait Duolingo app detail view displaying peer teacher reviews and classroom install button*
 
-* FIG. 09A Amplify Developer Portal landing page showcasing featured third-party educational apps and partner onboarding *
+*FIG. 09A Amplify Developer Portal landing page showcasing featured third-party educational apps and partner onboarding*
 
-* FIG. 09B Amplify Developer CMS app submission form for uploading icons, screenshots, and curriculum metadata *
+*FIG. 09B Amplify Developer CMS app submission form for uploading icons, screenshots, and curriculum metadata*

@@ -12,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
-  <script>
-    (function(){try{if(localStorage.getItem('jm-theme')==='paper')document.documentElement.setAttribute('data-theme','paper');}catch(e){}})();
-  </script>
   <meta name="theme-color" content="#0c0d0f">
-  <link rel="stylesheet" href="/styles/main.css?v=f8f4374d">
+  <script>
+    (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="/styles/main.css?v=0d06fb78">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/amplify.html#article","url":"https://joshmateo.com/amplify.html","headline":"Amplify Market","description":"Empowering a shared learning platform and content delivery system for teachers.","image":"https://joshmateo.com/media/amplify-market.png","author":{"@id":"https://joshmateo.com/#person"},"publisher":{"@id":"https://joshmateo.com/#person"},"keywords":"Learning Platform · Delivery System","isPartOf":{"@id":"https://joshmateo.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Work","item":"https://joshmateo.com/"},{"@type":"ListItem","position":2,"name":"Amplify Market","item":"https://joshmateo.com/amplify.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -46,7 +46,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-KST7P7P0W0');
+    gtag('config', "G-KST7P7P0W0");
   </script>
 
   <title>Amplify Market — Josh Mateo</title>
@@ -68,7 +68,7 @@
           <a href="/about.html">About</a>
           <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between Ink and Paper themes" title="Switch between Ink and Paper themes" aria-pressed="false">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Paper theme" title="Switch between Ink and Paper themes" aria-pressed="false">
           <span class="theme-opt theme-opt--ink" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="currentColor" stroke-width="1.3"/>
@@ -84,7 +84,7 @@
     </div>
   </header>
 
-  <main id="main" data-case="amplify" style="--case-accent:var(--brand-amplify);">
+  <main id="main" data-case="amplify" style="--case-accent:var(--brand-amplify); --case-accent-text:var(--brand-amplify-text);">
     <header class="case-monograph">
       <div class="frame grid-12 case-mono-grid">
         <div class="case-mono-left">
@@ -123,7 +123,7 @@
   <section class="editorial-band--media"><div class="frame"><figure class="editorial-scroll-plate" style="--scroll-h:580px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 01</strong></span>
-            <span class="editorial-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
           </div>
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 01"><img src="/media/amplify-market/02-homepage.webp" width="1440" height="2885" loading="lazy" decoding="async" alt="Amplify Market educator homepage showcasing featured classroom apps, curated collections, and teacher spotlights"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Amplify Market educator homepage showcasing featured classroom apps, curated collections, and teacher spotlights</span></figcaption>
@@ -224,7 +224,7 @@
           <figure class="editorial-scroll-plate" style="--scroll-h:540px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 05A</strong></span>
-            <span class="editorial-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
           </div>
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 05A"><img src="/media/amplify-market/03-discover.webp" width="1280" height="2565" loading="lazy" decoding="async" alt="Amplify Market Discover feed surfacing peer-reviewed classroom apps, grade filters, and educator collections"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Amplify Market Discover feed surfacing peer-reviewed classroom apps, grade filters, and educator collections</span></figcaption>
@@ -232,7 +232,7 @@
     <figure class="editorial-scroll-plate" style="--scroll-h:540px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 05B</strong></span>
-            <span class="editorial-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
           </div>
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 05B"><img src="/media/amplify-market/amplify-app.webp" width="1280" height="2265" loading="lazy" decoding="async" alt="App detail page displaying screenshots, curriculum standards alignment, teacher ratings, and classroom deployment controls"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">App detail page displaying screenshots, curriculum standards alignment, teacher ratings, and classroom deployment controls</span></figcaption>
@@ -247,10 +247,10 @@
           <figure class="editorial-scroll-plate" style="--scroll-h:560px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 06</strong></span>
-            <span class="editorial-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
           </div>
-          <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 06"><img src="/media/amplify-market/amplify-playlist.webp" width="1280" height="3065" loading="lazy" decoding="async" alt="Amplify playlist / lesson plan view"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Amplify playlist / lesson plan view</span></figcaption>
+          <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 06"><img src="/media/amplify-market/amplify-playlist.webp" width="1280" height="3065" loading="lazy" decoding="async" alt="Amplify Market lesson playlist interface allowing teachers to bundle and sequence classroom apps for students"></div>
+          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Amplify Market lesson playlist interface allowing teachers to bundle and sequence classroom apps for students</span></figcaption>
         </figure>
         </div>
         <div class="editorial-spread-text--right">
@@ -281,8 +281,8 @@
         </div>
         <div class="editorial-spread-media">
           <figure class="editorial-plate">
-          <div class="editorial-plate-media"><img src="/media/amplify-market/06-amplify-current.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Amplify Market current product"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 07</span><span class="editorial-plate-desc">Amplify Market current product</span></figcaption>
+          <div class="editorial-plate-media"><img src="/media/amplify-market/06-amplify-current.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Animated walkthrough of the shipped Amplify Market educator storefront and app discovery flow"></div>
+          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 07</span><span class="editorial-plate-desc">Animated walkthrough of the shipped Amplify Market educator storefront and app discovery flow</span></figcaption>
         </figure>
         </div>
       </div>
@@ -328,7 +328,7 @@
       </div>
     </section>
 
-  <section class="editorial-band--media pad-bottom">
+  <section class="editorial-band--media">
       <div class="frame">
         <div class="media-grid media-grid--2">
           <figure class="editorial-plate">
@@ -413,7 +413,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=a2ccf22b"></script>
+  <script defer src="/scripts/site.js?v=32e9aaf2"></script>
 </body>
 </html>
 
