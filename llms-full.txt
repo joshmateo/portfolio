@@ -131,7 +131,6 @@ URL: https://joshmateo.com/about.html
 # Creating the architecture behind the work—encoding craft and taste into how teams scale judgment.
 
 Design Leader
-Download Resume ↗
 
 Tenure
 15+ Years
@@ -154,6 +153,8 @@ Encoding craft, standards, and context for teams and agents
 I started in visual design—obsessed with typography, composition, and the feeling of a single surface. Fifteen years later, I'm still chasing that same craft, just at the level of the architecture that scales it.
 
 Each chapter shifted the lever I pulled: from hand-crafting individual campaigns in New York, to building modular product ecosystems, to encoding taste, standards, and judgment across entire organizations.
+
+Download Resume ↗
 
 2019— Present
 
@@ -237,7 +238,6 @@ Those early years gave me an enduring conviction: systems only matter if they ra
 Outside of digital systems and governance, I gravitate toward things that are physical, permanent, and a little unruly—the counterpoint that keeps my eye honest.
 
 Seattle, WA
-47.6062° N · 122.3321° W
 
 - Willow Glen, CA
 
