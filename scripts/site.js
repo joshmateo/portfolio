@@ -79,12 +79,12 @@
   }
 
   // 4. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
-  var scrollPlates = document.querySelectorAll('.ed-scroll-plate');
+  var scrollPlates = document.querySelectorAll('.editorial-scroll-plate');
   if (scrollPlates.length) {
     var deactivatePlate = function (plate) {
       if (!plate.classList.contains('is-interactive')) return;
       plate.classList.remove('is-interactive');
-      var cue = plate.querySelector('.ed-scroll-cue');
+      var cue = plate.querySelector('.editorial-scroll-cue');
       if (cue) cue.textContent = 'Click to scroll ↓';
     };
     var activatePlate = function (plate) {
@@ -92,11 +92,11 @@
         if (other !== plate) deactivatePlate(other);
       });
       plate.classList.add('is-interactive');
-      var cue = plate.querySelector('.ed-scroll-cue');
+      var cue = plate.querySelector('.editorial-scroll-cue');
       if (cue) cue.textContent = 'Scroll active ↓';
     };
     scrollPlates.forEach(function (plate) {
-      var vp = plate.querySelector('.ed-scroll-viewport');
+      var vp = plate.querySelector('.editorial-scroll-viewport');
       plate.addEventListener('click', function () {
         if (!plate.classList.contains('is-interactive')) {
           activatePlate(plate);

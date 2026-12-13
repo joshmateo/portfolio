@@ -636,10 +636,10 @@ ${headerAndMain}
     </div>
 
     <div class="frame grid-12">
-      <div class="foot-col-left">
+      <div class="footer-col-left">
         <a class="footer-top-link" href="${topHref}">Top ↑</a>
       </div>
-      <div class="foot-col-right">
+      <div class="footer-col-right">
         <ul class="footer-links footer-links--inline">
           <li><a href="https://www.linkedin.com/in/joshmateo/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
           <li><a href="https://www.threads.net/@joshmateo" target="_blank" rel="noopener noreferrer">Threads ↗</a></li>
@@ -669,7 +669,7 @@ ${headerAndMain}
     overview(attrs, slot) {
       const label = attrs.label || 'Overview';
       const num = attrs.num || '00';
-      const leadHtml = attrs.lead ? `<p class="ed-lead">${attrs.lead}</p>` : '';
+      const leadHtml = attrs.lead ? `<p class="editorial-lead">${attrs.lead}</p>` : '';
       const cols = [];
       const colRe = /<!--UI_COL-->([\s\S]*?)<!--\/UI_COL-->/g;
       let m;
@@ -677,14 +677,14 @@ ${headerAndMain}
         cols.push(m[1].trim());
       }
       const extraHtml = cols.length
-        ? cols.map((c, idx) => `\n        <div class="${idx === 0 ? 'ed-overview-sub' : 'ed-overview-sub-2'}">${c}</div>`).join('')
-        : (slot.trim() ? `\n        <div class="ed-overview-lead" style="margin-top:24px;">${slot.trim()}</div>` : '');
-      return `<section class="ed-band">
+        ? cols.map((c, idx) => `\n        <div class="${idx === 0 ? 'editorial-overview-sub' : 'editorial-overview-sub-2'}">${c}</div>`).join('')
+        : (slot.trim() ? `\n        <div class="editorial-overview-lead" style="margin-top:24px;">${slot.trim()}</div>` : '');
+      return `<section class="editorial-band">
       <div class="frame grid-12">
-        <div class="ed-overview-rail">
-          <p class="ed-kicker"><span>${escapeHtml(num)}</span>${escapeHtml(label)}</p>
+        <div class="editorial-overview-rail">
+          <p class="editorial-kicker"><span>${escapeHtml(num)}</span>${escapeHtml(label)}</p>
         </div>
-        <div class="ed-overview-lead">
+        <div class="editorial-overview-lead">
           ${leadHtml}
         </div>${extraHtml}
       </div>
@@ -709,19 +709,19 @@ ${headerAndMain}
       const textHtml = textMatch ? textMatch[1].trim() : '';
       const mediaHtml = mediaMatch ? mediaMatch[1].trim() : '';
       const kickerHtml = attrs.kicker
-        ? `<p class="ed-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n          `
+        ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n          `
         : '';
       const headingHtml = attrs.heading
-        ? `<h3 class="ed-spread-h3">${escapeHtml(attrs.heading)}</h3>\n          `
+        ? `<h3 class="editorial-spread-h3">${escapeHtml(attrs.heading)}</h3>\n          `
         : '';
-      const secClasses = ['ed-band--tight', attrs.class || ''].filter(Boolean).join(' ');
+      const secClasses = ['editorial-band--tight', attrs.class || ''].filter(Boolean).join(' ');
       if (attrs.align === 'right') {
         return `<section class="${secClasses}">
       <div class="frame grid-12">
-        <div class="ed-spread-media--left">
+        <div class="editorial-spread-media--left">
           ${mediaHtml}
         </div>
-        <div class="ed-spread-text--right">
+        <div class="editorial-spread-text--right">
           ${kickerHtml}${headingHtml}${textHtml}
         </div>
       </div>
@@ -729,10 +729,10 @@ ${headerAndMain}
       }
       return `<section class="${secClasses}">
       <div class="frame grid-12">
-        <div class="ed-spread-text">
+        <div class="editorial-spread-text">
           ${kickerHtml}${headingHtml}${textHtml}
         </div>
-        <div class="ed-spread-media">
+        <div class="editorial-spread-media">
           ${mediaHtml}
         </div>
       </div>
@@ -740,22 +740,22 @@ ${headerAndMain}
     },
 
     quote(attrs, slot) {
-      const secClasses = ['ed-quote-band', attrs.class || ''].filter(Boolean).join(' ');
+      const secClasses = ['editorial-quote-band', attrs.class || ''].filter(Boolean).join(' ');
       return `<section class="${secClasses}">
       <div class="frame grid-12">
-        <blockquote class="ed-quote">${slot.trim()}</blockquote>
+        <blockquote class="editorial-quote">${slot.trim()}</blockquote>
       </div>
     </section>`;
     },
 
     'index-grid'(attrs, slot) {
       const isPrinciples = attrs.variant === 'principles';
-      const cols = attrs.cols === '4' ? 'ed-index-grid ed-index-grid--4' : attrs.cols === '2' ? 'ed-index-grid ed-index-grid--2' : 'ed-index-grid';
-      const gridCls = isPrinciples ? `${cols} ed-principles-grid` : cols;
+      const cols = attrs.cols === '4' ? 'editorial-index-grid editorial-index-grid--4' : attrs.cols === '2' ? 'editorial-index-grid editorial-index-grid--2' : 'editorial-index-grid';
+      const gridCls = isPrinciples ? `${cols} editorial-principles-grid` : cols;
       const kickerHtml = attrs.kicker
-        ? `<p class="ed-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n        `
+        ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n        `
         : '';
-      const secClasses = [isPrinciples ? 'ed-principles-band' : 'ed-band', attrs.class || ''].filter(Boolean).join(' ');
+      const secClasses = [isPrinciples ? 'editorial-principles-band' : 'editorial-band', attrs.class || ''].filter(Boolean).join(' ');
       return `<section class="${secClasses}">
       <div class="frame">
         ${kickerHtml}<div class="${gridCls}">
@@ -767,7 +767,7 @@ ${headerAndMain}
 
     'index-item'(attrs, slot) {
       const glyphMap = {
-        contextual: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        contextual: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- Linear 5-node hairline sequence (height 62px = 34.4% of 180px 16:9 canvas) -->
             <line class="d-hair" x1="68" y1="90" x2="108" y2="90"/>
             <line class="d-hair" x1="116" y1="90" x2="156" y2="90"/>
@@ -800,7 +800,7 @@ ${headerAndMain}
               </g>
             </g>
           </svg>`,
-        simple: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        simple: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- Origin dot on left -->
             <circle class="d-hair" cx="64" cy="90" r="3"/>
             <!-- Asymmetric cluster of overlapping wireframe rectangles obstructing the middle; collapses flat on hover -->
@@ -821,7 +821,7 @@ ${headerAndMain}
               <rect class="d-focal-solid d-simp-core" x="244" y="88" width="4" height="4"/>
             </g>
           </svg>`,
-        engaging: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        engaging: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- Subtle axis guideline connecting the fanned layers (appears on hover) -->
             <line class="d-hair d-eng-axis" x1="88" y1="59" x2="232" y2="121" stroke-dasharray="2 4"/>
             <!-- Layer 3 (deepest) — tucked closely behind at rest; slides right & reveals geometric tokens on hover -->
@@ -848,7 +848,7 @@ ${headerAndMain}
               <circle class="d-focal-solid" cx="133" cy="99" r="2"/>
             </g>
           </svg>`,
-        items: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        items: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- 3x2 architectural SKU inventory grid (height 52px = 28.9% of 180px 16:9 canvas) -->
             <rect class="d-hair" x="115" y="64" width="22" height="22"/>
             <rect class="d-hair" x="145" y="64" width="22" height="22"/>
@@ -867,7 +867,7 @@ ${headerAndMain}
               <line class="d-hair" x1="212" y1="68" x2="226" y2="68"/>
             </g>
           </svg>`,
-        events: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        events: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- Architectural ticket body + detachable admission stub (height 48px = 26.7% of 180px 16:9 canvas) -->
             <rect class="d-fill-bg d-hair" x="96" y="66" width="88" height="48"/>
             <line class="d-hair" x1="110" y1="82" x2="164" y2="82"/>
@@ -883,7 +883,7 @@ ${headerAndMain}
               <circle class="d-focal-solid" cx="204" cy="90" r="3"/>
             </g>
           </svg>`,
-        donations: `<svg class="ed-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+        donations: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <!-- Concentric architectural cradle arcs + rising contribution beacon (height 60px = 33.3% of 180px) -->
             <path class="d-hair" d="M122 92 A38 38 0 0 0 198 92"/>
             <path class="d-hair" d="M134 92 A26 26 0 0 0 186 92"/>
@@ -902,12 +902,12 @@ ${headerAndMain}
           </svg>`
       };
       const glyphHtml = attrs.glyph && glyphMap[attrs.glyph]
-        ? `<div class="ed-principle-box">${glyphMap[attrs.glyph]}</div>\n          `
+        ? `<div class="editorial-principle-box">${glyphMap[attrs.glyph]}</div>\n          `
         : '';
-      const numHtml = attrs.num ? `<span class="ed-index-num">${escapeHtml(attrs.num)}</span>\n          ` : '';
-      const titleHtml = attrs.title ? `<h3 class="ed-index-title">${escapeHtml(attrs.title)}</h3>\n          ` : '';
-      return `<div class="ed-index-item">
-          ${glyphHtml}${numHtml}${titleHtml}<p class="ed-index-copy">${slot.trim()}</p>
+      const numHtml = attrs.num ? `<span class="editorial-index-num">${escapeHtml(attrs.num)}</span>\n          ` : '';
+      const titleHtml = attrs.title ? `<h3 class="editorial-index-title">${escapeHtml(attrs.title)}</h3>\n          ` : '';
+      return `<div class="editorial-index-item">
+          ${glyphHtml}${numHtml}${titleHtml}<p class="editorial-index-copy">${slot.trim()}</p>
         </div>`;
     },
 
@@ -950,8 +950,8 @@ ${headerAndMain}
       const figNum = attrs.fig ? attrs.fig.replace(/\s*[—–-]\s*.*$/, '').trim() : '';
 
       if (isBleed && attrs.variant !== 'inline') {
-        const secClasses = ['ed-bleed', extraCls].filter(Boolean).join(' ');
-        const bleedInner = isPaper ? `<div class="ed-paper-surface">${img}</div>` : img;
+        const secClasses = ['editorial-bleed', extraCls].filter(Boolean).join(' ');
+        const bleedInner = isPaper ? `<div class="editorial-paper-surface">${img}</div>` : img;
         return `<section class="${secClasses}">${bleedInner}</section>`;
       }
 
@@ -960,49 +960,49 @@ ${headerAndMain}
         const scrollH = attrs['scroll-height'] ? ` style="--scroll-h:${escapeHtml(attrs['scroll-height'])}px;"` : '';
         const descText = attrs.alt || '';
         const scrollCap = descText
-          ? `\n          <figcaption class="ed-plate-cap"><span class="ed-plate-desc">${escapeHtml(descText)}</span></figcaption>`
+          ? `\n          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">${escapeHtml(descText)}</span></figcaption>`
           : '';
         const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum}` : 'Scrollable specimen');
-        const plate = `<figure class="ed-scroll-plate"${scrollH}>
-          <div class="ed-scroll-chrome">
+        const plate = `<figure class="editorial-scroll-plate"${scrollH}>
+          <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
-            <span class="ed-scroll-cue">Click to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click to scroll ↓</span>
           </div>
-          <div class="ed-scroll-viewport" tabindex="0" role="region" aria-label="${scrollAria}">${img}</div>${scrollCap}
+          <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="${scrollAria}">${img}</div>${scrollCap}
         </figure>`;
         if (attrs.variant === 'inline') return plate;
-        const secClasses = ['ed-band--media', extraCls].filter(Boolean).join(' ');
+        const secClasses = ['editorial-band--media', extraCls].filter(Boolean).join(' ');
         return `<section class="${secClasses}"><div class="frame">${plate}</div></section>`;
       }
 
       if (figNum || attrs.alt || isPaper) {
-        const figHtml = figNum ? `<span class="ed-plate-fig">${escapeHtml(figNum)}</span>` : '';
+        const figHtml = figNum ? `<span class="editorial-plate-fig">${escapeHtml(figNum)}</span>` : '';
         const descText = attrs.alt || '';
-        const descHtml = descText ? `<span class="ed-plate-desc">${escapeHtml(descText)}</span>` : '';
+        const descHtml = descText ? `<span class="editorial-plate-desc">${escapeHtml(descText)}</span>` : '';
         const capBar = (figNum || descText)
-          ? `\n          <figcaption class="ed-plate-cap">${figHtml}${descHtml}</figcaption>`
+          ? `\n          <figcaption class="editorial-plate-cap">${figHtml}${descHtml}</figcaption>`
           : '';
-        const plateCls = isPaper ? 'ed-plate ed-plate--paper' : 'ed-plate';
+        const plateCls = isPaper ? 'editorial-plate editorial-plate--paper' : 'editorial-plate';
         const plate = `<figure class="${plateCls}">
-          <div class="ed-plate-media">${img}</div>${capBar}
+          <div class="editorial-plate-media">${img}</div>${capBar}
         </figure>`;
         if (attrs.variant === 'inline') return plate;
-        const secClasses = ['ed-band--media', extraCls].filter(Boolean).join(' ');
+        const secClasses = ['editorial-band--media', extraCls].filter(Boolean).join(' ');
         return `<section class="${secClasses}"><div class="frame">${plate}</div></section>`;
       }
 
       if (attrs.variant === 'inline') {
-        return `<div class="ed-media-clean">${img}</div>`;
+        return `<div class="editorial-media-clean">${img}</div>`;
       }
-      const secClasses = ['ed-band--media', extraCls].filter(Boolean).join(' ');
-      return `<section class="${secClasses}"><div class="frame"><div class="ed-media-clean">${img}</div></div></section>`;
+      const secClasses = ['editorial-band--media', extraCls].filter(Boolean).join(' ');
+      return `<section class="${secClasses}"><div class="frame"><div class="editorial-media-clean">${img}</div></div></section>`;
     },
 
     'media-grid'(attrs, slot) {
-      const secClasses = ['ed-band--media', attrs.class ? escapeHtml(attrs.class) : ''].filter(Boolean).join(' ');
+      const secClasses = ['editorial-band--media', attrs.class ? escapeHtml(attrs.class) : ''].filter(Boolean).join(' ');
       const gridCls = attrs.cols === '2' ? 'media-grid media-grid--2' : attrs.cols === '3' ? 'media-grid media-grid--3' : 'media-grid';
       const headerHtml = attrs.kicker
-        ? `<div class="grid-12 ed-grid-head"><div class="ed-grid-head-rail"><p class="ed-kicker" style="margin:0;">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="ed-grid-head-main"><p class="ed-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
+        ? `<div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="editorial-grid-head-main"><p class="editorial-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
         : '';
       return `<section class="${secClasses}">
       <div class="frame">
