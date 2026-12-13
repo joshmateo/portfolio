@@ -19,3 +19,6 @@ npm-debug.log*
 # Editor directories
 .vscode/
 .idea/
+
+# CI staging directory
+_site/
