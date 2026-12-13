@@ -16,7 +16,7 @@ A zero-dependency static portfolio built on a two-tier design token architecture
   1. Resolves primitive references and compiles `styles/main.css` with a SHA-256 content hash.
   2. Enforces token discipline (flags hardcoded hex/rgb colors in `src/styles/`).
   3. Renders all 7 root `.html` pages and verifies every page imports the hashed stylesheet, script, valid internal routes, existing media files, and image `width`/`height` attributes.
-  4. Generates `sitemap.xml` and `robots.txt`.
+  4. Generates `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt` (AI/LLM-readable portfolio index and full-text export).
 - **`media/`** — WebP-optimized portfolio imagery, brand SVGs, and resume PDF.
 
 ## Workflow

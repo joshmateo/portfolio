@@ -1,0 +1,824 @@
+# Josh Mateo — Complete Portfolio Text
+
+> Josh Mateo is a design systems leader at Netflix, architecting the intelligence within Hawkins — a multi-platform design system powering Consumer product experiences across TV, Email, mobile, and web. Previously at Spotify and Square.
+
+Canonical index: https://joshmateo.com/llms.txt
+
+---
+
+## Page: Josh Mateo — Design Systems Leader at Netflix | Hawkins Design System
+URL: https://joshmateo.com/
+
+# Improve quality at scale through craft and intelligence.
+
+Current Role
+
+Senior Manager, Design Intelligence Netflix · 2019— Present
+
+Experience
+
+Netflix · Spotify · Square · Amplify · Barbarian
+
+Scroll to explore
+↓
+
+## 01 / Approach
+
+Design architecture is the backbone, never the boundary. Fifteen years across consumer platforms, brand systems, and creative teams—now focused on encoding human taste into how organizations make decisions.
+
+01.1 / Trust
+
+### Craft doesn't scale on volume. It scales on judgment.
+
+The real measure of a design organization isn't ticket output—it's whether people trust you enough to say something uncomfortable when it matters, and whether clear standards raise everyone's floor.
+
+01.2 / Transparency
+
+### Systems were the backbone—not the ceiling.
+
+Years spent architecting Hawkins at Netflix and Encore at Spotify shaped a broader thesis: durable design connects brand intent, product behavior, and engineering under one shared language.
+
+01.3 / Curiosity
+
+### Encoding taste into living intelligence.
+
+Design Intelligence turns institutional craft into adaptive context—multiplying human judgment across teams, workflows, and agents without flattening originality into generic templates.
+
+## 02 / Selected Work
+
+-
+
+### Hawkins
+
+Design intelligence & unified system across TV, mobile, web, and 150+ enterprise tools.
+
+NDA
+
+-
+
+### Encore
+
+Central Design leadership uniting brand and product cohesion across the organization.
+
+-
+
+### Online Store
+
+Merchant eCommerce and template system extending Square beyond brick & mortar.
+
+-
+
+### Amplify Market
+
+Web and tablet learning platform uniting K–12 curriculum and app delivery.
+
+FIG. 01 / SPOTIFY— ENCORE
+Inspect ↗
+
+## 03 / Writing & Speaking
+
+Keynotes and essays on design leverage, brand-product cohesion, and building organizations that outlast trends.
+
+-
+
+03.1
+DSW Day · Keynote · 2023
+
+### Breaking the Monotony of Maintenance
+
+Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution.
+
+Keynote · Archive
+
+-
+
+03.2
+Essay · 2021
+
+### Blending Brand and Product
+
+By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.
+
+Read the article ↗
+
+-
+
+03.3
+Spotify Design · 2018
+
+### The Paradox of Design Systems
+
+Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
+
+Read the article ↗
+
+-
+
+03.4
+Spotify Design · 2018
+
+### A Design System Isn't One-Size-Fits-All
+
+A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+
+Read the article ↗
+
+---
+
+## Page: Josh Mateo — About | Design Systems Leader at Netflix
+URL: https://joshmateo.com/about.html
+
+# Creating the architecture behind the work—encoding craft and taste into how teams scale judgment.
+
+Design Leader
+Download Resume ↗
+
+## 01 / Experience
+
+Fifteen years across consumer platforms, brand systems, and creative teams—always focused on making great design repeatable without making it generic.
+
+2019— Present
+
+Senior Manager, Design Intelligence
+
+### Evolved from pioneering code-as-source-of-truth design systems to leading Design Intelligence across Netflix.
+
+2026— Present
+Design Intelligence
+
+Building and leading Netflix's Design Intelligence team—encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
+
+2024— 2026
+Systems & Standards Lead
+
+Led two core functions within Hawkins: Systems (multi-platform foundations across TV, Mobile, Web, and Email) and Standards (translating foundational design decisions into enforceable guardrails).
+
+2019— 2024
+Design Architect & Creative Director
+
+Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms. Operated as Creative Director defining Enterprise's original design language across 150+ studio apps.
+
+2016— 2019
+
+Senior Product Designer · Design System Lead
+
+### Catalyzed Spotify's Encore design system and formalized the Central Design Systems organization.
+
+- Defined the creative strategy and Premium web vision uniting Brand campaigns and Product from Campaign to Play.
+
+- Served as Web Design System Lead across Consumer, Enterprise, and Marketing—shipping unified guidelines, toolkits, and accessible React components.
+
+- Partnered with Growth engineering to replace legacy Bootstrap templates with reusable merchandising cards, lifting Premium upgrades and Web Player plays.
+
+- Art directed seasonal and evergreen Premium campaigns integrated directly with the payment product team.
+
+Read Spotify case study →
+
+2015— 2016
+
+Product Designer
+
+### Launched Square Online Store beta—extending brick-and-mortar merchants into digital commerce.
+
+- Designed theme-agnostic storefront templates and an in-page AJAX editing experience supporting physical items, ticketed events, and tax-deductible donations.
+
+- Streamlined checkout and order management patterns later adopted across the broader Square Dashboard ecosystem.
+
+- Built workflow optimizations for search and scan interaction patterns in Square Retail POS.
+
+- Prototyped early shared style-guide tooling and Chrome extensions linking live UI directly to component documentation.
+
+Read Square case study →
+
+2013— 2015
+
+Senior Visual Designer
+
+### Designed Amplify Market—a shared lesson and app platform for classroom teachers.
+
+- Created the core web and tablet product experience for educators to discover, curate, and share standards-aligned lesson playlists and approved apps.
+
+- Unveiled the Amplify Market concept at SXSW and designed a self-serve developer CMS portal for third-party educational app publishing.
+
+Read Amplify case study →
+
+2011— 2013
+
+Barbarian
+
+Designer · New York
+
+### Agency foundation in brand, digital campaigns, and visual craft.
+
+- Developed hands-on craft across digital products and campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis.
+
+- Built the creative direction and typographic rigor that later anchored every design system and architectural role.
+
+## 02 / Elsewhere
+
+- Seattle, WA
+
+- Willow Glen, CA
+
+- Brooklyn, NY
+
+### 01 / Home & Ink
+
+Living in Seattle with my wife and daughter—longing for summer, chasing good food, and collecting blackwork death-and-nature tattoos by Victor Webster, Ray Hauer, Erik Jacobsen, Damien Thorn, Hon Gak, and Sue Jieven.
+
+47.6062° N · 122.3321° W
+
+### 02 / Personal Archive
+
+Some weird, mildly violent ink experiments across different mediums—kept deliberately separate from the product architecture work.
+
+View illustration archive →
+
+### 03 / On Rotation
+
+A good sing-along, provided it comes with metal overtures. Curated with Tyce Clee.
+
+---
+
+## Page: Josh Mateo: Spotify Central Design
+URL: https://joshmateo.com/spotify-web.html
+
+# Building a case for infrastructure that creates scalable cohesion between brand and product.
+
+Product Design Lead
+Strategic vision · Product design · Project management
+
+00 Overview
+
+When I joined Spotify, I was in a horizontal role on Premium product while liaising with Brand on campaigns—exposing the fractures in how our brand showed up from Campaign to Play.
+
+I set out to create a vision that would establish a point of view around how to give the Spotify brand a proper home in our Premium web funnel.
+
+The result became a narrative tool to influence and formalize a team within Central Design dedicated to centralizing and distributing Design Systems at Spotify.
+
+## 01 / Context
+
+As revenue product teams worked toward individual goals, we ended up with fragmented implementations of our web experiences.
+
+01.1 Organizational Fractures
+
+### Siloed ownership fractured how Spotify felt from ad to checkout.
+
+This created fractures in how the brand was perceived by a customer, and even how internal teams reused common elements. At an organizational level, each piece of the flow was built by different teams, creating discrepancies in execution.
+
+In order to pay for Spotify, users had to go through the website—making the Premium web flow a perfect revenue-tied candidate to anchor this vision.
+
+Analyzing February 2017 data, the Growth team learned that a majority of traffic were new visitors or existing listeners looking for music. Sessions didn't last long and interactions were limited.
+
+* FIG. 02 Comparison of fragmented Spotify brand styles across an evergreen ad, Premium landing page, and payment form *
+
+* FIG. 03 Audit diagram of Spotify's existing web conversion flow across Homepage, Premium landing page, Login, Payment, Payment Success, and Account Overview *
+
+“So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand?”
+
+* FIG. 04 Whiteboard sketch from the design workshop titled Team Heros of Headers outlining layout, styling, and image optimization principles *
+
+01.2 Global Cross-Functional Workshop
+
+### Bringing Brand, Growth, and Engineering into one room.
+
+I facilitated a global workshop with cross-functional partners to identify inconsistencies in our brand and componentry, prioritize focus for an MVP, and create a shared perspective around brand elements in product.
+
+01.3 Key Takeaways
+
+01 / Language
+
+There were language inconsistencies in how we communicated Spotify Plans.
+
+02 / Playback
+
+No interactive or playable elements on objects visitors expected to play.
+
+03 / Brand Drift
+
+Misinterpretations or old assets from the Spotify brand reused in product.
+
+04 / Accessibility
+
+Several different versions of components and styles leading to accessibility issues.
+
+* FIG. 05A Sticky-note component inventory on a whiteboard grouping navigation, buttons, modules, and forms across Spotify web pages *
+
+* FIG. 05B Hand-drawn wireframe sketch exploring open navigation, release carousels, and play bar placement *
+
+* FIG. 05C Cross-functional team members collaborating in front of a whiteboard mapped with user journey sticky notes *
+
+## 02 / Conceptual Development
+
+Set the tone for designing with new brand elements—leveraging creative photography, color, and language.
+
+02.1 Three Guiding Themes
+
+### Contextual
+
+Keep in mind who a user is and where they are within the flow.
+
+### Simple
+
+Users should get what they came for, easily.
+
+### Engaging
+
+If users explore, content should be discoverable.
+
+FIG. 07A
+Click to scroll ↓
+
+* Spotify homepage exploration with an interactive album and playlist grid layout *
+
+FIG. 07B
+Click to scroll ↓
+
+* Dark-themed Spotify homepage exploration highlighting Kendrick Lamar, Bruce Springsteen search results, and new releases *
+
+02.2 Homepage Explorations
+
+### Translating music-publication editorial formats to the web.
+
+Taking inspiration from editorial formats within the music industry to celebrate Spotify's catalog across two contrasting directions—an interactive album grid and a dark-themed discovery layout.
+
+Scroll inside each specimen to inspect the full page.
+
+02.3 Beyond Premium
+
+### Testing Spotify.com as a music destination, not just a paywall.
+
+To change gears, I explored making Spotify.com a destination for more than Premium—a place to discover music, learn about artists, and pick the plan that makes sense for a fan.
+
+This opened opportunities with artists to uplevel their content and drive editorial-based revenue with labels. Ultimately too drastic for v1, it was tested by Growth and pushed the team's thinking.
+
+FIG. 08A
+Click to scroll ↓
+
+* Concept design for a content-forward Spotify homepage showcasing New Music Friday, artist news, and Spotify for Artists *
+
+FIG. 08B
+Click to scroll ↓
+
+* Concept design for the Spotify Premium page integrating editorial album previews and plan comparison cards *
+
+FIG. 08C
+Click to scroll ↓
+
+* Concept editorial interview article page on Spotify featuring Kendrick Lamar and an embedded tracklist *
+
+## 03 / Prototyping
+
+Building interactive prototypes validated the concept and demonstrated the potential of a music-driven experience.
+
+* FIG. 09A Animated prototype of the Spotify homepage concept with interactive navigation and playlist preview *
+
+* FIG. 09B Animated prototype demonstrating playable music tracks and top tracks sidebar on the Spotify web concept *
+
+* FIG. 10 Spotify Premium hero exploration with rewritten copy reading Your music, your way and album artwork below *
+
+03.1 Narrative & Copy Alignment
+
+### Rewriting the Premium story alongside the visual language.
+
+Language was a crucial element that was unaligned throughout the experience. Tamara Hilmes curated a story to redefine the Premium narrative and pair that directly back to the visuals.
+
+## 04 / Outcome
+
+Creating a shared perspective tightened the relationship between brand vision and what's technically feasible in product.
+
+04.1 Desktop Architecture
+
+Scroll inside each full-page desktop template to inspect the unified visual hierarchy across Home and Premium.
+
+FIG. 11A
+Click to scroll ↓
+
+* Redesigned desktop Spotify homepage featuring a warm gradient hero, New Releases carousel, and plan cards *
+
+FIG. 11B
+Click to scroll ↓
+
+* Redesigned desktop Spotify Premium page highlighting offline listening, Release Radar tracks, and plan options *
+
+04.2 Beyond MVP— The Technical Layer
+
+01 / Live Data
+
+Interactive content that ties back directly to live Spotify catalog data.
+
+02 / Skeleton
+
+A skeletal system supporting a variety of asset types and data structures.
+
+03 / Shared Core
+
+Reusable styles and components deployable across business areas.
+
+04 / Adaptive
+
+Flexible formats matching the different ways visitors enter Spotify.com.
+
+* FIG. 12A Redesigned desktop Spotify Premium checkout page with credit card payment form *
+
+* FIG. 12B Redesigned desktop plan selection screen showing Student, Individual Premium, and Family plan cards *
+
+04.3 Adaptive Merchandising
+
+### Modular plan cards built to bridge payment and product.
+
+Creating adaptive components, like cards, provided a consistent way to merchandise Spotify Premium offerings—becoming a brandable element connecting users through payment and into the consumer product.
+
+* FIG. 13 Modular Spotify Premium plan card components shown in multiple sizes, layouts, and selected states *
+
+* FIG. 14A Redesigned desktop Welcome to Premium confirmation page with receipt details and app download links *
+
+FIG. 14B
+Click to scroll ↓
+
+* Redesigned desktop Spotify Account overview page displaying subscription plan, student upgrade card, and payment details *
+
+04.4 Responsive Mobile Web
+
+### Adaptive patterns reducing cognitive load on mobile.
+
+Using adaptive design techniques to align patterns across mobile experiences and lower cognitive load—bringing payment selection, plan switching, and recommended tiers into one consistent mobile web flow.
+
+* FIG. 15A Animated mobile web prototype of the Spotify Premium landing page and trial signup flow *
+
+* FIG. 15B Animated mobile web prototype demonstrating plan selection between Individual, Student, and Family tiers *
+
+* FIG. 15C Mobile web Recommended Plan card for Spotify Premium at $9.99 per month with a 30-day free trial *
+
+## 05 / Impact
+
+An inclusive working environment reinforced the paradigm shift for Design Systems at Spotify.
+
+05.1 Validation & Org Scale
+
+### Lifting conversion while formalizing Central Design Systems.
+
+Because cross-functional teams were involved from the start, they were invested in the shared outcome. Growth used the consolidated visual foundation for a baseline test—driving an increase in Premium upgrades, deeper scroll past the fold, and a significant lift in Web Player plays.
+
+Engineering constructed reusable cards in React, moving away from Bootstrap and lowering the product cost to test new plan formats.
+
+A community ensures teams buy into a shared point of view. This vision directly influenced and formalized a team within Central Design to focus on centralizing and distributing Design Systems at Spotify.
+
+* FIG. 16 Side-by-side comparison of the updated Spotify Homepage and Premium landing page used for Growth baseline testing *
+
+* FIG. 17 End-to-end unified desktop and mobile flow diagram across Homepage, Premium, Login, Payment, Success, and Account Overview *
+
+---
+
+## Page: Josh Mateo: Square Online Store
+URL: https://joshmateo.com/square-online-store.html
+
+# Extending a Square merchant's capabilities beyond brick & mortar.
+
+Product Designer
+Product design · Visual design · Project management · Writing
+
+00 Overview
+
+Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online—tied directly to the tools they already used.
+
+This was my first project at Square, shipped on a rapid timeline with a small, largely remote team.
+
+The beta focused on a simple, customized web editing UI while extending Square's offering from standard items to donation campaigns and ticketed events.
+
+FIG. 01
+Click to scroll ↓
+
+* Full-page Square Online Store storefront template showing hero photography, catalog grid, and live pricing *
+
+## 01 / Context
+
+Merchants were eager to reach customers outside their storefront and connect online without technical friction.
+
+01.1 Merchant Research
+
+### Expanding storefront reach without hiring a developer.
+
+Internal research showed merchants wanted to expand their reach in a financially responsible way—setting up an online presence without hiring an agency or learning web development.
+
+* FIG. 02 In-store Square POS merchant environment bridging physical inventory with an online storefront *
+
+01.2 Research Highlights
+
+01 / Inventory
+
+Seamless sync with existing Square in-store inventory.
+
+02 / Offerings
+
+Native support for ticketed events and tax-deductible donations.
+
+03 / Brand
+
+Customizable templates flexible enough to suit distinct businesses.
+
+04 / Cost
+
+Low overhead and minimal setup time to start selling online.
+
+## 02 / Challenges
+
+Balancing technical constraints with ease of use for non-technical merchants.
+
+* FIG. 03 Early WYSIWYG layout editing concepts evaluated against engineering and structured item-model constraints *
+
+02.1 In-Page Editing vs. WYSIWYG
+
+### Choosing structured in-page editing over brittle WYSIWYG.
+
+Because most merchants were unfamiliar with web design and development, I initially explored a full WYSIWYG editor.
+
+Given engineering constraints and the distinct data models behind items, events, and donations, structured in-page editing proved far more usable and reliable.
+
+02.2 Three Merchant Offering Types
+
+### Items
+
+Standard in-store inventory surfaced online with live stock and pricing.
+
+### Events
+
+Classes and guest speakers sold with native event metadata instead of generic SKUs.
+
+### Donations
+
+Nonprofit and community fundraisers able to capture donor Tax IDs cleanly.
+
+* FIG. 04A In-page Edit Item Section modal for managing inventory options, pricing, modifiers, and taxes *
+
+* FIG. 04B In-page Edit Event Section modal supporting venue details, schedules, ticket tiers, and delivery options *
+
+* FIG. 04C In-page Add New Donation Section modal with preset contribution tiers, custom amounts, and Tax ID capture *
+
+## 03 / Outcome
+
+A customizable template ecosystem taking merchants from inventory management to order fulfillment.
+
+03.1 Onboarding
+
+### Getting a live storefront up in minutes, not days.
+
+Uploading an entire catalog during onboarding is daunting. Instead, merchants pick a general layout that fits their brand, verify business details, select a few starter items from inventory, and connect a domain.
+
+FIG. 05A
+Click to scroll ↓
+
+* End-to-end Square Online Store onboarding flow taking merchants from template choice to live storefront *
+
+* FIG. 05B Lightweight horizontal step-progression bar guiding merchants through storefront setup checkpoints *
+
+* FIG. 05C Merchant business details, storefront verification, and custom domain configuration screen *
+
+FIG. 06A
+Click to scroll ↓
+
+* Visual explorations across ten theme-agnostic storefront template directions for distinct merchant brands *
+
+* FIG. 06B Beta launch template picker presenting three curated themes powered by one shared item architecture *
+
+03.2 Theme-Agnostic Templates
+
+### One shared item architecture powering distinct merchant brands.
+
+Merchants have wildly different brand aesthetics. I explored roughly ten template directions and launched beta with three—built around a theme-agnostic system for rendering items, events, and donations.
+
+03.3 Item Management
+
+Using AJAX loading to bring structured form editing directly into the storefront without page reloads.
+
+* FIG. 07A In-page add-content module letting merchants insert items, events, or donations directly in context *
+
+* FIG. 07B Structured inline item editor form loaded via AJAX without leaving the storefront canvas *
+
+* FIG. 07C Inline media upload, inventory stock, and pricing controls inside the merchant item drawer *
+
+* FIG. 07D Live storefront preview updating immediately after saving item changes *
+
+“Was there a simpler way to construct checkout and allow customers to flow through with ease?”
+
+03.4 Checkout & Order Management
+
+Simplifying staggered form layouts into a clear checkout flow, paired with proactive email alerts so merchants never have to babysit the Dashboard.
+
+* FIG. 08A Streamlined Square checkout cart summary and customer shipping details form *
+
+* FIG. 08B Single-column payment entry and delivery review step reducing checkout friction *
+
+* FIG. 08C Clean order confirmation receipt summarizing items, totals, and merchant contact details *
+
+* FIG. 09A Square Dashboard order queue showing pending and fulfilled online purchases *
+
+* FIG. 09B Detailed order fulfillment panel with shipping status, buyer details, and receipt controls *
+
+## 04 / Impact
+
+Setting up an online store should only take two minutes.
+
+04.1 Platform Investment & Shared Systems
+
+### Scaling Online Store adoption and prototyping shared tooling.
+
+Online Store adoption surged and Square continued investing in it as a core merchant platform.
+
+The project also catalyzed an early exploration into shared design systems—articulating a common visual language and prototyping Chrome extensions that let designers and engineers inspect live pages and jump directly into component documentation.
+
+* FIG. 11 Square add to cart prototype *
+
+04.2 Design System & Tooling Explorations
+
+* FIG. 12A Early Square shared component style guide documenting typography, color, and UI primitives *
+
+* FIG. 12B Component usage patterns, spacing specifications, and interactive states in the Square style guide *
+
+* FIG. 12C Chrome browser extension concept highlighting live design system components directly on production pages *
+
+* FIG. 12D In-browser component inspector linking live DOM elements directly to style guide documentation *
+
+04.3 Style Guide Search Extension
+
+* FIG. 13A Browser extension quick-search bar for instant Square component and token lookup *
+
+* FIG. 13B Filtered pattern search results showing live previews of matching Square UI components *
+
+* FIG. 13C Embedded code snippets and design token specifications surfaced directly in the search extension *
+
+---
+
+## Page: Josh Mateo: Amplify Market
+URL: https://joshmateo.com/amplify-market.html
+
+# Empowering a shared learning platform for teachers.
+
+Senior Visual Designer
+Product design · Visual design
+
+00 Overview
+
+Amplify brought a 1:1 tablet solution to schools—but teachers had no shared home to exchange lessons or distribute approved apps to students. How could we celebrate and scale the work teachers do every day?
+
+I visualized our assignment model, support system, and playful classroom interactions across the Amplify ecosystem.
+
+That work culminated in designing Amplify Market—a content delivery platform and social curation network for educators.
+
+FIG. 01
+Click to scroll ↓
+
+* Amplify Market educator homepage showcasing featured classroom apps, curated collections, and teacher spotlights *
+
+## 01 / Context
+
+Extending Amplify beyond a 1:1 tablet into a web-first platform built to reach more classrooms.
+
+01.1 From Hardware to Web
+
+### Extending Amplify beyond a single native tablet.
+
+We began investigating the web as a path beyond a single native tablet experience—building a robust web tool that could make Amplify usable across far more schools and markets.
+
+These explorations sparked a leadership conversation to invest dedicated resources into a new content delivery system.
+
+* FIG. 02 The 1:1 Amplify classroom tablet hardware that Amplify Market expanded onto the web *
+
+## 02 / Challenges
+
+Teachers had no centralized way to aggregate, share, and distribute lesson plans to their students.
+
+* FIG. 03 Diagram illustrating how educators stitched together lesson plans across disconnected external sites outside Amplify *
+
+02.1 Key Research Takeaways
+
+01 / Network
+
+A social graph to follow trusted educators and great classroom content.
+
+02 / Collections
+
+Aggregated collections of lessons, apps, and media in one place.
+
+03 / Signal
+
+Peer reviews and ratings grounded in real classroom use.
+
+04 / Distribution
+
+Centralized curation ready for instant 1:1 tablet deployment.
+
+* FIG. 04A Full-page Amplify educator portal concept featuring assignment updates, school case studies, and teacher highlights *
+
+* FIG. 04B Expanded dark slide-out navigation drawer organizing class periods, app requests, and curriculum tools *
+
+## 03 / Outcome
+
+An app store and social network empowering teachers to curate and share standards-aligned content.
+
+03.1 Discovery & App Store
+
+FIG. 05A
+Click to scroll ↓
+
+* Amplify Market Discover feed surfacing peer-reviewed classroom apps, grade filters, and educator collections *
+
+FIG. 05B
+Click to scroll ↓
+
+* App detail page displaying screenshots, curriculum standards alignment, teacher ratings, and classroom deployment controls *
+
+FIG. 06
+Click to scroll ↓
+
+* Amplify playlist / lesson plan view *
+
+03.2 Curated Lesson Playlists
+
+### Packaging standards-aligned lessons like shareable playlists.
+
+Discovery was crucial—both within a teacher's immediate school network and across the broader community—surfacing the strongest reusable material.
+
+Playlists (lesson plans) could be assembled and shared like mixtapes, while explicitly mapping each activity back to educational standards.
+
+## 04 / Impact
+
+This vision prompted leadership to invest in a full product experience—debuting at SXSW.
+
+04.1 Launch & Partner Ecosystem
+
+### Unveiling Amplify Market at SXSW with a developer CMS.
+
+At SXSW, Amplify unveiled its first Amplify Market concept. We partnered with educational app makers and trusted curriculum providers to seed curated lesson plans.
+
+I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market—including a dedicated CMS portal for engineers to upload and manage their apps.
+
+* FIG. 07 Amplify Market current product *
+
+04.2 Iterative UI Explorations
+
+* FIG. 08A Early Amplify Market course switcher and subject-filtered app browser exploration *
+
+* FIG. 08B Middle School App Store search and curated editorial feature exploration *
+
+* FIG. 08C App detail layout wireframe showing screenshots, ratings, and related educational apps *
+
+04.3 Portrait Tablet Experience
+
+* FIG. 08D Amplify Market portrait launch and loading screen for 1:1 classroom tablets *
+
+* FIG. 08E Portrait tablet storefront highlighting Bridge Constructor, Highlights of the Month, and popular apps *
+
+* FIG. 08F Portrait Duolingo app detail view displaying peer teacher reviews and classroom install button *
+
+* FIG. 09A Amplify Developer Portal landing page showcasing featured third-party educational apps and partner onboarding *
+
+* FIG. 09B Amplify Developer CMS app submission form for uploading icons, screenshots, and curriculum metadata *
+
+---
+
+## Page: Josh Mateo: Personal Illustration
+URL: https://joshmateo.com/personal-illustration.html
+
+# Some weird, mildly violent experiments across different mediums.
+
+I made these
+Illustration · Ink · Mixed media
+
+00 Artist Statement
+
+Putting pen to paper lets me express what words cannot—exploring a morbid relationship between nature and bodily forms.
+
+The same instinct carries directly into my design process: testing tension, contrast, and composition by hand before formalizing a system.
+
+Most of these pieces have no prescribed meaning—I love hearing how different people relate (or don't) to what's in front of them.
+
+01 Lion Studies
+
+* FIG. 01A Pen-and-ink lion head study exploring crosshatched shading and organic linework *
+
+* FIG. 01B Second monochrome lion study testing heavier contour contrast and mane texture *
+
+* FIG. 01C Third ink lion study pushing anatomical distortion and stippled shadow *
+
+02 Ink to Skin
+
+* FIG. 03A Macro close-up of fine-liner tattoo drafting showing dense stippling and line weight *
+
+* FIG. 03B Full graphite and ink tattoo concept sheet drawn on paper before transfer *
+
+* FIG. 03C Finished blackwork tattoo translated directly from the ink study onto skin *
+
+03 Anatomy & Flora
+
+* FIG. 04A High-contrast ink skull study intertwined with botanical linework *
+
+* FIG. 04B Second anatomical skull illustration pairing skeletal geometry with organic flora *
+
+04 Mixed Experiments
+
+* FIG. 05A Experimental mixed-media lion portrait layering ink wash and fine linework *
+
+* FIG. 05B Hybrid anatomical and wildlife composition merging multiple ink studies *
+
+* FIG. 05C Final high-contrast lion study emphasizing stark negative space and stipple detail *

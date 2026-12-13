@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://joshmateo.com/sitemap.xml
+# LLM-readable site index: https://joshmateo.com/llms.txt

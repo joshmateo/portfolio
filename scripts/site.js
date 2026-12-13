@@ -23,6 +23,7 @@
     if (typeof drawFooterSculpture === 'function') drawFooterSculpture(phase);
     if (typeof drawCaseHero === 'function') drawCaseHero(phase);
     if (typeof drawAboutHeroExtrude === 'function') drawAboutHeroExtrude(phase);
+    if (typeof drawHoverPlate === 'function') drawHoverPlate(phase);
   };
   var applyTheme = function (theme) {
     isPaperTheme = theme === 'paper';
@@ -328,7 +329,7 @@
 
       // Smoothly transition from wide footer ripples (outer) to concentrated organic center inside the vinyl (inner)
       var ax = 1.38 * (1 - d * 0.22);
-      var ay = 0.64 + d * 0.28;
+      var ay = 0.82 + d * 0.22;
 
       for (var i = 0; i < ptsCount; i++) {
         var theta = (i / ptsCount) * Math.PI * 2;
@@ -376,6 +377,7 @@
   var chPtrX = 0, chPtrY = 0, chSmoothX = 0, chSmoothY = 0, chPtrActive = 0, chPtrTarget = 0;
 
   var casePalettes = {
+    'netflix-hawkins': { dark: [229, 9, 20], light: [192, 16, 26] },
     'spotify-web': { dark: [29, 185, 84], light: [18, 138, 61] },
     'square-online-store': { dark: [0, 106, 255], light: [0, 82, 204] },
     'amplify-market': { dark: [243, 115, 33], light: [198, 86, 16] },
@@ -413,47 +415,46 @@
   }
 
   var caseSeeds = {
+    'netflix-hawkins': { rot0: 0.62, twist: -2.08, fA: 0.41, fB: 0.35, s1: 0.9, s2: 2.3, s3: 4.1 },
     'spotify-web': { rot0: 1.18, twist: 2.15, fA: 0.42, fB: 0.37, s1: 0.4, s2: 1.7, s3: 3.1 },
     'square-online-store': { rot0: 2.72, twist: -1.95, fA: 0.36, fB: 0.44, s1: 1.3, s2: 2.9, s3: 4.4 },
     'amplify-market': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 },
     'personal-illustration': { rot0: 5.32, twist: -2.25, fA: 0.39, fB: 0.48, s1: 3.4, s2: 4.8, s3: 1.9 }
   };
 
-  function drawCaseHero(p) {
-    if (!caseCtx || !chW || !chH) return;
-    var ctx = caseCtx;
+  function renderExtrudedContour(ctx, w, h, dpr, slug, p, activePtr, smoothX, smoothY, slices, ptsCount, alphaBoost, radiusScale) {
+    if (!ctx || !w || !h) return;
     var isPaper = isPaperTheme;
-    var pal = casePalettes[caseSlug] || casePalettes['spotify-web'];
-    var seed = caseSeeds[caseSlug] || caseSeeds['spotify-web'];
+    var pal = casePalettes[slug] || casePalettes['spotify-web'];
+    var seed = caseSeeds[slug] || caseSeeds['spotify-web'];
     var acc = isPaper ? pal.light : pal.dark;
     var neu = isPaper ? [46, 40, 30] : [186, 156, 118];
+    var aBoost = alphaBoost || 1;
+    var rScale = radiusScale || 1;
 
     ctx.save();
-    ctx.setTransform(chDpr, 0, 0, chDpr, 0, 0);
-    ctx.clearRect(0, 0, chW, chH);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
-    var slices = 74;
-    var ptsCount = 120;
-    var baseRadius = Math.max(chW * 0.64, chH * 0.6);
-    var magR = Math.min(chW, chH) * 0.36;
+    var baseRadius = Math.max(w * 0.64, h * 0.6) * rScale;
+    var magR = Math.min(w, h) * 0.36;
     var magR2 = magR * magR;
 
-    var frontX = chW * 0.49;
-    var frontY = chH * 0.5;
-    var rearX = chW * 0.53;
-    var rearY = chH * 0.47;
+    var frontX = w * 0.49;
+    var frontY = h * 0.5;
+    var rearX = w * 0.53;
+    var rearY = h * 0.47;
 
     var ptsX = caseBufX;
     var ptsY = caseBufY;
 
     for (var s = 0; s < slices; s++) {
-      var d = s / (slices - 1); // 0 = outermost, 1 = deepest into abyss
+      var d = s / (slices - 1);
       var scale = 1.34 / (1 + d * 4.1);
       var perspPos = 1 - (1 / (1 + d * 2.1));
       var cx = frontX + (rearX - frontX) * perspPos;
       var cy = frontY + (rearY - frontY) * perspPos;
 
-      // Smooth, natural organic rotation that gently inflects every 8 lines (C-infinity continuous, zero abrupt jump)
       var localT = p * 0.65 - d * 1.65;
       var stepDir = seed.twist >= 0 ? 1 : -1;
       var smoothStep = (s / 8) - Math.sin((s / 8) * Math.PI * 2) * 0.12;
@@ -493,11 +494,11 @@
         var px = cx + lx * cosT - ly * sinT;
         var py = cy + lx * sinT + ly * cosT;
 
-        if (chPtrActive > 0.004) {
-          var dx = px - chSmoothX;
-          var dy = py - chSmoothY;
-          var w = Math.exp(-(dx * dx + dy * dy) / magR2);
-          var swell = w * 44 * chPtrActive * (1 - d * 0.55);
+        if (activePtr > 0.004) {
+          var dx = px - smoothX;
+          var dy = py - smoothY;
+          var wgt = Math.exp(-(dx * dx + dy * dy) / magR2);
+          var swell = wgt * 44 * activePtr * (1 - d * 0.55);
           px += (dx / magR) * swell;
           py += (dy / magR) * swell;
         }
@@ -514,14 +515,13 @@
       }
       ctx.closePath();
 
-      // True invisible abyss fade: smoothly dissolves all the way to 0.000 over uninterrupted film grain
       var outerRamp = Math.sin(Math.min(1, d * 3.0) * Math.PI * 0.5);
       var abyssFade = Math.pow(1 - d, 2.55);
       var chromaMix = 0.52 + 0.48 * d;
       var sr = Math.round(neu[0] * (1 - chromaMix) + acc[0] * chromaMix);
       var sg = Math.round(neu[1] * (1 - chromaMix) + acc[1] * chromaMix);
       var sb = Math.round(neu[2] * (1 - chromaMix) + acc[2] * chromaMix);
-      var alpha = (isPaper ? 0.38 : 0.44) * outerRamp * abyssFade;
+      var alpha = Math.min(0.85, (isPaper ? 0.38 : 0.46) * aBoost * outerRamp * abyssFade);
 
       ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
       ctx.lineWidth = 0.88 - d * 0.38;
@@ -530,25 +530,44 @@
 
     ctx.restore();
   }
+
+  function drawCaseHero(p) {
+    renderExtrudedContour(caseCtx, chW, chH, chDpr, caseSlug, p, chPtrActive, chSmoothX, chSmoothY, 74, 120);
+  }
   drawCaseHero(0);
 
-  // 7. Floating Plain-Glass Preview Plate for Selected Work
+  // 7. Floating Extruded-Contour + Visual-Identifier Preview Plate for Selected Work
   var posterList = document.getElementById('poster-list');
   var hoverPlate = document.getElementById('hover-plate');
-  var hoverImg = document.getElementById('hover-plate-img');
-  var hoverFx = document.getElementById('hover-plate-fx');
-  var hoverScrim = document.getElementById('hover-plate-scrim');
-  var hoverCenter = document.getElementById('hover-plate-center');
-  var hoverTitleSvg = document.getElementById('hover-plate-title-svg');
-  var hoverTitleGlow = document.getElementById('hover-plate-title-glow');
-  var hoverTitleText = document.getElementById('hover-plate-title-text');
-  var hoverBrand = document.getElementById('hover-plate-brand');
+  var plateCanvas = document.getElementById('hover-plate-canvas');
+  var plateCtx = plateCanvas ? plateCanvas.getContext('2d') : null;
+  var plateGlyphs = hoverPlate ? hoverPlate.querySelectorAll('.hover-plate-glyph') : [];
   var hoverLabel = document.getElementById('hover-plate-label');
   var hoverAction = document.getElementById('hover-plate-action');
   var plateVisible = false;
+  var activePlateCase = 'spotify-web';
+  var plW = 420, plH = 289, plDpr = 1;
   var px = -999, py = -999, tx = -999, ty = -999;
 
-  if (posterList && hoverPlate && hoverImg && hoverLabel) {
+  function resizeHoverPlate() {
+    if (!plateCanvas) return;
+    var r = plateCanvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    plDpr = Math.min(window.devicePixelRatio || 1, 2);
+    plW = r.width;
+    plH = r.height;
+    plateCanvas.width = Math.round(plW * plDpr);
+    plateCanvas.height = Math.round(plH * plDpr);
+  }
+
+  function drawHoverPlate(p) {
+    if (!plateCtx || !plateVisible) return;
+    if (!plateCanvas.width || !plateCanvas.height) resizeHoverPlate();
+    renderExtrudedContour(plateCtx, plW, plH, plDpr, activePlateCase, p, 0, 0, 0, 50, 96, 1.48, 0.86);
+  }
+
+  if (posterList && hoverPlate && hoverLabel) {
+    resizeHoverPlate();
     var posterItems = posterList.querySelectorAll('.poster-item');
     posterItems.forEach(function (item) {
       var row = item.querySelector('.poster-row');
@@ -559,7 +578,7 @@
         var plateW = Math.min(430, Math.max(310, vw * 0.24));
         var rect = row.getBoundingClientRect();
         var logoRight = logoEl ? logoEl.getBoundingClientRect().right : vw * 0.45;
-        var minX = Math.max(vw * 0.58, logoRight + 96);
+        var minX = Math.max(vw * 0.56, logoRight + 80);
         var pointerX = e && e.clientX ? e.clientX + 76 : minX;
         tx = Math.min(vw - plateW - 48, Math.max(minX, pointerX));
         ty = Math.max(76, Math.min(window.innerHeight - 300, (e && e.clientY ? e.clientY - 128 : rect.top + rect.height / 2 - 132)));
@@ -568,39 +587,13 @@
         posterList.classList.add('has-hover');
         posterItems.forEach(function (el) { el.classList.remove('is-hovered'); });
         item.classList.add('is-hovered');
-        hoverImg.src = row.getAttribute('data-plate-img');
-        var fxSrc = row.getAttribute('data-plate-fx');
-        if (hoverFx) {
-          if (fxSrc) { hoverFx.src = fxSrc; hoverFx.hidden = false; }
-          else { hoverFx.hidden = true; }
-        }
-        var scrimMode = row.getAttribute('data-plate-scrim');
-        if (hoverScrim) {
-          if (scrimMode) { hoverScrim.setAttribute('data-scrim', scrimMode); hoverScrim.hidden = false; }
-          else { hoverScrim.hidden = true; }
-        }
-        var titleSvgSrc = row.getAttribute('data-plate-title-svg');
-        var titleGlowSrc = row.getAttribute('data-plate-title-glow');
-        var titleTextVal = row.getAttribute('data-plate-title-text');
-        var brandSrc = row.getAttribute('data-plate-brand');
-        if (hoverTitleSvg) {
-          if (titleSvgSrc) { hoverTitleSvg.src = titleSvgSrc; hoverTitleSvg.hidden = false; }
-          else { hoverTitleSvg.hidden = true; }
-        }
-        if (hoverTitleGlow) {
-          if (titleGlowSrc) { hoverTitleGlow.src = titleGlowSrc; hoverTitleGlow.hidden = false; }
-          else { hoverTitleGlow.hidden = true; }
-        }
-        if (hoverTitleText) {
-          if (titleTextVal) { hoverTitleText.textContent = titleTextVal; hoverTitleText.hidden = false; }
-          else { hoverTitleText.hidden = true; }
-        }
-        if (hoverBrand) {
-          if (brandSrc) { hoverBrand.src = brandSrc; hoverBrand.hidden = false; }
-          else { hoverBrand.hidden = true; }
-        }
-        if (hoverCenter) {
-          hoverCenter.hidden = !(titleSvgSrc || titleGlowSrc || titleTextVal || brandSrc);
+        var brand = row.getAttribute('data-brand') || 'spotify';
+        activePlateCase = row.getAttribute('data-plate-case') || 'spotify-web';
+        hoverPlate.setAttribute('data-brand', brand);
+        for (var g = 0; g < plateGlyphs.length; g++) {
+          var hideGlyph = plateGlyphs[g].getAttribute('data-brand') !== brand;
+          if (hideGlyph) plateGlyphs[g].setAttribute('hidden', '');
+          else plateGlyphs[g].removeAttribute('hidden');
         }
         hoverLabel.textContent = row.getAttribute('data-plate-label');
         if (hoverAction) {
@@ -614,6 +607,8 @@
         plateVisible = true;
         hoverPlate.classList.add('is-visible');
         hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+        resizeHoverPlate();
+        drawHoverPlate(phase);
       };
       row.addEventListener('pointerenter', enter);
       row.addEventListener('focus', function () { enter(null); });
@@ -756,6 +751,7 @@
       resizeFooterSculpture();
       resizeCaseHero();
       resizeAboutHero();
+      resizeHoverPlate();
       repaintAllCanvases();
     });
   }, { passive: true });
@@ -869,6 +865,7 @@
         px += (tx - px) * 0.14;
         py += (ty - py) * 0.14;
         hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+        drawHoverPlate(phase);
       }
       rafId = window.requestAnimationFrame(tick);
     };

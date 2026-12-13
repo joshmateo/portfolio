@@ -377,6 +377,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <meta name="author" content="${escapeHtml(site.author)}">
   <meta name="description" content="${escapeHtml(description)}">${robotsHtml}${canonicalHtml}
   <link rel="icon" type="image/png" href="${escapeHtml(site.favicon)}">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
@@ -862,7 +863,135 @@ function buildSitemap(siteData) {
 }
 
 function buildRobots(siteData) {
-  return `User-agent: *\nAllow: /\n\nSitemap: ${siteData.site.domain}/sitemap.xml\n`;
+  return `User-agent: *\nAllow: /\n\nSitemap: ${siteData.site.domain}/sitemap.xml\n# LLM-readable site index: ${siteData.site.domain}/llms.txt\n`;
+}
+
+function htmlToMarkdownText(html) {
+  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  let body = mainMatch ? mainMatch[1] : html;
+
+  // Strip non-content elements (SVG graphics, scripts, styles, next-case-study banner)
+  body = body
+    .replace(/<section class="next-section">[\s\S]*?<\/section>/gi, '')
+    .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+
+  // Convert structural tags to clean Markdown lines
+  body = body
+    .replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n')
+    .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
+    .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n')
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+    .replace(/<p\b[^>]*>([\s\S]*?)<\/p>/gi, '\n\n$1\n\n')
+    .replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, '\n*$1*\n')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+
+  // Decode HTML entities
+  body = body
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–');
+
+  // Normalize whitespace per line, fix spacing before punctuation, and collapse excessive blank lines
+  return body
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').replace(/\s+([.,;:!?—])/g, '$1').trim())
+    .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+    .join('\n')
+    .trim();
+}
+
+function buildLlmsTxt(siteData) {
+  const { site, pages, projects, writing = [], footerNav = [] } = siteData;
+  const domain = site.domain;
+  const person = site.jsonLd || {};
+
+  const lines = [
+    `# ${site.name}`,
+    '',
+    `> ${site.defaultDescription}`,
+    '',
+  ];
+
+  if (person.jobTitle || person.worksFor?.name) {
+    lines.push(`- **Current Role:** ${person.jobTitle}${person.worksFor?.name ? ` at ${person.worksFor.name}` : ''}`);
+  }
+  if (Array.isArray(person.knowsAbout) && person.knowsAbout.length > 0) {
+    lines.push(`- **Core Expertise:** ${person.knowsAbout.join(', ')}`);
+  }
+  lines.push('');
+
+  lines.push('## Pages', '');
+  lines.push(`- [Home](${domain}/): ${pages.index.ogDescription}`);
+  lines.push(`- [About](${domain}/about.html): ${pages.about.ogDescription}`);
+  lines.push(`- [Resume (PDF)](${domain}/media/JoshMateo-Resume.pdf): Full career history and experience.`);
+  lines.push('');
+
+  lines.push('## Case Studies', '');
+  for (const p of projects) {
+    const pageMeta = pages[p.slug];
+    const desc = pageMeta?.ogDescription || p.cardTitle;
+    lines.push(`- [${p.label}](${domain}${p.href}): ${desc} (${p.role}, ${p.years} — ${p.scope})`);
+  }
+  lines.push('');
+
+  if (writing.length > 0) {
+    lines.push('## Writing & Speaking', '');
+    for (const item of writing) {
+      const titlePart = item.href ? `[${item.title}](${item.href})` : item.title;
+      lines.push(`- ${titlePart} (${item.meta}): ${item.summary}`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## Optional', '');
+  lines.push(`- [Full Plain-Text Portfolio (llms-full.txt)](${domain}/llms-full.txt): Complete text of all pages and case studies in a single Markdown document.`);
+  lines.push(`- [Sitemap](${domain}/sitemap.xml): XML sitemap of all public URLs.`);
+  for (const link of footerNav) {
+    lines.push(`- [${link.label}](${link.href})`);
+  }
+  lines.push(`- [Source Repository](https://github.com/joshmateo/portfolio): Two-tier design token system and static compiler powering this site.`);
+  lines.push('');
+
+  return lines.join('\n');
+}
+
+function buildLlmsFullTxt(siteData, compiledPages) {
+  const { site, pages } = siteData;
+  const domain = site.domain;
+  const sections = [
+    `# ${site.name} — Complete Portfolio Text`,
+    '',
+    `> ${site.defaultDescription}`,
+    '',
+    `Canonical index: ${domain}/llms.txt`,
+  ];
+
+  for (const [key, meta] of Object.entries(pages)) {
+    if (meta.noindex) continue;
+    const html = compiledPages[key];
+    if (!html) continue;
+    const text = htmlToMarkdownText(html);
+    sections.push(
+      '',
+      '---',
+      '',
+      `## Page: ${meta.title}`,
+      `URL: ${domain}${meta.url}`,
+      '',
+      text
+    );
+  }
+
+  return sections.join('\n') + '\n';
 }
 
 function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
@@ -963,11 +1092,13 @@ function main() {
   }
 
   const pageEntries = Object.entries(siteData.pages);
+  const compiledPages = {};
   for (const [key, meta] of pageEntries) {
     const srcHtml = read(`src/pages/${key}.html`);
     const compiledHtml = renderTemplate(srcHtml, registry);
     validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash);
     write(meta.output, compiledHtml);
+    compiledPages[key] = compiledHtml;
   }
 
   const sitemap = buildSitemap(siteData);
@@ -976,8 +1107,14 @@ function main() {
   const robots = buildRobots(siteData);
   write('robots.txt', robots);
 
+  const llmsTxt = buildLlmsTxt(siteData);
+  write('llms.txt', llmsTxt);
+
+  const llmsFullTxt = buildLlmsFullTxt(siteData, compiledPages);
+  write('llms-full.txt', llmsFullTxt);
+
   console.log(
-    `Built styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, sitemap.xml, and robots.txt.`
+    `Built styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`
   );
 }
 
