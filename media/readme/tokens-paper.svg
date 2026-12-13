@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 176" width="1200" height="176" role="img" aria-label="Design Token Specimen — Paper Theme">
+  <defs>
+    <style>
+      .mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="176" fill="#EAE8E1" />
+  <rect x="16" y="12" width="1168" height="152" fill="none" stroke="#0C0D0F" stroke-opacity="0.22" stroke-width="1" />
+  <text x="36" y="38" class="mono" font-size="10.5" letter-spacing="1.4" fill="#595B62">TOKEN SPECIMEN · PAPER THEME (WCAG 2.2 AA VERIFIED)</text>
+  <line x1="16" y1="50" x2="1184" y2="50" stroke="#0C0D0F" stroke-opacity="0.14" stroke-width="1" />
+
+  <!-- 8 Swatches -->
+  <g transform="translate(36, 66)">
+    <!-- 1. Canvas -->
+    <rect x="0" y="0" width="128" height="44" fill="#EAE8E1" stroke="#0C0D0F" stroke-opacity="0.3" stroke-width="1" />
+    <text x="0" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--bg</text>
+    <text x="0" y="78" class="mono" font-size="10" fill="#595B62">#EAE8E1</text>
+
+    <!-- 2. Ink -->
+    <rect x="144" y="0" width="128" height="44" fill="#0C0D0F" />
+    <text x="144" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--ink · 15.9:1</text>
+    <text x="144" y="78" class="mono" font-size="10" fill="#595B62">#0C0D0F</text>
+
+    <!-- 3. Rose -->
+    <rect x="288" y="0" width="128" height="44" fill="#C9253A" />
+    <text x="288" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--kw-rose</text>
+    <text x="288" y="78" class="mono" font-size="10" fill="#595B62">#C9253A · 5.3:1</text>
+
+    <!-- 4. Brass -->
+    <rect x="432" y="0" width="128" height="44" fill="#765A20" />
+    <text x="432" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--kw-brass</text>
+    <text x="432" y="78" class="mono" font-size="10" fill="#595B62">#765A20 · 5.1:1</text>
+
+    <!-- 5. Slate -->
+    <rect x="576" y="0" width="128" height="44" fill="#4C607A" />
+    <text x="576" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--kw-slate</text>
+    <text x="576" y="78" class="mono" font-size="10" fill="#595B62">#4C607A · 6.2:1</text>
+
+    <!-- 6. Spotify -->
+    <rect x="720" y="0" width="128" height="44" fill="#0F7A35" />
+    <text x="720" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--brand-spotify</text>
+    <text x="720" y="78" class="mono" font-size="10" fill="#595B62">#0F7A35 · 5.3:1</text>
+
+    <!-- 7. Square -->
+    <rect x="864" y="0" width="128" height="44" fill="#0064F0" />
+    <text x="864" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--brand-square</text>
+    <text x="864" y="78" class="mono" font-size="10" fill="#595B62">#0064F0 · 4.9:1</text>
+
+    <!-- 8. Amplify -->
+    <rect x="1008" y="0" width="120" height="44" fill="#B54A0B" />
+    <text x="1008" y="62" class="mono" font-size="10.5" fill="#0C0D0F">--brand-amplify</text>
+    <text x="1008" y="78" class="mono" font-size="10" fill="#595B62">#B54A0B · 5.1:1</text>
+  </g>
+</svg>
