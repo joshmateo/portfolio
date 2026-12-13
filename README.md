@@ -1,8 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="media/readme/banner-ink.svg">
-  <source media="(prefers-color-scheme: light)" srcset="media/readme/banner-paper.svg">
-  <img alt="Josh Mateo — Portfolio and Design System" src="media/readme/banner-ink.svg" width="100%">
-</picture>
+# Improve quality at scale through *craft* and *intelligence*.
+
+**Josh Mateo** — Product Design Leader at Netflix &nbsp;·&nbsp; Systems Built: Hawkins (Netflix), Encore (Spotify) &nbsp;·&nbsp; **[joshmateo.com ↗](https://joshmateo.com)**
 
 <p align="left">
   <a href="https://joshmateo.com">joshmateo.com</a> &nbsp;//&nbsp;
