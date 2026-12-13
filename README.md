@@ -1,19 +1,10 @@
-# Improve quality at scale through *craft* and *intelligence*.
+# **Josh Mateo** — Product Design Leader at Netflix
 
-**Josh Mateo** — Product Design Leader at Netflix &nbsp;·&nbsp; Systems Built: Hawkins (Netflix), Encore (Spotify) &nbsp;·&nbsp; **[joshmateo.com ↗](https://joshmateo.com)**
-
-<p align="left">
-  <a href="https://joshmateo.com">joshmateo.com</a> &nbsp;//&nbsp;
-  <a href="https://joshmateo.com/about">about</a> &nbsp;//&nbsp;
-  <a href="https://joshmateo.com/spotify">spotify</a> &nbsp;//&nbsp;
-  <a href="https://joshmateo.com/square">square</a> &nbsp;//&nbsp;
-  <a href="https://joshmateo.com/amplify">amplify</a> &nbsp;//&nbsp;
-  <a href="https://joshmateo.com/llms.txt">llms.txt</a>
-</p>
+Systems Built: Hawkins (Netflix), Encore (Spotify) &nbsp;·&nbsp; **[joshmateo.com ↗](https://joshmateo.com)**
 
 ---
 
-### 01 / Overview
+### 01.Overview
 
 Hey, I'm Josh—a **Product Design Leader** leading **Design Intelligence at Netflix**, where my team turns product decisions into the shared architecture, standards, and evidence that power the consumer experience across TV, mobile, and web.
 
@@ -21,7 +12,7 @@ This repository is the source for **[joshmateo.com](https://joshmateo.com)**, en
 
 ---
 
-### 02 / Token System
+### 02.Token System
 
 All visual decisions—color, typography (`IBM Plex Sans` / `Serif` / `Mono`), layout measures, and vertical rhythm—live in a two-tier schema inside [`src/tokens.json`](src/tokens.json):
 
@@ -31,7 +22,7 @@ All visual decisions—color, typography (`IBM Plex Sans` / `Serif` / `Mono`), l
 
 ---
 
-### 03 / Architecture & Guardrails
+### 03.Architecture & Guardrails
 
 | Layer | Source | Role |
 |---|---|---|
@@ -58,7 +49,7 @@ Every local build (`npm run build`) and GitHub Actions deploy ([`.github/workflo
 
 ---
 
-### 04 / Workflow
+### 04.Workflow
 
 ```bash
 npm run build   # compiles styles, pages, sitemap, and llms.txt
