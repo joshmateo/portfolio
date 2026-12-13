@@ -19,8 +19,8 @@
 }
 
 .prose a:hover {
-  color: var(--kw-brass);
-  border-bottom-color: var(--kw-brass);
+  color: var(--accent-brass);
+  border-bottom-color: var(--accent-brass);
 }
 
 .t-eyebrow {
@@ -65,7 +65,7 @@
   top: 14px;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--kw-brass);
+  color: var(--accent-brass);
 }
 
 .pad-bottom {

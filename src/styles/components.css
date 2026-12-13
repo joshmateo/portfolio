@@ -577,9 +577,9 @@
 .poster-row[data-brand="square"]  { --row-accent: var(--brand-square); --row-ink: var(--brand-square-ink); }
 .poster-row[data-brand="amplify"] { --row-accent: var(--brand-amplify); --row-ink: var(--brand-amplify-ink); }
 
-.approach-row[data-tenet="0"] { --kw-color: var(--kw-rose); --kw-ink: var(--kw-rose-ink); }
-.approach-row[data-tenet="1"] { --kw-color: var(--kw-plum); --kw-ink: var(--ink-on-dark); }
-.approach-row[data-tenet="2"] { --kw-color: var(--kw-slate); --kw-ink: var(--kw-slate-ink); }
+.approach-row[data-tenet="0"] { --kw-color: var(--accent-rose); --kw-ink: var(--accent-rose-ink); }
+.approach-row[data-tenet="1"] { --kw-color: var(--accent-plum); --kw-ink: var(--ink-on-dark); }
+.approach-row[data-tenet="2"] { --kw-color: var(--accent-slate); --kw-ink: var(--accent-slate-ink); }
 
 h2.section-num {
   margin: 0;
@@ -587,7 +587,7 @@ h2.section-num {
 }
 
 .publication-card {
-  --card-accent: var(--kw-plum);
+  --card-accent: var(--accent-plum);
 }
 
 .poster-row:hover,
@@ -1136,7 +1136,7 @@ footer .grid-12 {
   font-size: 10.5px;
   font-weight: 400;
   letter-spacing: 0.08em;
-  fill: var(--kw-plum);
+  fill: var(--accent-plum);
   opacity: 0.64;
 }
 
@@ -1222,7 +1222,7 @@ footer .grid-12 {
 
 .footer-links a:hover,
 .footer-top-link:hover {
-  color: var(--kw-plum);
+  color: var(--accent-plum);
 }
 
 [data-theme="paper"] .footer-links a:hover,

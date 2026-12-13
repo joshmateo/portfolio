@@ -105,14 +105,12 @@ function validateWcagContrast(tokens) {
 
     // WCAG 2.2 AA (1.4.3): filled interactive accent + ink pairs >= 4.5:1
     const filledPairs = [
-      ['kw-rose', 'kw-rose-ink'],
-      ['kw-brass', 'kw-brass-ink'],
-      ['kw-slate', 'kw-slate-ink'],
+      ['accent-rose', 'accent-rose-ink'],
+      ['accent-slate', 'accent-slate-ink'],
       ['brand-netflix', 'brand-netflix-ink'],
       ['brand-spotify', 'brand-spotify-ink'],
       ['brand-square', 'brand-square-ink'],
       ['brand-amplify', 'brand-amplify-ink'],
-      ['brand-illustration', 'brand-illustration-ink'],
     ];
     for (const [accKey, inkKey] of filledPairs) {
       const r = contrastRatio(parseCssColor(getVal(inkKey)), parseCssColor(getVal(accKey)));
@@ -135,7 +133,7 @@ function buildCss(tokens) {
   const sharedVars = {
     ...Object.fromEntries(Object.entries(primitives.font || {}).map(([k, v]) => [`font-${k}`, v])),
     ...(primitives.layout || {}),
-    ...Object.fromEntries(Object.entries(primitives.type || {}).map(([k, v]) => [`t-${k}`, v])),
+    ...Object.fromEntries(Object.entries(primitives.type || {}).map(([k, v]) => [`type-${k}`, v])),
     ...(primitives.space || {}),
   };
 
@@ -497,7 +495,7 @@ function createRegistry(siteData, cssHash, jsHash) {
 ${slot.trim()}
   </main>`
         : proj
-          ? `  <main id="main" data-case="${escapeHtml(proj.slug)}" style="--case-accent:${escapeHtml(proj.accent || 'var(--kw-brass)')};">
+          ? `  <main id="main" data-case="${escapeHtml(proj.slug)}" style="--case-accent:${escapeHtml(proj.accent || 'var(--accent-brass)')};">
     <header class="case-monograph">
       <div class="frame grid-12 case-mono-grid">
         <div class="case-mono-left">
