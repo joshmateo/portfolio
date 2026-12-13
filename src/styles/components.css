@@ -42,6 +42,12 @@
   grid-column: 1 / span 3;
 }
 
+.mast-brand a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .brand {
   font-size: 0.92rem;
   font-weight: 600;
@@ -1457,6 +1463,10 @@ footer .grid-12 {
   .hover-plate { display: none; }
 }
 
+@media (max-width: 768px) {
+  .scroll-toast { display: none; }
+}
+
 @media (max-width: 680px) {
   .pub-grid { grid-template-columns: 1fr; }
   .foot-col-left { grid-column: 1 / span 4; }
@@ -1467,7 +1477,7 @@ footer .grid-12 {
   .poster-logo-col { grid-column: 7 / span 4; }
   .poster-end { grid-column: 11 / span 2; }
   .mast-nav { gap: 10px; }
-  .mast-nav a { font-size: 0.64rem; }
+  .mast-nav a { font-size: 0.6875rem; }
   .mast-actions { gap: 10px; flex-shrink: 0; }
   .masthead .grid-12 {
     display: flex;
@@ -1477,14 +1487,14 @@ footer .grid-12 {
   }
   .mast-brand { flex-shrink: 0; white-space: nowrap; }
   .mast-brand a { font-size: 0.84rem; }
-  .theme-opt { padding: 3px 6px; font-size: 0.58rem; }
+  .theme-opt { padding: 3px 6px; font-size: 0.6875rem; }
 }
 
 @media (max-width: 480px) {
-  :root { --pad-x: 16px; }
-  .mast-nav { gap: 7px; }
-  .mast-nav a { font-size: 0.6rem; }
-  .mast-actions { gap: 7px; }
-  .mast-brand a { font-size: 0.78rem; }
-  .theme-opt { padding: 3px 5px; font-size: 0.55rem; }
+  :root { --pad-x: 20px; }
+  .mast-nav { gap: 8px; }
+  .mast-nav a { font-size: 0.6875rem; letter-spacing: 0.04em; }
+  .mast-actions { gap: 8px; }
+  .mast-brand a { font-size: 0.8rem; }
+  .theme-opt { padding: 3px 5px; font-size: 0.6875rem; }
 }

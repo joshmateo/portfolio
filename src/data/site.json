@@ -140,27 +140,6 @@
       "cardImageHeight": 1332,
       "cardAlt": "Amplify Market learning platform case study by Josh Mateo",
       "sitemapPriority": "0.9"
-    },
-    {
-      "slug": "personal-illustration",
-      "tag": "Personal",
-      "figure": "04",
-      "years": "Ongoing",
-      "role": "I made these",
-      "responsibilities": "Illustration · Ink · Mixed media",
-      "scope": "Ink & Mixed Media Experiments",
-      "accent": "var(--kw-rose)",
-      "heroLead": "Personal",
-      "heroEm": "Illustration",
-      "heroTitle": "Personal Illustration",
-      "label": "Personal Illustration",
-      "cardTitle": "Illustration—some weird, mildly violent experiments across different mediums.",
-      "href": "/personal-illustration.html",
-      "cardImage": "/media/home/personal.webp",
-      "cardImageWidth": 2368,
-      "cardImageHeight": 1332,
-      "cardAlt": "Personal illustrations by Josh Mateo",
-      "sitemapPriority": "0.9"
     }
   ],
   "pages": {
@@ -211,15 +190,6 @@
       "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
       "ogImage": "/media/amplify-market.png",
       "ogImageAlt": "Amplify Market case study preview by Josh Mateo"
-    },
-    "personal-illustration": {
-      "output": "personal-illustration.html",
-      "url": "/personal-illustration.html",
-      "title": "Personal Illustration — Josh Mateo",
-      "ogTitle": "Personal Illustration — Josh Mateo",
-      "ogDescription": "Some weird, mildly violent experiments across different mediums.",
-      "ogImage": "/media/illustration.png",
-      "ogImageAlt": "Personal illustration series preview by Josh Mateo"
     },
     "404": {
       "output": "404.html",

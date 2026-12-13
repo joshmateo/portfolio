@@ -380,8 +380,7 @@
     'netflix-hawkins': { dark: [229, 9, 20], light: [192, 16, 26] },
     'spotify-web': { dark: [29, 185, 84], light: [18, 138, 61] },
     'square-online-store': { dark: [0, 106, 255], light: [0, 82, 204] },
-    'amplify-market': { dark: [243, 115, 33], light: [198, 86, 16] },
-    'personal-illustration': { dark: [230, 57, 70], light: [184, 34, 48] }
+    'amplify-market': { dark: [243, 115, 33], light: [198, 86, 16] }
   };
 
   function resizeCaseHero() {
@@ -418,8 +417,7 @@
     'netflix-hawkins': { rot0: 0.62, twist: -2.08, fA: 0.41, fB: 0.35, s1: 0.9, s2: 2.3, s3: 4.1 },
     'spotify-web': { rot0: 1.18, twist: 2.15, fA: 0.42, fB: 0.37, s1: 0.4, s2: 1.7, s3: 3.1 },
     'square-online-store': { rot0: 2.72, twist: -1.95, fA: 0.36, fB: 0.44, s1: 1.3, s2: 2.9, s3: 4.4 },
-    'amplify-market': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 },
-    'personal-illustration': { rot0: 5.32, twist: -2.25, fA: 0.39, fB: 0.48, s1: 3.4, s2: 4.8, s3: 1.9 }
+    'amplify-market': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 }
   };
 
   function renderExtrudedContour(ctx, w, h, dpr, slug, p, activePtr, smoothX, smoothY, slices, ptsCount, alphaBoost, radiusScale) {
@@ -680,16 +678,16 @@
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
     ctx.clearRect(0, 0, abW, abH);
 
-    var slices = 48;
+    var slices = 54;
     var ptsCount = 84;
-    var baseR = Math.min(abW, abH) * 0.62;
+    var baseR = Math.min(abW, abH) * 0.56;
     var cx0 = abW * 0.5;
-    var cy0 = abH * 0.44;
+    var cy0 = abH * 0.5;
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1);
-      // Outer extruded framing rings tapering into an open center over the reflection portrait
-      var scale = 1.32 - d * 0.72;
+      // Scale recedes smoothly into z-space
+      var scale = 1.24 - d * 1.06;
       // Subtle vanishing-point parallax shift toward cursor on hover
       var cx = cx0 + abSmoothNx * (28 * d) * abHover;
       var cy = cy0 + abSmoothNy * (22 * d) * abHover;

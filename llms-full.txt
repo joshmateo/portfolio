@@ -133,6 +133,22 @@ URL: https://joshmateo.com/about.html
 Design Leader
 Download Resume ↗
 
+Tenure
+15+ Years
+Agency craft to global platform scale
+
+Enterprise Scale
+150+ Apps
+Original Netflix Studio design language
+
+Consumer Reach
+4 Surfaces
+TV · Mobile · Web · Email foundations
+
+Systems Catalyzed
+Encore & Hawkins
+Spotify Central Design · Netflix Design Intelligence
+
 ## 01 / Experience
 
 Fifteen years across consumer platforms, brand systems, and creative teams—always focused on making great design repeatable without making it generic.
@@ -212,30 +228,39 @@ My foundation was forged at Barbarian in New York—building hands-on craft acro
 
 - Brooklyn, NY
 
+I live in Seattle—by way of Brooklyn and Willow Glen—with my wife, our daughter Margot, and Frankie, a Bernese Mountain Dog who keeps life loud and grounded. Most days outside of work are spent longing for Pacific Northwest summers, chasing good food around the city, and soaking up the small, chaotic moments of family life.
+
+Away from digital systems and governance, I still crave things that are physical, permanent, and a little unruly. I collect blackwork death-and-nature tattoos by artists I admire and spend quiet hours making pen-and-ink drawings of my own—a deliberate counterpoint to platform architecture: slow, tactile, and answerable to no one.
+
+*
 FIG. 01
-Lion · Ink Study →
+Margot & Frankie · Seattle
+*
 
+*
 FIG. 02
-Chrysanthemum · Ink →
+Portrait · Downtown Seattle
+*
 
+*
 FIG. 03
-Antlered Skull · Ink →
+Lion · Pen & Ink
+*
 
-### 01 / Home & Ink
+*
+FIG. 04
+Chrysanthemum · Pen & Ink
+*
 
-Living in Seattle with my wife and daughter—longing for summer, chasing good food, and collecting blackwork death-and-nature tattoos by Victor Webster, Ray Hauer, Erik Jacobsen, Damien Thorn, Hon Gak, and Sue Jieven.
+### 01 / Ink & Craft
 
-47.6062° N · 122.3321° W
+Collecting blackwork death-and-nature tattoos by Victor Webster, Ray Hauer, Erik Jacobsen, Damien Thorn, Hon Gak, and Sue Jieven—alongside occasional weird, mildly violent ink experiments of my own.
 
-### 02 / Personal Archive
+47.6062° N · 122.3321° W · Seattle, WA
 
-Some weird, mildly violent ink experiments across different mediums—kept deliberately separate from the product architecture work.
+### 02 / On Rotation
 
-View illustration archive →
-
-### 03 / On Rotation
-
-A good sing-along, provided it comes with metal overtures. Curated with Tyce Clee.
+A good sing-along, provided it comes with heavy guitars and metal overtures. Curated with Tyce Clee.
 
 ---
 
@@ -773,51 +798,3 @@ I designed the core product experience for teachers to share content and for thi
 * FIG. 09A Amplify Developer Portal landing page showcasing featured third-party educational apps and partner onboarding *
 
 * FIG. 09B Amplify Developer CMS app submission form for uploading icons, screenshots, and curriculum metadata *
-
----
-
-## Page: Personal Illustration — Josh Mateo
-URL: https://joshmateo.com/personal-illustration.html
-
-# Some weird, mildly violent experiments across different mediums.
-
-I made these
-Illustration · Ink · Mixed media
-
-00 Artist Statement
-
-Putting pen to paper lets me express what words cannot—exploring a morbid relationship between nature and bodily forms.
-
-The same instinct carries directly into my design process: testing tension, contrast, and composition by hand before formalizing a system.
-
-Most of these pieces have no prescribed meaning—I love hearing how different people relate (or don't) to what's in front of them.
-
-01 Lion Studies
-
-* FIG. 01A Pen-and-ink lion head study exploring crosshatched shading and organic linework *
-
-* FIG. 01B Second monochrome lion study testing heavier contour contrast and mane texture *
-
-* FIG. 01C Third ink lion study pushing anatomical distortion and stippled shadow *
-
-02 Ink to Skin
-
-* FIG. 03A Macro close-up of fine-liner tattoo drafting showing dense stippling and line weight *
-
-* FIG. 03B Full graphite and ink tattoo concept sheet drawn on paper before transfer *
-
-* FIG. 03C Finished blackwork tattoo translated directly from the ink study onto skin *
-
-03 Anatomy & Flora
-
-* FIG. 04A High-contrast ink skull study intertwined with botanical linework *
-
-* FIG. 04B Second anatomical skull illustration pairing skeletal geometry with organic flora *
-
-04 Mixed Experiments
-
-* FIG. 05A Experimental mixed-media lion portrait layering ink wash and fine linework *
-
-* FIG. 05B Hybrid anatomical and wildlife composition merging multiple ink studies *
-
-* FIG. 05C Final high-contrast lion study emphasizing stark negative space and stipple detail *

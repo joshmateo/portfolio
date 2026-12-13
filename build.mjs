@@ -327,11 +327,7 @@ function createRegistry(siteData, cssHash, jsHash) {
     'amplify-market': `<rect class="g-base" x="4" y="4" width="80" height="80" stroke-width="1.5"/>
                 <path class="g-accent g-spin" d="M12 76 A64 64 0 0 1 76 12" stroke-width="1.8"/>
                 <path class="g-fill g-accent g-lift" d="M24 76 A40 40 0 0 1 64 36 L64 76 Z" stroke-width="1.5"/>
-                <circle class="g-dot g-pulse" cx="26" cy="26" r="5"/>`,
-    'personal-illustration': `<rect class="g-base g-spin-neg" x="14" y="14" width="60" height="60" stroke-width="1.5"/>
-                <rect class="g-accent g-spin" x="22" y="22" width="44" height="44" transform="rotate(45 44 44)" stroke-width="1.6"/>
-                <circle class="g-fill g-pulse" cx="44" cy="44" r="14"/>
-                <circle class="g-dot" cx="44" cy="44" r="4.5"/>`
+                <circle class="g-dot g-pulse" cx="26" cy="26" r="5"/>`
   };
 
   const renderBrandGlyph = (slug, cls) => {
