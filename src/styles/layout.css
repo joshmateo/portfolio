@@ -1707,12 +1707,34 @@ main > section:has(+ .next-section) {
     grid-column: 1 / -1;
   }
 
+  .ed-band > .frame.grid-12,
+  .ed-band--tight > .frame.grid-12,
+  .ed-band--rule > .frame.grid-12,
+  .ed-band--media > .frame.grid-12 {
+    row-gap: 32px;
+  }
+
+  .ed-grid-head,
+  .case-chapter > .frame.grid-12,
+  .case-intro > .frame.grid-12 {
+    row-gap: 16px;
+  }
+
+  .ed-overview-sub,
+  .ed-overview-sub-2 {
+    margin-top: 0;
+  }
+
   .ed-spread-text,
   .ed-spread-text--right {
     position: static;
     padding-left: 0;
     padding-right: 0;
-    margin-bottom: 24px;
+    margin-bottom: 0;
+  }
+
+  .ed-spread-text--right {
+    order: -1;
   }
 
   .ab-scale-grid,
@@ -1825,7 +1847,7 @@ main > section:has(+ .next-section) {
 
   .case-chapter-rail,
   .split-rail {
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
 }
 

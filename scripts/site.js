@@ -573,13 +573,22 @@
       if (!row) return;
       var computePlatePos = function (e) {
         var vw = window.innerWidth;
-        var plateW = Math.min(430, Math.max(310, vw * 0.24));
+        var vh = window.innerHeight;
+        var plateW = Math.min(440, Math.max(320, vw * 0.25));
+        var plateH = plateW * (11 / 16);
         var rect = row.getBoundingClientRect();
-        var logoRight = logoEl ? logoEl.getBoundingClientRect().right : vw * 0.45;
-        var minX = Math.max(vw * 0.56, logoRight + 80);
-        var pointerX = e && e.clientX ? e.clientX + 76 : minX;
-        tx = Math.min(vw - plateW - 48, Math.max(minX, pointerX));
-        ty = Math.max(76, Math.min(window.innerHeight - 300, (e && e.clientY ? e.clientY - 128 : rect.top + rect.height / 2 - 132)));
+        var logoRight = logoEl ? logoEl.getBoundingClientRect().right : vw * 0.44;
+        var minX = Math.max(vw * 0.50, logoRight + 56);
+        var maxX = Math.max(minX, vw - plateW - 48);
+        var nx = e && typeof e.clientX === 'number' ? Math.max(0, Math.min(1, e.clientX / vw)) : 0.35;
+        tx = minX + nx * (maxX - minX);
+        var rawY = e && typeof e.clientY === 'number' ? e.clientY - plateH * 0.5 : rect.top + rect.height * 0.5 - plateH * 0.5;
+        ty = Math.max(76, Math.min(vh - plateH - 28, rawY));
+        if (reduced && plateVisible) {
+          px = tx;
+          py = ty;
+          hoverPlate.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+        }
       };
       var enter = function (e) {
         posterList.classList.add('has-hover');

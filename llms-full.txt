@@ -151,15 +151,15 @@ Spotify Central Design · Netflix Design Intelligence
 
 ## 01 / Experience
 
-Fifteen years across consumer platforms, brand systems, and creative teams—always focused on making great design repeatable without making it generic.
+I started in visual design—obsessed with typography, composition, and the feeling of a single surface. Fifteen years later, I'm still chasing that same craft, just at the level of the architecture that scales it.
 
-From early agency craft in New York to catalyzing Encore at Spotify and leading Design Intelligence at Netflix, my work sits at the intersection of creative direction, systems architecture, and organizational leverage.
+Each chapter shifted the lever I pulled: from hand-crafting individual campaigns in New York, to building modular product ecosystems, to encoding taste, standards, and judgment across entire organizations.
 
 2019— Present
 
 Senior Manager, Design Intelligence
 
-### Evolved from pioneering code-as-source-of-truth design systems to leading Design Intelligence across Netflix.
+### Turning a career rooted in visual craft into Design Intelligence—encoding taste, standards, and context so quality scales across Netflix.
 
 2026— Present
 Design Intelligence
@@ -169,22 +169,22 @@ Building and leading Netflix's Design Intelligence team—encoding institutional
 2024— 2026
 Systems & Standards Lead
 
-Led two core functions within Hawkins: Systems (multi-platform foundations across TV, Mobile, Web, and Email) and Standards (translating foundational design decisions into enforceable guardrails).
+Led two core functions within Hawkins: Systems (multi-platform foundations across TV, Mobile, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
 
 2019— 2024
 Design Architect & Creative Director
 
-Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms. Operated as Creative Director defining Enterprise's original design language across 150+ studio apps.
+Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms, and operated as Creative Director defining Enterprise's original visual language across 150+ studio apps.
 
 2016— 2019
 
 Senior Product Designer · Design System Lead
 
-### Catalyzed Spotify's Encore design system and formalized the Central Design Systems organization.
+### Bridging brand craft and product velocity—catalyzing Encore and formalizing Central Design Systems.
 
-At Spotify, I led the creative strategy and Premium web vision uniting Brand campaigns and Product from Campaign to Play. Partnering closely with Growth engineering, I replaced legacy Bootstrap templates with reusable merchandising cards—lifting Premium upgrades and Web Player plays while art directing seasonal and evergreen campaigns directly alongside the payment team.
+My visual design background became the wedge. At Spotify, brand campaigns and product surfaces lived in separate worlds—so I led the creative strategy and Premium web vision uniting them from Campaign to Play, art directing seasonal launches alongside Growth engineering and replacing brittle Bootstrap templates with reusable merchandising cards.
 
-That cross-functional work sparked a larger organizational shift: as Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped unified guidelines, toolkits, and accessible React components—ultimately catalyzing Encore and helping formalize Spotify's Central Design Systems team.
+That proved craft didn't have to slow teams down. Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components—turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
 
 Read Spotify case study →
 
@@ -192,11 +192,11 @@ Read Spotify case study →
 
 Product Designer
 
-### Launched Square Online Store beta—extending brick-and-mortar merchants into digital commerce.
+### Learning to systematize visual decisions—launching Square Online Store beta and early style-guide tooling.
 
-I joined Square to help extend brick-and-mortar merchants into digital commerce—designing the Square Online Store beta from theme-agnostic storefront templates to an in-page AJAX editing experience supporting physical items, ticketed events, and tax-deductible donations.
+Square was where my instinct for visual craft first collided with true system design. Building the Square Online Store beta meant designing theme-agnostic storefront templates and an in-page AJAX editor that still felt unmistakably crafted—whether a merchant was selling physical goods, ticketed events, or tax-deductible donations.
 
-Beyond the storefront, I streamlined checkout and order management patterns later adopted across the broader Square Dashboard, optimized search and scan workflows in Square Retail POS, and prototyped early style-guide tooling and Chrome extensions linking live UI directly to component documentation.
+Because every pattern had to hold up across hundreds of merchant variations, I began treating UI as shared infrastructure: streamlining checkout and order management for Square Dashboard, refining Retail POS search and scan flows, and prototyping Chrome extensions that linked live production UI directly to component documentation.
 
 Read Square case study →
 
@@ -204,9 +204,11 @@ Read Square case study →
 
 Senior Visual Designer
 
-### Designed Amplify Market—a shared lesson and app platform for classroom teachers.
+### Moving from standalone visuals to end-to-end product ecosystems—designing Amplify Market for K–12 classrooms.
 
-At Amplify, I designed the core web and tablet product experience for Amplify Market—a shared platform where educators could discover, curate, and share standards-aligned lesson playlists and approved apps. I unveiled the concept at SXSW and designed a self-serve developer CMS portal for third-party educational app publishing.
+Joining Amplify as a Senior Visual Designer pushed my craft beyond single-moment campaigns into a multi-surface learning platform. I shaped the web and tablet experience for Amplify Market—helping teachers discover, curate, and share standards-aligned lesson playlists and approved educational apps.
+
+Unveiling the concept at SXSW and designing a self-serve developer CMS portal for third-party app publishing taught me how visual clarity and structural rules work together when you're building a platform for other creators.
 
 Read Amplify case study →
 
@@ -216,9 +218,11 @@ Barbarian
 
 Designer · New York
 
-### Agency foundation in brand, digital campaigns, and visual craft.
+### Where it started—forging an instinct for brand, typography, and visual craft in New York.
 
-My foundation was forged at Barbarian in New York—building hands-on craft across digital products and campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis. Those years established the creative direction and typographic rigor that still anchor my design systems and architectural work today.
+Everything I build today traces back to agency life at Barbarian. Working hands-on across digital products and brand campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis trained my eye for composition, rhythm, and visual detail under real creative pressure.
+
+Those early years gave me an enduring conviction: systems only matter if they raise the floor of craft without lowering the ceiling of taste.
 
 ## 02 / Elsewhere
 
