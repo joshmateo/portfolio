@@ -382,20 +382,20 @@ function createRegistry(siteData, cssHash, jsHash) {
 
   const renderArticleFooter = (article) => {
     const sourceHtml = article.externalHref
-      ? `<div class="article-colophon-source">
+      ? `<div class="article-colophon-block">
             <p class="article-colophon-label">Original Publication</p>
             <p class="article-colophon-copy">Originally published in <strong>${escapeHtml(article.publication || 'Medium')}</strong>${article.externalLabel ? ` on ${escapeHtml(article.externalLabel)}` : ''}.</p>
-            <a class="article-source-link" href="${escapeHtml(article.externalHref)}" target="_blank" rel="noopener noreferrer">Read original on ${escapeHtml(article.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
+            <a class="article-source-link" href="${escapeHtml(article.externalHref)}" target="_blank" rel="noopener noreferrer">Read on ${escapeHtml(article.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
           </div>`
       : article.originalSource
-        ? `<div class="article-colophon-source">
+        ? `<div class="article-colophon-block">
             <p class="article-colophon-label">Original Publication</p>
             <p class="article-colophon-copy">Originally published on <strong>${escapeHtml(article.originalSource)}</strong>${article.publication && article.publication !== article.originalSource ? ` (${escapeHtml(article.publication)})` : ''}.</p>
           </div>`
         : '';
 
     const tagsHtml = Array.isArray(article.tags) && article.tags.length > 0
-      ? `<div class="article-colophon-tags">
+      ? `<div class="article-colophon-block">
             <p class="article-colophon-label">Topics</p>
             <ul class="article-tag-list">${article.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
           </div>`
@@ -404,18 +404,26 @@ function createRegistry(siteData, cssHash, jsHash) {
     const otherWriting = writing.filter((w) => w.href !== `/${article.slug}.html` && w.title !== article.title);
     const moreItemsHtml = otherWriting.map((item) => {
       const isExternal = item.href && /^https?:\/\//.test(item.href);
+      const summaryHtml = item.summary ? `<p class="article-more-summary">${escapeHtml(item.summary)}</p>` : '';
       if (!item.href) {
         return `<li class="article-more-item article-more-item--static">
-            <span class="article-more-meta">${escapeHtml(item.meta)}</span>
-            <span class="article-more-title">${escapeHtml(item.title)}</span>
+            <div class="article-more-copy">
+              <span class="article-more-meta">${escapeHtml(item.meta)}</span>
+              <span class="article-more-title">${escapeHtml(item.title)}</span>
+              ${summaryHtml}
+            </div>
           </li>`;
       }
       const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
       const arrow = isExternal ? '↗' : '→';
       return `<li class="article-more-item">
             <a class="article-more-link" href="${escapeHtml(item.href)}"${targetAttrs}>
-              <span class="article-more-meta">${escapeHtml(item.meta)}</span>
-              <span class="article-more-title">${escapeHtml(item.title)} <span class="article-more-arrow" aria-hidden="true">${arrow}</span></span>
+              <div class="article-more-copy">
+                <span class="article-more-meta">${escapeHtml(item.meta)}</span>
+                <span class="article-more-title">${escapeHtml(item.title)}</span>
+                ${summaryHtml}
+              </div>
+              <span class="article-more-arrow" aria-hidden="true">${arrow}</span>
             </a>
           </li>`;
     }).join('\n          ');
@@ -424,20 +432,16 @@ function createRegistry(siteData, cssHash, jsHash) {
     <section class="article-colophon" aria-label="Article attribution and further reading">
       <div class="frame grid-12">
         <div class="article-colophon-rail">
+          ${sourceHtml}
+          ${tagsHtml}
           <a class="article-back-link" href="/#writing">← All Writing</a>
         </div>
-        <div class="article-colophon-main">
-          <div class="article-colophon-grid">
-            ${sourceHtml}
-            ${tagsHtml}
-          </div>
-          <aside class="article-more-writing" aria-label="More writing and speaking">
-            <p class="article-colophon-label">More Writing &amp; Speaking</p>
-            <ul class="article-more-list">
-              ${moreItemsHtml}
-            </ul>
-          </aside>
-        </div>
+        <aside class="article-colophon-main article-more-writing" aria-label="More writing and speaking">
+          <p class="article-colophon-label">More Writing &amp; Speaking</p>
+          <ul class="article-more-list">
+            ${moreItemsHtml}
+          </ul>
+        </aside>
       </div>
     </section>`;
   };
@@ -611,57 +615,29 @@ function createRegistry(siteData, cssHash, jsHash) {
         const dekHtml = art.subtitle
           ? `\n          <p class="article-dek">${escapeHtml(art.subtitle)}</p>`
           : '';
-        const dateCell = art.dateLabel
-          ? `<div class="article-meta-cell">
-              <span class="article-meta-label">Published</span>
-              <span class="article-meta-value">${art.datePublished ? `<time datetime="${escapeHtml(art.datePublished)}">${escapeHtml(art.dateLabel)}</time>` : escapeHtml(art.dateLabel)}</span>
-            </div>`
+        const dateVal = art.dateLabel
+          ? (art.datePublished ? `<time datetime="${escapeHtml(art.datePublished)}">${escapeHtml(art.dateLabel)}</time>` : escapeHtml(art.dateLabel))
           : '';
-        const readTimeCell = art.readTime
-          ? `<div class="article-meta-cell">
-              <span class="article-meta-label">Reading Time</span>
-              <span class="article-meta-value">${escapeHtml(art.readTime)}</span>
-            </div>`
-          : '';
-        const pubCell = art.publication
-          ? `<div class="article-meta-cell">
-              <span class="article-meta-label">Publication</span>
-              <span class="article-meta-value">${escapeHtml(art.publication)}</span>
-            </div>`
-          : '';
-        const extCell = art.externalHref
-          ? `<div class="article-meta-cell article-meta-cell--source">
-              <span class="article-meta-label">Original Source</span>
-              <a class="article-meta-link" href="${escapeHtml(art.externalHref)}" target="_blank" rel="noopener noreferrer">Read on ${escapeHtml(art.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
-            </div>`
-          : art.originalSource
-            ? `<div class="article-meta-cell article-meta-cell--source">
-              <span class="article-meta-label">Original Source</span>
-              <span class="article-meta-value">Originally on ${escapeHtml(art.originalSource)}</span>
-            </div>`
-            : '';
+        const metaItems = [
+          `<div class="article-meta-item"><span class="article-meta-label">Author</span><span class="article-meta-value">${escapeHtml(art.author || site.author)}</span></div>`,
+          dateVal ? `<div class="article-meta-item"><span class="article-meta-label">Published</span><span class="article-meta-value">${dateVal}</span></div>` : '',
+          art.readTime ? `<div class="article-meta-item"><span class="article-meta-label">Reading Time</span><span class="article-meta-value">${escapeHtml(art.readTime)}</span></div>` : '',
+          art.publication ? `<div class="article-meta-item"><span class="article-meta-label">Publication</span><span class="article-meta-value">${escapeHtml(art.publication)}</span></div>` : '',
+          art.externalHref
+            ? `<div class="article-meta-item article-meta-item--source"><span class="article-meta-label">Original Source</span><a class="article-meta-link" href="${escapeHtml(art.externalHref)}" target="_blank" rel="noopener noreferrer">Read on ${escapeHtml(art.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a></div>`
+            : art.originalSource
+              ? `<div class="article-meta-item article-meta-item--source"><span class="article-meta-label">Original Source</span><span class="article-meta-value">Originally on ${escapeHtml(art.originalSource)}</span></div>`
+              : '',
+        ].filter(Boolean).join('\n            ');
 
         return `    <header class="article-hero">
-      <div class="frame grid-12 article-hero-top">
-        <div class="article-hero-rail">
+      <div class="frame grid-12 article-hero-grid">
+        <div class="article-hero-head">
           <p class="article-eyebrow">${numPrefix}${escapeHtml(art.category || 'Essay')}</p>
-        </div>
-        <div class="article-hero-title-wrap">
           <h1 class="article-title">${escapeHtml(art.title)}</h1>${dekHtml}
         </div>
-      </div>
-      <div class="article-meta-band">
-        <div class="frame grid-12">
-          <div class="article-meta-rail">
-            <span class="article-meta-label">Author</span>
-            <span class="article-meta-value">${escapeHtml(art.author || site.author)}</span>
-          </div>
-          <div class="article-meta-cells">
-            ${dateCell}
-            ${readTimeCell}
-            ${pubCell}
-            ${extCell}
-          </div>
+        <div class="article-hero-meta">
+          ${metaItems}
         </div>
       </div>
     </header>`;
@@ -1144,11 +1120,11 @@ ${headerAndMain}
         const scrollCap = descText
           ? `\n          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">${escapeHtml(descText)}</span></figcaption>`
           : '';
-        const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum}` : 'Scrollable specimen');
+        const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum} — click or press Enter to scroll` : 'Scrollable specimen — click or press Enter to scroll');
         const plate = `<figure class="editorial-scroll-plate"${scrollH}>
           <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
-            <span class="editorial-scroll-cue">Click or press Enter to scroll ↓</span>
+            <span class="editorial-scroll-cue">Click to scroll ↓</span>
           </div>
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="${scrollAria}">${img}</div>${scrollCap}
         </figure>`;
@@ -1227,27 +1203,22 @@ ${headerAndMain}
       const figHtml = figNum ? `<span class="editorial-plate-fig">${escapeHtml(figNum)}</span>` : '';
       const capText = attrs.caption || attrs.alt || '';
       const descHtml = capText ? `<span class="editorial-plate-desc">${escapeHtml(capText)}</span>` : '';
-      const capBar = (figHtml || descHtml)
-        ? `\n          <figcaption class="editorial-plate-cap">${figHtml}${descHtml}</figcaption>`
-        : '';
       const isWide = attrs.wide === 'true';
+      const isHero = attrs.priority === 'high';
       const isPaper = attrs.paper === 'true';
-      const plateCls = ['editorial-plate', 'article-plate', isPaper ? 'editorial-plate--paper' : ''].filter(Boolean).join(' ');
-      const plate = `<figure class="${plateCls}">
-          <div class="editorial-plate-media">${img}</div>${capBar}
-        </figure>`;
-      if (isWide) {
-        return `<div class="article-figure-band article-figure-band--wide">
+      const bandCls = [
+        'article-figure-band',
+        isHero ? 'article-figure-band--hero' : '',
+        isWide ? 'article-figure-band--wide' : '',
+        isPaper ? 'article-figure-band--paper' : '',
+      ].filter(Boolean).join(' ');
+
+      return `<div class="${bandCls}">
       <div class="frame">
-        ${plate}
-      </div>
-    </div>`;
-      }
-      return `<div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          ${plate}
-        </div>
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media">${img}</div>
+          <figcaption class="article-spread-cap">${figHtml}${descHtml}</figcaption>
+        </figure>
       </div>
     </div>`;
     },
@@ -1256,7 +1227,11 @@ ${headerAndMain}
       const citeHtml = attrs.cite ? `\n          <footer class="article-quote-cite">${escapeHtml(attrs.cite)}</footer>` : '';
       return `<div class="article-quote-band">
       <div class="frame grid-12">
-        <blockquote class="article-quote">${slot.trim()}${citeHtml}</blockquote>
+        <blockquote class="article-quote">
+          <span class="article-quote-mark article-quote-mark--open" aria-hidden="true">“</span>
+          <span class="article-quote-text">${slot.trim()}</span>
+          <span class="article-quote-mark article-quote-mark--close" aria-hidden="true">”</span>${citeHtml}
+        </blockquote>
       </div>
     </div>`;
     },
@@ -1264,8 +1239,15 @@ ${headerAndMain}
     'article-playlist'(attrs) {
       return `<div class="article-playlist-band">
       <div class="frame grid-12">
+        <div class="article-playlist-rail">
+          <p class="article-playlist-kicker">Companion Playlist</p>
+          <p class="article-playlist-sub">Listen while you read</p>
+        </div>
         <div class="article-playlist-col">
           <iframe src="${escapeHtml(attrs.src)}" width="100%" height="152" loading="lazy" allow="encrypted-media" title="${escapeHtml(attrs.title || 'Companion Spotify playlist')}"></iframe>
+        </div>
+        <div class="article-playlist-aside">
+          <p class="article-playlist-note">Curated for this essay on Spotify.</p>
         </div>
       </div>
     </div>`;
@@ -1552,11 +1534,13 @@ function extractArticleCopyText(html) {
   if (!articleMatch) return '';
   let body = articleMatch[1];
 
-  // Strip template-generated chrome (attribution note, rail numbers, figure numbers) so only the author's verbatim copy is hashed
+  // Strip template-generated chrome (attribution note, rail numbers, figure numbers, quote marks, playlist chrome) so only the author's verbatim copy is hashed
   body = body
     .replace(/<p\b[^>]*class="[^"]*\barticle-note\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
     .replace(/<p\b[^>]*class="[^"]*\barticle-section-num\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
     .replace(/<span\b[^>]*class="[^"]*\beditorial-plate-fig\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<span\b[^>]*class="[^"]*\barticle-quote-mark\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<div\b[^>]*class="[^"]*\barticle-playlist-band\b[^"]*"[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')

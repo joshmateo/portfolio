@@ -809,20 +809,11 @@ URL: https://joshmateo.com/blending-brand-and-product.html
 
 # Blending Brand and Product
 
-Author
-Josh Mateo
-
-Published
-April 26, 2021
-
-Reading Time
-5 min read
-
-Publication
-Design Systems For Figma
-
-Original Source
-[Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
+Author Josh Mateo
+Published April 26, 2021
+Reading Time 5 min read
+Publication Design Systems For Figma
+Original Source [Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
 
 *FIG. 01 Illustration by Lolita Calistru for this article*
 
@@ -832,7 +823,7 @@ Note: This article was originally published in Design Systems For Figma on [Medi
 
 How many times have you started a new Netflix show, only to see — hours later — that familiar screen pop up: “Are you still watching?” Of course you are, and the algorithm knows it.
 
-> Behind every experience are a variety of visual elements, language, and components.
+> “ Behind every experience are a variety of visual elements, language, and components. ”
 
 All of that can be tied directly to a design system that can enable teams to reuse those elements in more places, globally, providing more effective cohesion at scale.
 
@@ -842,7 +833,7 @@ My specialty is in creating centralized and distributed frameworks for design sy
 
 Effectively scaling and extending a brand into a company’s product is a common challenge I’ve noticed throughout my career. If we deconstruct visual attributes and technical constraints into scalable elements, we can begin to influence the brand from the product, or vice-versa.
 
-> By giving each element a purpose, co-authoring a shared perspective, and ultimately connecting it to code, you can scale effectively, faster over time.
+> “ By giving each element a purpose, co-authoring a shared perspective, and ultimately connecting it to code, you can scale effectively, faster over time. ”
 
 *FIG. 03 Foundational elements can be composed together to bring a very specific intent to a customer*
 
@@ -900,7 +891,7 @@ At Netflix, we’re trying to bridge the gap between design and engineers in sim
 
 Connecting to code could enable designers to personalize instantly. Naoufal Kadhom, on our Design Technology team, and I are exploring a technical infrastructure, rooted in Design Tokens.
 
-> Our goal is to remove the boundaries of tooling so that designers and engineers can more efficiently share the same language and build more engaging, brandable experiences for Netflix’s members.
+> “ Our goal is to remove the boundaries of tooling so that designers and engineers can more efficiently share the same language and build more engaging, brandable experiences for Netflix’s members. ”
 
 Upfront, this is a heavy cost — but a business has to invest in the marathon for future growth. While a brand may not change regularly, scalable infrastructure future-proofs the need for reinventing the wheel and speeds up how you deliver innovative solutions.
 
@@ -912,13 +903,11 @@ Maybe this is just a love letter to brand and product designers. I’ve found th
 
 When you centralize and diversify how people contribute to a design system, you accelerate how teams can adopt brand and product decisions, effectively. These connected moments enable you to confidently ask, “Are you still watching?”
 
-← All Writing
-
 Original Publication
 
 Originally published in Design Systems For Figma on Medium.
 
-[Read original on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
+[Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
 
 Topics
 
@@ -927,6 +916,26 @@ Topics
 - UX Design
 - Product Design
 - Brand Design
+
+← All Writing
+
+More Writing & Speaking
+
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+
+Spotify Design · 2018
+The Paradox of Design Systems
+
+Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
+
+→
+
+Spotify Design · 2018
+A Design System Isn't One-Size-Fits-All
+
+A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+
+→
 
 ---
 
@@ -937,20 +946,11 @@ URL: https://joshmateo.com/the-paradox-of-design-systems.html
 
 # The Paradox of Design Systems
 
-Author
-Brendon Manwaring & Josh Mateo
-
-Published
-December 18, 2018
-
-Reading Time
-5 min read
-
-Publication
-Spotify Design
-
-Original Source
-Originally on spotify.design
+Author Brendon Manwaring & Josh Mateo
+Published December 18, 2018
+Reading Time 5 min read
+Publication Spotify Design
+Original Source Originally on spotify.design
 
 *FIG. 01 The Paradox of Design Systems editorial header illustration from Spotify Design*
 
@@ -961,6 +961,12 @@ Note: This article was originally published on spotify.design (Spotify Design) a
 We all love design systems. We also love to fight them—it’s only natural. But where does that leave us?
 
 Enjoy our companion playlist for this article:
+
+Companion Playlist
+
+Listen while you read
+
+Curated for this essay on Spotify.
 
 Design systems have been essential to building better, faster, and more cohesive products at scale. But systems are also restrictive, and any designer will naturally want to push the status quo.
 
@@ -1022,8 +1028,6 @@ As we engage other designers with this process, they’re beginning to see how t
 
 Stay tuned for more from the Spotify Design System team. 👋🏼
 
-← All Writing
-
 Original Publication
 
 Originally published on spotify.design (Spotify Design).
@@ -1035,6 +1039,26 @@ Topics
 - Collaboration
 - Product Design
 
+← All Writing
+
+More Writing & Speaking
+
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+
+Essay · 2021
+Blending Brand and Product
+
+By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.
+
+→
+
+Spotify Design · 2018
+A Design System Isn't One-Size-Fits-All
+
+A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+
+→
+
 ---
 
 ## Page: A Design System Isn't One-Size-Fits-All — Josh Mateo
@@ -1044,20 +1068,11 @@ URL: https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html
 
 # A Design System Isn't One-Size-Fits-All
 
-Author
-Jillian Nichols & Josh Mateo
-
-Published
-December 2018
-
-Reading Time
-4 min read
-
-Publication
-Spotify Design
-
-Original Source
-Originally on spotify.design
+Author Jillian Nichols & Josh Mateo
+Published December 2018
+Reading Time 4 min read
+Publication Spotify Design
+Original Source Originally on spotify.design
 
 *FIG. 01 A Design System Isn't One-Size-Fits-All editorial header illustration from Spotify Design*
 
@@ -1066,6 +1081,12 @@ Originally on spotify.design
 Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Jillian Nichols.
 
 Enjoy our companion playlist for this article:
+
+Companion Playlist
+
+Listen while you read
+
+Curated for this essay on Spotify.
 
 At Spotify, we’re investing in how we support and deliver a design system to the business. We’re starting to formalize flexible opinions around our foundations and shared components while exposing new ways to evolve our design language with our peers across the organization.
 
@@ -1139,8 +1160,6 @@ Over the next year, we plan to take these themes and see how we can apply them t
 
 A special thank you to the design system teams who were open to having a conversation with us at Twitter, Google, Lyft, Pinterest, Dropbox, Adobe, and PayPal. We couldn’t be more grateful for the insights we gathered during this trip, and we feel it’s important to keep an open line to the community-solving in this space.
 
-← All Writing
-
 Original Publication
 
 Originally published on spotify.design (Spotify Design).
@@ -1151,3 +1170,23 @@ Topics
 - Spotify
 - Community
 - Design Leadership
+
+← All Writing
+
+More Writing & Speaking
+
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+
+Essay · 2021
+Blending Brand and Product
+
+By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.
+
+→
+
+Spotify Design · 2018
+The Paradox of Design Systems
+
+Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
+
+→

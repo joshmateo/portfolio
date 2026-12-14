@@ -111,7 +111,7 @@
       if (!plate.classList.contains('is-interactive')) return;
       plate.classList.remove('is-interactive');
       var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Click or press Enter to scroll ↓';
+      if (cue) cue.textContent = 'Click to scroll ↓';
     };
     var activatePlate = function (plate) {
       scrollPlates.forEach(function (other) {
@@ -119,7 +119,7 @@
       });
       plate.classList.add('is-interactive');
       var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Scroll active (Esc to exit) ↓';
+      if (cue) cue.textContent = 'Scroll active ↓';
     };
     scrollPlates.forEach(function (plate) {
       var vp = plate.querySelector('.editorial-scroll-viewport');

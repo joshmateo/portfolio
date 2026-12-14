@@ -16,7 +16,7 @@
   <script>
     (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=87c79ce8">
+  <link rel="stylesheet" href="/styles/main.css?v=13d88fa6">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/the-paradox-of-design-systems.html#article","url":"https://joshmateo.com/the-paradox-of-design-systems.html","headline":"The Paradox of Design Systems","description":"Discover how Spotify encouraged designers to shift from users to core contributors and co-authors of a shared design system. Originally published on spotify.design.","image":"https://joshmateo.com/media/writing/the-paradox-of-design-systems/01-hero.png","author":{"@id":"https://joshmateo.com/#person"},"publisher":{"@id":"https://joshmateo.com/#person"},"isPartOf":{"@id":"https://joshmateo.com/#website"},"datePublished":"2018-12-18","keywords":"Design Systems, Spotify, Collaboration, Product Design"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Writing","item":"https://joshmateo.com/#writing"},{"@type":"ListItem","position":2,"name":"The Paradox of Design Systems","item":"https://joshmateo.com/the-paradox-of-design-systems.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -87,47 +87,26 @@
 
   <main id="main" class="article-main" data-article="the-paradox-of-design-systems">
     <header class="article-hero">
-      <div class="frame grid-12 article-hero-top">
-        <div class="article-hero-rail">
+      <div class="frame grid-12 article-hero-grid">
+        <div class="article-hero-head">
           <p class="article-eyebrow"><span>03.3</span>/ Essay</p>
-        </div>
-        <div class="article-hero-title-wrap">
           <h1 class="article-title">The Paradox of Design Systems</h1>
         </div>
-      </div>
-      <div class="article-meta-band">
-        <div class="frame grid-12">
-          <div class="article-meta-rail">
-            <span class="article-meta-label">Author</span>
-            <span class="article-meta-value">Brendon Manwaring &amp; Josh Mateo</span>
-          </div>
-          <div class="article-meta-cells">
-            <div class="article-meta-cell">
-              <span class="article-meta-label">Published</span>
-              <span class="article-meta-value"><time datetime="2018-12-18">December 18, 2018</time></span>
-            </div>
-            <div class="article-meta-cell">
-              <span class="article-meta-label">Reading Time</span>
-              <span class="article-meta-value">5 min read</span>
-            </div>
-            <div class="article-meta-cell">
-              <span class="article-meta-label">Publication</span>
-              <span class="article-meta-value">Spotify Design</span>
-            </div>
-            <div class="article-meta-cell article-meta-cell--source">
-              <span class="article-meta-label">Original Source</span>
-              <span class="article-meta-value">Originally on spotify.design</span>
-            </div>
-          </div>
+        <div class="article-hero-meta">
+          <div class="article-meta-item"><span class="article-meta-label">Author</span><span class="article-meta-value">Brendon Manwaring &amp; Josh Mateo</span></div>
+            <div class="article-meta-item"><span class="article-meta-label">Published</span><span class="article-meta-value"><time datetime="2018-12-18">December 18, 2018</time></span></div>
+            <div class="article-meta-item"><span class="article-meta-label">Reading Time</span><span class="article-meta-value">5 min read</span></div>
+            <div class="article-meta-item"><span class="article-meta-label">Publication</span><span class="article-meta-value">Spotify Design</span></div>
+            <div class="article-meta-item article-meta-item--source"><span class="article-meta-label">Original Source</span><span class="article-meta-value">Originally on spotify.design</span></div>
         </div>
       </div>
     </header>
     <article class="article-body">
-<div class="article-figure-band article-figure-band--wide">
+<div class="article-figure-band article-figure-band--hero article-figure-band--wide">
       <div class="frame">
-        <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/01-hero.png" width="1000" height="589" fetchpriority="high" decoding="async" alt="The Paradox of Design Systems editorial header illustration from Spotify Design"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 01</span><span class="editorial-plate-desc">The Paradox of Design Systems editorial header illustration from Spotify Design</span></figcaption>
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/01-hero.png" width="1000" height="589" fetchpriority="high" decoding="async" alt="The Paradox of Design Systems editorial header illustration from Spotify Design"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 01</span><span class="editorial-plate-desc">The Paradox of Design Systems editorial header illustration from Spotify Design</span></figcaption>
         </figure>
       </div>
     </div>
@@ -147,8 +126,15 @@
 
   <div class="article-playlist-band">
       <div class="frame grid-12">
+        <div class="article-playlist-rail">
+          <p class="article-playlist-kicker">Companion Playlist</p>
+          <p class="article-playlist-sub">Listen while you read</p>
+        </div>
         <div class="article-playlist-col">
           <iframe src="https://open.spotify.com/embed/playlist/5HPnJ9AFw96wQA9CysD0zo?si=FXsnotRyTR22GbyTOBDuOw" width="100%" height="152" loading="lazy" allow="encrypted-media" title="Playlist — The Paradox of Design Systems"></iframe>
+        </div>
+        <div class="article-playlist-aside">
+          <p class="article-playlist-note">Curated for this essay on Spotify.</p>
         </div>
       </div>
     </div>
@@ -181,13 +167,11 @@
     </section>
 
   <div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/02-contribute.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Diagram illustrating how shared components can be reused and distributed from a centralized space"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 02</span><span class="editorial-plate-desc">Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.</span></figcaption>
+      <div class="frame">
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/02-contribute.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Diagram illustrating how shared components can be reused and distributed from a centralized space"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 02</span><span class="editorial-plate-desc">Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.</span></figcaption>
         </figure>
-        </div>
       </div>
     </div>
 
@@ -201,13 +185,11 @@
     </section>
 
   <div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/03-workshop.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Cross-team roundtable sessions reviewing Data Table use cases"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 03</span><span class="editorial-plate-desc">Roundtable sessions across teams.</span></figcaption>
+      <div class="frame">
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/03-workshop.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Cross-team roundtable sessions reviewing Data Table use cases"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 03</span><span class="editorial-plate-desc">Roundtable sessions across teams.</span></figcaption>
         </figure>
-        </div>
       </div>
     </div>
 
@@ -221,13 +203,11 @@
     </section>
 
   <div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/04-assessment.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Assessment board mapping shared Data Table interactions and styles across Spotify teams"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 04</span><span class="editorial-plate-desc">Interactions and styles assessment.</span></figcaption>
+      <div class="frame">
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/04-assessment.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Assessment board mapping shared Data Table interactions and styles across Spotify teams"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 04</span><span class="editorial-plate-desc">Interactions and styles assessment.</span></figcaption>
         </figure>
-        </div>
       </div>
     </div>
 
@@ -249,13 +229,11 @@
     </section>
 
   <div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/05-documentation.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Collaboration workflow showing how the system team partners with product designers to build and improve components"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 05</span><span class="editorial-plate-desc">Moving forward, we aspire to partner with designers when we build or improve components.</span></figcaption>
+      <div class="frame">
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/05-documentation.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Collaboration workflow showing how the system team partners with product designers to build and improve components"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 05</span><span class="editorial-plate-desc">Moving forward, we aspire to partner with designers when we build or improve components.</span></figcaption>
         </figure>
-        </div>
       </div>
     </div>
 
@@ -282,13 +260,11 @@
     </section>
 
   <div class="article-figure-band">
-      <div class="frame grid-12">
-        <div class="article-figure-col">
-          <figure class="editorial-plate article-plate">
-          <div class="editorial-plate-media"><img src="/media/writing/the-paradox-of-design-systems/06-federated.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Diagram of a centralized and federated design system team model with embedded ambassadors"></div>
-          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 06</span><span class="editorial-plate-desc">This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.</span></figcaption>
+      <div class="frame">
+        <figure class="article-spread-figure grid-12">
+          <div class="article-spread-media"><img src="/media/writing/the-paradox-of-design-systems/06-federated.jpg" width="1000" height="458" loading="lazy" decoding="async" alt="Diagram of a centralized and federated design system team model with embedded ambassadors"></div>
+          <figcaption class="article-spread-cap"><span class="editorial-plate-fig">FIG. 06</span><span class="editorial-plate-desc">This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.</span></figcaption>
         </figure>
-        </div>
       </div>
     </div>
 
@@ -306,43 +282,51 @@
     <section class="article-colophon" aria-label="Article attribution and further reading">
       <div class="frame grid-12">
         <div class="article-colophon-rail">
-          <a class="article-back-link" href="/#writing">← All Writing</a>
-        </div>
-        <div class="article-colophon-main">
-          <div class="article-colophon-grid">
-            <div class="article-colophon-source">
+          <div class="article-colophon-block">
             <p class="article-colophon-label">Original Publication</p>
             <p class="article-colophon-copy">Originally published on <strong>spotify.design</strong> (Spotify Design).</p>
           </div>
-            <div class="article-colophon-tags">
+          <div class="article-colophon-block">
             <p class="article-colophon-label">Topics</p>
             <ul class="article-tag-list"><li>Design Systems</li><li>Spotify</li><li>Collaboration</li><li>Product Design</li></ul>
           </div>
-          </div>
-          <aside class="article-more-writing" aria-label="More writing and speaking">
-            <p class="article-colophon-label">More Writing &amp; Speaking</p>
-            <ul class="article-more-list">
-              <li class="article-more-item">
+          <a class="article-back-link" href="/#writing">← All Writing</a>
+        </div>
+        <aside class="article-colophon-main article-more-writing" aria-label="More writing and speaking">
+          <p class="article-colophon-label">More Writing &amp; Speaking</p>
+          <ul class="article-more-list">
+            <li class="article-more-item">
             <a class="article-more-link" href="https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&amp;t=un5SHpra51QuN7gN-6" target="_blank" rel="noopener noreferrer">
-              <span class="article-more-meta">DSW Day · Keynote · 2023</span>
-              <span class="article-more-title">Breaking the Monotony of Maintenance <span class="article-more-arrow" aria-hidden="true">↗</span></span>
+              <div class="article-more-copy">
+                <span class="article-more-meta">DSW Day · Keynote · 2023</span>
+                <span class="article-more-title">Breaking the Monotony of Maintenance</span>
+                <p class="article-more-summary">Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution.</p>
+              </div>
+              <span class="article-more-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
           <li class="article-more-item">
             <a class="article-more-link" href="/blending-brand-and-product.html">
-              <span class="article-more-meta">Essay · 2021</span>
-              <span class="article-more-title">Blending Brand and Product <span class="article-more-arrow" aria-hidden="true">→</span></span>
+              <div class="article-more-copy">
+                <span class="article-more-meta">Essay · 2021</span>
+                <span class="article-more-title">Blending Brand and Product</span>
+                <p class="article-more-summary">By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.</p>
+              </div>
+              <span class="article-more-arrow" aria-hidden="true">→</span>
             </a>
           </li>
           <li class="article-more-item">
             <a class="article-more-link" href="/a-design-system-isnt-one-size-fits-all.html">
-              <span class="article-more-meta">Spotify Design · 2018</span>
-              <span class="article-more-title">A Design System Isn&#39;t One-Size-Fits-All <span class="article-more-arrow" aria-hidden="true">→</span></span>
+              <div class="article-more-copy">
+                <span class="article-more-meta">Spotify Design · 2018</span>
+                <span class="article-more-title">A Design System Isn&#39;t One-Size-Fits-All</span>
+                <p class="article-more-summary">A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.</p>
+              </div>
+              <span class="article-more-arrow" aria-hidden="true">→</span>
             </a>
           </li>
-            </ul>
-          </aside>
-        </div>
+          </ul>
+        </aside>
       </div>
     </section>
   </main>
@@ -385,7 +369,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=32e9aaf2"></script>
+  <script defer src="/scripts/site.js?v=64cfe463"></script>
 </body>
 </html>
 
