@@ -380,21 +380,21 @@ main > section:has(+ .next-section) {
   padding-left: clamp(16px, 2.2vw, 36px);
 }
 
-/* Editorial Pull Quote */
+/* Editorial Pull Quote — unified site-wide monumental quote style */
 .editorial-quote-band {
   padding: var(--space-chapter-after) 0 var(--space-chapter);
 }
 
 .editorial-quote {
-  grid-column: 4 / span 9;
+  grid-column: 4 / span 8;
+  position: relative;
   margin: 0;
-  padding-left: clamp(20px, 2.8vw, 40px);
-  border-left: 1px solid var(--line-strong);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: var(--type-heading);
+  padding: 0 clamp(24px, 3.6vw, 56px);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.55rem, 2.5vw, 2.3rem);
   line-height: 1.24;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.028em;
   color: var(--ink);
   text-wrap: pretty;
 }
@@ -850,9 +850,10 @@ main > section:has(+ .next-section) {
   width: 100%;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: var(--surface-glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--bg-elevated) 48%, transparent);
+  -webkit-backdrop-filter: blur(2.5px) saturate(1.3);
+  backdrop-filter: blur(2.5px) saturate(1.3);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
   text-decoration: none;
   color: var(--ink);
   overflow: hidden;
@@ -1251,13 +1252,12 @@ main > section:has(+ .next-section) {
 }
 
 .about-spine-quote-col {
-  grid-column: 4 / span 9;
-  padding-left: clamp(22px, 2.8vw, 40px);
-  border-left: 1px solid color-mix(in srgb, var(--accent-plum) 45%, var(--line));
+  grid-column: 4 / span 8;
 }
 
 .about-spine-quote-kicker {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+  padding-left: clamp(24px, 3.6vw, 56px);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.11em;
@@ -1266,14 +1266,16 @@ main > section:has(+ .next-section) {
 }
 
 .about-spine-quote {
+  position: relative;
   margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.75rem, 2.9vw, 2.75rem);
+  padding: 0 clamp(24px, 3.6vw, 56px);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.55rem, 2.5vw, 2.3rem);
   line-height: 1.24;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.028em;
   color: var(--ink);
-  max-width: 29ch;
+  max-width: 34ch;
   text-wrap: pretty;
 }
 
@@ -1774,6 +1776,19 @@ main > section:has(+ .next-section) {
   color: var(--ink);
 }
 
+.article-author-link {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.article-author-link:hover,
+.article-author-link:focus-visible {
+  color: var(--article-accent);
+  border-bottom-color: var(--article-accent);
+}
+
 .article-meta-link {
   display: inline-flex;
   align-items: center;
@@ -1962,6 +1977,261 @@ main > section:has(+ .next-section) {
   width: 100%;
   height: auto;
   display: block;
+}
+
+/* Interactive Inline SVG Diagrams (Token-Native, Ink & Paper Adaptive) */
+.article-spread-media--diagram {
+  background: var(--draft-bg);
+  border: 1px solid var(--line);
+}
+
+.article-diagram {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.article-diagram-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-tint-2);
+}
+
+.article-diagram-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.article-diagram-btn:hover,
+.article-diagram-btn:focus-visible {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.article-diagram-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.article-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diag-divider {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.diag-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  fill: var(--ink-muted);
+}
+
+.diag-panel {
+  cursor: pointer;
+  transition: opacity 0.32s ease;
+}
+
+.article-diagram[data-state="siloed"] .diag-panel--shared,
+.article-diagram[data-state="shared"] .diag-panel--siloed {
+  opacity: 0.24;
+}
+
+.diag-rail {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.diag-flow {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  opacity: 0.85;
+  animation: diagFlow 1.4s linear infinite;
+}
+
+.diag-flow--slate { stroke: var(--accent-slate); }
+.diag-flow--plum { stroke: var(--accent-plum); }
+.diag-flow--rose { stroke: var(--accent-rose); }
+.diag-flow--spotify { stroke: var(--brand-spotify); }
+.diag-flow--ink { stroke: var(--ink-secondary); }
+
+.diag-arrow {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diag-stroke-slate { stroke: var(--accent-slate); }
+.diag-stroke-plum { stroke: var(--accent-plum); }
+.diag-stroke-rose { stroke: var(--accent-rose); }
+.diag-stroke-spotify { stroke: var(--brand-spotify); }
+.diag-stroke-ink { stroke: var(--ink-secondary); }
+
+.diag-fill-slate { fill: var(--accent-slate); }
+.diag-fill-plum { fill: var(--accent-plum); }
+.diag-fill-rose { fill: var(--accent-rose); }
+.diag-fill-spotify { fill: var(--brand-spotify); }
+.diag-fill-ink { fill: var(--ink); }
+
+/* Federated Diagram Specifics */
+.diag-orbit {
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+}
+
+.diag-legend-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  fill: var(--ink-muted);
+}
+
+.article-diagram[data-state="hub"] .diag-fed-layer:not(.diag-fed-layer--hub),
+.article-diagram[data-state="ambassadors"] .diag-fed-layer:not(.diag-fed-layer--ambassadors),
+.article-diagram[data-state="teams"] .diag-fed-layer:not(.diag-fed-layer--teams) {
+  opacity: 0.22;
+}
+
+.diag-ambassador,
+.diag-team-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diag-ambassador:hover,
+.diag-team-dot:hover {
+  transform: scale(1.07);
+}
+
+.diag-node-ring {
+  fill: var(--draft-bg);
+  stroke-width: 1.4;
+  stroke-opacity: 0.55;
+  transition: stroke-opacity 0.28s ease;
+}
+
+.diag-avatar-head,
+.diag-avatar-body {
+  fill: var(--draft-bg);
+  stroke: none;
+}
+
+.diag-avatar-body {
+  fill: none;
+  stroke: var(--draft-bg);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.diag-avatar-head--hub {
+  fill: var(--brand-spotify-ink);
+}
+
+.diag-avatar-body--hub {
+  stroke: var(--brand-spotify-ink);
+}
+
+.diag-comp {
+  stroke-width: 1.6;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.diag-comp--slate {
+  fill: color-mix(in srgb, var(--accent-slate) 22%, var(--draft-bg));
+  stroke: var(--accent-slate);
+}
+
+.diag-comp--plum {
+  fill: color-mix(in srgb, var(--accent-plum) 22%, var(--draft-bg));
+  stroke: var(--accent-plum);
+}
+
+.diag-comp--rose {
+  fill: color-mix(in srgb, var(--accent-rose) 22%, var(--draft-bg));
+  stroke: var(--accent-rose);
+}
+
+.diag-comp--spotify {
+  fill: color-mix(in srgb, var(--brand-spotify) 20%, var(--draft-bg));
+  stroke: var(--brand-spotify);
+}
+
+.diag-comp-tick {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-opacity: 0.72;
+}
+
+.diag-badge-bg {
+  fill: var(--draft-bg);
+}
+
+.diag-hub-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 1.2;
+  stroke-opacity: 0.65;
+  animation: diagSpin 18s linear infinite;
+}
+
+.diag-panel--shared:hover .diag-comp--spotify,
+.article-diagram[data-state="shared"] .diag-comp--spotify {
+  fill: color-mix(in srgb, var(--brand-spotify) 32%, var(--draft-bg));
+  transform: scale(1.04);
+}
+
+.diag-row:hover .diag-comp {
+  transform: translateX(4px);
+}
+
+.diag-row:hover .diag-node-ring,
+.diag-panel--shared:hover .diag-node-ring {
+  stroke-opacity: 1;
+}
+
+@keyframes diagFlow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes diagSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diag-flow,
+  .diag-hub-halo {
+    animation: none;
+  }
 }
 
 /* Full-Bleed Contrast Band for Companion Spotify Playlist */
@@ -2321,8 +2591,14 @@ main > section:has(+ .next-section) {
     row-gap: 20px;
   }
 
-  .article-quote {
+  .editorial-quote,
+  .article-quote,
+  .about-spine-quote {
     padding: 0 0 0 32px;
+  }
+
+  .about-spine-quote-kicker {
+    padding-left: 32px;
   }
 
   .article-colophon-rail {

@@ -58,40 +58,37 @@
   display: inline-block;
 }
 
+.mast-center {
+  grid-column: 4 / span 6;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
 .mast-case-crumb {
-  grid-column: 4 / span 5;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
-}
-
-.mast-crumb-back {
-  color: var(--ink-muted);
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  transition: color 0.16s ease;
-}
-
-.mast-crumb-back:hover,
-.mast-crumb-back:focus-visible {
-  color: var(--ink);
+  min-width: 0;
 }
 
 .mast-crumb-sep {
-  opacity: 0.4;
+  opacity: 0.38;
 }
 
 .mast-crumb-tag {
   color: var(--ink);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="paper"] .mast-crumb-logo {
@@ -99,7 +96,7 @@
 }
 
 .mast-actions {
-  grid-column: 9 / span 4;
+  grid-column: 10 / span 3;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -120,7 +117,8 @@
   align-items: baseline;
 }
 
-.mast-nav a {
+.mast-nav a,
+.mast-resume-link {
   appearance: none;
   background: transparent;
   border: 0;
@@ -142,14 +140,14 @@
 
 .mast-nav a:hover,
 .mast-nav a:focus-visible,
-.mast-nav a[aria-current="page"] {
+.mast-nav a[aria-current="page"],
+.mast-resume-link:hover,
+.mast-resume-link:focus-visible {
   color: var(--ink);
   border-bottom-color: var(--ink);
 }
 
-.mast-nav a.mast-resume-link {
-  display: inline-flex;
-  align-items: center;
+.mast-resume-link {
   gap: 5px;
 }
 
@@ -1134,12 +1132,6 @@ footer .grid-12 {
 .vinyl-ring-outer,
 .vinyl-ring-mid {
   transform-origin: 120px 120px;
-  animation: vinylSpin 120s linear infinite;
-}
-
-.vinyl-disc:hover .vinyl-ring-outer,
-.vinyl-disc:hover .vinyl-ring-mid {
-  animation-play-state: paused;
 }
 
 .vinyl-text-outer {
@@ -1261,8 +1253,9 @@ footer .grid-12 {
 
 @media (max-width: 1120px) {
   .mast-case-crumb { display: none; }
-  .mast-brand { grid-column: 1 / span 4; }
-  .mast-actions { grid-column: 5 / span 8; }
+  .mast-brand { grid-column: 1 / span 3; }
+  .mast-center { grid-column: 4 / span 5; }
+  .mast-actions { grid-column: 9 / span 4; }
   .hero-title-col,
   .meta-col-1, .meta-col-3,
   .work-head-num,
@@ -1302,7 +1295,8 @@ footer .grid-12 {
   .poster-logo-col { grid-column: 7 / span 4; }
   .poster-end { grid-column: 11 / span 2; }
   .mast-nav { gap: 10px; }
-  .mast-nav a { font-size: 0.6875rem; }
+  .mast-nav a,
+  .mast-resume-link { font-size: 0.6875rem; }
   .mast-actions { gap: 10px; flex-shrink: 0; }
   .masthead .grid-12 {
     display: flex;
@@ -1310,6 +1304,7 @@ footer .grid-12 {
     align-items: center;
     gap: 10px;
   }
+  .mast-center { flex-shrink: 0; }
   .mast-brand { flex-shrink: 0; white-space: nowrap; }
   .mast-brand a { font-size: 0.84rem; }
   .theme-opt { width: 22px; height: 20px; }
@@ -1318,7 +1313,8 @@ footer .grid-12 {
 @media (max-width: 480px) {
   :root { --pad-x: 20px; }
   .mast-nav { gap: 8px; }
-  .mast-nav a { font-size: 0.6875rem; letter-spacing: 0.04em; }
+  .mast-nav a,
+  .mast-resume-link { font-size: 0.6875rem; letter-spacing: 0.04em; }
   .mast-actions { gap: 8px; }
   .mast-brand a { font-size: 0.8rem; }
   .theme-opt { width: 20px; height: 19px; }

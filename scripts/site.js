@@ -318,6 +318,19 @@
   var ftCanvas = document.getElementById('footer-sculpture');
   var ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
   var vinylEl = document.querySelector('.vinyl-bleed');
+  var vinylDisc = document.querySelector('.vinyl-disc');
+  var vinylOuterPath = document.getElementById('vinyl-outer-track');
+  var vinylMidPath = document.getElementById('vinyl-mid-track');
+  var vinylOuterTextPath = vinylDisc ? vinylDisc.querySelector('.vinyl-text-outer textPath') : null;
+  var vinylMidTextPath = vinylDisc ? vinylDisc.querySelector('.vinyl-text-mid textPath') : null;
+  var vinylHovered = false;
+  var vinylSpin = 0;
+  var vinylLastPhase = 0;
+  var vinylSize = 0;
+  if (vinylDisc) {
+    vinylDisc.addEventListener('pointerenter', function () { vinylHovered = true; });
+    vinylDisc.addEventListener('pointerleave', function () { vinylHovered = false; });
+  }
   var ftW = 0, ftH = 0, ftDpr = 1;
   var ftCenterX = 0, ftCenterY = 0;
   function resizeFooterSculpture() {
@@ -332,6 +345,7 @@
     if (vinylEl) {
       var vr = vinylEl.getBoundingClientRect();
       if (vr.width > 0 && vr.height > 0) {
+        vinylSize = vr.width;
         ftCenterX = (vr.left - r.left) + vr.width * 0.5;
         ftCenterY = (vr.top - r.top) + vr.height * 0.5;
       }
@@ -339,6 +353,62 @@
   }
   if (ftCanvas) {
     resizeFooterSculpture();
+  }
+
+  function updateVinylContourTrack(pathEl, textPathEl, p, baseR, targetSvgR, spinOffset) {
+    if (!pathEl || !vinylSize || !baseR) return;
+    var svgPerPx = 240 / vinylSize;
+    var targetPx = targetSvgR / svgPerPx;
+    // Exact radial scale so outer (98) and mid (74) never collide even on 390px mobile,
+    // while solving contour depth d for the matching organic wave shape & tilt
+    var scale = targetPx / baseR;
+    var d = (1.24 / scale - 1) / 10.5;
+    if (d < 0.12) d = 0.12;
+    if (d > 0.96) d = 0.96;
+
+    var localT = p * 0.22 - d * 1.55;
+    var tilt = -0.1 + d * 0.34 + Math.sin(p * 0.14) * 0.025;
+    var cosT = Math.cos(tilt);
+    var sinT = Math.sin(tilt);
+    var ax = 1.38 * (1 - d * 0.22);
+    var ay = 0.82 + d * 0.22;
+
+    var segs = 64;
+    var xs = new Array(segs);
+    var ys = new Array(segs);
+    var perim = 0;
+    for (var i = 0; i < segs; i++) {
+      var theta = spinOffset + (i / segs) * Math.PI * 2;
+      var rMod = 1.0
+        - 0.20 * Math.exp(-Math.pow(angDiff(theta, -1.1 + Math.sin(localT * 0.4) * 0.08) / 0.58, 2))
+        - 0.15 * Math.exp(-Math.pow(angDiff(theta, 1.45 + Math.cos(localT * 0.36) * 0.08) / 0.54, 2))
+        + 0.08 * Math.cos(theta * 2 + localT * 0.35)
+        + 0.035 * Math.sin(theta * 3 - localT * 0.28);
+      var lx = Math.cos(theta) * baseR * scale * ax * rMod * svgPerPx;
+      var ly = Math.sin(theta) * baseR * scale * ay * rMod * svgPerPx;
+      xs[i] = 120 + lx * cosT - ly * sinT;
+      ys[i] = 120 + lx * sinT + ly * cosT;
+      if (i > 0) {
+        perim += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+      }
+    }
+    perim += Math.hypot(xs[0] - xs[segs - 1], ys[0] - ys[segs - 1]);
+
+    // Smooth closed quadratic Bezier path matching the canvas contour geometry
+    var sx = ((xs[segs - 1] + xs[0]) * 0.5).toFixed(2);
+    var sy = ((ys[segs - 1] + ys[0]) * 0.5).toFixed(2);
+    var dStr = 'M ' + sx + ' ' + sy;
+    for (var j = 0; j < segs; j++) {
+      var nj = (j + 1) % segs;
+      var mx = ((xs[j] + xs[nj]) * 0.5).toFixed(2);
+      var my = ((ys[j] + ys[nj]) * 0.5).toFixed(2);
+      dStr += ' Q ' + xs[j].toFixed(2) + ' ' + ys[j].toFixed(2) + ' ' + mx + ' ' + my;
+    }
+    dStr += ' Z';
+    pathEl.setAttribute('d', dStr);
+    if (textPathEl && perim > 0) {
+      textPathEl.setAttribute('textLength', (perim * 0.96).toFixed(1));
+    }
   }
 
   function drawFooterSculpture(p) {
@@ -356,6 +426,15 @@
     var frontY = ftCenterY;
     var ptsX = ftBufX;
     var ptsY = ftBufY;
+
+    // Advance vinyl text orbit along the living contour (pauses smoothly on hover or reduced motion)
+    var dp = p - vinylLastPhase;
+    vinylLastPhase = p;
+    if (!reduced && !vinylHovered && dp > 0 && dp < 1) {
+      vinylSpin = (vinylSpin + dp * 0.085) % (Math.PI * 2);
+    }
+    updateVinylContourTrack(vinylOuterPath, vinylOuterTextPath, p, baseR, 98, vinylSpin);
+    updateVinylContourTrack(vinylMidPath, vinylMidTextPath, p, baseR, 74, vinylSpin);
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1); // 0 = widest outer footer ripple, 1 = concentrated dead-center inside vinyl
@@ -976,6 +1055,35 @@
       } else if (!reduced) {
         ensureLoop();
       }
+    });
+  }
+
+  // 5. Interactive inline article diagrams (mode toggle + clickable SVG panels)
+  var diagrams = document.querySelectorAll('[data-diagram]');
+  if (diagrams.length) {
+    diagrams.forEach(function (diag) {
+      var btns = diag.querySelectorAll('[data-diagram-mode]');
+      var panels = diag.querySelectorAll('[data-panel]');
+      var setMode = function (mode) {
+        diag.setAttribute('data-state', mode);
+        btns.forEach(function (b) {
+          var active = b.getAttribute('data-diagram-mode') === mode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      };
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          setMode(b.getAttribute('data-diagram-mode'));
+        });
+      });
+      panels.forEach(function (p) {
+        p.addEventListener('click', function () {
+          var panelMode = p.getAttribute('data-panel');
+          var current = diag.getAttribute('data-state');
+          setMode(current === panelMode ? 'both' : panelMode);
+        });
+      });
     });
   }
 

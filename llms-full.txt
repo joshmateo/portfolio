@@ -65,7 +65,7 @@ Web and tablet learning platform uniting K–12 curriculum and app delivery.
 
 Keynotes and essays on design leverage, brand-product cohesion, and building organizations that outlast trends.
 
-- [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+- [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 03.2
 Essay · 2021
@@ -150,7 +150,7 @@ Pioneered Netflix's code-as-source-of-truth token architecture across Consumer p
 
 Reflection · On Scaling Craft
 
-> Systems only matter if they raise the floor of craft without lowering the ceiling of taste.
+> “ Systems only matter if they raise the floor of craft without lowering the ceiling of taste. ”
 
 2016 — 2019
 
@@ -178,7 +178,7 @@ Read Square case study →
 
 Reflection · On Repetition
 
-> Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one.
+> “ Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one. ”
 
 2013 — 2015
 
@@ -238,7 +238,7 @@ Between Seattle's long grey stretches, we're usually plotting a trip somewhere w
 
 Software is endlessly reversible—every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
 
-> “Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one.”
+> “ Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one. ”
 
 02.3 Pen, Ink & Permanence
 
@@ -314,7 +314,7 @@ Analyzing February 2017 data, the Growth team learned that a majority of traffic
 
 *FIG. 03 Audit diagram of Spotify's existing web conversion flow across Homepage, Premium landing page, Login, Payment, Payment Success, and Account Overview*
 
-> “So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand?”
+> “ So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand? ”
 
 *FIG. 04 Whiteboard sketch from the design workshop titled Team Heros of Headers outlining layout, styling, and image optimization principles*
 
@@ -628,7 +628,7 @@ Using AJAX loading to bring structured form editing directly into the storefront
 
 *FIG. 07D Live storefront preview updating immediately after saving item changes*
 
-> “Was there a simpler way to construct checkout and allow customers to flow through with ease?”
+> “ Was there a simpler way to construct checkout and allow customers to flow through with ease? ”
 
 03.4 Checkout & Order Management
 
@@ -921,7 +921,7 @@ Topics
 
 More Writing & Speaking
 
-- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 Spotify Design · 2018
 The Paradox of Design Systems
@@ -946,7 +946,7 @@ URL: https://joshmateo.com/the-paradox-of-design-systems.html
 
 # The Paradox of Design Systems
 
-Author Brendon Manwaring & Josh Mateo
+Authors [Brendon Manwaring ↗](https://www.linkedin.com/in/brendonmanwaring/) & Josh Mateo
 Published December 18, 2018
 Reading Time 5 min read
 Publication Spotify Design
@@ -956,7 +956,7 @@ Original Source Originally on spotify.design
 
 00 / Introduction
 
-Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Brendon Manwaring.
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Brendon Manwaring ↗](https://www.linkedin.com/in/brendonmanwaring/).
 
 We all love design systems. We also love to fight them—it’s only natural. But where does that leave us?
 
@@ -983,6 +983,10 @@ Will this actually work? Let’s be real: we’re not sure. But we’ve been tes
 ## We meet designers where they work
 
 As designers working on the system, we function as a conduit of connections between teams—we’re invested in the explorations designers are undertaking, and helping to guide their patterns to a consistent space with other teams. Several teams began to share their work around Data Tables using Wake or in critiques. By having visibility into these sharing mechanisms, we were able to uncover just how frequently Data Tables were used and took note of their functional limitations.
+
+Compare
+01 / Siloed
+02 / Shared System
 
 *FIG. 02 Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.*
 
@@ -1022,6 +1026,11 @@ We’re investing in how we capture and celebrate contributions in our guideline
 
 As we scale as a business, it’s important to have evangelists for Design Systems spread across the company. The designers who contributed to the Data Table component were encouraged to share their knowledge back to their respective feature teams. They also became points of contact moving forward, and helped us all stay connected regarding how components, like our Data Table, are being used, where they break down, and how they can continue to evolve. In this sense, both sides become teachers and students of the system, continually learning from each other and improving on the current state.
 
+Full Model
+01 / Central Hub
+02 / Ambassadors
+03 / Feature Teams
+
 *FIG. 06 This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.*
 
 As we engage other designers with this process, they’re beginning to see how they can influence the entire design language by working together instead of building their own components. This means a bigger impact for them, more utility for other designers and developers, and increase in speed, consistency and quality across the products built at Spotify.
@@ -1043,7 +1052,7 @@ Topics
 
 More Writing & Speaking
 
-- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 Essay · 2021
 Blending Brand and Product
@@ -1068,7 +1077,7 @@ URL: https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html
 
 # A Design System Isn't One-Size-Fits-All
 
-Author Jillian Nichols & Josh Mateo
+Authors [Jillian Nichols ↗](https://www.linkedin.com/in/jillian-nichols/) & Josh Mateo
 Published December 2018
 Reading Time 4 min read
 Publication Spotify Design
@@ -1078,7 +1087,7 @@ Original Source Originally on spotify.design
 
 00 / Introduction
 
-Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Jillian Nichols.
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Jillian Nichols ↗](https://www.linkedin.com/in/jillian-nichols/).
 
 Enjoy our companion playlist for this article:
 
@@ -1175,7 +1184,7 @@ Topics
 
 More Writing & Speaking
 
-- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
+- [DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 Essay · 2021
 Blending Brand and Product

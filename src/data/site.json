@@ -47,7 +47,7 @@
     {
       "title": "Breaking the Monotony of Maintenance",
       "meta": "DSW Day · Keynote · 2023",
-      "href": "https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6",
+      "href": "https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1",
       "summary": "Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution."
     },
     {
@@ -101,6 +101,12 @@
       "category": "Essay",
       "title": "The Paradox of Design Systems",
       "author": "Brendon Manwaring & Josh Mateo",
+      "coAuthors": [
+        {
+          "name": "Brendon Manwaring",
+          "href": "https://www.linkedin.com/in/brendonmanwaring/"
+        }
+      ],
       "publication": "Spotify Design",
       "datePublished": "2018-12-18",
       "dateLabel": "December 18, 2018",
@@ -120,6 +126,12 @@
       "category": "Essay",
       "title": "A Design System Isn't One-Size-Fits-All",
       "author": "Jillian Nichols & Josh Mateo",
+      "coAuthors": [
+        {
+          "name": "Jillian Nichols",
+          "href": "https://www.linkedin.com/in/jillian-nichols/"
+        }
+      ],
       "publication": "Spotify Design",
       "datePublished": "2018-12-01",
       "dateLabel": "December 2018",

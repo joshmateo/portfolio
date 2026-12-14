@@ -16,9 +16,9 @@
   <script>
     (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=13d88fa6">
+  <link rel="stylesheet" href="/styles/main.css?v=49fe70ea">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html#article","url":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html","headline":"A Design System Isn't One-Size-Fits-All","description":"Lessons learned meeting design systems teams across San Francisco to gauge where the industry is heading and share learnings back with the community. Originally published on spotify.design.","image":"https://joshmateo.com/media/writing/a-design-system-isnt-one-size-fits-all/01-hero.png","author":{"@id":"https://joshmateo.com/#person"},"publisher":{"@id":"https://joshmateo.com/#person"},"isPartOf":{"@id":"https://joshmateo.com/#website"},"datePublished":"2018-12-01","keywords":"Design Systems, Spotify, Community, Design Leadership"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Writing","item":"https://joshmateo.com/#writing"},{"@type":"ListItem","position":2,"name":"A Design System Isn't One-Size-Fits-All","item":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html#article","url":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html","headline":"A Design System Isn't One-Size-Fits-All","description":"Lessons learned meeting design systems teams across San Francisco to gauge where the industry is heading and share learnings back with the community. Originally published on spotify.design.","image":"https://joshmateo.com/media/writing/a-design-system-isnt-one-size-fits-all/01-hero.png","author":[{"@type":"Person","name":"Jillian Nichols","sameAs":"https://www.linkedin.com/in/jillian-nichols/"},{"@id":"https://joshmateo.com/#person"}],"publisher":{"@id":"https://joshmateo.com/#person"},"isPartOf":{"@id":"https://joshmateo.com/#website"},"datePublished":"2018-12-01","keywords":"Design Systems, Spotify, Community, Design Leadership"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Writing","item":"https://joshmateo.com/#writing"},{"@type":"ListItem","position":2,"name":"A Design System Isn't One-Size-Fits-All","item":"https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
 
   <meta property="og:locale" content="en_US">
@@ -61,14 +61,16 @@
   <header class="masthead">
     <div class="frame grid-12">
       <div class="mast-brand"><a href="/">Josh Mateo</a></div>
-      <div class="mast-case-crumb"><a class="mast-crumb-back" href="/#writing">← Writing</a><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">Spotify Design</span></div>
-      <div class="mast-actions">
+      <div class="mast-center">
         <nav class="mast-nav" aria-label="Primary">
           <a href="/#work">Work</a>
           <a href="/#writing" aria-current="page">Writing</a>
           <a href="/about.html">About</a>
-          <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
+        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">Spotify Design</span></div>
+      </div>
+      <div class="mast-actions">
+        <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Paper theme" title="Switch between Ink and Paper themes" aria-pressed="false">
           <span class="theme-opt theme-opt--ink" aria-hidden="true">
             <svg class="theme-icon" viewBox="0 0 16 16" fill="none">
@@ -93,7 +95,7 @@
           <h1 class="article-title">A Design System Isn&#39;t One-Size-Fits-All</h1>
         </div>
         <div class="article-hero-meta">
-          <div class="article-meta-item"><span class="article-meta-label">Author</span><span class="article-meta-value">Jillian Nichols &amp; Josh Mateo</span></div>
+          <div class="article-meta-item"><span class="article-meta-label">Authors</span><span class="article-meta-value"><a class="article-author-link" href="https://www.linkedin.com/in/jillian-nichols/" target="_blank" rel="noopener noreferrer">Jillian Nichols <span aria-hidden="true">↗</span></a> &amp; Josh Mateo</span></div>
             <div class="article-meta-item"><span class="article-meta-label">Published</span><span class="article-meta-value"><time datetime="2018-12-01">December 2018</time></span></div>
             <div class="article-meta-item"><span class="article-meta-label">Reading Time</span><span class="article-meta-value">4 min read</span></div>
             <div class="article-meta-item"><span class="article-meta-label">Publication</span><span class="article-meta-value">Spotify Design</span></div>
@@ -115,7 +117,7 @@
       <div class="frame grid-12">
         <div class="article-rail"><p class="article-section-num">00 <span>/ Introduction</span></p></div>
         <div class="article-prose">
-          <p class="article-note">Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Jillian Nichols.</p>
+          <p class="article-note">Note: This article was originally published on spotify.design (Spotify Design) and co-authored with <a href="https://www.linkedin.com/in/jillian-nichols/" target="_blank" rel="noopener noreferrer">Jillian Nichols ↗</a>.</p>
 
     <p>Enjoy our companion playlist for this article:</p>
         </div>
@@ -280,7 +282,7 @@
           <p class="article-colophon-label">More Writing &amp; Speaking</p>
           <ul class="article-more-list">
             <li class="article-more-item">
-            <a class="article-more-link" href="https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&amp;t=un5SHpra51QuN7gN-6" target="_blank" rel="noopener noreferrer">
+            <a class="article-more-link" href="https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&amp;p=f&amp;viewport=513%2C444%2C0.02&amp;t=ui2gg8h9NyPMBjui-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=0%3A4143&amp;page-id=0%3A1" target="_blank" rel="noopener noreferrer">
               <div class="article-more-copy">
                 <span class="article-more-meta">DSW Day · Keynote · 2023</span>
                 <span class="article-more-title">Breaking the Monotony of Maintenance</span>
@@ -328,7 +330,7 @@
           </defs>
           <g class="vinyl-ring-outer">
             <text class="vinyl-text-outer">
-              <textPath href="#vinyl-outer-track" startOffset="0%" textLength="602" lengthAdjust="spacing">JOSH MATEO · © 2026 · SEATTLE, WA · JOSH MATEO · © 2026 ·</textPath>
+              <textPath href="#vinyl-outer-track" startOffset="0%" textLength="602" lengthAdjust="spacing">JOSH MATEO · © 2026 · SEATTLE, WA · JOSH MATEO · © 2026 · SEATTLE, WA ·</textPath>
             </text>
           </g>
           <g class="vinyl-ring-mid">
@@ -353,7 +355,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=64cfe463"></script>
+  <script defer src="/scripts/site.js?v=d2e7a3b7"></script>
 </body>
 </html>
 
