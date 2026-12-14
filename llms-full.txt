@@ -43,27 +43,19 @@ Scale only matters if people love what's on the other side of the screen. Stay h
 
 ## 02 / Selected Work
 
-FIG. 00 / NETFLIX · HAWKINS
-
 ### Hawkins
 
 Design intelligence & unified system across TV, mobile, web, and 150+ enterprise tools.
 
 NDA
 
-FIG. 01 / SPOTIFY · ENCORE
-
 ### Encore
 
 Central Design leadership uniting brand and product cohesion across the organization.
 
-FIG. 02 / SQUARE · ONLINE STORE
-
 ### Online Store
 
 Merchant eCommerce and template system extending Square beyond brick & mortar.
-
-FIG. 03 / AMPLIFY · AMPLIFY MARKET
 
 ### Amplify Market
 
@@ -889,17 +881,6 @@ Maybe this is just a love letter to brand and product designers. I’ve found th
 
 When you centralize and diversify how people contribute to a design system, you accelerate how teams can adopt brand and product decisions, effectively. These connected moments enable you to confidently ask, “Are you still watching?”
 
-Spotify Design
-
-## Next Article
-
-The Paradox of Design Systems
-
-Shifting designers from users of a system to core contributors and co-authors.
-
-December 18, 2018 · 5 min read
-Read Article →
-
 ---
 
 ## Page: The Paradox of Design Systems | Josh Mateo
@@ -981,17 +962,6 @@ As we engage other designers with this process, they’re beginning to see how t
 
 Stay tuned for more from the Spotify Design System team. 👋🏼
 
-Spotify Design
-
-## Next Article
-
-A Design System Isn't One-Size-Fits-All
-
-Lessons from design system teams across San Francisco on building systems that last.
-
-December 2018 · 4 min read
-Read Article →
-
 ---
 
 ## Page: A Design System Isn't One-Size-Fits-All | Josh Mateo
@@ -1070,14 +1040,3 @@ Identify and elevate early adopters, ambassadors, and high-quality implementers.
 Over the next year, we plan to take these themes and see how we can apply them to Spotify’s design system and culture. We want to empower the team with the right tools and guidance to uplevel our craft and build better, more inclusive experiences for all our users: like you, artists on our platform, or even employees of Spotify building tools.
 
 A special thank you to the design system teams who were open to having a conversation with us at Twitter, Google, Lyft, Pinterest, Dropbox, Adobe, and PayPal. We couldn’t be more grateful for the insights we gathered during this trip, and we feel it’s important to keep an open line to the community-solving in this space.
-
-Josh Mateo
-
-## Back to Portfolio
-
-Return Home
-
-Explore selected work, writing, and design leadership.
-
-Work · Writing · About
-Return Home →

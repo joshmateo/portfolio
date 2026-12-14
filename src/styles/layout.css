@@ -1040,15 +1040,15 @@ main > section:has(+ .next-section) {
   padding: clamp(28px, 3.2vw, 44px);
 }
 
-.next-card:hover .next-glyph .g-base { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 0.45; }
-.next-card:hover .next-glyph .g-accent { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
-.next-card:hover .next-glyph .g-fill { fill: var(--next-ink, var(--ink-on-dark)); fill-opacity: 0.22; }
-.next-card:hover .next-glyph .g-dot { fill: var(--next-ink, var(--ink-on-dark)); fill-opacity: 1; }
-.next-card:hover .next-glyph .g-spin { transform: rotate(45deg); }
-.next-card:hover .next-glyph .g-spin-neg { transform: rotate(-30deg); }
-.next-card:hover .next-glyph .g-lift { transform: translate(6px, -6px) rotate(6deg); }
-.next-card:hover .next-glyph .g-pulse { transform: scale(1.16); }
-.next-card:hover .next-glyph .g-shift { transform: translateX(8px); }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-base { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 0.45; }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-accent { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-fill { fill: var(--next-ink, var(--ink-on-dark)); fill-opacity: 0.22; }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-dot { fill: var(--next-ink, var(--ink-on-dark)); fill-opacity: 1; }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-spin { transform: rotate(45deg); }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-spin-neg { transform: rotate(-30deg); }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-lift { transform: translate(6px, -6px) rotate(6deg); }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-pulse { transform: scale(1.16); }
+.next-card:is(:hover, :focus-visible) .next-glyph .g-shift { transform: translateX(8px); }
 
 @media (max-width: 900px) {
   .next-card { grid-template-columns: 1fr; }

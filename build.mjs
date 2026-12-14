@@ -1735,8 +1735,8 @@ function htmlToMarkdownText(html) {
 
   // Strip non-content elements (SVG graphics, scripts, styles, next-case-study banner, UI chrome)
   body = body
-    .replace(/<section class="next-section">[\s\S]*?<\/section>/gi, '')
-    .replace(/<aside class="article-more-writing"[\s\S]*?<\/aside>/gi, '')
+    .replace(/<section\b[^>]*class="next-section"[^>]*>[\s\S]*?<\/section>/gi, '')
+    .replace(/<div class="poster-mobile-stage"[\s\S]*?<\/div>/gi, '')
     .replace(/<div class="hover-plate"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
     .replace(/<a class="scroll-toast"[\s\S]*?<\/a>/gi, '')
     .replace(/<span class="editorial-scroll-cue">[\s\S]*?<\/span>/gi, '')
@@ -2130,11 +2130,17 @@ function lintCondensedSentence(text) {
 
 function decodeBasicEntities(str) {
   return str
-    .replace(/&amp;/g, '&')
     .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&ldquo;/g, '"')
+    .replace(/&rdquo;/g, '"')
     .replace(/&quot;/g, '"')
+    .replace(/&ndash;/g, '–')
+    .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 function condenseNarrativeParagraphs(paraTexts) {
@@ -2167,20 +2173,27 @@ function injectMobileEnhancements(html, pageKey) {
   if (pageKey === 'index') {
     // Clone desktop hover-plate geometric glyphs into each poster-row for mobile Visual Posters
     const glyphsByBrand = {};
-    for (const m of out.matchAll(/<svg\b([^>]*class="hover-plate-glyph"[^>]*data-brand="([^"]+)"[^>]*)>([\s\S]*?)<\/svg>/g)) {
-      const cleanAttrs = m[1]
+    for (const m of out.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)) {
+      const attrs = m[1];
+      if (!/\bclass="[^"]*\bhover-plate-glyph\b/.test(attrs)) continue;
+      const brand = attrs.match(/\bdata-brand="([^"]+)"/)?.[1];
+      if (!brand) continue;
+      const cleanAttrs = attrs
         .replace(/\bhidden\b/g, '')
-        .replace(/class="hover-plate-glyph"/, 'class="poster-mobile-glyph"')
+        .replace(/\bhover-plate-glyph\b/, 'poster-mobile-glyph')
         .replace(/\s+/g, ' ')
         .trim();
-      glyphsByBrand[m[2]] = `<svg ${cleanAttrs}>${m[3]}</svg>`;
+      glyphsByBrand[brand] = `<svg ${cleanAttrs}>${m[2]}</svg>`;
     }
 
     out = out.replace(
-      /(<(?:a|div)\b[^>]*class="poster-row[^"]*"[^>]*data-brand="([^"]+)"[^>]*data-plate-label="([^"]+)"[^>]*>\s*<div class="frame grid-12">)/g,
-      (full, openTag, brand, plateLabel) => {
-        const svg = glyphsByBrand[brand];
-        if (!svg) return full;
+      /(<(?:a|div)\b([^>]*)>\s*<div class="frame grid-12">)/g,
+      (full, openTag, attrs) => {
+        if (!/\bclass="[^"]*\bposter-row\b/.test(attrs)) return full;
+        const brand = attrs.match(/\bdata-brand="([^"]+)"/)?.[1];
+        const plateLabel = attrs.match(/\bdata-plate-label="([^"]+)"/)?.[1];
+        const svg = brand && glyphsByBrand[brand];
+        if (!svg || !plateLabel) return full;
         return `${openTag}\n              <div class="poster-mobile-stage" aria-hidden="true">${svg}<span class="poster-mobile-fig">${plateLabel}</span></div>`;
       }
     );

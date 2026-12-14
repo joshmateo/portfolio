@@ -77,8 +77,11 @@
     }
   };
   var lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var isValidSavedTheme = function (val) {
+    return val === 'paper' || val === 'ink' || val === 'obsidian';
+  };
   var resolveTheme = function (saved) {
-    if (saved === 'paper' || saved === 'ink' || saved === 'obsidian') return saved;
+    if (isValidSavedTheme(saved)) return saved;
     return (lightQuery && lightQuery.matches) ? 'paper' : 'ink';
   };
   var savedTheme = null;
@@ -96,7 +99,7 @@
     lightQuery.addEventListener('change', function () {
       var current = null;
       try { current = localStorage.getItem('jm-theme'); } catch (e) {}
-      if (!current) {
+      if (!isValidSavedTheme(current)) {
         applyTheme(resolveTheme(null));
         repaintAllCanvases();
       }
@@ -144,7 +147,9 @@
   var navWritingLink = document.querySelector('.mast-nav a[href="#writing"]');
   if (workSectionEl && writingSectionEl && navWorkLink && navWritingLink) {
     var activeHomeSection = null;
+    var navSpyRaf = 0;
     var syncHomeNavSpy = function () {
+      navSpyRaf = 0;
       var triggerY = window.innerHeight * 0.35;
       var workTop = workSectionEl.getBoundingClientRect().top;
       var writingTop = writingSectionEl.getBoundingClientRect().top;
@@ -168,9 +173,12 @@
         navWritingLink.removeAttribute('aria-current');
       }
     };
+    var scheduleHomeNavSpy = function () {
+      if (!navSpyRaf) navSpyRaf = requestAnimationFrame(syncHomeNavSpy);
+    };
     syncHomeNavSpy();
-    window.addEventListener('scroll', syncHomeNavSpy, { passive: true });
-    window.addEventListener('resize', syncHomeNavSpy, { passive: true });
+    window.addEventListener('scroll', scheduleHomeNavSpy, { passive: true });
+    window.addEventListener('resize', scheduleHomeNavSpy, { passive: true });
   }
 
   // 4. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
@@ -412,6 +420,7 @@
     ftDpr = fitCanvas(ftCanvas, ftW, ftH);
     ftCenterX = ftW * 0.5;
     ftCenterY = ftH * 0.92;
+    vinylSize = 0;
     if (vinylEl) {
       var vr = vinylEl.getBoundingClientRect();
       if (vr.width > 0 && vr.height > 0) {
@@ -589,6 +598,7 @@
     resizeCaseHero();
     if (caseStage) {
       caseStage.addEventListener('pointermove', function (e) {
+        if (reduced) return;
         var r = caseCanvas.getBoundingClientRect();
         if (!r.width || !r.height) return;
         chPtrX = e.clientX - r.left;
