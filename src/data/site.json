@@ -233,10 +233,10 @@
       "title": "Josh Mateo | Product Design Leader at Netflix",
       "description": "Design Intelligence & architecture leader at Netflix. Josh's team is defining cross-platform standards, semantics, and product evidence across TV, mobile, and web.",
       "ogTitle": "Josh Mateo | Product Design Leader at Netflix",
-      "ogDescription": "Leading Design Intelligence at Netflix, turning product decisions into the shared architecture, standards, and evidence powering TV, mobile, and web.",
+      "ogDescription": "Crafting the architecture behind the craft, encoding taste into how teams scale their best work. Product Design Leader at Netflix.",
       "ogImage": "/media/cover.png",
-      "ogImageWidth": 2400,
-      "ogImageHeight": 1254,
+      "ogImageWidth": 1344,
+      "ogImageHeight": 756,
       "ogImageAlt": "Josh Mateo portfolio cover, Product Design Leader at Netflix",
       "sitemapPriority": "1.0"
     },
@@ -331,8 +331,8 @@
       "ogTitle": "Page Not Found | Josh Mateo",
       "ogDescription": "The page you are looking for could not be found.",
       "ogImage": "/media/cover.png",
-      "ogImageWidth": 2400,
-      "ogImageHeight": 1254,
+      "ogImageWidth": 1344,
+      "ogImageHeight": 756,
       "ogImageAlt": "Josh Mateo portfolio cover",
       "noindex": true
     }

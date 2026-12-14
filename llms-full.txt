@@ -9,7 +9,7 @@ Canonical index: https://joshmateo.com/llms.txt
 ## Page: Josh Mateo | Product Design Leader at Netflix
 URL: https://joshmateo.com/
 
-# Creating the architecture behind the work, encoding craft and taste into how teams scale judgment.
+# Crafting the architecture behind the craft, encoding taste into how teams scale their best work.
 
 Current Role
 

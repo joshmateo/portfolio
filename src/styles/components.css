@@ -306,60 +306,246 @@
   max-width: 15ch;
 }
 
-.hero-emblem-pair {
+.hero-skull-btn {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0 0 0 0.14em;
   display: inline-flex;
   align-items: center;
-  gap: 0.14em;
-  margin-left: 0.12em;
-  vertical-align: -0.1em;
+  justify-content: center;
+  vertical-align: -0.14em;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
 }
 
 .hero-wire-icon {
-  width: 0.72em;
-  height: 0.72em;
+  width: 0.96em;
+  height: 0.96em;
   display: inline-block;
   overflow: visible;
 }
 
+.hero-wire-icon g,
 .hero-wire-icon path,
 .hero-wire-icon circle,
-.hero-wire-icon polygon,
 .hero-wire-icon line {
-  vector-effect: non-scaling-stroke;
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.28s ease, fill 0.28s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.28s ease, fill 0.28s ease, opacity 0.28s ease;
 }
 
-.hero-wire-icon .hw-focal {
+.hero-wire-icon .hw-bone {
+  fill: var(--bg);
+  stroke: var(--ink-secondary);
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.hero-wire-icon .hw-skull {
+  fill: var(--bg);
   stroke: var(--ink);
-  stroke-width: 1.25;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.hero-wire-icon .hw-hair {
-  stroke: var(--draft-hair);
-  stroke-width: 1;
+.hero-wire-icon .hw-skull-eye {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.3;
 }
 
-.hero-wire-icon .hw-dot {
-  fill: var(--ink);
+.hero-wire-icon .hw-skull-detail {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.hero-wire-icon .hw-accent {
-  stroke: var(--accent-plum);
-  stroke-width: 1.25;
-}
-
-.hero-wire-icon .hw-accent-dot {
+.hero-wire-icon .hw-sparkle {
   fill: var(--accent-plum);
+  stroke: none;
+  opacity: 0;
+  transform: scale(0.2) rotate(-30deg);
 }
 
-.hero-h1--internet:hover .hero-wire-icon--sparkle .hw-accent {
-  transform: rotate(22deg) scale(1.06);
+.hero-wire-icon .hw-sparkle--1 { fill: var(--accent-rose); }
+.hero-wire-icon .hw-sparkle--2 { fill: var(--accent-brass); }
+.hero-wire-icon .hw-sparkle--3 { fill: var(--accent-slate); }
+
+/* Flashy Death Hover: crossbones rattle, skull tilts, jaw chatters, eyes blaze with starbursts, crown sparkles twinkle */
+.hero-skull-btn:hover .hw-bone--a,
+.hero-skull-btn:focus-visible .hw-bone--a {
+  stroke: var(--ink);
+  transform: rotate(5deg) scale(1.04);
 }
 
-.hero-h1--internet:hover .hero-wire-icon--skull .hw-focal {
-  stroke: var(--accent-plum);
+.hero-skull-btn:hover .hw-bone--b,
+.hero-skull-btn:focus-visible .hw-bone--b {
+  stroke: var(--ink);
+  transform: rotate(-5deg) scale(1.04);
+}
+
+.hero-skull-btn:hover .hw-cranium,
+.hero-skull-btn:focus-visible .hw-cranium {
+  transform: rotate(-7deg) translateY(-2px);
+}
+
+.hero-skull-btn:hover .hw-jaw,
+.hero-skull-btn:focus-visible .hw-jaw {
+  transform: translateY(3px) rotate(4deg);
+  animation: skullChatter 0.42s ease-in-out infinite alternate;
+}
+
+.hero-skull-btn:hover .hw-skull-eye,
+.hero-skull-btn:focus-visible .hw-skull-eye {
+  opacity: 0.14;
+}
+
+.hero-skull-btn:hover .hw-sparkle,
+.hero-skull-btn:focus-visible .hw-sparkle {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.hero-skull-btn:hover .hw-sparkle--1,
+.hero-skull-btn:focus-visible .hw-sparkle--1 {
+  animation: sparkleTwinkle 1.1s ease-in-out infinite;
+}
+
+.hero-skull-btn:hover .hw-sparkle--2,
+.hero-skull-btn:focus-visible .hw-sparkle--2 {
+  animation: sparkleTwinkle 1.1s ease-in-out 0.25s infinite;
+}
+
+.hero-skull-btn:hover .hw-sparkle--3,
+.hero-skull-btn:focus-visible .hw-sparkle--3 {
+  animation: sparkleTwinkle 1.1s ease-in-out 0.5s infinite;
+}
+
+.hero-skull-btn:hover .hw-sparkle--eye-l,
+.hero-skull-btn:hover .hw-sparkle--eye-r,
+.hero-skull-btn:focus-visible .hw-sparkle--eye-l,
+.hero-skull-btn:focus-visible .hw-sparkle--eye-r {
+  animation: eyeSpin 2.4s linear infinite;
+}
+
+/* Click Easter Egg: Flashy Death jaw unhinges wide & shakes while barfing chromatic sparkles */
+.hero-skull-btn.is-barfing .hw-bone {
+  stroke: var(--accent-brass);
+}
+
+.hero-skull-btn.is-barfing .hw-bone--a {
+  transform: rotate(9deg) scale(1.07);
+}
+
+.hero-skull-btn.is-barfing .hw-bone--b {
+  transform: rotate(-9deg) scale(1.07);
+}
+
+.hero-skull-btn.is-barfing .hw-cranium {
+  animation: skullHeave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-skull-btn.is-barfing .hw-skull {
+  stroke: var(--accent-rose);
+}
+
+.hero-skull-btn.is-barfing .hw-jaw {
+  animation: none;
+  transform: translateY(10px) rotate(13deg);
+}
+
+.hero-skull-btn.is-barfing .hw-skull-eye {
+  opacity: 0;
+}
+
+.hero-skull-btn.is-barfing .hw-sparkle {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.hero-skull-btn.is-barfing .hw-sparkle--eye-l,
+.hero-skull-btn.is-barfing .hw-sparkle--eye-r {
+  fill: var(--accent-rose);
+  animation: eyeSpin 0.45s linear infinite;
+}
+
+.hero-skull-burst {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.skull-barf-bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bit-size, 14px);
+  height: var(--bit-size, 14px);
+  color: var(--bit-color, var(--accent-plum));
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: skullBarfArc var(--bit-dur, 1.05s) cubic-bezier(0.16, 0.84, 0.34, 1) var(--bit-delay, 0s) forwards;
+}
+
+.skull-barf-bit svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes skullChatter {
+  from { transform: translateY(2px) rotate(2deg); }
+  to   { transform: translateY(5px) rotate(6deg); }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50%      { transform: scale(1.3) rotate(18deg); opacity: 0.72; }
+}
+
+@keyframes eyeSpin {
+  from { transform: rotate(0deg) scale(1.08); }
+  to   { transform: rotate(360deg) scale(1.08); }
+}
+
+@keyframes skullHeave {
+  0%   { transform: rotate(0deg) translateY(0); }
+  18%  { transform: rotate(-14deg) translateY(-6px); }
+  36%  { transform: rotate(8deg) translateY(3px); }
+  56%  { transform: rotate(-10deg) translateY(-3px); }
+  78%  { transform: rotate(4deg) translateY(1px); }
+  100% { transform: rotate(-5deg) translateY(-1px); }
+}
+
+@keyframes skullBarfArc {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--bx1, 10px)), calc(-50% + var(--by1, 20px))) scale(1.15) rotate(var(--brot1, 60deg));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx2, 40px)), calc(-50% + var(--by2, 160px))) scale(0.55) rotate(var(--brot2, 240deg));
+  }
 }
 
 .hero-meta-grid--4 {

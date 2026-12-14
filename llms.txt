@@ -7,7 +7,7 @@
 
 ## Pages
 
-- [Home](https://joshmateo.com/): Leading Design Intelligence at Netflix, turning product decisions into the shared architecture, standards, and evidence powering TV, mobile, and web.
+- [Home](https://joshmateo.com/): Crafting the architecture behind the craft, encoding taste into how teams scale their best work. Product Design Leader at Netflix.
 - [About](https://joshmateo.com/about.html): Product Design Leader who built Netflix's Hawkins and Spotify's Encore from the ground up, leading with trust, transparency, and curiosity.
 - [Resume (PDF)](https://joshmateo.com/media/JoshMateo-Resume.pdf): Full career history and experience.
 

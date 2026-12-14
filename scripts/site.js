@@ -28,6 +28,24 @@
     return dpr;
   }
 
+  // Cached trig lookup tables per point count to avoid redundant cos/sin calls every frame
+  var trigCache = {};
+  function getTrigTable(n) {
+    if (trigCache[n]) return trigCache[n];
+    var theta = new Float32Array(n);
+    var cos = new Float32Array(n);
+    var sin = new Float32Array(n);
+    var step = (Math.PI * 2) / n;
+    for (var i = 0; i < n; i++) {
+      var a = i * step;
+      theta[i] = a;
+      cos[i] = Math.cos(a);
+      sin[i] = Math.sin(a);
+    }
+    trigCache[n] = { theta: theta, cos: cos, sin: sin };
+    return trigCache[n];
+  }
+
   // Reusable scratch buffers to avoid per-frame Float32Array GC allocations
   var sculptBufX = new Float32Array(120);
   var sculptBufY = new Float32Array(120);
@@ -227,8 +245,9 @@
       var cove4 = -2.2 + Math.cos(localT * 0.36 + 0.5) * 0.1;
       var ridge = 0.12 + Math.cos(localT * 0.34) * 0.09;
 
+      var trig = getTrigTable(ptsCount);
       for (var i = 0; i < ptsCount; i++) {
-        var theta = (i / ptsCount) * Math.PI * 2;
+        var theta = trig.theta[i];
         var d1 = angDiff(theta, cove1) / 0.44;
         var d2 = angDiff(theta, cove2) / 0.38;
         var d3 = angDiff(theta, cove3) / 0.4;
@@ -247,8 +266,8 @@
 
         var rx = baseRadius * scale * 1.18 * rMod;
         var ry = baseRadius * scale * 0.84 * rMod;
-        var lx = Math.cos(theta) * rx;
-        var ly = Math.sin(theta) * ry;
+        var lx = trig.cos[i] * rx;
+        var ly = trig.sin[i] * ry;
 
         var px = cx + lx * cosT - ly * sinT;
         var py = cy + lx * sinT + ly * cosT;
@@ -448,15 +467,22 @@
       var ax = 1.38 * (1 - d * 0.22);
       var ay = 0.82 + d * 0.22;
 
+      var ftTrig = getTrigTable(ptsCount);
+      var a1 = -1.1 + Math.sin(localT * 0.4) * 0.08;
+      var a2 = 1.45 + Math.cos(localT * 0.36) * 0.08;
+      var scaleX = baseR * scale * ax;
+      var scaleY = baseR * scale * ay;
       for (var i = 0; i < ptsCount; i++) {
-        var theta = (i / ptsCount) * Math.PI * 2;
+        var theta = ftTrig.theta[i];
+        var ad1 = angDiff(theta, a1) / 0.58;
+        var ad2 = angDiff(theta, a2) / 0.54;
         var rMod = 1.0
-          - 0.20 * Math.exp(-Math.pow(angDiff(theta, -1.1 + Math.sin(localT * 0.4) * 0.08) / 0.58, 2))
-          - 0.15 * Math.exp(-Math.pow(angDiff(theta, 1.45 + Math.cos(localT * 0.36) * 0.08) / 0.54, 2))
+          - 0.20 * Math.exp(-ad1 * ad1)
+          - 0.15 * Math.exp(-ad2 * ad2)
           + 0.08 * Math.cos(theta * 2 + localT * 0.35)
           + 0.035 * Math.sin(theta * 3 - localT * 0.28);
-        var lx = Math.cos(theta) * baseR * scale * ax * rMod;
-        var ly = Math.sin(theta) * baseR * scale * ay * rMod;
+        var lx = ftTrig.cos[i] * scaleX * rMod;
+        var ly = ftTrig.sin[i] * scaleY * rMod;
         ptsX[i] = frontX + lx * cosT - ly * sinT;
         ptsY[i] = frontY + lx * sinT + ly * cosT;
       }
@@ -581,8 +607,9 @@
       var cove4 = -2.35 + seed.s1 * 0.7 + Math.cos(localT * 0.33 + 0.6) * 0.14;
       var ridge = 0.28 + seed.s2 * 0.5 + Math.cos(localT * 0.31) * 0.12;
 
+      var cTrig = getTrigTable(ptsCount);
       for (var i = 0; i < ptsCount; i++) {
-        var theta = (i / ptsCount) * Math.PI * 2;
+        var theta = cTrig.theta[i];
         var d1 = angDiff(theta, cove1) / 0.46;
         var d2 = angDiff(theta, cove2) / 0.36;
         var d3 = angDiff(theta, cove3) / 0.42;
@@ -601,8 +628,8 @@
 
         var rx = baseRadius * scale * 1.1 * rMod;
         var ry = baseRadius * scale * 0.94 * rMod;
-        var lx = Math.cos(theta) * rx;
-        var ly = Math.sin(theta) * ry;
+        var lx = cTrig.cos[i] * rx;
+        var ly = cTrig.sin[i] * ry;
 
         var px = cx + lx * cosT - ly * sinT;
         var py = cy + lx * sinT + ly * cosT;
@@ -798,66 +825,100 @@
     if (!abCtx || !abW || !abH) return;
     var ctx = abCtx;
     var isPaper = isPaperTheme;
-    var neu = isPaper ? [38, 35, 30] : [215, 210, 200];
-    var plum = isPaper ? [133, 33, 82] : [196, 77, 135];
+    var neu = isPaper ? [38, 35, 30] : [224, 219, 210];
+    var plum = isPaper ? [133, 33, 82] : [206, 84, 144];
+    var rose = isPaper ? [168, 42, 66] : [226, 98, 118];
 
     ctx.save();
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
     ctx.clearRect(0, 0, abW, abH);
 
-    var slices = 54;
-    var ptsCount = 84;
-    var baseR = Math.min(abW, abH) * 0.56;
-    var cx0 = abW * 0.5;
-    var cy0 = abH * 0.5;
+    var slices = 68;
+    var ptsCount = 88;
+    var baseR = Math.max(abW, abH) * 0.56;
+    var fov = Math.max(abW, abH) * 1.05;
+
+    // Oblique 3/4 camera angle with gentle living drift + pointer parallax
+    var camYaw = 0.62 + Math.sin(p * 0.22) * 0.08 + abSmoothNx * 0.16 * abHover;
+    var camPitch = -0.44 + Math.cos(p * 0.19) * 0.06 - abSmoothNy * 0.12 * abHover;
+    var cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    var cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+
+    // Anchor sculpture off-center right/lower-right so it frames the headline dynamically
+    var originX = abW * 0.64;
+    var originY = abH * 0.50;
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1);
-      // Scale recedes smoothly into z-space
-      var scale = 1.24 - d * 1.06;
-      // Subtle vanishing-point parallax shift toward cursor on hover
-      var cx = cx0 + abSmoothNx * (28 * d) * abHover;
-      var cy = cy0 + abSmoothNy * (22 * d) * abHover;
-      // Swiss superellipse exponent: sharp brutalist square (n=7) on outer slices -> pure circle (n=2) around the face
-      var n = 2.0 + Math.pow(1 - d, 1.55) * 5.2;
-      // Gentle living twist that opens playfully on hover
-      var rot = 0.22 + d * (0.78 + abHover * 0.55) + Math.sin(p * 0.45 + d * 1.4) * 0.08;
+      // Sweeping 3D helical spine from near-foreground to deep receding space
+      var zDepth = -baseR * 0.55 + d * baseR * 1.95;
+      var spineX = Math.sin(d * Math.PI * 1.15 - 0.55) * baseR * 0.26;
+      var spineY = Math.cos(d * Math.PI * 0.95 + 0.35) * baseR * 0.18 - d * baseR * 0.08;
+
+      // Bold scale expansion in foreground tapering smoothly into depth
+      var scale = 1.28 - d * 0.88;
+      // Superellipse exponent morph: architectural rounded-square -> pure sculpted ellipse
+      var n = 2.05 + Math.pow(1 - d, 1.35) * 4.6;
+      // Anisotropic aspect ratio gives dramatic twisted-ribbon caustics under high torsion
+      var aspectX = 1.32 - d * 0.24;
+      var aspectY = 0.72 + d * 0.16;
+
+      // Rich helical rotation (160°+ continuous torsion, opening further on hover)
+      var rot = 0.42 + d * (2.85 + abHover * 0.75) + p * 0.14 + Math.sin(p * 0.38 + d * 2.4) * 0.12;
       var cosR = Math.cos(rot), sinR = Math.sin(rot);
 
       ctx.beginPath();
       for (var i = 0; i <= ptsCount; i++) {
         var theta = (i / ptsCount) * Math.PI * 2;
         var ct = Math.cos(theta), st = Math.sin(theta);
-        var sx = (ct < 0 ? -1 : 1) * Math.pow(Math.abs(ct), 2 / n);
-        var sy = (st < 0 ? -1 : 1) * Math.pow(Math.abs(st), 2 / n);
+        var sx = (ct < 0 ? -1 : 1) * Math.pow(Math.abs(ct), 2 / n) * aspectX;
+        var sy = (st < 0 ? -1 : 1) * Math.pow(Math.abs(st), 2 / n) * aspectY;
+
+        // Local twisted slice coordinates
         var lx = sx * baseR * scale;
         var ly = sy * baseR * scale;
-        var px = cx + lx * cosR - ly * sinR;
-        var py = cy + lx * sinR + ly * cosR;
+        var wx = spineX + lx * cosR - ly * sinR;
+        var wy = spineY + lx * sinR + ly * cosR;
+        var wz = zDepth;
+
+        // Rotate into oblique 3/4 camera space (yaw then pitch)
+        var rx = wx * cosY + wz * sinY;
+        var rz1 = -wx * sinY + wz * cosY;
+        var ry = wy * cosP - rz1 * sinP;
+        var rz = wy * sinP + rz1 * cosP;
+
+        // Perspective projection
+        var persp = fov / (fov + rz + baseR * 0.65);
+        var px = originX + rx * persp;
+        var py = originY + ry * persp;
+
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.closePath();
 
-      // Natural mathematical fade: outer ramp + deep exponential abyss fade to 0.000 right around his head
-      var outerRamp = Math.sin(Math.min(1, d * 3.0) * Math.PI * 0.5);
-      var abyssFade = Math.pow(1 - d, 2.15);
+      // Depth envelope: crisp mid-twist ridges, smooth foreground entry and deep abyss fade
+      var entryRamp = Math.sin(Math.min(1, d * 4.0) * Math.PI * 0.5);
+      var abyssFade = Math.pow(1 - d, 1.45);
+      var ridgeBoost = 0.72 + 0.28 * Math.sin(d * Math.PI);
 
-      var restR = neu[0] * 0.64 + plum[0] * 0.36;
-      var restG = neu[1] * 0.64 + plum[1] * 0.36;
-      var restB = neu[2] * 0.64 + plum[2] * 0.36;
+      // Chromatic shift along depth: neutral -> plum/rose across the twisted belly
+      var colorMix = 0.22 + 0.52 * Math.sin(d * Math.PI);
+      var accentR = plum[0] * (1 - d * 0.45) + rose[0] * (d * 0.45);
+      var accentG = plum[1] * (1 - d * 0.45) + rose[1] * (d * 0.45);
+      var accentB = plum[2] * (1 - d * 0.45) + rose[2] * (d * 0.45);
 
-      var hovR = plum[0];
-      var hovG = plum[1];
-      var hovB = plum[2];
+      var restR = neu[0] * (1 - colorMix) + accentR * colorMix;
+      var restG = neu[1] * (1 - colorMix) + accentG * colorMix;
+      var restB = neu[2] * (1 - colorMix) + accentB * colorMix;
 
-      var sr = Math.round(restR * (1 - abHover) + hovR * abHover);
-      var sg = Math.round(restG * (1 - abHover) + hovG * abHover);
-      var sb = Math.round(restB * (1 - abHover) + hovB * abHover);
-      var alpha = (isPaper ? 0.40 : 0.46) * (1 + abHover * 0.22) * outerRamp * abyssFade;
+      var sr = Math.round(restR * (1 - abHover * 0.55) + accentR * (abHover * 0.55));
+      var sg = Math.round(restG * (1 - abHover * 0.55) + accentG * (abHover * 0.55));
+      var sb = Math.round(restB * (1 - abHover * 0.55) + accentB * (abHover * 0.55));
 
+      var alpha = (isPaper ? 0.36 : 0.44) * (1 + abHover * 0.24) * entryRamp * abyssFade * ridgeBoost;
       ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.88;
+      ctx.lineWidth = 0.85 + (1 - d) * 0.35;
       ctx.stroke();
     }
     ctx.restore();
@@ -1058,32 +1119,60 @@
     });
   }
 
-  // 5. Interactive inline article diagrams (mode toggle + clickable SVG panels)
-  var diagrams = document.querySelectorAll('[data-diagram]');
-  if (diagrams.length) {
-    diagrams.forEach(function (diag) {
-      var btns = diag.querySelectorAll('[data-diagram-mode]');
-      var panels = diag.querySelectorAll('[data-panel]');
-      var setMode = function (mode) {
-        diag.setAttribute('data-state', mode);
-        btns.forEach(function (b) {
-          var active = b.getAttribute('data-diagram-mode') === mode;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-      };
-      btns.forEach(function (b) {
-        b.addEventListener('click', function () {
-          setMode(b.getAttribute('data-diagram-mode'));
-        });
-      });
-      panels.forEach(function (p) {
-        p.addEventListener('click', function () {
-          var panelMode = p.getAttribute('data-panel');
-          var current = diag.getAttribute('data-state');
-          setMode(current === panelMode ? 'both' : panelMode);
-        });
-      });
+  // 5. About hero skull easter egg (flashy chromatic sparkle barf on click)
+  var skullBtn = document.getElementById('hero-skull-btn');
+  var skullBurst = document.getElementById('hero-skull-burst');
+  if (skullBtn && skullBurst) {
+    var barfColors = [
+      'var(--accent-rose)',
+      'var(--accent-plum)',
+      'var(--accent-brass)',
+      'var(--accent-slate)',
+      'var(--brand-spotify)'
+    ];
+    var barfShapes = [
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1 Z"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 22,12 12,22 2,12"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>'
+    ];
+    var barfTimer = 0;
+    skullBtn.addEventListener('click', function () {
+      skullBtn.classList.remove('is-barfing');
+      void skullBtn.offsetWidth;
+      skullBtn.classList.add('is-barfing');
+      window.clearTimeout(barfTimer);
+      barfTimer = window.setTimeout(function () {
+        skullBtn.classList.remove('is-barfing');
+      }, 1150);
+
+      if (reduced) return;
+      for (var i = 0; i < 20; i++) {
+        var bit = document.createElement('span');
+        bit.className = 'skull-barf-bit';
+        var spread = (Math.random() - 0.5) * 190;
+        var drop = 115 + Math.random() * 145;
+        var size = 9 + Math.random() * 14;
+        var dur = 0.78 + Math.random() * 0.52;
+        var delay = Math.random() * 0.22;
+        bit.style.setProperty('--bit-size', size.toFixed(1) + 'px');
+        bit.style.setProperty('--bit-color', barfColors[i % barfColors.length]);
+        bit.style.setProperty('--bit-dur', dur.toFixed(2) + 's');
+        bit.style.setProperty('--bit-delay', delay.toFixed(2) + 's');
+        bit.style.setProperty('--bx1', (spread * 0.35).toFixed(1) + 'px');
+        bit.style.setProperty('--by1', (16 + Math.random() * 24).toFixed(1) + 'px');
+        bit.style.setProperty('--bx2', spread.toFixed(1) + 'px');
+        bit.style.setProperty('--by2', drop.toFixed(1) + 'px');
+        bit.style.setProperty('--brot1', ((Math.random() - 0.5) * 140).toFixed(0) + 'deg');
+        bit.style.setProperty('--brot2', ((Math.random() - 0.5) * 420).toFixed(0) + 'deg');
+        bit.innerHTML = barfShapes[i % barfShapes.length];
+        skullBurst.appendChild(bit);
+        (function (el, ttl) {
+          window.setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, ttl);
+        })(bit, Math.round((dur + delay + 0.1) * 1000));
+      }
     });
   }
 
