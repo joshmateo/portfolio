@@ -27,4 +27,19 @@
     <priority>0.9</priority>
   </url>
 
+  <url>
+    <loc>https://joshmateo.com/blending-brand-and-product.html</loc>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://joshmateo.com/the-paradox-of-design-systems.html</loc>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html</loc>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>

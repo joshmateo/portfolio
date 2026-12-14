@@ -65,20 +65,34 @@ Web and tablet learning platform uniting K–12 curriculum and app delivery.
 
 Keynotes and essays on design leverage, brand-product cohesion, and building organizations that outlast trends.
 
-03.1
-DSW Day · Keynote · 2023
+- [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0?node-id=0-1&t=un5SHpra51QuN7gN-6)
 
-### Breaking the Monotony of Maintenance
+03.2
+Essay · 2021
 
-Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution.
+### Blending Brand and Product
 
-Keynote · Archive
+By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.
 
-- [03.2 Essay · 2021 Blending Brand and Product By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time. Read the article ↗](https://www.designsystemsforfigma.com/blog/blending-brand-and-product)
+Read the article →
 
-- [03.3 Spotify Design · 2018 The Paradox of Design Systems Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors. Read the article ↗](https://spotify.design/article/the-paradox-of-design-systems)
+03.3
+Spotify Design · 2018
 
-- [03.4 Spotify Design · 2018 A Design System Isn't One-Size-Fits-All A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community. Read the article ↗](https://spotify.design/article/a-design-system-isnt-one-size-fits-all)
+### The Paradox of Design Systems
+
+Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
+
+Read the article →
+
+03.4
+Spotify Design · 2018
+
+### A Design System Isn't One-Size-Fits-All
+
+A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+
+Read the article →
 
 ---
 
@@ -785,3 +799,355 @@ I designed the core product experience for teachers to share content and for thi
 *FIG. 09A Amplify Developer Portal landing page showcasing featured third-party educational apps and partner onboarding*
 
 *FIG. 09B Amplify Developer CMS app submission form for uploading icons, screenshots, and curriculum metadata*
+
+---
+
+## Page: Blending Brand and Product — Josh Mateo
+URL: https://joshmateo.com/blending-brand-and-product.html
+
+03.2 / Essay
+
+# Blending Brand and Product
+
+Author
+Josh Mateo
+
+Published
+April 26, 2021
+
+Reading Time
+5 min read
+
+Publication
+Design Systems For Figma
+
+Original Source
+[Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
+
+*FIG. 01 Illustration by Lolita Calistru for this article*
+
+00 / Introduction
+
+Note: This article was originally published in Design Systems For Figma on [Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477).
+
+How many times have you started a new Netflix show, only to see — hours later — that familiar screen pop up: “Are you still watching?” Of course you are, and the algorithm knows it.
+
+> Behind every experience are a variety of visual elements, language, and components.
+
+All of that can be tied directly to a design system that can enable teams to reuse those elements in more places, globally, providing more effective cohesion at scale.
+
+My specialty is in creating centralized and distributed frameworks for design systems. Currently, I’m a Design Systems Lead at Netflix working on the Hawkins Design System. Before that, I worked at Spotify formalizing the Encore framework with a very talented crew.
+
+*FIG. 02 Elements from the Hawkins Design System featured in the Keynote at Config 2021*
+
+Effectively scaling and extending a brand into a company’s product is a common challenge I’ve noticed throughout my career. If we deconstruct visual attributes and technical constraints into scalable elements, we can begin to influence the brand from the product, or vice-versa.
+
+> By giving each element a purpose, co-authoring a shared perspective, and ultimately connecting it to code, you can scale effectively, faster over time.
+
+*FIG. 03 Foundational elements can be composed together to bring a very specific intent to a customer*
+
+01
+
+## Give it a purpose
+
+When design elements don’t have a purpose, visual decisions remain subjective in the product. People will ask questions like, “How do I use color?”, “What assets should I use?”, or “Should I use motion here?”
+
+When I started working on Hawkins for our Netflix Studio, where we build solutions that bring creators’ stories to life–from pitch to post, our team created an efficient toolchain to automate and support twelve themed toolkits. Yes, we got questions on color usage.
+
+*FIG. 04 Layout and color explorations for Netflix’s Studio navigational structure*
+
+In order to better understand the connection between our growing suite of apps, I began to map out our navigational architecture. As part of this process, I wanted to validate how we could use our color spectrum to create a more cohesive experience as we scaled.
+
+However, I was missing a piece of the broader, visual narrative. To take a step back, I collaborated with Martin Bekerman on our Product Brand team, to develop a design language for Hawkins with the intent of consolidating a visual style that felt closer to the Netflix brand.
+
+*FIG. 05 Consolidating 12 branded toolkits into one, aligning more tightly with Netflix*
+
+We partnered with several teams to validate the direction in the context of active projects and gather feedback on styles and interactions. Instead of using 12 branded toolkits, we moved to one, bringing a more monochromatic look across our products.
+
+Now color began to serve a purpose, reinforcing brandable attributes or intentional aspects of the UI like status, data visualizations, etc.
+
+By improving our design language together, teams across the Studio were more invested from the beginning, accelerating our adoption strategy. Designers could represent our newly shared decisions in their broader team settings, becoming advocates for Hawkins.
+
+02
+
+## Build it together
+
+Domain expertise is real. It’s unreasonable to expect that people can know every possible piece of context. By co-creating, we can share different expertise to better understand the intended outcomes.
+
+When you build in a silo, you can miss where a user may be coming from. At Spotify, that’s how we discovered inconsistencies in the Premium journey.
+
+*FIG. 06 The digital advertisements pointed to a landing page and ultimately a payment funnel*
+
+From a brand campaign through the payment funnel, different teams were using different visual interpretations and different uses of language. There was no documented source of truth.
+
+Through a global workshop across business areas, I set out to understand the inconsistencies and use that foundation to build a more engaging future state. The goal was to initiate conversations with leadership to formalize a team that would build a centralized and distributed design system for Spotify. Hello, beginnings of Encore.
+
+*FIG. 07 The old Spotify payment funnel leading into the vision for the future, connected to the brand*
+
+Since there was limited process in the past, this created an inclusive working environment that made it easier for system designers to immerse themselves in the context and domain expertise of their product and brand design partners. Something that may start as a perspective-building exercise could easily turn into a feature test.
+
+03
+
+## Connect it to code
+
+Ultimately, to make these design decisions truly effective to the business, we must acknowledge that code is the source of truth. It’s what brings design intentions to life.
+
+At Spotify, it took upwards of six months to go from the old brand green to the new because it was hardcoded. Implementing Design Tokens, or platform-agnostic variables, enabled Spotify to bake branded decisions like color, typography, motion, and more right into the DNA of the company’s infrastructure, future-proofing how Spotify can scale.
+
+At Netflix, we’re trying to bridge the gap between design and engineers in similar ways. Within Figma, we’re automating the workflow to swap assets on the fly, rather than a manual process. A plugin can help designers personalize content quickly.
+
+*FIG. 08 A Figma plugin that helps designers connect to the Netflix Catalogue and swap language efficiently. Made by Alex Zizzo, on our Design Technology team.*
+
+Connecting to code could enable designers to personalize instantly. Naoufal Kadhom, on our Design Technology team, and I are exploring a technical infrastructure, rooted in Design Tokens.
+
+> Our goal is to remove the boundaries of tooling so that designers and engineers can more efficiently share the same language and build more engaging, brandable experiences for Netflix’s members.
+
+Upfront, this is a heavy cost — but a business has to invest in the marathon for future growth. While a brand may not change regularly, scalable infrastructure future-proofs the need for reinventing the wheel and speeds up how you deliver innovative solutions.
+
+04
+
+## Brand and Product, let’s be best friends
+
+Maybe this is just a love letter to brand and product designers. I’ve found that shaping a perspective is a trust fall exercise between all of your partners.
+
+When you centralize and diversify how people contribute to a design system, you accelerate how teams can adopt brand and product decisions, effectively. These connected moments enable you to confidently ask, “Are you still watching?”
+
+← All Writing
+
+Original Publication
+
+Originally published in Design Systems For Figma on Medium.
+
+[Read original on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
+
+Topics
+
+- Design Systems
+- Netflix
+- UX Design
+- Product Design
+- Brand Design
+
+---
+
+## Page: The Paradox of Design Systems — Josh Mateo
+URL: https://joshmateo.com/the-paradox-of-design-systems.html
+
+03.3 / Essay
+
+# The Paradox of Design Systems
+
+Author
+Brendon Manwaring & Josh Mateo
+
+Published
+December 18, 2018
+
+Reading Time
+5 min read
+
+Publication
+Spotify Design
+
+Original Source
+Originally on spotify.design
+
+*FIG. 01 The Paradox of Design Systems editorial header illustration from Spotify Design*
+
+00 / Introduction
+
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Brendon Manwaring.
+
+We all love design systems. We also love to fight them—it’s only natural. But where does that leave us?
+
+Enjoy our companion playlist for this article:
+
+Design systems have been essential to building better, faster, and more cohesive products at scale. But systems are also restrictive, and any designer will naturally want to push the status quo.
+
+Because we’re problem-solvers and tinkerers by trade, it’s often perceived as faster to work locally rather than align and integrate with a core system first. If the cost to contribute into the system is seen to be too high, it might not be worth the investment by a team. This conflicts with the primary goal of a design system, which is to establish a single, unified visual language, one that everyone adopts, and doesn’t alter constantly. As a result, design systems tend to fall apart, or designers are left feeling creatively stifled. Or worse—both.
+
+We think there’s a solution. We want to tap into a designer’s inherent desire to evolve or even completely rethink parts of our system. We want to create a paradigm shift wherein our designers no longer view themselves as users of the system, but instead see their role as core contributor and co-author of a shared system - one that they have ownership of. In this world, they’d be building the system, rather than fighting it.
+
+We can’t accomplish this by being passive or having an open invitation to contribute. We need to be proactive—encouraging others to contribute is just as critical as building and maintaining the system itself.
+
+Will this actually work? Let’s be real: we’re not sure. But we’ve been testing out our theories as we build new components. Here’s how we collaboratively evolved our Data Table, one of the more complex components within our web tooling system.
+
+01
+
+## We meet designers where they work
+
+As designers working on the system, we function as a conduit of connections between teams—we’re invested in the explorations designers are undertaking, and helping to guide their patterns to a consistent space with other teams. Several teams began to share their work around Data Tables using Wake or in critiques. By having visibility into these sharing mechanisms, we were able to uncover just how frequently Data Tables were used and took note of their functional limitations.
+
+*FIG. 02 Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.*
+
+We held roundtable sessions across teams for anyone working with Data Tables to come together. In doing so, we found designers are far more motivated to contribute if they see the direct value that the component or pattern improvement will have on their own product, and how it could be scaled to benefit others.
+
+*FIG. 03 Roundtable sessions across teams.*
+
+Everyone brought their relevant screens, framed what they were solving for, and what their expectations would be from the Data Table to the roundtable sessions. This helped everyone understand each other’s needs and challenges. We were able to identify overlaps in solutions and began to define what interactions and styles are shared or core to the Data Table’s functionality.
+
+*FIG. 04 Interactions and styles assessment.*
+
+02
+
+## We involve designers in the process of contribution
+
+Because designers are spread across various parts of the organization, the system team took on the responsibility of taking the core solutions created around the Data Table, digesting it, and presenting their findings to all the stakeholders. This was the perfect time to see how the updated solutions work in context. We found that while teams were starting to align visually, patterns associated with the Data Table (filtering, for example) became a new space for conversation. This helped keep the momentum going.
+
+Once the Data Table was ready to be built, those teams who directly contributed became real-world incubators for their specific use cases to test the component’s attributes and interactions. The benefits of this were twofold:
+
+- This provides us with constant, relevant feedback relevant to the Data Table’s functionality.
+
+- It empowers teams to graduate their solutions upwards into the system so that more teams can get the value from the start
+
+*FIG. 05 Moving forward, we aspire to partner with designers when we build or improve components.*
+
+03
+
+## Documentation is a communication tool
+
+Throughout this entire process, we partnered with our UX writers to craft the best practices, definitions, and core interactions regarding the Data Table. And because our UX writers are both centralized and embedded within teams, they have a similar sense for how components are being used holistically. Documentation benefits everyone—from a designer just starting to learn more about what we offer, to a developer looking to understand how we differentiate between a Tooltip and a Popover. As a bonus, the process of documenting can help a designer further clarify his or her thinking with regards to the component itself and how it should be used.
+
+We’re investing in how we capture and celebrate contributions in our guidelines and documentation. This helps us foster a shared ownership mentality and empowers others to be the experts in areas they’re passionate about.
+
+04
+
+## Our designers become system ambassadors
+
+As we scale as a business, it’s important to have evangelists for Design Systems spread across the company. The designers who contributed to the Data Table component were encouraged to share their knowledge back to their respective feature teams. They also became points of contact moving forward, and helped us all stay connected regarding how components, like our Data Table, are being used, where they break down, and how they can continue to evolve. In this sense, both sides become teachers and students of the system, continually learning from each other and improving on the current state.
+
+*FIG. 06 This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.*
+
+As we engage other designers with this process, they’re beginning to see how they can influence the entire design language by working together instead of building their own components. This means a bigger impact for them, more utility for other designers and developers, and increase in speed, consistency and quality across the products built at Spotify.
+
+Stay tuned for more from the Spotify Design System team. 👋🏼
+
+← All Writing
+
+Original Publication
+
+Originally published on spotify.design (Spotify Design).
+
+Topics
+
+- Design Systems
+- Spotify
+- Collaboration
+- Product Design
+
+---
+
+## Page: A Design System Isn't One-Size-Fits-All — Josh Mateo
+URL: https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html
+
+03.4 / Essay
+
+# A Design System Isn't One-Size-Fits-All
+
+Author
+Jillian Nichols & Josh Mateo
+
+Published
+December 2018
+
+Reading Time
+4 min read
+
+Publication
+Spotify Design
+
+Original Source
+Originally on spotify.design
+
+*FIG. 01 A Design System Isn't One-Size-Fits-All editorial header illustration from Spotify Design*
+
+00 / Introduction
+
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with Jillian Nichols.
+
+Enjoy our companion playlist for this article:
+
+At Spotify, we’re investing in how we support and deliver a design system to the business. We’re starting to formalize flexible opinions around our foundations and shared components while exposing new ways to evolve our design language with our peers across the organization.
+
+Quick pulse check: are we heading in the right direction? How do we prioritize explorations alongside product needs? What about scaling components to a global audience? We’re building a product, so how do we celebrate our milestones? How do we encourage others to get involved and build a culture of contribution?
+
+When working on a design system, there are so many things to consider along the way, and we have to be harsh critics and prioritize work ruthlessly. It's easy to fall into the trap of going in circles on decisions, so it's important to take a step back to examine our efforts and ensure that we're going in the right direction.
+
+We took these questions to our comrades in San Francisco to gauge where the industry is heading and give back to the community what we’ve learned. We’re all in this together, even if our businesses function differently.
+
+01
+
+## Design systems are products, too.
+
+Products need full resourcing and support from a cross-functional team in order to be built, maintained, and evolved. We saw teams comprised with areas of expertise including UX PMs, Producers, Product Owners, Design, Engineering, Research, and Production. Each company had their own methods, but teams were able to drive adoption and awareness early on by building the design system into the onboarding process for new hires.
+
+02
+
+## Work with what you’ve got.
+
+Everyone’s business is set up differently and will need to lean into their values and structure to move in the right direction. A system typically seems to start with one person interested in creating a more efficient, consistent working environment for their peers and the end-user. However, once you have both organizational buy-in and grassroots support, you create a “pincer” effect coming at various products from all sides.
+
+03
+
+## Not accessible? Not usable.
+
+Inclusive design can be difficult to achieve, but those investments pay off when it’s baked into the system or - even better - the organization. Tug at the heartstrings, it’s everyone’s responsibility. As a system team, we are building infrastructure to support not only product teams, but also the end-users of our products.
+
+04
+
+## Principles first, tactics later.
+
+Define the underlying principles that drive decisions and strategy for your design language. These will outlive copying what other teams do on the surface. You’ll be able to refer to the “why” behind decisions powering the system for the long haul.
+
+05
+
+## Experiment or expire.
+
+Design systems are like living organisms—they must continue to build on what’s working, discard what’s not, and create spaces to explore what’s next. Embrace the explorations from outside the core system team and understand how these decisions can come back into the system for everyone.
+
+06
+
+## Track your impact.
+
+Without metrics, it’s very hard to know how our work is impacting others or the ecosystem at large. A better understanding of usage can aid in prioritizing future efforts. Aim to quantify the quality and depth of adoption (e.g. using scorecards or surveys).
+
+07
+
+## Make it real.
+
+Don’t treat the system as an abstract ivory tower. Show how much better products look when aligned with a system by creating fake products or examples with a partner or a team. This helps to stress test and educate your peers.
+
+08
+
+## Always be releasing.
+
+There are some artifacts that every systems team produces with loads of custom tools and solutions. Don’t sweat until you have a “complete” system, start with scrappy tools that are useful immediately. Own and highlight the gaps and inconsistencies.
+
+09
+
+## Communicate all the things.
+
+Do it until people tell you you’re repeating yourself. That’s when you know you’ve communicated enough. Soft skills are just as important as hard skills when creating a system. You have to work hard to build relationships with those around you in order to build on a culture of contribution and inclusion.
+
+10
+
+## Say it with swag.
+
+Identify and elevate early adopters, ambassadors, and high-quality implementers. Swag is one example, but you can celebrate contributors in many ways. A simple thank you can go a long way. Get creative in how you involve others.
+
+Over the next year, we plan to take these themes and see how we can apply them to Spotify’s design system and culture. We want to empower the team with the right tools and guidance to uplevel our craft and build better, more inclusive experiences for all our users: like you, artists on our platform, or even employees of Spotify building tools.
+
+A special thank you to the design system teams who were open to having a conversation with us at Twitter, Google, Lyft, Pinterest, Dropbox, Adobe, and PayPal. We couldn’t be more grateful for the insights we gathered during this trip, and we feel it’s important to keep an open line to the community-solving in this space.
+
+← All Writing
+
+Original Publication
+
+Originally published on spotify.design (Spotify Design).
+
+Topics
+
+- Design Systems
+- Spotify
+- Community
+- Design Leadership

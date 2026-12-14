@@ -42,6 +42,7 @@ Every local build (`npm run build`) and GitHub Actions deploy ([`.github/workflo
 - **Token Discipline** — Rejects unresolved `{primitive}` references and hardcoded hex/`rgb()` colors in `src/styles/`.
 - **WCAG 2.2 AA Contrast** — Computes relative luminance across both `ink` and `paper` themes (`≥ 4.5:1` text & filled interactive states; `≥ 3.0:1` focus rings).
 - **Asset & Layout Integrity** — Verifies every internal route, media file on disk, `alt` attribute, and image `width`/`height` for zero CLS.
+- **Verbatim Article Integrity** — Locks syndicated article prose to a `verbatimSha256` hash in `src/data/site.json` and verifies an explicit link to the original publication, failing the build if article language is rewritten or altered.
 - **Unique Social & SEO Attribution** — Enforces unique titles, descriptions, and Open Graph preview cards per page, plus page-specific Schema.org `JSON-LD`.
 - **AI / LLM Readability** — Generates [`llms.txt`](https://joshmateo.com/llms.txt), [`llms-full.txt`](https://joshmateo.com/llms-full.txt), [`sitemap.xml`](https://joshmateo.com/sitemap.xml), and [`robots.txt`](https://joshmateo.com/robots.txt).
 

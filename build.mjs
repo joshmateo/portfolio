@@ -316,8 +316,9 @@ function renderTemplate(html, registry) {
 // 3. Component Definitions
 // ---------------------------------------------------------------------------
 function createRegistry(siteData, cssHash, jsHash) {
-  const { site, projects, pages } = siteData;
+  const { site, projects, articles = [], writing = [], pages } = siteData;
   const projectMap = Object.fromEntries(projects.map((p) => [p.slug, p]));
+  const articleMap = Object.fromEntries(articles.map((a) => [a.slug, a]));
 
   // Single source of truth for case-study brand glyphs & hover palette
   const brandGlyphBody = {
@@ -379,6 +380,68 @@ function createRegistry(siteData, cssHash, jsHash) {
     </section>`;
   };
 
+  const renderArticleFooter = (article) => {
+    const sourceHtml = article.externalHref
+      ? `<div class="article-colophon-source">
+            <p class="article-colophon-label">Original Publication</p>
+            <p class="article-colophon-copy">Originally published in <strong>${escapeHtml(article.publication || 'Medium')}</strong>${article.externalLabel ? ` on ${escapeHtml(article.externalLabel)}` : ''}.</p>
+            <a class="article-source-link" href="${escapeHtml(article.externalHref)}" target="_blank" rel="noopener noreferrer">Read original on ${escapeHtml(article.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
+          </div>`
+      : article.originalSource
+        ? `<div class="article-colophon-source">
+            <p class="article-colophon-label">Original Publication</p>
+            <p class="article-colophon-copy">Originally published on <strong>${escapeHtml(article.originalSource)}</strong>${article.publication && article.publication !== article.originalSource ? ` (${escapeHtml(article.publication)})` : ''}.</p>
+          </div>`
+        : '';
+
+    const tagsHtml = Array.isArray(article.tags) && article.tags.length > 0
+      ? `<div class="article-colophon-tags">
+            <p class="article-colophon-label">Topics</p>
+            <ul class="article-tag-list">${article.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          </div>`
+      : '';
+
+    const otherWriting = writing.filter((w) => w.href !== `/${article.slug}.html` && w.title !== article.title);
+    const moreItemsHtml = otherWriting.map((item) => {
+      const isExternal = item.href && /^https?:\/\//.test(item.href);
+      if (!item.href) {
+        return `<li class="article-more-item article-more-item--static">
+            <span class="article-more-meta">${escapeHtml(item.meta)}</span>
+            <span class="article-more-title">${escapeHtml(item.title)}</span>
+          </li>`;
+      }
+      const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const arrow = isExternal ? '↗' : '→';
+      return `<li class="article-more-item">
+            <a class="article-more-link" href="${escapeHtml(item.href)}"${targetAttrs}>
+              <span class="article-more-meta">${escapeHtml(item.meta)}</span>
+              <span class="article-more-title">${escapeHtml(item.title)} <span class="article-more-arrow" aria-hidden="true">${arrow}</span></span>
+            </a>
+          </li>`;
+    }).join('\n          ');
+
+    return `
+    <section class="article-colophon" aria-label="Article attribution and further reading">
+      <div class="frame grid-12">
+        <div class="article-colophon-rail">
+          <a class="article-back-link" href="/#writing">← All Writing</a>
+        </div>
+        <div class="article-colophon-main">
+          <div class="article-colophon-grid">
+            ${sourceHtml}
+            ${tagsHtml}
+          </div>
+          <aside class="article-more-writing" aria-label="More writing and speaking">
+            <p class="article-colophon-label">More Writing &amp; Speaking</p>
+            <ul class="article-more-list">
+              ${moreItemsHtml}
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>`;
+  };
+
   return {
     layout(attrs, slot) {
       const pageKey = attrs.page;
@@ -392,6 +455,7 @@ function createRegistry(siteData, cssHash, jsHash) {
       const ogImage = `${site.domain}${pageMeta.ogImage}`;
       const ogUrl = `${site.domain}${pageMeta.url}`;
       const proj = projectMap[pageKey];
+      const article = articleMap[pageKey];
 
       const robotsHtml = pageMeta.noindex
         ? `\n  <meta name="robots" content="noindex">`
@@ -422,7 +486,9 @@ function createRegistry(siteData, cssHash, jsHash) {
         : '';
       const navCrumbHtml = proj
         ? `\n      <div class="mast-case-crumb"><a class="mast-crumb-back" href="/#work">← Selected Work</a><span class="mast-crumb-sep" aria-hidden="true">/</span>${navCrumbLogoHtml}</div>`
-        : '';
+        : article
+          ? `\n      <div class="mast-case-crumb"><a class="mast-crumb-back" href="/#writing">← Writing</a><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(article.publication || article.category || 'Essay')}</span></div>`
+          : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
       const mimeMap = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' };
@@ -432,9 +498,9 @@ function createRegistry(siteData, cssHash, jsHash) {
       const ogImageDimsHtml = pageMeta.ogImageWidth && pageMeta.ogImageHeight
         ? `\n  <meta property="og:image:width" content="${escapeHtml(pageMeta.ogImageWidth)}">\n  <meta property="og:image:height" content="${escapeHtml(pageMeta.ogImageHeight)}">\n  <meta property="og:image:type" content="${ogImageType}">`
         : '';
-      const ogType = proj ? 'article' : pageKey === 'about' ? 'profile' : 'website';
-      const articleAuthorHtml = proj
-        ? `\n  <meta property="article:author" content="${escapeHtml(site.author)}">`
+      const ogType = (proj || article) ? 'article' : pageKey === 'about' ? 'profile' : 'website';
+      const articleAuthorHtml = (proj || article)
+        ? `\n  <meta property="article:author" content="${escapeHtml(site.author)}">${article?.datePublished ? `\n  <meta property="article:published_time" content="${escapeHtml(article.datePublished)}">` : ''}`
         : '';
 
       const personNode = {
@@ -501,12 +567,105 @@ function createRegistry(siteData, cssHash, jsHash) {
               personNode,
             ],
           };
+        } else if (article) {
+          const articleNode = {
+            '@type': 'Article',
+            '@id': `${canonical}#article`,
+            url: canonical,
+            headline: article.title,
+            description,
+            image: ogImage,
+            author: { '@id': `${site.domain}/#person` },
+            publisher: { '@id': `${site.domain}/#person` },
+            isPartOf: { '@id': `${site.domain}/#website` },
+          };
+          if (article.datePublished) articleNode.datePublished = article.datePublished;
+          if (Array.isArray(article.tags) && article.tags.length > 0) articleNode.keywords = article.tags.join(', ');
+          if (article.externalHref) {
+            articleNode.sameAs = article.externalHref;
+            articleNode.isBasedOn = article.externalHref;
+          }
+          jsonLdGraph = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              articleNode,
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Writing', item: `${site.domain}/#writing` },
+                  { '@type': 'ListItem', position: 2, name: article.title, item: canonical },
+                ],
+              },
+              personNode,
+            ],
+          };
         }
       }
 
       const jsonLdHtml = jsonLdGraph
         ? `\n  <script type="application/ld+json">\n  ${JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c')}\n  </script>\n`
         : '';
+
+      const renderArticleHero = (art) => {
+        const numPrefix = art.figure ? `<span>${escapeHtml(art.figure)}</span>/ ` : '';
+        const dekHtml = art.subtitle
+          ? `\n          <p class="article-dek">${escapeHtml(art.subtitle)}</p>`
+          : '';
+        const dateCell = art.dateLabel
+          ? `<div class="article-meta-cell">
+              <span class="article-meta-label">Published</span>
+              <span class="article-meta-value">${art.datePublished ? `<time datetime="${escapeHtml(art.datePublished)}">${escapeHtml(art.dateLabel)}</time>` : escapeHtml(art.dateLabel)}</span>
+            </div>`
+          : '';
+        const readTimeCell = art.readTime
+          ? `<div class="article-meta-cell">
+              <span class="article-meta-label">Reading Time</span>
+              <span class="article-meta-value">${escapeHtml(art.readTime)}</span>
+            </div>`
+          : '';
+        const pubCell = art.publication
+          ? `<div class="article-meta-cell">
+              <span class="article-meta-label">Publication</span>
+              <span class="article-meta-value">${escapeHtml(art.publication)}</span>
+            </div>`
+          : '';
+        const extCell = art.externalHref
+          ? `<div class="article-meta-cell article-meta-cell--source">
+              <span class="article-meta-label">Original Source</span>
+              <a class="article-meta-link" href="${escapeHtml(art.externalHref)}" target="_blank" rel="noopener noreferrer">Read on ${escapeHtml(art.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
+            </div>`
+          : art.originalSource
+            ? `<div class="article-meta-cell article-meta-cell--source">
+              <span class="article-meta-label">Original Source</span>
+              <span class="article-meta-value">Originally on ${escapeHtml(art.originalSource)}</span>
+            </div>`
+            : '';
+
+        return `    <header class="article-hero">
+      <div class="frame grid-12 article-hero-top">
+        <div class="article-hero-rail">
+          <p class="article-eyebrow">${numPrefix}${escapeHtml(art.category || 'Essay')}</p>
+        </div>
+        <div class="article-hero-title-wrap">
+          <h1 class="article-title">${escapeHtml(art.title)}</h1>${dekHtml}
+        </div>
+      </div>
+      <div class="article-meta-band">
+        <div class="frame grid-12">
+          <div class="article-meta-rail">
+            <span class="article-meta-label">Author</span>
+            <span class="article-meta-value">${escapeHtml(art.author || site.author)}</span>
+          </div>
+          <div class="article-meta-cells">
+            ${dateCell}
+            ${readTimeCell}
+            ${pubCell}
+            ${extCell}
+          </div>
+        </div>
+      </div>
+    </header>`;
+      };
 
       const headerAndMain = isCustom
         ? `  <main id="main">
@@ -535,7 +694,14 @@ ${slot.trim()}
     </header>
 ${slot.trim()}${renderNextBanner(pageKey)}
   </main>`
-          : `  <main id="main">
+          : article
+            ? `  <main id="main" class="article-main" data-article="${escapeHtml(article.slug)}">
+${renderArticleHero(article)}
+    <article class="article-body">
+${slot.trim()}
+    </article>${renderArticleFooter(article)}
+  </main>`
+            : `  <main id="main">
     <header class="case-header">
       <div class="frame grid-12">
         <p class="case-header-eyebrow">${escapeHtml(eyebrowLabel)}</p>
@@ -604,7 +770,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
       <div class="mast-actions">
         <nav class="mast-nav" aria-label="Primary">
           <a href="${workHref}"${active === 'work' ? ' aria-current="page"' : ''}>Work</a>
-          <a href="${writingHref}">Writing</a>
+          <a href="${writingHref}"${active === 'writing' || article ? ' aria-current="page"' : ''}>Writing</a>
           <a href="/about.html"${active === 'about' ? ' aria-current="page"' : ''}>About</a>
           <a class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf">Resume<svg class="mast-dl-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6M4.2 6.4L7 9.2l2.8-2.8M2.5 11.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
         </nav>
@@ -1035,6 +1201,75 @@ ${headerAndMain}
         ${slot.trim()}
       </ul>`;
     },
+
+    'article-section'(attrs, slot) {
+      const numHtml = attrs.num
+        ? `<p class="article-section-num">${escapeHtml(attrs.num)}${attrs.kicker ? ` <span>/ ${escapeHtml(attrs.kicker)}</span>` : ''}</p>`
+        : (attrs.kicker ? `<p class="article-section-num"><span>${escapeHtml(attrs.kicker)}</span></p>` : '');
+      const headingHtml = attrs.heading
+        ? `<h2 class="article-h2">${escapeHtml(attrs.heading)}</h2>\n          `
+        : '';
+      const secClasses = ['article-section', attrs.divider === 'true' ? 'article-section--divider' : '', attrs.class || ''].filter(Boolean).join(' ');
+      return `<section class="${secClasses}">
+      <div class="frame grid-12">
+        <div class="article-rail">${numHtml}</div>
+        <div class="article-prose">
+          ${headingHtml}${slot.trim()}
+        </div>
+      </div>
+    </section>`;
+    },
+
+    'article-figure'(attrs) {
+      const loadingAttr = attrs.priority === 'high' ? 'fetchpriority="high"' : 'loading="lazy"';
+      const img = `<img src="${escapeHtml(attrs.src)}" width="${escapeHtml(attrs.width)}" height="${escapeHtml(attrs.height)}" ${loadingAttr} decoding="async" alt="${escapeHtml(attrs.alt)}">`;
+      const figNum = attrs.fig ? attrs.fig.replace(/\s*[—–-]\s*.*$/, '').trim() : '';
+      const figHtml = figNum ? `<span class="editorial-plate-fig">${escapeHtml(figNum)}</span>` : '';
+      const capText = attrs.caption || attrs.alt || '';
+      const descHtml = capText ? `<span class="editorial-plate-desc">${escapeHtml(capText)}</span>` : '';
+      const capBar = (figHtml || descHtml)
+        ? `\n          <figcaption class="editorial-plate-cap">${figHtml}${descHtml}</figcaption>`
+        : '';
+      const isWide = attrs.wide === 'true';
+      const isPaper = attrs.paper === 'true';
+      const plateCls = ['editorial-plate', 'article-plate', isPaper ? 'editorial-plate--paper' : ''].filter(Boolean).join(' ');
+      const plate = `<figure class="${plateCls}">
+          <div class="editorial-plate-media">${img}</div>${capBar}
+        </figure>`;
+      if (isWide) {
+        return `<div class="article-figure-band article-figure-band--wide">
+      <div class="frame">
+        ${plate}
+      </div>
+    </div>`;
+      }
+      return `<div class="article-figure-band">
+      <div class="frame grid-12">
+        <div class="article-figure-col">
+          ${plate}
+        </div>
+      </div>
+    </div>`;
+    },
+
+    'article-quote'(attrs, slot) {
+      const citeHtml = attrs.cite ? `\n          <footer class="article-quote-cite">${escapeHtml(attrs.cite)}</footer>` : '';
+      return `<div class="article-quote-band">
+      <div class="frame grid-12">
+        <blockquote class="article-quote">${slot.trim()}${citeHtml}</blockquote>
+      </div>
+    </div>`;
+    },
+
+    'article-playlist'(attrs) {
+      return `<div class="article-playlist-band">
+      <div class="frame grid-12">
+        <div class="article-playlist-col">
+          <iframe src="${escapeHtml(attrs.src)}" width="100%" height="152" loading="lazy" allow="encrypted-media" title="${escapeHtml(attrs.title || 'Companion Spotify playlist')}"></iframe>
+        </div>
+      </div>
+    </div>`;
+    },
   };
 }
 
@@ -1066,6 +1301,7 @@ function htmlToMarkdownText(html) {
   // Strip non-content elements (SVG graphics, scripts, styles, next-case-study banner, UI chrome)
   body = body
     .replace(/<section class="next-section">[\s\S]*?<\/section>/gi, '')
+    .replace(/<aside class="article-more-writing"[\s\S]*?<\/aside>/gi, '')
     .replace(/<div class="hover-plate"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
     .replace(/<a class="scroll-toast"[\s\S]*?<\/a>/gi, '')
     .replace(/<span class="editorial-scroll-cue">[\s\S]*?<\/span>/gi, '')
@@ -1165,8 +1401,16 @@ function buildLlmsTxt(siteData) {
   if (writing.length > 0) {
     lines.push('## Writing & Speaking', '');
     for (const item of writing) {
-      const titlePart = item.href ? `[${item.title}](${item.href})` : item.title;
-      lines.push(`- ${titlePart} (${item.meta}): ${item.summary}`);
+      const url = item.href
+        ? (item.href.startsWith('/') ? `${domain}${item.href}` : item.href)
+        : null;
+      const titlePart = url ? `[${item.title}](${url})` : item.title;
+      const extNote = item.externalHref
+        ? ` (Originally on [${item.externalLabel || 'Medium'}](${item.externalHref}))`
+        : item.originalSource
+          ? ` (Originally on ${item.originalSource})`
+          : '';
+      lines.push(`- ${titlePart} (${item.meta}): ${item.summary}${extNote}`);
     }
     lines.push('');
   }
@@ -1303,6 +1547,78 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
 // ---------------------------------------------------------------------------
 // 5. Run Build
 // ---------------------------------------------------------------------------
+function extractArticleCopyText(html) {
+  const articleMatch = html.match(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>([\s\S]*?)<\/article>/i);
+  if (!articleMatch) return '';
+  let body = articleMatch[1];
+
+  // Strip template-generated chrome (attribution note, rail numbers, figure numbers) so only the author's verbatim copy is hashed
+  body = body
+    .replace(/<p\b[^>]*class="[^"]*\barticle-note\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
+    .replace(/<p\b[^>]*class="[^"]*\barticle-section-num\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
+    .replace(/<span\b[^>]*class="[^"]*\beditorial-plate-fig\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, ' ');
+
+  body = body
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, '’')
+    .replace(/&lsquo;/g, '‘')
+    .replace(/&ldquo;/g, '“')
+    .replace(/&rdquo;/g, '”')
+    .replace(/&hellip;/g, '…')
+    .replace(/&rarr;/g, '→')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&amp;/g, '&');
+
+  return body.replace(/\s+/g, ' ').trim();
+}
+
+function validateVerbatimArticles(siteData, compiledPages) {
+  const { articles = [] } = siteData;
+  const errors = [];
+
+  for (const article of articles) {
+    if (!article.externalHref && !article.originalSource) continue;
+    const html = compiledPages[article.slug];
+    if (!html) continue;
+
+    if (article.externalHref && !html.includes(`href="${escapeHtml(article.externalHref)}"`)) {
+      errors.push(
+        `Article "${article.slug}": missing link to original publication (${article.externalHref})`
+      );
+    }
+
+    const copyText = extractArticleCopyText(html);
+    if (!copyText) {
+      errors.push(`Article "${article.slug}": empty <article class="article-body"> content`);
+      continue;
+    }
+
+    const actualHash = crypto.createHash('sha256').update(copyText, 'utf8').digest('hex');
+    if (!article.verbatimSha256) {
+      errors.push(
+        `Article "${article.slug}": missing "verbatimSha256" in src/data/site.json. Syndicated articles must be verbatim copies of their original publication and never have their language rewritten. Once verified word-for-word against the original, lock it with:\n  "verbatimSha256": "${actualHash}"`
+      );
+    } else if (article.verbatimSha256 !== actualHash) {
+      errors.push(
+        `Article "${article.slug}": verbatim copy lint failed — article prose was altered (expected ${article.verbatimSha256}, got ${actualHash}). Syndicated articles are meant to be exact copies of their original publication; never rewrite, paraphrase, or edit article language.`
+      );
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Verbatim article lint failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
 function validateSocialMetadata(siteData) {
   const { pages, site } = siteData;
   const errors = [];
@@ -1396,6 +1712,8 @@ function main() {
   if (allPageErrors.length > 0) {
     throw new Error(allPageErrors.join('\n\n'));
   }
+
+  validateVerbatimArticles(siteData, compiledPages);
 
   pendingWrites.push(['sitemap.xml', buildSitemap(siteData)]);
   pendingWrites.push(['robots.txt', buildRobots(siteData)]);
