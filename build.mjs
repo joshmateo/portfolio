@@ -345,24 +345,118 @@ function createRegistry(siteData, cssHash, jsHash) {
     'home': `<rect class="g-base g-spin-neg" x="8" y="8" width="72" height="72" stroke-width="1.4"/>
                 <circle class="g-accent g-spin" cx="44" cy="44" r="24" stroke-width="1.6"/>
                 <circle class="g-fill g-accent g-pulse" cx="44" cy="44" r="11" stroke-width="1.4"/>
-                <circle class="g-dot g-pulse" cx="44" cy="44" r="3.8"/>`,
-    'blending-brand-and-product': `<circle class="g-fill g-accent g-shift" cx="30" cy="44" r="22" stroke-width="1.5"/>
-                <rect class="g-base" x="38" y="20" width="42" height="48" stroke-width="1.4"/>
-                <line class="g-base" x1="52" y1="20" x2="52" y2="68" stroke-width="1.1"/>
-                <line class="g-base" x1="66" y1="20" x2="66" y2="68" stroke-width="1.1"/>
-                <line class="g-base" x1="38" y1="36" x2="80" y2="36" stroke-width="1.1"/>
-                <line class="g-base" x1="38" y1="52" x2="80" y2="52" stroke-width="1.1"/>`,
-    'the-paradox-of-design-systems': `<line class="g-base" x1="44" y1="6" x2="44" y2="82" stroke-width="1.2"/>
-                <g class="g-spin">
-                  <path class="g-fill g-accent" d="M 44 14 A 30 30 0 0 0 44 74 Z" stroke-width="1.5"/>
-                  <path class="g-accent" d="M 44 14 A 30 30 0 0 1 44 74 Z" stroke-width="1.5"/>
-                  <circle class="g-dot g-pulse" cx="44" cy="44" r="9"/>
-                </g>`,
-    'a-design-system-isnt-one-size-fits-all': `<line class="g-base" x1="6" y1="74" x2="82" y2="74" stroke-width="1.4"/>
-                <rect class="g-base g-shift" x="10" y="50" width="14" height="24" stroke-width="1.4"/>
-                <rect class="g-fill g-accent g-lift" x="28" y="30" width="18" height="44" stroke-width="1.5"/>
-                <rect class="g-accent" x="50" y="16" width="20" height="58" stroke-width="1.5"/>
-                <circle class="g-dot g-pulse" cx="76" cy="64" r="8"/>`
+                <circle class="g-dot g-pulse" cx="44" cy="44" r="3.8"/>`
+  };
+
+  // Single source of truth for Writing & Speaking illustrations (shared by index cards + article Next cards)
+  const writingGlyphBody = {
+    'breaking-the-monotony': `<line class="p-hair" x1="36" y1="170" x2="364" y2="170"/>
+                    <rect class="p-fill-bg p-hair" x="52" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="94" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="136" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="178" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="262" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="304" y="64" width="22" height="106"/>
+                    <rect class="p-fill-bg p-hair" x="346" y="64" width="22" height="106"/>
+                    <rect class="p-hair p-mono-ghost" x="220" y="64" width="22" height="106" stroke-dasharray="2 3"/>
+                    <path class="p-focal p-break-arc" d="M 231 170 L 231 44 A 54 54 0 0 1 285 98" stroke-dasharray="3 3"/>
+                    <g class="p-break-bar">
+                      <rect class="p-fill-bg p-focal" x="220" y="64" width="22" height="106"/>
+                      <line class="p-hair" x1="226" y1="80" x2="236" y2="80"/>
+                      <circle class="p-focal-solid" cx="231" cy="154" r="2.2"/>
+                    </g>`,
+    'blending-brand-and-product': `<g class="p-blend-lens">
+                      <!-- Left incoming parallel rays (brand spectrum entering the lens) -->
+                      <g class="p-blend-brand">
+                        <line class="p-hair" x1="56" y1="62" x2="188" y2="62" stroke-dasharray="2 3"/>
+                        <line class="p-hair" x1="56" y1="78" x2="186" y2="78" stroke-dasharray="2 3"/>
+                        <line class="p-hair" x1="56" y1="95" x2="185" y2="95"/>
+                        <line class="p-focal" x1="56" y1="112" x2="344" y2="112"/>
+                        <line class="p-hair" x1="56" y1="129" x2="185" y2="129"/>
+                        <line class="p-hair" x1="56" y1="146" x2="186" y2="146" stroke-dasharray="2 3"/>
+                        <line class="p-hair" x1="56" y1="162" x2="188" y2="162" stroke-dasharray="2 3"/>
+                      </g>
+                      <!-- Refracted rays converging through lens to a single focal synthesis point & projecting outward -->
+                      <g class="p-blend-product">
+                        <line class="p-hair" x1="188" y1="62" x2="344" y2="162"/>
+                        <line class="p-hair" x1="186" y1="78" x2="344" y2="146"/>
+                        <line class="p-hair" x1="185" y1="95" x2="344" y2="129"/>
+                        <line class="p-hair" x1="185" y1="129" x2="344" y2="95"/>
+                        <line class="p-hair" x1="186" y1="146" x2="344" y2="78"/>
+                        <line class="p-hair" x1="188" y1="162" x2="344" y2="62"/>
+                      </g>
+                      <!-- Vertical optical lens element -->
+                      <ellipse class="p-fill-bg p-focal" cx="188" cy="112" rx="9" ry="58"/>
+                      <line class="p-hair" x1="188" y1="42" x2="188" y2="182" stroke-dasharray="2 4"/>
+                      <!-- Unified focal convergence point -->
+                      <circle class="p-fill-bg p-focal" cx="266" cy="112" r="5"/>
+                      <circle class="p-focal-solid" cx="266" cy="112" r="2.2"/>
+                    </g>`,
+    'the-paradox-of-design-systems': `<line class="p-hair p-paradox-seam" x1="200" y1="22" x2="200" y2="203" stroke-dasharray="2 4"/>
+                    <!-- 7 fine continuous lines: rigid straight grid (left) -> sinusoidal waves (right) -->
+                    <g class="p-paradox-lines">
+                      <path class="p-hair" d="M 32 42 L 200 42 Q 218 50 236 42 T 272 42 T 308 42 T 344 42 L 368 42"/>
+                      <path class="p-hair" d="M 32 65 L 200 65 Q 218 73 236 65 T 272 65 T 308 65 T 344 65 L 368 65"/>
+                      <path class="p-hair" d="M 32 88 L 200 88 Q 218 96 236 88 T 272 88 T 308 88 T 344 88 L 368 88"/>
+                      <path class="p-hair" d="M 32 112 L 200 112 Q 218 120 236 112 T 272 112 T 308 112 T 344 112 L 368 112"/>
+                      <path class="p-hair" d="M 32 136 L 200 136 Q 218 144 236 136 T 272 136 T 308 136 T 344 136 L 368 136"/>
+                      <path class="p-hair" d="M 32 159 L 200 159 Q 218 167 236 159 T 272 159 T 308 159 T 344 159 L 368 159"/>
+                      <path class="p-hair" d="M 32 182 L 200 182 Q 218 190 236 182 T 272 182 T 308 182 T 344 182 L 368 182"/>
+                    </g>
+                    <!-- Left: 3D wireframe sphere over rigid stripes -->
+                    <g class="p-paradox-circle">
+                      <circle class="p-fill-bg p-focal" cx="116" cy="112" r="38"/>
+                      <ellipse class="p-hair" cx="116" cy="112" rx="18" ry="38"/>
+                      <ellipse class="p-hair" cx="116" cy="112" rx="38" ry="13" stroke-dasharray="2 3"/>
+                      <line class="p-hair" x1="116" y1="74" x2="116" y2="150" stroke-dasharray="2 3"/>
+                      <circle class="p-focal-solid" cx="116" cy="112" r="2.4"/>
+                    </g>
+                    <!-- Right: 3D transparent wireframe cube over fluid sine waves -->
+                    <g class="p-paradox-square">
+                      <rect class="p-fill-bg p-hair" x="262" y="76" width="52" height="52" stroke-dasharray="2 3"/>
+                      <line class="p-hair" x1="250" y1="88" x2="262" y2="76"/>
+                      <line class="p-hair" x1="302" y1="88" x2="314" y2="76"/>
+                      <line class="p-hair" x1="302" y1="140" x2="314" y2="128"/>
+                      <line class="p-hair" x1="250" y1="140" x2="262" y2="128" stroke-dasharray="2 3"/>
+                      <rect class="p-focal" x="250" y="88" width="52" height="52"/>
+                      <circle class="p-focal-solid" cx="276" cy="114" r="2.4"/>
+                    </g>`,
+    'a-design-system-isnt-one-size-fits-all': `<!-- Isometric gridded architectural board (3 bays: circle, square, triangle) -->
+                    <polygon class="p-fill-bg p-hair" points="62,156 276,62 338,90 124,184"/>
+                    <polyline class="p-hair" points="62,156 62,166 124,194 338,100 338,90"/>
+                    <line class="p-hair" x1="124" y1="184" x2="124" y2="194"/>
+                    <!-- Internal isometric grid subdivisions across the 3 bays -->
+                    <line class="p-hair" x1="133" y1="125" x2="195" y2="153" stroke-dasharray="2 3"/>
+                    <line class="p-hair" x1="205" y1="93" x2="267" y2="121" stroke-dasharray="2 3"/>
+                    <line class="p-hair" x1="93" y1="170" x2="307" y2="76" stroke-dasharray="2 4"/>
+                    <!-- Bay 1 cutout: circular well -->
+                    <ellipse class="p-hair" cx="132" cy="152" rx="20" ry="11"/>
+                    <ellipse class="p-hair" cx="132" cy="158" rx="16" ry="8" stroke-dasharray="2 3"/>
+                    <!-- Bay 2 cutout: matching square well -->
+                    <polygon class="p-hair p-fit-target" points="200,108 224,119 200,130 176,119"/>
+                    <polygon class="p-hair" points="200,114 218,122 200,130 182,122" stroke-dasharray="2 3"/>
+                    <!-- Bay 3 cutout: triangular well -->
+                    <polygon class="p-hair" points="258,84 288,91 264,106"/>
+                    <!-- Transparent 3D wireframe square prism peg + 4 corner drop-projection guides -->
+                    <g class="p-fit-peg">
+                      <line class="p-hair" x1="112" y1="98" x2="112" y2="146" stroke-dasharray="2 3"/>
+                      <line class="p-hair" x1="132" y1="108" x2="132" y2="154" stroke-dasharray="2 3"/>
+                      <line class="p-hair" x1="152" y1="98" x2="152" y2="146" stroke-dasharray="2 3"/>
+                      <!-- Hidden back edges of wireframe prism -->
+                      <polyline class="p-hair" points="112,98 132,88 152,98" stroke-dasharray="2 3"/>
+                      <line class="p-hair" x1="132" y1="50" x2="132" y2="88" stroke-dasharray="2 3"/>
+                      <!-- Front solid wireframe prism faces -->
+                      <polygon class="p-focal" points="132,50 152,60 132,70 112,60"/>
+                      <polyline class="p-focal" points="112,60 112,98 132,108 152,98 152,60"/>
+                      <line class="p-focal" x1="132" y1="70" x2="132" y2="108"/>
+                      <circle class="p-focal-solid" cx="132" cy="60" r="2.2"/>
+                    </g>`
+  };
+
+  const renderWritingGlyph = (slug, cls = 'publication-glyph') => {
+    const body = writingGlyphBody[slug];
+    if (!body) throw new Error(`Unknown writing glyph "${slug}"`);
+    return `<svg class="${cls}" viewBox="0 0 400 225" fill="none" aria-hidden="true">${body}</svg>`;
   };
 
   const renderBrandGlyph = (slug, cls) => {
@@ -383,7 +477,10 @@ function createRegistry(siteData, cssHash, jsHash) {
             <span class="next-brand-text">${escapeHtml(site.name)}</span>
             <h2 class="next-card-years">Back to Portfolio</h2>
           </div>
-          <p class="next-card-title">Return home to explore selected work, writing, and leadership.</p>
+          <div class="next-card-main">
+            <p class="next-card-title">Return Home</p>
+            <p class="next-card-hook">Explore selected work, writing, and design leadership.</p>
+          </div>
           <div class="next-card-foot">
             <span class="next-card-scope">Work · Writing · About</span>
             <span class="next-card-cta">Return Home <span class="next-card-arrow" aria-hidden="true">→</span></span>
@@ -427,80 +524,61 @@ function createRegistry(siteData, cssHash, jsHash) {
   };
 
   const renderArticleFooter = (article) => {
-    const sourceHtml = article.externalHref
-      ? `<div class="article-colophon-block">
-            <p class="article-colophon-label">Original Publication</p>
-            <p class="article-colophon-copy">Originally published in <strong>${escapeHtml(article.publication || 'Medium')}</strong>${article.externalLabel ? ` on ${escapeHtml(article.externalLabel)}` : ''}.</p>
-            <a class="article-source-link" href="${escapeHtml(article.externalHref)}" target="_blank" rel="noopener noreferrer">Read on ${escapeHtml(article.externalLabel || 'Medium')} <span aria-hidden="true">↗</span></a>
-          </div>`
-      : article.originalSource
-        ? `<div class="article-colophon-block">
-            <p class="article-colophon-label">Original Publication</p>
-            <p class="article-colophon-copy">Originally published on <strong>${escapeHtml(article.originalSource)}</strong>${article.publication && article.publication !== article.originalSource ? ` (${escapeHtml(article.publication)})` : ''}.</p>
-          </div>`
-        : '';
-
-    const tagsHtml = Array.isArray(article.tags) && article.tags.length > 0
-      ? `<div class="article-colophon-block">
-            <p class="article-colophon-label">Topics</p>
-            <ul class="article-tag-list">${article.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
-          </div>`
-      : '';
-
     const artIdx = articles.findIndex((a) => a.slug === article.slug);
     const nextArt = artIdx !== -1 && artIdx < articles.length - 1 ? articles[artIdx + 1] : null;
-    const nextWritingItem = nextArt ? writing.find((w) => w.href === `/${nextArt.slug}.html`) : null;
 
-    const nextCardHtml = nextArt
-      ? `<a class="next-card next-card--contained" href="/${escapeHtml(nextArt.slug)}.html" data-brand="writing">
-            <div class="next-card-copy">
-              <div class="next-card-top">
-                <span class="next-brand-text">${escapeHtml(nextArt.publication || nextArt.category || 'Essay')}</span>
-                <span class="next-card-years">Next Article</span>
-              </div>
-              <p class="next-card-title">${escapeHtml(nextArt.title)}${nextWritingItem?.summary ? `—${escapeHtml(nextWritingItem.summary)}` : ''}</p>
-              <div class="next-card-foot">
-                <span class="next-card-scope">${escapeHtml(nextArt.dateLabel || '')}${nextArt.readTime ? ` · ${escapeHtml(nextArt.readTime)}` : ''}</span>
-                <span class="next-card-cta">Read Article <span class="next-card-arrow" aria-hidden="true">→</span></span>
-              </div>
-            </div>
-            <div class="next-card-bay" aria-hidden="true">
-              <span class="next-bay-cross-h"></span>
-              <span class="next-bay-cross-v"></span>
-              ${renderBrandGlyph(nextArt.slug, 'next-glyph')}
-            </div>
-          </a>`
-      : `<a class="next-card next-card--contained" href="/" data-brand="home">
-            <div class="next-card-copy">
-              <div class="next-card-top">
-                <span class="next-brand-text">${escapeHtml(site.name)}</span>
-                <span class="next-card-years">Back to Portfolio</span>
-              </div>
-              <p class="next-card-title">Return home to explore selected work, writing, and leadership.</p>
-              <div class="next-card-foot">
-                <span class="next-card-scope">Work · Writing · About</span>
-                <span class="next-card-cta">Return Home <span class="next-card-arrow" aria-hidden="true">→</span></span>
-              </div>
-            </div>
-            <div class="next-card-bay" aria-hidden="true">
-              <span class="next-bay-cross-h"></span>
-              <span class="next-bay-cross-v"></span>
-              ${renderBrandGlyph('home', 'next-glyph')}
-            </div>
-          </a>`;
+    if (nextArt) {
+      const hookHtml = nextArt.hook
+        ? `\n            <p class="next-card-hook">${escapeHtml(nextArt.hook)}</p>`
+        : '';
+      return `
+    <section class="next-section" aria-label="Next article">
+      <a class="next-card" href="${escapeHtml(pages[nextArt.slug]?.url || `/writing/${nextArt.slug}.html`)}" data-brand="writing">
+        <div class="next-card-copy">
+          <div class="next-card-top">
+            <span class="next-brand-text">${escapeHtml(nextArt.publication || nextArt.category || 'Essay')}</span>
+            <h2 class="next-card-years">Next Article</h2>
+          </div>
+          <div class="next-card-main">
+            <p class="next-card-title">${escapeHtml(nextArt.title)}</p>${hookHtml}
+          </div>
+          <div class="next-card-foot">
+            <span class="next-card-scope">${escapeHtml(nextArt.dateLabel || '')}${nextArt.readTime ? ` · ${escapeHtml(nextArt.readTime)}` : ''}</span>
+            <span class="next-card-cta">Read Article <span class="next-card-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </div>
+        <div class="next-card-bay" aria-hidden="true">
+          <span class="next-bay-cross-h"></span>
+          <span class="next-bay-cross-v"></span>
+          ${renderWritingGlyph(nextArt.slug, 'publication-glyph next-writing-glyph')}
+        </div>
+      </a>
+    </section>`;
+    }
 
     return `
-    <section class="article-colophon" aria-label="Article attribution and next reading">
-      <div class="frame grid-12">
-        <div class="article-colophon-rail">
-          ${sourceHtml}
-          ${tagsHtml}
-          <a class="article-back-link" href="/#writing">← All Writing</a>
+    <section class="next-section" aria-label="Back to portfolio">
+      <a class="next-card" href="/" data-brand="home">
+        <div class="next-card-copy">
+          <div class="next-card-top">
+            <span class="next-brand-text">${escapeHtml(site.name)}</span>
+            <h2 class="next-card-years">Back to Portfolio</h2>
+          </div>
+          <div class="next-card-main">
+            <p class="next-card-title">Return Home</p>
+            <p class="next-card-hook">Explore selected work, writing, and design leadership.</p>
+          </div>
+          <div class="next-card-foot">
+            <span class="next-card-scope">Work · Writing · About</span>
+            <span class="next-card-cta">Return Home <span class="next-card-arrow" aria-hidden="true">→</span></span>
+          </div>
         </div>
-        <aside class="article-colophon-main article-more-writing" aria-label="Continue reading">
-          ${nextCardHtml}
-        </aside>
-      </div>
+        <div class="next-card-bay" aria-hidden="true">
+          <span class="next-bay-cross-h"></span>
+          <span class="next-bay-cross-v"></span>
+          ${renderBrandGlyph('home', 'next-glyph')}
+        </div>
+      </a>
     </section>`;
   };
 
@@ -688,12 +766,14 @@ function createRegistry(siteData, cssHash, jsHash) {
           : '';
         const hasCoAuthors = Array.isArray(art.coAuthors) && art.coAuthors.length > 0;
         const authorLabel = hasCoAuthors ? 'Authors' : 'Author';
+        const selfLinkedIn = (site.jsonLd?.sameAs || []).find((u) => u.includes('linkedin.com')) || 'https://www.linkedin.com/in/joshmateo/';
+        const selfAuthorHtml = `<a class="article-author-link" href="${escapeHtml(selfLinkedIn)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site.author)}</a>`;
         const authorValueHtml = hasCoAuthors
           ? `${art.coAuthors.map((c) => c.href
-              ? `<a class="article-author-link" href="${escapeHtml(c.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.name)} <span aria-hidden="true">↗</span></a>`
+              ? `<a class="article-author-link" href="${escapeHtml(c.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.name)}</a>`
               : escapeHtml(c.name)
-            ).join(', ')} &amp; ${escapeHtml(site.author)}`
-          : escapeHtml(art.author || site.author);
+            ).join(', ')} &amp; ${selfAuthorHtml}`
+          : selfAuthorHtml;
         const metaItems = [
           `<div class="article-meta-item"><span class="article-meta-label">${authorLabel}</span><span class="article-meta-value">${authorValueHtml}</span></div>`,
           dateVal ? `<div class="article-meta-item"><span class="article-meta-label">Published</span><span class="article-meta-value">${dateVal}</span></div>` : '',
@@ -852,7 +932,7 @@ ${headerAndMain}
     </div>
     <div class="vinyl-bleed-clip">
       <div class="vinyl-bleed">
-        <svg class="vinyl-disc" viewBox="0 0 240 240" role="img" aria-label="Josh Mateo — Copyright ${site.fallbackYear}, Seattle, WA">
+        <svg class="vinyl-disc" viewBox="0 0 240 240" role="img" aria-label="Josh Mateo, Copyright ${site.fallbackYear}, Seattle, WA">
           <defs>
             <path id="vinyl-outer-track" d="M 120,120 m -98,0 a 98,98 0 1,1 196,0 a 98,98 0 1,1 -196,0" />
             <path id="vinyl-mid-track" d="M 120,120 m -74,0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0" />
@@ -1203,7 +1283,7 @@ ${headerAndMain}
         const scrollCap = descText
           ? `\n          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">${escapeHtml(descText)}</span></figcaption>`
           : '';
-        const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum} — click or press Enter to scroll` : 'Scrollable specimen — click or press Enter to scroll');
+        const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum}, click or press Enter to scroll` : 'Scrollable specimen, click or press Enter to scroll');
         const plate = `<figure class="editorial-scroll-plate"${scrollH}>
           <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
@@ -1254,6 +1334,10 @@ ${headerAndMain}
     </section>`;
     },
 
+    'writing-glyph'(attrs) {
+      return renderWritingGlyph(attrs.name, attrs.class || 'publication-glyph');
+    },
+
     'arrow-list'(attrs, slot) {
       const cls = attrs.spaced ? 'arrow-list arrow-list--spaced' : 'arrow-list';
       return `<ul class="${cls}">
@@ -1262,16 +1346,12 @@ ${headerAndMain}
     },
 
     'article-section'(attrs, slot) {
-      const numHtml = attrs.num
-        ? `<p class="article-section-num">${escapeHtml(attrs.num)}${attrs.kicker ? ` <span>/ ${escapeHtml(attrs.kicker)}</span>` : ''}</p>`
-        : (attrs.kicker ? `<p class="article-section-num"><span>${escapeHtml(attrs.kicker)}</span></p>` : '');
       const headingHtml = attrs.heading
         ? `<h2 class="article-h2">${escapeHtml(attrs.heading)}</h2>\n          `
         : '';
-      const secClasses = ['article-section', attrs.divider === 'true' ? 'article-section--divider' : '', attrs.class || ''].filter(Boolean).join(' ');
+      const secClasses = ['article-section', attrs.heading ? 'article-section--headed' : '', attrs.class || ''].filter(Boolean).join(' ');
       return `<section class="${secClasses}">
       <div class="frame grid-12">
-        <div class="article-rail">${numHtml}</div>
         <div class="article-prose">
           ${headingHtml}${slot.trim()}
         </div>
@@ -1282,8 +1362,6 @@ ${headerAndMain}
     'article-figure'(attrs) {
       const loadingAttr = attrs.priority === 'high' ? 'fetchpriority="high"' : 'loading="lazy"';
       const img = `<img src="${escapeHtml(attrs.src)}" width="${escapeHtml(attrs.width)}" height="${escapeHtml(attrs.height)}" ${loadingAttr} decoding="async" alt="${escapeHtml(attrs.alt)}">`;
-      const figNum = attrs.fig ? attrs.fig.replace(/\s*[—–-]\s*.*$/, '').trim() : '';
-      const figHtml = figNum ? `<span class="editorial-plate-fig">${escapeHtml(figNum)}</span>` : '';
       const capText = attrs.caption || attrs.alt || '';
       const descHtml = capText ? `<span class="editorial-plate-desc">${escapeHtml(capText)}</span>` : '';
       const isWide = attrs.wide === 'true';
@@ -1300,7 +1378,7 @@ ${headerAndMain}
       <div class="frame">
         <figure class="article-spread-figure grid-12">
           <div class="article-spread-media">${img}</div>
-          <figcaption class="article-spread-cap">${figHtml}${descHtml}</figcaption>
+          <figcaption class="article-spread-cap">${descHtml}</figcaption>
         </figure>
       </div>
     </div>`;
@@ -1338,154 +1416,151 @@ ${headerAndMain}
 
     'article-diagram'(attrs) {
       const diagrams = {
-        'paradox-contribute': `<div class="article-diagram" data-diagram="paradox-contribute" data-state="both">
-          <div class="article-diagram-bar" role="group" aria-label="Highlight diagram mode">
-            <button type="button" class="article-diagram-btn is-active" data-diagram-mode="both" aria-pressed="true">Compare</button>
-            <button type="button" class="article-diagram-btn" data-diagram-mode="siloed" aria-pressed="false">01 / Siloed</button>
-            <button type="button" class="article-diagram-btn" data-diagram-mode="shared" aria-pressed="false">02 / Shared System</button>
-          </div>
-          <svg class="article-diagram-svg" viewBox="0 0 960 440" fill="none" role="img" aria-label="${escapeHtml(attrs.label || attrs.caption || 'Interactive design system contribution diagram')}">
+        'paradox-contribute': `<div class="article-diagram" data-diagram="paradox-contribute">
+          <svg class="article-diagram-svg" viewBox="0 0 960 440" fill="none" role="img" aria-label="${escapeHtml(attrs.label || attrs.caption || 'Diagram comparing teams building inconsistent components in silos versus contributing once to a shared core that benefits all teams')}">
             <!-- Subtle architectural center divider -->
-            <line class="diag-divider" x1="408" y1="28" x2="408" y2="412" stroke-dasharray="3 5"/>
+            <line class="diag-divider" x1="372" y1="32" x2="372" y2="408" stroke-dasharray="3 5"/>
 
-            <!-- LEFT PANEL: 01 / SILOED (3 teams independently building divergent components) -->
-            <g class="diag-panel diag-panel--siloed" data-panel="siloed">
-              <text class="diag-label" x="48" y="54">01 / REPEATED LOCALLY</text>
+            <!-- LEFT PANEL: SILOED (3 isolated teams building 3 visibly inconsistent versions) -->
+            <g class="diag-panel diag-panel--siloed">
+              <rect x="0" y="0" width="372" height="440" fill="transparent"/>
+              <text class="diag-label" x="44" y="50">SILOED</text>
+              <text class="diag-sublabel" x="44" y="68">3× EFFORT · INCONSISTENT</text>
 
-              <!-- Row 1: Slate -->
+              <!-- Silo 1: Slate (sharp, cramped box) -->
               <g class="diag-row diag-row--slate">
-                <line class="diag-rail" x1="156" y1="126" x2="262" y2="126"/>
-                <line class="diag-flow diag-flow--slate" x1="156" y1="126" x2="258" y2="126"/>
-                <polyline class="diag-arrow diag-stroke-slate" points="254,121 262,126 254,131"/>
-                <circle class="diag-node-ring diag-stroke-slate" cx="122" cy="126" r="30"/>
-                <circle class="diag-node-fill diag-fill-slate" cx="122" cy="126" r="24"/>
-                <circle class="diag-avatar-head" cx="122" cy="120" r="6"/>
-                <path class="diag-avatar-body" d="M111 136c0-5.5 4.9-9 11-9s11 3.5 11 9"/>
-                <rect class="diag-comp diag-comp--slate" x="274" y="96" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-slate" x1="288" y1="118" x2="320" y2="118"/>
-                <line class="diag-comp-tick diag-stroke-slate" x1="288" y1="128" x2="312" y2="128"/>
+                <rect class="diag-silo-box" x="44" y="92" width="292" height="82" rx="4" stroke-dasharray="3 4"/>
+                <circle class="diag-node-ring diag-stroke-slate" cx="92" cy="133" r="24"/>
+                <circle class="diag-node-fill diag-fill-slate" cx="92" cy="133" r="19"/>
+                <circle class="diag-avatar-head" cx="92" cy="128" r="4.8"/>
+                <path class="diag-avatar-body" d="M83 141c0-4.4 4-7.2 9-7.2s9 2.8 9 7.2"/>
+                <line class="diag-flow diag-flow--slate" x1="122" y1="133" x2="214" y2="133"/>
+                <polyline class="diag-arrow diag-stroke-slate" points="210,128 218,133 210,138"/>
+                <!-- Divergent Variant A: sharp rectangle, dense lines -->
+                <rect class="diag-comp diag-comp--slate" x="230" y="109" width="84" height="48" rx="0"/>
+                <line class="diag-comp-tick diag-stroke-slate" x1="240" y1="121" x2="304" y2="121"/>
+                <line class="diag-comp-tick diag-stroke-slate" x1="240" y1="133" x2="288" y2="133"/>
+                <line class="diag-comp-tick diag-stroke-slate" x1="240" y1="145" x2="296" y2="145"/>
               </g>
 
-              <!-- Row 2: Plum -->
+              <!-- Silo 2: Plum (over-rounded, tall/narrow box) -->
               <g class="diag-row diag-row--plum">
-                <line class="diag-rail" x1="156" y1="226" x2="262" y2="226"/>
-                <line class="diag-flow diag-flow--plum" x1="156" y1="226" x2="258" y2="226"/>
-                <polyline class="diag-arrow diag-stroke-plum" points="254,221 262,226 254,231"/>
-                <circle class="diag-node-ring diag-stroke-plum" cx="122" cy="226" r="30"/>
-                <circle class="diag-node-fill diag-fill-plum" cx="122" cy="226" r="24"/>
-                <circle class="diag-avatar-head" cx="122" cy="220" r="6"/>
-                <path class="diag-avatar-body" d="M111 236c0-5.5 4.9-9 11-9s11 3.5 11 9"/>
-                <rect class="diag-comp diag-comp--plum" x="274" y="196" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-plum" x1="288" y1="218" x2="320" y2="218"/>
-                <line class="diag-comp-tick diag-stroke-plum" x1="288" y1="228" x2="306" y2="228"/>
+                <rect class="diag-silo-box" x="44" y="192" width="292" height="82" rx="4" stroke-dasharray="3 4"/>
+                <circle class="diag-node-ring diag-stroke-plum" cx="92" cy="233" r="24"/>
+                <circle class="diag-node-fill diag-fill-plum" cx="92" cy="233" r="19"/>
+                <circle class="diag-avatar-head" cx="92" cy="228" r="4.8"/>
+                <path class="diag-avatar-body" d="M83 241c0-4.4 4-7.2 9-7.2s9 2.8 9 7.2"/>
+                <line class="diag-flow diag-flow--plum" x1="122" y1="233" x2="222" y2="233"/>
+                <polyline class="diag-arrow diag-stroke-plum" points="218,228 226,233 218,238"/>
+                <!-- Divergent Variant B: pill-rounded, centered icon + single line -->
+                <rect class="diag-comp diag-comp--plum" x="238" y="205" width="68" height="56" rx="16"/>
+                <circle class="diag-stroke-plum" cx="272" cy="225" r="6" stroke-width="1.4"/>
+                <line class="diag-comp-tick diag-stroke-plum" x1="254" y1="244" x2="290" y2="244"/>
               </g>
 
-              <!-- Row 3: Rose -->
+              <!-- Silo 3: Rose (asymmetric split card) -->
               <g class="diag-row diag-row--rose">
-                <line class="diag-rail" x1="156" y1="326" x2="262" y2="326"/>
-                <line class="diag-flow diag-flow--rose" x1="156" y1="326" x2="258" y2="326"/>
-                <polyline class="diag-arrow diag-stroke-rose" points="254,321 262,326 254,331"/>
-                <circle class="diag-node-ring diag-stroke-rose" cx="122" cy="326" r="30"/>
-                <circle class="diag-node-fill diag-fill-rose" cx="122" cy="326" r="24"/>
-                <circle class="diag-avatar-head" cx="122" cy="320" r="6"/>
-                <path class="diag-avatar-body" d="M111 336c0-5.5 4.9-9 11-9s11 3.5 11 9"/>
-                <rect class="diag-comp diag-comp--rose" x="274" y="296" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-rose" x1="288" y1="318" x2="314" y2="318"/>
-                <line class="diag-comp-tick diag-stroke-rose" x1="288" y1="328" x2="320" y2="328"/>
+                <rect class="diag-silo-box" x="44" y="292" width="292" height="82" rx="4" stroke-dasharray="3 4"/>
+                <circle class="diag-node-ring diag-stroke-rose" cx="92" cy="333" r="24"/>
+                <circle class="diag-node-fill diag-fill-rose" cx="92" cy="333" r="19"/>
+                <circle class="diag-avatar-head" cx="92" cy="328" r="4.8"/>
+                <path class="diag-avatar-body" d="M83 341c0-4.4 4-7.2 9-7.2s9 2.8 9 7.2"/>
+                <line class="diag-flow diag-flow--rose" x1="122" y1="333" x2="208" y2="333"/>
+                <polyline class="diag-arrow diag-stroke-rose" points="204,328 212,333 204,338"/>
+                <!-- Divergent Variant C: wide flat bar with two side-by-side blocks -->
+                <rect class="diag-comp diag-comp--rose" x="224" y="315" width="94" height="36" rx="6"/>
+                <rect class="diag-stroke-rose" x="234" y="324" width="22" height="18" rx="2" stroke-width="1.2"/>
+                <line class="diag-comp-tick diag-stroke-rose" x1="266" y1="329" x2="306" y2="329"/>
+                <line class="diag-comp-tick diag-stroke-rose" x1="266" y1="338" x2="294" y2="338"/>
               </g>
             </g>
 
-            <!-- RIGHT PANEL: 02 / SHARED SYSTEM (Contributor -> Central System -> Distributed to all teams) -->
-            <g class="diag-panel diag-panel--shared" data-panel="shared">
-              <text class="diag-label" x="456" y="54">02 / SHARED SYSTEM</text>
+            <!-- RIGHT PANEL: CONTRIBUTE TO CORE (1 contributor -> 1 canonical component in Core -> all 3 teams benefit) -->
+            <g class="diag-panel diag-panel--shared">
+              <rect x="372" y="0" width="588" height="440" fill="transparent"/>
+              <text class="diag-label" x="412" y="50">CONTRIBUTE TO CORE</text>
+              <text class="diag-sublabel" x="412" y="68">BUILT ONCE · SHARED BY ALL</text>
 
-              <!-- Contributor -> System Hub path -->
-              <line class="diag-rail" x1="544" y1="226" x2="626" y2="226"/>
-              <line class="diag-flow diag-flow--plum" x1="544" y1="226" x2="622" y2="226"/>
-              <polyline class="diag-arrow diag-stroke-plum" points="618,221 626,226 618,231"/>
+              <!-- Contributor -> Shared Core path -->
+              <line class="diag-flow diag-flow--plum" x1="472" y1="233" x2="542" y2="233"/>
+              <polyline class="diag-arrow diag-stroke-plum" points="538,228 546,233 538,238"/>
 
-              <!-- System Hub -> 3 Distributed Components (branched tree) -->
-              <path class="diag-rail" d="M 700 226 L 732 226 M 732 126 L 732 326 M 732 126 L 794 126 M 732 226 L 794 226 M 732 326 L 794 326"/>
-              <path class="diag-flow diag-flow--spotify" d="M 700 226 L 732 226 L 732 126 L 790 126"/>
-              <path class="diag-flow diag-flow--spotify" d="M 700 226 L 790 226"/>
-              <path class="diag-flow diag-flow--spotify" d="M 700 226 L 732 226 L 732 326 L 790 326"/>
-              <polyline class="diag-arrow diag-stroke-spotify" points="786,121 794,126 786,131"/>
-              <polyline class="diag-arrow diag-stroke-spotify" points="786,221 794,226 786,231"/>
-              <polyline class="diag-arrow diag-stroke-spotify" points="786,321 794,326 786,331"/>
+              <!-- Shared Core -> 3 Adopting Teams (branched distribution) -->
+              <path class="diag-flow diag-flow--spotify" d="M 684 233 L 724 233 L 724 133 L 782 133"/>
+              <path class="diag-flow diag-flow--spotify" d="M 684 233 L 782 233"/>
+              <path class="diag-flow diag-flow--spotify" d="M 684 233 L 724 233 L 724 333 L 782 333"/>
+              <polyline class="diag-arrow diag-stroke-spotify" points="778,128 786,133 778,138"/>
+              <polyline class="diag-arrow diag-stroke-spotify" points="778,228 786,233 778,238"/>
+              <polyline class="diag-arrow diag-stroke-spotify" points="778,328 786,333 778,338"/>
 
               <!-- Contributor Node -->
               <g class="diag-contributor">
-                <circle class="diag-node-ring diag-stroke-plum" cx="510" cy="226" r="30"/>
-                <circle class="diag-node-fill diag-fill-plum" cx="510" cy="226" r="24"/>
-                <circle class="diag-avatar-head" cx="510" cy="220" r="6"/>
-                <path class="diag-avatar-body" d="M499 236c0-5.5 4.9-9 11-9s11 3.5 11 9"/>
+                <circle class="diag-node-ring diag-stroke-plum" cx="442" cy="233" r="24"/>
+                <circle class="diag-node-fill diag-fill-plum" cx="442" cy="233" r="19"/>
+                <circle class="diag-avatar-head" cx="442" cy="228" r="4.8"/>
+                <path class="diag-avatar-body" d="M433 241c0-4.4 4-7.2 9-7.2s9 2.8 9 7.2"/>
+                <text class="diag-micro" x="442" y="276" text-anchor="middle">CONTRIBUTOR</text>
               </g>
 
-              <!-- Central System Hub -->
+              <!-- Central Shared Core (1 canonical component living inside the core system frame) -->
               <g class="diag-hub">
-                <circle class="diag-hub-halo diag-stroke-spotify" cx="664" cy="226" r="40" stroke-dasharray="3 4"/>
-                <circle class="diag-node-ring diag-stroke-spotify" cx="664" cy="226" r="32"/>
-                <circle class="diag-node-fill diag-fill-spotify" cx="664" cy="226" r="26"/>
-                <!-- 3-person community glyph -->
-                <circle class="diag-avatar-head diag-avatar-head--hub" cx="664" cy="219" r="5.2"/>
-                <path class="diag-avatar-body diag-avatar-body--hub" d="M655 234c0-4.6 4-7.5 9-7.5s9 2.9 9 7.5"/>
-                <circle class="diag-avatar-head diag-avatar-head--hub" cx="651" cy="222" r="3.6"/>
-                <path class="diag-avatar-body diag-avatar-body--hub" d="M645 233c0-3 2.5-5 6-5"/>
-                <circle class="diag-avatar-head diag-avatar-head--hub" cx="677" cy="222" r="3.6"/>
-                <path class="diag-avatar-body diag-avatar-body--hub" d="M683 233c0-3-2.5-5-6-5"/>
+                <rect class="diag-core-frame diag-stroke-spotify" x="556" y="175" width="120" height="116" rx="8" stroke-dasharray="3 4"/>
+                <!-- Canonical Component inside Core -->
+                <rect class="diag-comp diag-comp--spotify" x="578" y="207" width="76" height="52" rx="4"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="590" y1="223" x2="642" y2="223"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="590" y1="235" x2="634" y2="235"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="590" y1="247" x2="622" y2="247"/>
+                <text class="diag-micro diag-micro--core" x="616" y="310" text-anchor="middle">SHARED CORE</text>
               </g>
 
-              <!-- Distributed Component 1 (Adopted by Slate team) -->
+              <!-- Adopting Team 1 (Slate receives exact canonical component) -->
               <g class="diag-dist diag-dist--1">
-                <rect class="diag-comp diag-comp--spotify" x="806" y="96" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="118" x2="852" y2="118"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="128" x2="844" y2="128"/>
-                <circle class="diag-badge-bg" cx="866" cy="154" r="14"/>
-                <circle class="diag-fill-slate" cx="866" cy="154" r="11.5"/>
-                <circle class="diag-avatar-head" cx="866" cy="151" r="2.8"/>
-                <path class="diag-avatar-body" d="M861 159c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
+                <rect class="diag-comp diag-comp--spotify" x="798" y="107" width="76" height="52" rx="4"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="123" x2="862" y2="123"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="135" x2="854" y2="135"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="147" x2="842" y2="147"/>
+                <circle class="diag-badge-bg" cx="876" cy="158" r="15"/>
+                <circle class="diag-fill-slate" cx="876" cy="158" r="12"/>
+                <circle class="diag-avatar-head" cx="876" cy="155" r="3"/>
+                <path class="diag-avatar-body" d="M871 163.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
               </g>
 
-              <!-- Distributed Component 2 (Adopted by Plum team) -->
+              <!-- Adopting Team 2 (Plum receives exact canonical component) -->
               <g class="diag-dist diag-dist--2">
-                <rect class="diag-comp diag-comp--spotify" x="806" y="196" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="218" x2="852" y2="218"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="228" x2="844" y2="228"/>
-                <circle class="diag-badge-bg" cx="866" cy="254" r="14"/>
-                <circle class="diag-fill-plum" cx="866" cy="254" r="11.5"/>
-                <circle class="diag-avatar-head" cx="866" cy="251" r="2.8"/>
-                <path class="diag-avatar-body" d="M861 259c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
+                <rect class="diag-comp diag-comp--spotify" x="798" y="207" width="76" height="52" rx="4"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="223" x2="862" y2="223"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="235" x2="854" y2="235"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="247" x2="842" y2="247"/>
+                <circle class="diag-badge-bg" cx="876" cy="258" r="15"/>
+                <circle class="diag-fill-plum" cx="876" cy="258" r="12"/>
+                <circle class="diag-avatar-head" cx="876" cy="255" r="3"/>
+                <path class="diag-avatar-body" d="M871 263.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
               </g>
 
-              <!-- Distributed Component 3 (Adopted by Rose team) -->
+              <!-- Adopting Team 3 (Rose receives exact canonical component) -->
               <g class="diag-dist diag-dist--3">
-                <rect class="diag-comp diag-comp--spotify" x="806" y="296" width="60" height="60" rx="4"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="318" x2="852" y2="318"/>
-                <line class="diag-comp-tick diag-stroke-spotify" x1="820" y1="328" x2="844" y2="328"/>
-                <circle class="diag-badge-bg" cx="866" cy="354" r="14"/>
-                <circle class="diag-fill-rose" cx="866" cy="354" r="11.5"/>
-                <circle class="diag-avatar-head" cx="866" cy="351" r="2.8"/>
-                <path class="diag-avatar-body" d="M861 359c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
+                <rect class="diag-comp diag-comp--spotify" x="798" y="307" width="76" height="52" rx="4"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="323" x2="862" y2="323"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="335" x2="854" y2="335"/>
+                <line class="diag-comp-tick diag-stroke-spotify" x1="810" y1="347" x2="842" y2="347"/>
+                <circle class="diag-badge-bg" cx="876" cy="358" r="15"/>
+                <circle class="diag-fill-rose" cx="876" cy="358" r="12"/>
+                <circle class="diag-avatar-head" cx="876" cy="355" r="3"/>
+                <path class="diag-avatar-body" d="M871 363.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/>
+                <text class="diag-micro" x="836" y="392" text-anchor="middle">EVERYONE BENEFITS</text>
               </g>
             </g>
           </svg>
         </div>`,
-        'paradox-federated': `<div class="article-diagram" data-diagram="paradox-federated" data-state="both">
-          <div class="article-diagram-bar" role="group" aria-label="Highlight federated model layer">
-            <button type="button" class="article-diagram-btn is-active" data-diagram-mode="both" aria-pressed="true">Full Model</button>
-            <button type="button" class="article-diagram-btn" data-diagram-mode="hub" aria-pressed="false">01 / Central Hub</button>
-            <button type="button" class="article-diagram-btn" data-diagram-mode="ambassadors" aria-pressed="false">02 / Ambassadors</button>
-            <button type="button" class="article-diagram-btn" data-diagram-mode="teams" aria-pressed="false">03 / Feature Teams</button>
-          </div>
-          <svg class="article-diagram-svg" viewBox="0 0 960 460" fill="none" role="img" aria-label="${escapeHtml(attrs.label || attrs.caption || 'Interactive centralized and federated design system team diagram')}">
+        'paradox-federated': `<div class="article-diagram" data-diagram="paradox-federated">
+          <svg class="article-diagram-svg" viewBox="0 -28 960 516" fill="none" role="img" aria-label="${escapeHtml(attrs.label || attrs.caption || 'Interactive centralized and federated design system team diagram')}">
             <!-- Subtle concentric architectural orbit guides -->
             <circle class="diag-orbit" cx="480" cy="230" r="118" stroke-dasharray="2 6"/>
             <circle class="diag-orbit" cx="480" cy="230" r="196" stroke-dasharray="2 6"/>
 
             <!-- LAYER 3: FEATURE TEAMS (4 outer clusters of 3 designers + outward arrows from ambassadors) -->
-            <g class="diag-panel diag-fed-layer diag-fed-layer--teams" data-panel="teams">
+            <g class="diag-panel diag-fed-layer diag-fed-layer--teams">
               <!-- North Team -->
-              <line class="diag-rail" x1="480" y1="80" x2="480" y2="54"/>
               <line class="diag-flow diag-flow--ink" x1="480" y1="80" x2="480" y2="56"/>
               <polyline class="diag-arrow diag-stroke-ink" points="476,60 480,53 484,60"/>
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="446" cy="30" r="13"/><circle class="diag-avatar-head" cx="446" cy="27" r="3"/><path class="diag-avatar-body" d="M441 35.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
@@ -1493,7 +1568,6 @@ ${headerAndMain}
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="514" cy="30" r="13"/><circle class="diag-avatar-head" cx="514" cy="27" r="3"/><path class="diag-avatar-body" d="M509 35.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
 
               <!-- South Team -->
-              <line class="diag-rail" x1="480" y1="380" x2="480" y2="406"/>
               <line class="diag-flow diag-flow--ink" x1="480" y1="380" x2="480" y2="404"/>
               <polyline class="diag-arrow diag-stroke-ink" points="476,400 480,407 484,400"/>
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="446" cy="430" r="13"/><circle class="diag-avatar-head" cx="446" cy="427" r="3"/><path class="diag-avatar-body" d="M441 435.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
@@ -1501,7 +1575,6 @@ ${headerAndMain}
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="514" cy="430" r="13"/><circle class="diag-avatar-head" cx="514" cy="427" r="3"/><path class="diag-avatar-body" d="M509 435.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
 
               <!-- West Team -->
-              <line class="diag-rail" x1="330" y1="230" x2="294" y2="230"/>
               <line class="diag-flow diag-flow--ink" x1="330" y1="230" x2="296" y2="230"/>
               <polyline class="diag-arrow diag-stroke-ink" points="300,226 293,230 300,234"/>
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="264" cy="196" r="13"/><circle class="diag-avatar-head" cx="264" cy="193" r="3"/><path class="diag-avatar-body" d="M259 201.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
@@ -1509,7 +1582,6 @@ ${headerAndMain}
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="264" cy="264" r="13"/><circle class="diag-avatar-head" cx="264" cy="261" r="3"/><path class="diag-avatar-body" d="M259 269.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
 
               <!-- East Team -->
-              <line class="diag-rail" x1="630" y1="230" x2="666" y2="230"/>
               <line class="diag-flow diag-flow--ink" x1="630" y1="230" x2="664" y2="230"/>
               <polyline class="diag-arrow diag-stroke-ink" points="660,226 667,230 660,234"/>
               <g class="diag-team-dot"><circle class="diag-fill-ink" cx="696" cy="196" r="13"/><circle class="diag-avatar-head" cx="696" cy="193" r="3"/><path class="diag-avatar-body" d="M691 201.5c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2"/></g>
@@ -1607,8 +1679,6 @@ ${headerAndMain}
       const body = diagrams[attrs.name];
       if (!body) throw new Error(`Unknown <ui-article-diagram name="${attrs.name}">`);
 
-      const figNum = attrs.fig ? attrs.fig.replace(/\s*[—–-]\s*.*$/, '').trim() : '';
-      const figHtml = figNum ? `<span class="editorial-plate-fig">${escapeHtml(figNum)}</span>` : '';
       const capText = attrs.caption || '';
       const descHtml = capText ? `<span class="editorial-plate-desc">${escapeHtml(capText)}</span>` : '';
 
@@ -1616,7 +1686,7 @@ ${headerAndMain}
       <div class="frame">
         <figure class="article-spread-figure grid-12">
           <div class="article-spread-media article-spread-media--diagram">${body}</div>
-          <figcaption class="article-spread-cap">${figHtml}${descHtml}</figcaption>
+          <figcaption class="article-spread-cap">${descHtml}</figcaption>
         </figure>
       </div>
     </div>`;
@@ -1745,7 +1815,7 @@ function buildLlmsTxt(siteData) {
   for (const p of projects) {
     const pageMeta = pages[p.slug];
     const desc = pageMeta?.ogDescription || p.cardTitle;
-    lines.push(`- [${p.label}](${domain}${p.href}): ${desc} (${p.role}, ${p.years} — ${p.scope})`);
+    lines.push(`- [${p.label}](${domain}${p.href}): ${desc} (${p.role}, ${p.years} | ${p.scope})`);
   }
   lines.push('');
 
@@ -1782,7 +1852,7 @@ function buildLlmsFullTxt(siteData, compiledPages) {
   const { site, pages } = siteData;
   const domain = site.domain;
   const sections = [
-    `# ${site.name} — Complete Portfolio Text`,
+    `# ${site.name} | Complete Portfolio Text`,
     '',
     `> ${site.defaultDescription}`,
     '',
@@ -1936,6 +2006,40 @@ function extractArticleCopyText(html) {
   return body.replace(/\s+/g, ' ').trim();
 }
 
+function validateNoEmDashes(siteData, compiledPages) {
+  const { articles = [] } = siteData;
+  const verbatimSlugs = new Set(
+    articles.filter((a) => a.externalHref || a.originalSource).map((a) => a.slug)
+  );
+  const errors = [];
+
+  const siteJsonRaw = read('src/data/site.json');
+  if (/—|&mdash;/i.test(siteJsonRaw)) {
+    const lines = siteJsonRaw.split('\n');
+    lines.forEach((line, idx) => {
+      if (/—|&mdash;/i.test(line)) {
+        errors.push(`src/data/site.json:${idx + 1}: em-dash found ("${line.trim().slice(0, 90)}")`);
+      }
+    });
+  }
+
+  for (const [key, html] of Object.entries(compiledPages)) {
+    let checkHtml = html.replace(/<!--[\s\S]*?-->/g, '');
+    if (verbatimSlugs.has(key)) {
+      // Exempt verbatim syndicated article prose (locked by verbatimSha256)
+      checkHtml = checkHtml.replace(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>[\s\S]*?<\/article>/gi, '');
+    }
+    if (/—|&mdash;/i.test(checkHtml)) {
+      const m = checkHtml.match(/.{0,40}(?:—|&mdash;).{0,40}/i);
+      errors.push(`${key}.html: em-dash found ("${(m?.[0] || '').trim()}")`);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Em-dash lint failed (use commas, periods, colons, or en-dashes for ranges instead of em-dashes):\n- ${errors.join('\n- ')}`);
+  }
+}
+
 function validateVerbatimArticles(siteData, compiledPages) {
   const { articles = [] } = siteData;
   const errors = [];
@@ -2031,12 +2135,20 @@ function main() {
     validRoutes.add(`/${p.output}`);
   }
 
-  // Ensure every template in src/pages/ is registered in site.json
-  const pageFilesOnDisk = fs.readdirSync(path.join(SRC, 'pages')).filter((f) => f.endsWith('.html'));
-  for (const f of pageFilesOnDisk) {
-    const key = f.replace(/\.html$/, '');
-    if (!siteData.pages[key]) {
-      throw new Error(`Unregistered template src/pages/${f} (add "${key}" to src/data/site.json or remove the file)`);
+  // Recursively ensure every template in src/pages/ (including work/ and writing/) is registered in site.json
+  const walkHtml = (dir, base = dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkHtml(full, base));
+      else if (entry.name.endsWith('.html')) out.push(path.relative(base, full).split(path.sep).join('/'));
+    }
+    return out;
+  };
+  const registeredOutputs = new Set(Object.values(siteData.pages).map((p) => p.output));
+  for (const rel of walkHtml(path.join(SRC, 'pages'))) {
+    if (!registeredOutputs.has(rel)) {
+      throw new Error(`Unregistered template src/pages/${rel} (add an entry with output "${rel}" to src/data/site.json or remove the file)`);
     }
   }
 
@@ -2047,10 +2159,11 @@ function main() {
   const allPageErrors = [];
 
   for (const [key, meta] of pageEntries) {
-    const srcHtml = read(`src/pages/${key}.html`);
+    const srcRel = `src/pages/${meta.output}`;
+    const srcHtml = read(srcRel);
     const declaredPage = srcHtml.match(/<ui-layout\b[^>]*\bpage="([^"]+)"/)?.[1];
     if (declaredPage !== key) {
-      allPageErrors.push(`src/pages/${key}.html: <ui-layout page="${declaredPage}"> does not match filename "${key}"`);
+      allPageErrors.push(`${srcRel}: <ui-layout page="${declaredPage}"> does not match page key "${key}"`);
     }
     const rendered = renderTemplate(srcHtml, registry);
     // Strip whole-line internal template comments while keeping the top generated banner and inline spacing
@@ -2069,6 +2182,7 @@ function main() {
   }
 
   validateVerbatimArticles(siteData, compiledPages);
+  validateNoEmDashes(siteData, compiledPages);
 
   pendingWrites.push(['sitemap.xml', buildSitemap(siteData)]);
   pendingWrites.push(['robots.txt', buildRobots(siteData)]);

@@ -46,6 +46,17 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+  padding: 5px 0 4px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 0.16s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mast-brand a:hover,
+.mast-brand a:focus-visible {
+  background-size: 100% 1px;
 }
 
 .brand {
@@ -121,6 +132,10 @@
 .mast-resume-link {
   appearance: none;
   background: transparent;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
   border: 0;
   margin: 0;
   padding: 5px 0 4px;
@@ -134,8 +149,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink-secondary);
-  border-bottom: 1px solid transparent;
-  transition: color 0.14s ease, border-color 0.14s ease;
+  transition: color 0.14s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mast-nav a:hover,
@@ -144,7 +158,7 @@
 .mast-resume-link:hover,
 .mast-resume-link:focus-visible {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  background-size: 100% 1px;
 }
 
 .mast-resume-link {
@@ -246,7 +260,8 @@
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 78%, rgba(0, 0, 0, 0.28) 92%, rgba(0, 0, 0, 0) 100%);
 }
 
-#hero-sculpture {
+#hero-sculpture,
+#about-hero-extrude {
   width: 100%;
   height: 100%;
   display: block;
@@ -274,6 +289,93 @@
   letter-spacing: -0.048em;
   color: var(--ink);
   max-width: 15.5ch;
+}
+
+.hero-h1--about {
+  font-size: clamp(2.5rem, 5.2vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  max-width: 21ch;
+  text-wrap: pretty;
+}
+
+.hero-h1--internet {
+  font-size: clamp(3.1rem, 6.8vw, 7.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  max-width: 15ch;
+}
+
+.hero-emblem-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  margin-left: 0.12em;
+  vertical-align: -0.1em;
+}
+
+.hero-wire-icon {
+  width: 0.72em;
+  height: 0.72em;
+  display: inline-block;
+  overflow: visible;
+}
+
+.hero-wire-icon path,
+.hero-wire-icon circle,
+.hero-wire-icon polygon,
+.hero-wire-icon line {
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.28s ease, fill 0.28s ease;
+}
+
+.hero-wire-icon .hw-focal {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.hero-wire-icon .hw-hair {
+  stroke: var(--draft-hair);
+  stroke-width: 1;
+}
+
+.hero-wire-icon .hw-dot {
+  fill: var(--ink);
+}
+
+.hero-wire-icon .hw-accent {
+  stroke: var(--accent-plum);
+  stroke-width: 1.25;
+}
+
+.hero-wire-icon .hw-accent-dot {
+  fill: var(--accent-plum);
+}
+
+.hero-h1--internet:hover .hero-wire-icon--sparkle .hw-accent {
+  transform: rotate(22deg) scale(1.06);
+}
+
+.hero-h1--internet:hover .hero-wire-icon--skull .hw-focal {
+  stroke: var(--accent-plum);
+}
+
+.hero-meta-grid--4 {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 24px;
+}
+
+.hero-meta-cell {
+  margin: 0;
+}
+
+.hero-meta-cell dd {
+  margin: 0;
 }
 
 .serif-em {
@@ -446,21 +548,22 @@
 
 /* Clean 2-part Swiss Broadsheet Header for 02 / Approach */
 
-/* 3-Column Broadsheet Tenets spanning Col 1-4, Col 5-8, Col 9-12 (no top hairlines) */
+/* 3-Column Broadsheet Tenets spanning Col 1-4, Col 5-8, Col 9-12 (subgrid aligns illustrations horizontally) */
 .approach-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr;
   column-gap: clamp(28px, 3.6vw, 60px);
-  row-gap: 48px;
-  align-items: stretch;
+  row-gap: 0;
+  align-items: start;
 }
 
 .approach-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  height: 100%;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-items: start;
   padding: 12px 0;
 }
 
@@ -499,13 +602,120 @@
 }
 
 .approach-statement {
-  margin: 0 0 18px;
+  margin: 0 0 24px;
   font-size: clamp(1.45rem, 2.05vw, 2.2rem);
   font-weight: 400;
   line-height: 1.14;
   letter-spacing: -0.028em;
   color: var(--ink);
   text-wrap: pretty;
+}
+
+/* Architectural Drafting Illustrations for 01 / Approach Tenets */
+.approach-illustration {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 24px;
+  background: var(--draft-bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.approach-row:hover .approach-illustration {
+  border-color: color-mix(in srgb, var(--tenet-accent) 52%, var(--line));
+}
+
+.approach-glyph {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.approach-glyph g,
+.approach-glyph rect,
+.approach-glyph circle,
+.approach-glyph path,
+.approach-glyph polyline,
+.approach-glyph polygon,
+.approach-glyph line {
+  transform-box: fill-box;
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, fill 0.3s ease, opacity 0.35s ease;
+}
+
+.approach-glyph .t-hair {
+  stroke: var(--draft-hair);
+  stroke-width: 1;
+}
+
+.approach-glyph .t-focal {
+  stroke: var(--draft-focal);
+  stroke-width: 1.1;
+}
+
+.approach-glyph .t-focal-solid {
+  fill: var(--draft-focal);
+  stroke: none;
+}
+
+.approach-glyph .t-fill-bg {
+  fill: var(--draft-bg);
+}
+
+.approach-row:hover .t-focal {
+  stroke: var(--tenet-accent);
+}
+
+.approach-row:hover .t-focal-solid {
+  fill: var(--tenet-accent);
+}
+
+/* 01.1 Trust: nested lemniscate breathes smoothly into harmonic balance */
+.approach-row:hover .t-lem-outer {
+  transform: scale(1.04);
+}
+.approach-row:hover .t-lem-mid {
+  transform: scale(1.06);
+  stroke: var(--draft-focal);
+}
+.approach-row:hover .t-lem-inner {
+  transform: scale(1.08);
+}
+
+/* 01.2 Transparency: three intersecting 3D wireframe planes open slightly around shared axis */
+.approach-row:hover .t-plane-xy {
+  transform: translateY(5px);
+}
+.approach-row:hover .t-plane-xz {
+  transform: translate(-5px, -3px);
+}
+.approach-row:hover .t-plane-yz {
+  transform: translate(5px, -3px);
+}
+.approach-row:hover .t-plane-xy .t-hair,
+.approach-row:hover .t-plane-xz .t-hair {
+  stroke: var(--draft-focal);
+}
+
+/* 01.3 Curiosity: armillary orbital rings counter-rotate smoothly around the living core */
+.approach-glyph .t-arm-ring1 { transform: rotate(-18deg); }
+.approach-glyph .t-arm-ring2 { transform: rotate(22deg); }
+.approach-glyph .t-arm-ring3 { transform: rotate(34deg); }
+.approach-row:hover .t-arm-ring1 {
+  transform: rotate(-6deg);
+  stroke: var(--draft-focal);
+}
+.approach-row:hover .t-arm-ring2 {
+  transform: rotate(34deg);
+  stroke: var(--draft-focal);
+}
+.approach-row:hover .t-arm-ring3 {
+  transform: rotate(20deg);
+}
+.approach-row:hover .t-arm-axis {
+  stroke: var(--tenet-accent);
 }
 
 /* Calm neutral italic serif at rest; subtle color tint on hover (no solid background block) */
@@ -847,20 +1057,21 @@ h2.section-num {
 }
 
 .writing-rail {
-  grid-column: 1 / span 3;
+  grid-column: 1 / -1;
+  margin-bottom: clamp(22px, 2.8vh, 34px);
 }
 
 .writing-list-wrap {
-  grid-column: 4 / span 9;
+  grid-column: 1 / -1;
 }
 
-/* Graphical 2x2 Swiss Editorial Specimen Grid for Writing & Speaking */
+/* Graphical 4-Column Swiss Editorial Specimen Grid for Writing & Speaking */
 .publication-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gutter);
 }
 
@@ -873,7 +1084,7 @@ h2.section-num {
   -webkit-backdrop-filter: blur(2.5px) saturate(1.3);
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
-  padding: clamp(22px, 2.4vw, 32px);
+  padding: clamp(18px, 1.8vw, 26px);
   color: var(--ink);
   transition: border-color 0.22s ease, background-color 0.22s ease;
 }
@@ -920,48 +1131,22 @@ a.publication-card:focus-visible .publication-card-dot {
   background: var(--card-accent);
 }
 
-.publication-accent-fill {
-  fill: var(--ink-faint);
-  transition: fill 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.publication-accent-fill-soft {
-  fill: var(--ink-faint);
-  fill-opacity: 0.45;
-  transition: fill 0.32s cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 0.32s ease;
-}
-
-.publication-accent-stroke {
-  stroke: var(--ink-muted);
-  transition: stroke 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-a.publication-card:hover .publication-accent-fill,
-a.publication-card:focus-visible .publication-accent-fill {
-  fill: var(--card-accent);
-}
-
-a.publication-card:hover .publication-accent-fill-soft,
-a.publication-card:focus-visible .publication-accent-fill-soft {
-  fill: var(--card-accent);
-  fill-opacity: 0.45;
-}
-
-a.publication-card:hover .publication-accent-stroke,
-a.publication-card:focus-visible .publication-accent-stroke {
-  stroke: var(--card-accent);
-}
-
 .publication-card-graphic {
   position: relative;
   aspect-ratio: 16 / 9;
   margin-bottom: clamp(22px, 2.4vw, 30px);
-  background: color-mix(in srgb, var(--bg) 38%, transparent);
+  background: var(--draft-bg);
   border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.3s ease;
+}
+
+a.publication-card:hover .publication-card-graphic,
+a.publication-card:focus-visible .publication-card-graphic {
+  border-color: color-mix(in srgb, var(--card-accent) 52%, var(--line));
 }
 
 .publication-card-graphic svg {
@@ -970,50 +1155,109 @@ a.publication-card:focus-visible .publication-accent-stroke {
   display: block;
 }
 
-/* Tactile geometric micro-detents on hover */
-.publication-shape-a,
-.publication-shape-b,
-.publication-shape-c {
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+/* Architectural Drafting Tokens & Hover Choreography for 03 / Writing & Speaking */
+.publication-glyph g,
+.publication-glyph rect,
+.publication-glyph circle,
+.publication-glyph ellipse,
+.publication-glyph path,
+.publication-glyph polyline,
+.publication-glyph polygon,
+.publication-glyph line {
   transform-box: fill-box;
   transform-origin: center;
+  vector-effect: non-scaling-stroke;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, fill 0.3s ease, opacity 0.35s ease;
 }
 
-a.publication-card:hover .publication-shape-a,
-a.publication-card:focus-visible .publication-shape-a {
-  transform: translateX(10px);
+.publication-glyph .p-hair {
+  stroke: var(--draft-hair);
+  stroke-width: 1;
 }
 
-a.publication-card:hover .publication-shape-b,
-a.publication-card:focus-visible .publication-shape-b {
-  transform: translateX(-10px);
+.publication-glyph .p-focal {
+  stroke: var(--draft-focal);
+  stroke-width: 1.1;
 }
 
-a.publication-card:hover .publication-shape-c,
-a.publication-card:focus-visible .publication-shape-c {
-  transform: rotate(12deg);
+.publication-glyph .p-focal-solid {
+  fill: var(--draft-focal);
+  stroke: none;
 }
 
-/* 03.1 Breaking the Monotony: 5th bar sits inline at rest, lifts & rotates in brass on hover */
-.publication-break-bar {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), fill 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+.publication-glyph .p-fill-bg {
+  fill: var(--draft-bg);
 }
 
-.publication-break-arc {
+a.publication-card:hover .p-focal,
+a.publication-card:focus-visible .p-focal {
+  stroke: var(--card-accent);
+}
+
+a.publication-card:hover .p-focal-solid,
+a.publication-card:focus-visible .p-focal-solid {
+  fill: var(--card-accent);
+}
+
+/* 03.1 Breaking the Monotony: 5th bar lifts & rotates out of the uniform grid along dashed arc */
+.publication-glyph .p-break-arc,
+.publication-glyph .p-mono-ghost {
   opacity: 0;
-  transition: opacity 0.36s ease, stroke 0.32s ease;
 }
 
-a.publication-card:hover .publication-break-bar,
-a.publication-card:focus-visible .publication-break-bar {
+a.publication-card:hover .p-break-bar,
+a.publication-card:focus-visible .p-break-bar {
   transform: translateY(-16px) rotate(-14deg);
 }
 
-a.publication-card:hover .publication-break-arc,
-a.publication-card:focus-visible .publication-break-arc {
+a.publication-card:hover .p-break-arc,
+a.publication-card:focus-visible .p-break-arc {
   opacity: 1;
+}
+
+a.publication-card:hover .p-mono-ghost,
+a.publication-card:focus-visible .p-mono-ghost {
+  opacity: 0.6;
+}
+
+/* 03.2 Blending Brand & Product: optical lens synthesis — rays illuminate into sharp focus */
+a.publication-card:hover .p-blend-brand .p-hair,
+a.publication-card:focus-visible .p-blend-brand .p-hair,
+a.publication-card:hover .p-blend-product .p-hair,
+a.publication-card:focus-visible .p-blend-product .p-hair {
+  stroke: var(--draft-focal);
+}
+
+a.publication-card:hover .p-blend-lens,
+a.publication-card:focus-visible .p-blend-lens {
+  transform: scale(1.03);
+}
+
+/* 03.3 The Paradox of Design Systems: circle & square converge toward the straight/wave seam */
+a.publication-card:hover .p-paradox-circle,
+a.publication-card:focus-visible .p-paradox-circle {
+  transform: translateX(14px);
+}
+
+a.publication-card:hover .p-paradox-square,
+a.publication-card:focus-visible .p-paradox-square {
+  transform: translateX(-14px);
+}
+
+a.publication-card:hover .p-paradox-seam,
+a.publication-card:focus-visible .p-paradox-seam {
+  stroke: var(--card-accent);
+}
+
+/* 03.4 Not One-Size-Fits-All: isometric square prism glides from round hole to matching square cutout */
+a.publication-card:hover .p-fit-peg,
+a.publication-card:focus-visible .p-fit-peg {
+  transform: translate(68px, -30px);
+}
+
+a.publication-card:hover .p-fit-target,
+a.publication-card:focus-visible .p-fit-target {
+  stroke: var(--card-accent);
 }
 
 .publication-card-body {
@@ -1024,18 +1268,18 @@ a.publication-card:focus-visible .publication-break-arc {
 
 .publication-title {
   margin: 0;
-  font-size: clamp(1.22rem, 1.65vw, 1.55rem);
+  font-size: clamp(1.1rem, 1.25vw, 1.32rem);
   font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.022em;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
   color: var(--ink);
   text-wrap: pretty;
 }
 
 .publication-hook {
   margin: 12px 0 0;
-  font-size: 0.93rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.58;
   color: var(--ink-muted);
   text-wrap: pretty;
 }
@@ -1054,13 +1298,18 @@ a.publication-card:focus-visible .publication-break-arc {
 }
 
 .publication-card-action {
-  transition: color 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  padding-bottom: 3px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 0.16s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 a.publication-card:hover .publication-card-action,
 a.publication-card:focus-visible .publication-card-action {
   color: var(--card-accent);
-  transform: translateX(4px);
+  background-size: 100% 1px;
 }
 
 .publication-card-foot--static {
@@ -1225,7 +1474,11 @@ footer .grid-12 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
-  transition: color 0.14s ease;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 0.14s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .footer-top-link {
@@ -1238,6 +1491,7 @@ footer .grid-12 {
 .footer-top-link:hover,
 .footer-top-link:focus-visible {
   color: var(--accent-plum);
+  background-size: 100% 1px;
 }
 
 [data-theme="paper"] .footer-links a:hover,
@@ -1269,16 +1523,18 @@ footer .grid-12 {
   .approach-manifesto-rail, .approach-manifesto-body,
   .writing-rail { margin-bottom: 28px; }
   .hero-meta-band .meta-col-3 { margin-bottom: 0; }
-  .approach-cols { grid-template-columns: 1fr; row-gap: 48px; }
+  .approach-cols { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 48px; }
   .footer-col-left { grid-column: 1 / span 4; }
   .footer-col-right { grid-column: 9 / span 4; display: flex; justify-content: flex-end; }
   .approach-manifesto-rail, .approach-manifesto-body { grid-column: 1 / -1; }
-  .approach-row { grid-template-columns: 1fr; row-gap: 16px; }
+  .approach-row { display: flex; flex-direction: column; grid-row: auto; row-gap: 0; }
   .poster-project { grid-column: 1 / span 5; }
   .poster-logo-col { grid-column: 6 / span 5; }
   .poster-desc { display: none; }
   .poster-end { grid-column: 11 / span 2; }
   .hover-plate { display: none; }
+  .publication-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-meta-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
@@ -1287,6 +1543,7 @@ footer .grid-12 {
 
 @media (max-width: 680px) {
   .publication-grid { grid-template-columns: 1fr; }
+  .hero-meta-grid--4 { grid-template-columns: 1fr; }
   .footer-col-left { grid-column: 1 / span 4; }
   .footer-col-right { grid-column: 5 / span 8; justify-content: flex-end; }
   footer { padding-bottom: 96px; }

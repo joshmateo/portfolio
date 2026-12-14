@@ -1,4 +1,4 @@
-# Josh Mateo — Complete Portfolio Text
+# Josh Mateo | Complete Portfolio Text
 
 > Josh Mateo is a Product Design Leader leading Design Intelligence at Netflix, turning product decisions into the shared architecture, standards, and evidence that power the consumer experience across TV, mobile, and web. Built both Netflix's Hawkins and Spotify's Encore from the ground up.
 
@@ -6,14 +6,14 @@ Canonical index: https://joshmateo.com/llms.txt
 
 ---
 
-## Page: Josh Mateo — Product Design Leader at Netflix
+## Page: Josh Mateo | Product Design Leader at Netflix
 URL: https://joshmateo.com/
 
-# Improve quality at scale through craft and intelligence.
+# Creating the architecture behind the work, encoding craft and taste into how teams scale judgment.
 
 Current Role
 
-Senior Manager, Design Intelligence Netflix · 2019 — Present
+Senior Manager, Design Intelligence Netflix · 2019–Present
 
 Experience
 
@@ -21,17 +21,17 @@ Netflix · Spotify · Square · Amplify · Barbarian
 
 ## 01 / Approach
 
-Design architecture is the backbone, never the boundary. Fifteen years across consumer platforms, brand systems, and creative teams—now focused on encoding human taste into how organizations make decisions.
+Design architecture is the backbone, never the boundary. Fifteen years across consumer platforms, brand systems, and creative teams, now focused on encoding human taste into how organizations make decisions.
 
 01.1 / Trust
 
 ### Craft doesn't scale on volume. It scales on judgment.
 
-The real measure of a design organization isn't ticket output—it's whether people trust you enough to say something uncomfortable when it matters, and whether clear standards raise everyone's floor.
+The real measure of a design organization isn't ticket output. It's whether people trust you enough to say something uncomfortable when it matters, and whether clear standards raise everyone's floor.
 
 01.2 / Transparency
 
-### Systems were the backbone —not the ceiling.
+### Systems were the backbone, not the ceiling.
 
 Years spent architecting Hawkins at Netflix and Encore at Spotify shaped a broader thesis: durable design connects brand intent, product behavior, and engineering under one shared language.
 
@@ -39,7 +39,7 @@ Years spent architecting Hawkins at Netflix and Encore at Spotify shaped a broad
 
 ### Encoding taste into living intelligence.
 
-Design Intelligence turns institutional craft into adaptive context—multiplying human judgment across teams, workflows, and agents without flattening originality into generic templates.
+Design Intelligence turns institutional craft into adaptive context, multiplying human judgment across teams, workflows, and agents without flattening originality into generic templates.
 
 ## 02 / Selected Work
 
@@ -63,9 +63,7 @@ Web and tablet learning platform uniting K–12 curriculum and app delivery.
 
 ## 03 / Writing & Speaking
 
-Keynotes and essays on design leverage, brand-product cohesion, and building organizations that outlast trends.
-
-- [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep—keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
+- [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep, keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 03.2
 Essay · 2021
@@ -90,60 +88,54 @@ Spotify Design · 2018
 
 ### A Design System Isn't One-Size-Fits-All
 
-A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+A system is a community effort, meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
 
 Read the article →
 
 ---
 
-## Page: About — Josh Mateo | Product Design Leader at Netflix
+## Page: About | Josh Mateo, Product Design Leader at Netflix
 URL: https://joshmateo.com/about.html
 
-# Creating the architecture behind the work—encoding craft and taste into how teams scale judgment.
-
-Design Leader
+# I make things for the internet
 
 Tenure
-15+ Years
-Agency craft to global platform scale
+15+ Years Agency craft to global platform scale
 
 Systems Built
-Encore & Hawkins
-Spotify and Netflix Design Systems
+Encore & Hawkins Spotify and Netflix Design Systems
 
 Platform Expertise
-5 Surfaces
-TV · iOS · Android · Web · Email
+5 Surfaces TV · iOS · Android · Web · Email
 
 Current Focus
-Design Intelligence
-Encoding craft, standards, and context for teams and agents
+Design Intelligence Encoding craft, standards, and context
 
 ## 01 / Experience
 
-I started in visual design—obsessed with typography, composition, and the feeling of a single surface. Fifteen years later, I'm still chasing that same craft, just at the level of the architecture that scales it.
+I started in visual design, obsessed with typography, composition, and the feeling of a single surface. Fifteen years later, I'm still chasing that same craft, just at the level of the architecture that scales it.
 
 Each chapter shifted the lever I pulled: from hand-crafting individual campaigns in New York, to building modular product ecosystems, to encoding taste, standards, and judgment across entire organizations.
 
 Download Resume ↗
 
-2019 — Present
+2019–Present
 
 Senior Manager, Design Intelligence
 
-### Turning a career rooted in visual craft into Design Intelligence —encoding taste, standards, and context so quality scales across Netflix.
+### Turning a career rooted in visual craft into Design Intelligence, encoding taste, standards, and context so quality scales across Netflix.
 
-2026 — Present
+2026–Present
 Design Intelligence
 
-Building and leading Netflix's Design Intelligence team—encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
+Building and leading Netflix's Design Intelligence team, encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
 
-2024 — 2026
+2024–2026
 Systems & Standards Lead
 
 Led two core functions within Hawkins: Systems (multi-platform foundations across TV, iOS, Android, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
 
-2019 — 2024
+2019–2024
 Design Architect & Creative Director
 
 Pioneered Netflix's code-as-source-of-truth token architecture across Consumer platforms, and operated as Creative Director defining Enterprise's original visual language across 150+ studio apps.
@@ -152,25 +144,25 @@ Reflection · On Scaling Craft
 
 > “ Systems only matter if they raise the floor of craft without lowering the ceiling of taste. ”
 
-2016 — 2019
+2016–2019
 
 Senior Product Designer · Design System Lead
 
-### Bridging brand craft and product velocity—catalyzing Encore and formalizing Central Design Systems.
+### Bridging brand craft and product velocity, catalyzing Encore and formalizing Central Design Systems.
 
-My visual design background became the wedge. At Spotify, brand campaigns and product surfaces lived in separate worlds—so I led the creative strategy and Premium web vision uniting them from Campaign to Play, art directing seasonal launches alongside Growth engineering and replacing brittle Bootstrap templates with reusable merchandising cards.
+My visual design background became the wedge. At Spotify, brand campaigns and product surfaces lived in separate worlds, so I led the creative strategy and Premium web vision uniting them from Campaign to Play, art directing seasonal launches alongside Growth engineering and replacing brittle Bootstrap templates with reusable merchandising cards.
 
-That proved craft didn't have to slow teams down. Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components—turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
+That proved craft didn't have to slow teams down. Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components, turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
 
 Read Spotify case study →
 
-2015 — 2016
+2015–2016
 
 Product Designer
 
-### Learning to systematize visual decisions—launching Square Online Store beta and early style-guide tooling.
+### Learning to systematize visual decisions, launching Square Online Store beta and early style-guide tooling.
 
-Square was where my instinct for visual craft first collided with true system design. Building the Square Online Store beta meant designing theme-agnostic storefront templates and an in-page AJAX editor that still felt unmistakably crafted—whether a merchant was selling physical goods, ticketed events, or tax-deductible donations.
+Square was where my instinct for visual craft first collided with true system design. Building the Square Online Store beta meant designing theme-agnostic storefront templates and an in-page AJAX editor that still felt unmistakably crafted, whether a merchant was selling physical goods, ticketed events, or tax-deductible donations.
 
 Because every pattern had to hold up across hundreds of merchant variations, I began treating UI as shared infrastructure: streamlining checkout and order management for Square Dashboard, refining Retail POS search and scan flows, and prototyping Chrome extensions that linked live production UI directly to component documentation.
 
@@ -180,25 +172,25 @@ Reflection · On Repetition
 
 > “ Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one. ”
 
-2013 — 2015
+2013–2015
 
 Senior Visual Designer
 
-### Moving from standalone visuals to end-to-end product ecosystems—designing Amplify Market for K–12 classrooms.
+### Moving from standalone visuals to end-to-end product ecosystems, designing Amplify Market for K–12 classrooms.
 
-Joining Amplify as a Senior Visual Designer pushed my craft beyond single-moment campaigns into a multi-surface learning platform. I shaped the web and tablet experience for Amplify Market—helping teachers discover, curate, and share standards-aligned lesson playlists and approved educational apps.
+Joining Amplify as a Senior Visual Designer pushed my craft beyond single-moment campaigns into a multi-surface learning platform. I shaped the web and tablet experience for Amplify Market, helping teachers discover, curate, and share standards-aligned lesson playlists and approved educational apps.
 
 Unveiling the concept at SXSW and designing a self-serve developer CMS portal for third-party app publishing taught me how visual clarity and structural rules work together when you're building a platform for other creators.
 
 Read Amplify case study →
 
-2011 — 2013
+2011–2013
 
 Barbarian
 
 Designer · New York
 
-### Where it started—forging an instinct for brand, typography, and visual craft in New York.
+### Where it started: forging an instinct for brand, typography, and visual craft in New York.
 
 Everything I build today traces back to agency life at Barbarian. Working hands-on across digital products and brand campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis trained my eye for composition, rhythm, and visual detail under real creative pressure.
 
@@ -206,7 +198,7 @@ Those early years gave me an enduring conviction: systems only matter if they ra
 
 ## 02 / Elsewhere
 
-Outside of digital systems and governance, I gravitate toward things that are physical, permanent, and a little unruly—the counterpoint that keeps my eye honest.
+Outside of digital systems and governance, I gravitate toward things that are physical, permanent, and a little unruly. It's the counterpoint that keeps my eye honest.
 
 Seattle, WA
 
@@ -220,11 +212,11 @@ Seattle, WA
 
 02.1 Home & Pace
 
-### Rooted in Seattle—loud mornings, grey skies, and longing for summer.
+### Rooted in Seattle: loud mornings, grey skies, and longing for summer.
 
-After chapters in New Jersey, New York, and California, home is Seattle—shared with my wife, our daughters, and Frankie, a Bernese Mountain Dog who keeps every room loud, muddy, and grounded.
+After chapters in New Jersey, New York, and California, home is Seattle, shared with my wife, our daughters, and Frankie, a Bernese Mountain Dog who keeps every room loud, muddy, and grounded.
 
-Most weekends are spent cooking and baking together, chasing good food around the city, and soaking up the small, chaotic moments of family life—usually while waiting for the Pacific Northwest sun to come back out.
+Most weekends are spent cooking and baking together, chasing good food around the city, and soaking up the small, chaotic moments of family life, usually while waiting for the Pacific Northwest sun to come back out.
 
 *FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle.*
 
@@ -232,21 +224,21 @@ Most weekends are spent cooking and baking together, chasing good food around th
 
 02.2 The Counterweight
 
-### Stepping away from screens—travel, open water, and things that can't be undone.
+### Stepping away from screens: travel, open water, and things that can't be undone.
 
-Between Seattle's long grey stretches, we're usually plotting a trip somewhere warmer in search of good food, open water, and slower rhythms—space to zoom out from roadmaps and back into real life.
+Between Seattle's long grey stretches, we're usually plotting a trip somewhere warmer in search of good food, open water, and slower rhythms, giving us space to zoom out from roadmaps and back into real life.
 
-Software is endlessly reversible—every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
+Software is endlessly reversible. Every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
 
-> “ Putting pen to paper lets me say what words can’t—slow, tactile, and answerable to no one. ”
+> “ Putting pen to paper lets me say what words can’t. Slow, tactile, and answerable to no one. ”
 
 02.3 Pen, Ink & Permanence
 
-### Weird, mildly violent experiments—from sketchbook studies to skin.
+### Weird, mildly violent experiments, from sketchbook studies to skin.
 
-I've always been drawn to the tension between nature and bodily forms—lions, skulls, botanicals, and sharp geometry rendered in dense black ink. Most drawings start with no brief and no intended meaning; half the joy is seeing what other people project onto them.
+I've always been drawn to the tension between nature and bodily forms: lions, skulls, botanicals, and sharp geometry rendered in dense black ink. Most drawings start with no brief and no intended meaning; half the joy is seeing what other people project onto them.
 
-That same obsession carries into a fairly large blackwork tattoo collection—slow, permanent collaborations with artists whose linework and restraint I admire, including a piece by Ray Hauer that once landed on the front page of Reddit.
+That same obsession carries into a fairly large blackwork tattoo collection. Slow, permanent collaborations with artists whose linework and restraint I admire, including a piece by Ray Hauer that once landed on the front page of Reddit.
 
 *FIG. 03A Chrysanthemum & arrow sketchbook study.*
 
@@ -276,12 +268,12 @@ Blackwork death-and-nature pieces collected over the years from artists whose cr
 
 ### 02.5 On Rotation
 
-I love a good sing-along—provided it comes with heavy guitars and metal overtures. Curated with a good friend, Tyce Clee.
+I love a good sing-along, provided it comes with heavy guitars and metal overtures. Curated with a good friend, Tyce Clee.
 
 ---
 
-## Page: Spotify Central Design — Josh Mateo
-URL: https://joshmateo.com/spotify.html
+## Page: Spotify Central Design | Josh Mateo
+URL: https://joshmateo.com/work/spotify.html
 
 # Building a case for infrastructure that creates scalable cohesion between brand and product.
 
@@ -290,7 +282,7 @@ Strategic vision · Product design · Project management
 
 00 Overview
 
-When I joined Spotify, I was in a horizontal role on Premium product while liaising with Brand on campaigns—exposing the fractures in how our brand showed up from Campaign to Play.
+When I joined Spotify, I was in a horizontal role on Premium product while liaising with Brand on campaigns, exposing the fractures in how our brand showed up from Campaign to Play.
 
 I set out to create a vision that would establish a point of view around how to give the Spotify brand a proper home in our Premium web funnel.
 
@@ -306,7 +298,7 @@ As revenue product teams worked toward individual goals, we ended up with fragme
 
 This created fractures in how the brand was perceived by a customer, and even how internal teams reused common elements. At an organizational level, each piece of the flow was built by different teams, creating discrepancies in execution.
 
-In order to pay for Spotify, users had to go through the website—making the Premium web flow a perfect revenue-tied candidate to anchor this vision.
+In order to pay for Spotify, users had to go through the website, making the Premium web flow a perfect revenue-tied candidate to anchor this vision.
 
 Analyzing February 2017 data, the Growth team learned that a majority of traffic were new visitors or existing listeners looking for music. Sessions didn't last long and interactions were limited.
 
@@ -350,7 +342,7 @@ Several different versions of components and styles leading to accessibility iss
 
 ## 02 / Conceptual Development
 
-Set the tone for designing with new brand elements—leveraging creative photography, color, and language.
+Set the tone for designing with new brand elements, leveraging creative photography, color, and language.
 
 02.1 Three Guiding Themes
 
@@ -378,7 +370,7 @@ FIG. 07B
 
 ### Translating music-publication editorial formats to the web.
 
-Taking inspiration from editorial formats within the music industry to celebrate Spotify's catalog across two contrasting directions—an interactive album grid and a dark-themed discovery layout.
+Taking inspiration from editorial formats within the music industry to celebrate Spotify's catalog across two contrasting directions: an interactive album grid and a dark-themed discovery layout.
 
 Scroll inside each specimen to inspect the full page.
 
@@ -386,7 +378,7 @@ Scroll inside each specimen to inspect the full page.
 
 ### Testing Spotify.com as a music destination, not just a paywall.
 
-To change gears, I explored making Spotify.com a destination for more than Premium—a place to discover music, learn about artists, and pick the plan that makes sense for a fan.
+To change gears, I explored making Spotify.com a destination for more than Premium: a place to discover music, learn about artists, and pick the plan that makes sense for a fan.
 
 This opened opportunities with artists to uplevel their content and drive editorial-based revenue with labels. Ultimately too drastic for v1, it was tested by Growth and pushed the team's thinking.
 
@@ -434,7 +426,7 @@ FIG. 11B
 
 *Redesigned desktop Spotify Premium page highlighting offline listening, Release Radar tracks, and plan options*
 
-04.2 Beyond MVP — The Technical Layer
+04.2 Beyond MVP: The Technical Layer
 
 01 / Live Data
 
@@ -460,7 +452,7 @@ Flexible formats matching the different ways visitors enter Spotify.com.
 
 ### Modular plan cards built to bridge payment and product.
 
-Creating adaptive components, like cards, provided a consistent way to merchandise Spotify Premium offerings—becoming a brandable element connecting users through payment and into the consumer product.
+Creating adaptive components, like cards, provided a consistent way to merchandise Spotify Premium offerings, becoming a brandable element connecting users through payment and into the consumer product.
 
 *FIG. 13 Modular Spotify Premium plan card components shown in multiple sizes, layouts, and selected states*
 
@@ -474,7 +466,7 @@ FIG. 14B
 
 ### Adaptive patterns reducing cognitive load on mobile.
 
-Using adaptive design techniques to align patterns across mobile experiences and lower cognitive load—bringing payment selection, plan switching, and recommended tiers into one consistent mobile web flow.
+Using adaptive design techniques to align patterns across mobile experiences and lower cognitive load, bringing payment selection, plan switching, and recommended tiers into one consistent mobile web flow.
 
 *FIG. 15A Animated mobile web prototype of the Spotify Premium landing page and trial signup flow*
 
@@ -490,7 +482,7 @@ An inclusive working environment reinforced the paradigm shift for Design System
 
 ### Lifting conversion while formalizing Central Design Systems.
 
-Because cross-functional teams were involved from the start, they were invested in the shared outcome. Growth used the consolidated visual foundation for a baseline test—driving an increase in Premium upgrades, deeper scroll past the fold, and a significant lift in Web Player plays.
+Because cross-functional teams were involved from the start, they were invested in the shared outcome. Growth used the consolidated visual foundation for a baseline test, driving an increase in Premium upgrades, deeper scroll past the fold, and a significant lift in Web Player plays.
 
 Engineering constructed reusable cards in React, moving away from Bootstrap and lowering the product cost to test new plan formats.
 
@@ -502,8 +494,8 @@ A community ensures teams buy into a shared point of view. This vision directly 
 
 ---
 
-## Page: Square Online Store — Josh Mateo
-URL: https://joshmateo.com/square.html
+## Page: Square Online Store | Josh Mateo
+URL: https://joshmateo.com/work/square.html
 
 # Extending a Square merchant's capabilities beyond brick & mortar.
 
@@ -512,7 +504,7 @@ Product design · Visual design · Project management · Writing
 
 00 Overview
 
-Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online —tied directly to the tools they already used.
+Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online, tied directly to the tools they already used.
 
 This was my first project at Square, shipped on a rapid timeline with a small, largely remote team.
 
@@ -530,7 +522,7 @@ Merchants were eager to reach customers outside their storefront and connect onl
 
 ### Expanding storefront reach without hiring a developer.
 
-Internal research showed merchants wanted to expand their reach in a financially responsible way—setting up an online presence without hiring an agency or learning web development.
+Internal research showed merchants wanted to expand their reach in a financially responsible way, setting up an online presence without hiring an agency or learning web development.
 
 *FIG. 02 In-store Square POS merchant environment bridging physical inventory with an online storefront*
 
@@ -614,7 +606,7 @@ FIG. 06A
 
 ### One shared item architecture powering distinct merchant brands.
 
-Merchants have wildly different brand aesthetics. I explored roughly ten template directions and launched beta with three—built around a theme-agnostic system for rendering items, events, and donations.
+Merchants have wildly different brand aesthetics. I explored roughly ten template directions and launched beta with three, built around a theme-agnostic system for rendering items, events, and donations.
 
 03.3 Item Management
 
@@ -654,7 +646,7 @@ Setting up an online store should only take two minutes.
 
 Online Store adoption surged and Square [continued investing](https://squareup.com/us/en/online-store) in it as a core merchant platform.
 
-The project also catalyzed an early exploration into shared design systems—articulating a common visual language and prototyping Chrome extensions that let designers and engineers inspect live pages and jump directly into component documentation.
+The project also catalyzed an early exploration into shared design systems, articulating a common visual language and prototyping Chrome extensions that let designers and engineers inspect live pages and jump directly into component documentation.
 
 *FIG. 11 Animated prototype of Square Online Store add-to-cart interaction and slide-out checkout drawer*
 
@@ -678,8 +670,8 @@ The project also catalyzed an early exploration into shared design systems—art
 
 ---
 
-## Page: Amplify Market — Josh Mateo
-URL: https://joshmateo.com/amplify.html
+## Page: Amplify Market | Josh Mateo
+URL: https://joshmateo.com/work/amplify.html
 
 # Empowering a shared learning platform for teachers.
 
@@ -688,11 +680,11 @@ Product design · Visual design
 
 00 Overview
 
-Amplify brought a 1:1 tablet solution to schools—but teachers had no shared home to exchange lessons or distribute approved apps to students. How could we celebrate and scale the work teachers do every day?
+Amplify brought a 1:1 tablet solution to schools, but teachers had no shared home to exchange lessons or distribute approved apps to students. How could we celebrate and scale the work teachers do every day?
 
 I visualized our assignment model, support system, and playful classroom interactions across the Amplify ecosystem.
 
-That work culminated in designing Amplify Market—a content delivery platform and social curation network for educators.
+That work culminated in designing Amplify Market, a content delivery platform and social curation network for educators.
 
 FIG. 01
 
@@ -706,7 +698,7 @@ Extending Amplify beyond a 1:1 tablet into a web-first platform built to reach m
 
 ### Extending Amplify beyond a single native tablet.
 
-We began investigating the web as a path beyond a single native tablet experience—building a robust web tool that could make Amplify usable across far more schools and markets.
+We began investigating the web as a path beyond a single native tablet experience, building a robust web tool that could make Amplify usable across far more schools and markets.
 
 These explorations sparked a leadership conversation to invest dedicated resources into a new content delivery system.
 
@@ -762,13 +754,13 @@ FIG. 06
 
 ### Packaging standards-aligned lessons like shareable playlists.
 
-Discovery was crucial—both within a teacher's immediate school network and across the broader community—surfacing the strongest reusable material.
+Discovery was crucial, both within a teacher's immediate school network and across the broader community, surfacing the strongest reusable material.
 
 Playlists (lesson plans) could be assembled and shared like mixtapes, while explicitly mapping each activity back to educational standards.
 
 ## 04 / Impact
 
-This vision prompted leadership to invest in a full product experience—debuting at SXSW.
+This vision prompted leadership to invest in a full product experience, debuting at SXSW.
 
 04.1 Launch & Partner Ecosystem
 
@@ -776,7 +768,7 @@ This vision prompted leadership to invest in a full product experience—debutin
 
 At SXSW, Amplify unveiled its first Amplify Market concept. We partnered with educational app makers and trusted curriculum providers to seed curated lesson plans.
 
-I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market—including a dedicated CMS portal for engineers to upload and manage their apps.
+I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market, including a dedicated CMS portal for engineers to upload and manage their apps.
 
 *FIG. 07 Animated walkthrough of the shipped Amplify Market educator storefront and app discovery flow*
 
@@ -802,22 +794,20 @@ I designed the core product experience for teachers to share content and for thi
 
 ---
 
-## Page: Blending Brand and Product — Josh Mateo
-URL: https://joshmateo.com/blending-brand-and-product.html
+## Page: Blending Brand and Product | Josh Mateo
+URL: https://joshmateo.com/writing/blending-brand-and-product.html
 
 03.2 / Essay
 
 # Blending Brand and Product
 
-Author Josh Mateo
+Author [Josh Mateo](https://www.linkedin.com/in/joshmateo/)
 Published April 26, 2021
 Reading Time 5 min read
 Publication Design Systems For Figma
 Original Source [Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
 
-*FIG. 01 Illustration by Lolita Calistru for this article*
-
-00 / Introduction
+*Illustration by Lolita Calistru for this article*
 
 Note: This article was originally published in Design Systems For Figma on [Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477).
 
@@ -829,15 +819,13 @@ All of that can be tied directly to a design system that can enable teams to reu
 
 My specialty is in creating centralized and distributed frameworks for design systems. Currently, I’m a Design Systems Lead at Netflix working on the Hawkins Design System. Before that, I worked at Spotify formalizing the Encore framework with a very talented crew.
 
-*FIG. 02 Elements from the Hawkins Design System featured in the Keynote at Config 2021*
+*Elements from the Hawkins Design System featured in the Keynote at Config 2021*
 
 Effectively scaling and extending a brand into a company’s product is a common challenge I’ve noticed throughout my career. If we deconstruct visual attributes and technical constraints into scalable elements, we can begin to influence the brand from the product, or vice-versa.
 
 > “ By giving each element a purpose, co-authoring a shared perspective, and ultimately connecting it to code, you can scale effectively, faster over time. ”
 
-*FIG. 03 Foundational elements can be composed together to bring a very specific intent to a customer*
-
-01
+*Foundational elements can be composed together to bring a very specific intent to a customer*
 
 ## Give it a purpose
 
@@ -845,13 +833,13 @@ When design elements don’t have a purpose, visual decisions remain subjective 
 
 When I started working on Hawkins for our Netflix Studio, where we build solutions that bring creators’ stories to life–from pitch to post, our team created an efficient toolchain to automate and support twelve themed toolkits. Yes, we got questions on color usage.
 
-*FIG. 04 Layout and color explorations for Netflix’s Studio navigational structure*
+*Layout and color explorations for Netflix’s Studio navigational structure*
 
 In order to better understand the connection between our growing suite of apps, I began to map out our navigational architecture. As part of this process, I wanted to validate how we could use our color spectrum to create a more cohesive experience as we scaled.
 
 However, I was missing a piece of the broader, visual narrative. To take a step back, I collaborated with Martin Bekerman on our Product Brand team, to develop a design language for Hawkins with the intent of consolidating a visual style that felt closer to the Netflix brand.
 
-*FIG. 05 Consolidating 12 branded toolkits into one, aligning more tightly with Netflix*
+*Consolidating 12 branded toolkits into one, aligning more tightly with Netflix*
 
 We partnered with several teams to validate the direction in the context of active projects and gather feedback on styles and interactions. Instead of using 12 branded toolkits, we moved to one, bringing a more monochromatic look across our products.
 
@@ -859,25 +847,21 @@ Now color began to serve a purpose, reinforcing brandable attributes or intentio
 
 By improving our design language together, teams across the Studio were more invested from the beginning, accelerating our adoption strategy. Designers could represent our newly shared decisions in their broader team settings, becoming advocates for Hawkins.
 
-02
-
 ## Build it together
 
 Domain expertise is real. It’s unreasonable to expect that people can know every possible piece of context. By co-creating, we can share different expertise to better understand the intended outcomes.
 
 When you build in a silo, you can miss where a user may be coming from. At Spotify, that’s how we discovered inconsistencies in the Premium journey.
 
-*FIG. 06 The digital advertisements pointed to a landing page and ultimately a payment funnel*
+*The digital advertisements pointed to a landing page and ultimately a payment funnel*
 
 From a brand campaign through the payment funnel, different teams were using different visual interpretations and different uses of language. There was no documented source of truth.
 
 Through a global workshop across business areas, I set out to understand the inconsistencies and use that foundation to build a more engaging future state. The goal was to initiate conversations with leadership to formalize a team that would build a centralized and distributed design system for Spotify. Hello, beginnings of Encore.
 
-*FIG. 07 The old Spotify payment funnel leading into the vision for the future, connected to the brand*
+*The old Spotify payment funnel leading into the vision for the future, connected to the brand*
 
 Since there was limited process in the past, this created an inclusive working environment that made it easier for system designers to immerse themselves in the context and domain expertise of their product and brand design partners. Something that may start as a perspective-building exercise could easily turn into a feature test.
-
-03
 
 ## Connect it to code
 
@@ -887,7 +871,7 @@ At Spotify, it took upwards of six months to go from the old brand green to the 
 
 At Netflix, we’re trying to bridge the gap between design and engineers in similar ways. Within Figma, we’re automating the workflow to swap assets on the fly, rather than a manual process. A plugin can help designers personalize content quickly.
 
-*FIG. 08 A Figma plugin that helps designers connect to the Netflix Catalogue and swap language efficiently. Made by Alex Zizzo, on our Design Technology team.*
+*A Figma plugin that helps designers connect to the Netflix Catalogue and swap language efficiently. Made by Alex Zizzo, on our Design Technology team.*
 
 Connecting to code could enable designers to personalize instantly. Naoufal Kadhom, on our Design Technology team, and I are exploring a technical infrastructure, rooted in Design Tokens.
 
@@ -895,58 +879,41 @@ Connecting to code could enable designers to personalize instantly. Naoufal Kadh
 
 Upfront, this is a heavy cost — but a business has to invest in the marathon for future growth. While a brand may not change regularly, scalable infrastructure future-proofs the need for reinventing the wheel and speeds up how you deliver innovative solutions.
 
-04
-
 ## Brand and Product, let’s be best friends
 
 Maybe this is just a love letter to brand and product designers. I’ve found that shaping a perspective is a trust fall exercise between all of your partners.
 
 When you centralize and diversify how people contribute to a design system, you accelerate how teams can adopt brand and product decisions, effectively. These connected moments enable you to confidently ask, “Are you still watching?”
 
-Original Publication
-
-Originally published in Design Systems For Figma on Medium.
-
-[Read on Medium ↗](https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477)
-
-Topics
-
-- Design Systems
-- Netflix
-- UX Design
-- Product Design
-- Brand Design
-
-← All Writing
-
 Spotify Design
-Next Article
 
-The Paradox of Design Systems—Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.
+## Next Article
+
+The Paradox of Design Systems
+
+Shifting designers from users of a system to core contributors and co-authors.
 
 December 18, 2018 · 5 min read
 Read Article →
 
 ---
 
-## Page: The Paradox of Design Systems — Josh Mateo
-URL: https://joshmateo.com/the-paradox-of-design-systems.html
+## Page: The Paradox of Design Systems | Josh Mateo
+URL: https://joshmateo.com/writing/the-paradox-of-design-systems.html
 
 03.3 / Essay
 
 # The Paradox of Design Systems
 
-Authors [Brendon Manwaring ↗](https://www.linkedin.com/in/brendonmanwaring/) & Josh Mateo
+Authors [Brendon Manwaring](https://www.linkedin.com/in/brendonmanwaring/) & [Josh Mateo](https://www.linkedin.com/in/joshmateo/)
 Published December 18, 2018
 Reading Time 5 min read
 Publication Spotify Design
 Original Source Originally on spotify.design
 
-*FIG. 01 The Paradox of Design Systems editorial header illustration from Spotify Design*
+*The Paradox of Design Systems editorial header illustration from Spotify Design*
 
-00 / Introduction
-
-Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Brendon Manwaring ↗](https://www.linkedin.com/in/brendonmanwaring/).
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Brendon Manwaring](https://www.linkedin.com/in/brendonmanwaring/).
 
 We all love design systems. We also love to fight them—it’s only natural. But where does that leave us?
 
@@ -968,27 +935,19 @@ We can’t accomplish this by being passive or having an open invitation to cont
 
 Will this actually work? Let’s be real: we’re not sure. But we’ve been testing out our theories as we build new components. Here’s how we collaboratively evolved our Data Table, one of the more complex components within our web tooling system.
 
-01
-
 ## We meet designers where they work
 
 As designers working on the system, we function as a conduit of connections between teams—we’re invested in the explorations designers are undertaking, and helping to guide their patterns to a consistent space with other teams. Several teams began to share their work around Data Tables using Wake or in critiques. By having visibility into these sharing mechanisms, we were able to uncover just how frequently Data Tables were used and took note of their functional limitations.
 
-Compare
-01 / Siloed
-02 / Shared System
-
-*FIG. 02 Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.*
+*Rather than repeatedly building the same component over and over, we can share, reuse, and distribute the same design and code from a centralized space.*
 
 We held roundtable sessions across teams for anyone working with Data Tables to come together. In doing so, we found designers are far more motivated to contribute if they see the direct value that the component or pattern improvement will have on their own product, and how it could be scaled to benefit others.
 
-*FIG. 03 Roundtable sessions across teams.*
+*Roundtable sessions across teams.*
 
 Everyone brought their relevant screens, framed what they were solving for, and what their expectations would be from the Data Table to the roundtable sessions. This helped everyone understand each other’s needs and challenges. We were able to identify overlaps in solutions and began to define what interactions and styles are shared or core to the Data Table’s functionality.
 
-*FIG. 04 Interactions and styles assessment.*
-
-02
+*Interactions and styles assessment.*
 
 ## We involve designers in the process of contribution
 
@@ -1000,9 +959,7 @@ Once the Data Table was ready to be built, those teams who directly contributed 
 
 - It empowers teams to graduate their solutions upwards into the system so that more teams can get the value from the start
 
-*FIG. 05 Moving forward, we aspire to partner with designers when we build or improve components.*
-
-03
+*Moving forward, we aspire to partner with designers when we build or improve components.*
 
 ## Documentation is a communication tool
 
@@ -1010,64 +967,45 @@ Throughout this entire process, we partnered with our UX writers to craft the be
 
 We’re investing in how we capture and celebrate contributions in our guidelines and documentation. This helps us foster a shared ownership mentality and empowers others to be the experts in areas they’re passionate about.
 
-04
-
 ## Our designers become system ambassadors
 
 As we scale as a business, it’s important to have evangelists for Design Systems spread across the company. The designers who contributed to the Data Table component were encouraged to share their knowledge back to their respective feature teams. They also became points of contact moving forward, and helped us all stay connected regarding how components, like our Data Table, are being used, where they break down, and how they can continue to evolve. In this sense, both sides become teachers and students of the system, continually learning from each other and improving on the current state.
 
-Full Model
-01 / Central Hub
-02 / Ambassadors
-03 / Feature Teams
-
-*FIG. 06 This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.*
+*This is similar to how Nathan Curtis illustrates how you can set up a centralized/federated design system team.*
 
 As we engage other designers with this process, they’re beginning to see how they can influence the entire design language by working together instead of building their own components. This means a bigger impact for them, more utility for other designers and developers, and increase in speed, consistency and quality across the products built at Spotify.
 
 Stay tuned for more from the Spotify Design System team. 👋🏼
 
-Original Publication
-
-Originally published on spotify.design (Spotify Design).
-
-Topics
-
-- Design Systems
-- Spotify
-- Collaboration
-- Product Design
-
-← All Writing
-
 Spotify Design
-Next Article
 
-A Design System Isn't One-Size-Fits-All—A system is a community effort—meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.
+## Next Article
+
+A Design System Isn't One-Size-Fits-All
+
+Lessons from design system teams across San Francisco on building systems that last.
 
 December 2018 · 4 min read
 Read Article →
 
 ---
 
-## Page: A Design System Isn't One-Size-Fits-All — Josh Mateo
-URL: https://joshmateo.com/a-design-system-isnt-one-size-fits-all.html
+## Page: A Design System Isn't One-Size-Fits-All | Josh Mateo
+URL: https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html
 
 03.4 / Essay
 
 # A Design System Isn't One-Size-Fits-All
 
-Authors [Jillian Nichols ↗](https://www.linkedin.com/in/jillian-nichols/) & Josh Mateo
+Authors [Jillian Nichols](https://www.linkedin.com/in/jillian-nichols/) & [Josh Mateo](https://www.linkedin.com/in/joshmateo/)
 Published December 2018
 Reading Time 4 min read
 Publication Spotify Design
 Original Source Originally on spotify.design
 
-*FIG. 01 A Design System Isn't One-Size-Fits-All editorial header illustration from Spotify Design*
+*A Design System Isn't One-Size-Fits-All editorial header illustration from Spotify Design*
 
-00 / Introduction
-
-Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Jillian Nichols ↗](https://www.linkedin.com/in/jillian-nichols/).
+Note: This article was originally published on spotify.design (Spotify Design) and co-authored with [Jillian Nichols](https://www.linkedin.com/in/jillian-nichols/).
 
 Enjoy our companion playlist for this article:
 
@@ -1085,61 +1023,41 @@ When working on a design system, there are so many things to consider along the 
 
 We took these questions to our comrades in San Francisco to gauge where the industry is heading and give back to the community what we’ve learned. We’re all in this together, even if our businesses function differently.
 
-01
-
 ## Design systems are products, too.
 
 Products need full resourcing and support from a cross-functional team in order to be built, maintained, and evolved. We saw teams comprised with areas of expertise including UX PMs, Producers, Product Owners, Design, Engineering, Research, and Production. Each company had their own methods, but teams were able to drive adoption and awareness early on by building the design system into the onboarding process for new hires.
-
-02
 
 ## Work with what you’ve got.
 
 Everyone’s business is set up differently and will need to lean into their values and structure to move in the right direction. A system typically seems to start with one person interested in creating a more efficient, consistent working environment for their peers and the end-user. However, once you have both organizational buy-in and grassroots support, you create a “pincer” effect coming at various products from all sides.
 
-03
-
 ## Not accessible? Not usable.
 
 Inclusive design can be difficult to achieve, but those investments pay off when it’s baked into the system or - even better - the organization. Tug at the heartstrings, it’s everyone’s responsibility. As a system team, we are building infrastructure to support not only product teams, but also the end-users of our products.
-
-04
 
 ## Principles first, tactics later.
 
 Define the underlying principles that drive decisions and strategy for your design language. These will outlive copying what other teams do on the surface. You’ll be able to refer to the “why” behind decisions powering the system for the long haul.
 
-05
-
 ## Experiment or expire.
 
 Design systems are like living organisms—they must continue to build on what’s working, discard what’s not, and create spaces to explore what’s next. Embrace the explorations from outside the core system team and understand how these decisions can come back into the system for everyone.
-
-06
 
 ## Track your impact.
 
 Without metrics, it’s very hard to know how our work is impacting others or the ecosystem at large. A better understanding of usage can aid in prioritizing future efforts. Aim to quantify the quality and depth of adoption (e.g. using scorecards or surveys).
 
-07
-
 ## Make it real.
 
 Don’t treat the system as an abstract ivory tower. Show how much better products look when aligned with a system by creating fake products or examples with a partner or a team. This helps to stress test and educate your peers.
-
-08
 
 ## Always be releasing.
 
 There are some artifacts that every systems team produces with loads of custom tools and solutions. Don’t sweat until you have a “complete” system, start with scrappy tools that are useful immediately. Own and highlight the gaps and inconsistencies.
 
-09
-
 ## Communicate all the things.
 
 Do it until people tell you you’re repeating yourself. That’s when you know you’ve communicated enough. Soft skills are just as important as hard skills when creating a system. You have to work hard to build relationships with those around you in order to build on a culture of contribution and inclusion.
-
-10
 
 ## Say it with swag.
 
@@ -1149,23 +1067,13 @@ Over the next year, we plan to take these themes and see how we can apply them t
 
 A special thank you to the design system teams who were open to having a conversation with us at Twitter, Google, Lyft, Pinterest, Dropbox, Adobe, and PayPal. We couldn’t be more grateful for the insights we gathered during this trip, and we feel it’s important to keep an open line to the community-solving in this space.
 
-Original Publication
-
-Originally published on spotify.design (Spotify Design).
-
-Topics
-
-- Design Systems
-- Spotify
-- Community
-- Design Leadership
-
-← All Writing
-
 Josh Mateo
-Back to Portfolio
 
-Return home to explore selected work, writing, and leadership.
+## Back to Portfolio
+
+Return Home
+
+Explore selected work, writing, and design leadership.
 
 Work · Writing · About
 Return Home →
