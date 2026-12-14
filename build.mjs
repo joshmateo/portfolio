@@ -1184,55 +1184,83 @@ ${headerAndMain}
             </g>
           </svg>`,
         items: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- 3x2 architectural SKU inventory grid (height 52px = 28.9% of 180px 16:9 canvas) -->
-            <rect class="d-hair" x="115" y="64" width="22" height="22"/>
-            <rect class="d-hair" x="145" y="64" width="22" height="22"/>
-            <rect class="d-hair" x="115" y="94" width="22" height="22"/>
-            <rect class="d-hair" x="145" y="94" width="22" height="22"/>
-            <rect class="d-hair" x="175" y="94" width="22" height="22"/>
-            <!-- Origin slot revealed underneath as active SKU lifts into live online catalog on hover -->
-            <rect class="d-hair d-sq-slot" x="175" y="64" width="22" height="22" stroke-dasharray="2 3"/>
-            <g class="d-sq-item">
-              <rect class="d-fill-bg d-focal" x="175" y="64" width="22" height="22"/>
-              <rect class="d-focal-solid" x="184" y="73" width="4" height="4"/>
+            <!-- Isometric 3x2 in-store inventory plinth -->
+            <polygon class="d-fill-bg d-hair" points="75,124 177,73 245,107 143,158"/>
+            <polyline class="d-hair" points="75,124 75,131 143,165 245,114 245,107"/>
+            <line class="d-hair" x1="143" y1="158" x2="143" y2="165"/>
+            <!-- Internal 3x2 SKU bay gridlines -->
+            <line class="d-hair" x1="109" y1="141" x2="211" y2="90" stroke-dasharray="2 3"/>
+            <line class="d-hair" x1="109" y1="107" x2="177" y2="141" stroke-dasharray="2 3"/>
+            <line class="d-hair" x1="143" y1="90" x2="211" y2="124" stroke-dasharray="2 3"/>
+            <!-- Recessed footprint socket revealed underneath active SKU on hover -->
+            <polygon class="d-hair d-sq-slot" points="119,107 143,95 167,107 143,119" stroke-dasharray="2 3"/>
+            <!-- Vertical dashed projection rails (live online sync on hover) -->
+            <g class="d-sq-rails">
+              <line class="d-hair" x1="119" y1="107" x2="119" y2="83" stroke-dasharray="2 3"/>
+              <line class="d-hair" x1="167" y1="107" x2="167" y2="83" stroke-dasharray="2 3"/>
+              <line class="d-hair" x1="143" y1="119" x2="143" y2="95" stroke-dasharray="2 3"/>
             </g>
-            <!-- Live stock & pricing readout ticks emerging on hover -->
+            <!-- Active 3D isometric SKU cube: seated in shelf at rest, lifts into live online catalog on hover -->
+            <g class="d-sq-item">
+              <polygon class="d-fill-bg d-focal" points="119,81 143,93 143,119 119,107"/>
+              <polygon class="d-fill-bg d-focal" points="143,93 167,81 167,107 143,119"/>
+              <polygon class="d-fill-bg d-focal" points="119,81 143,69 167,81 143,93"/>
+              <circle class="d-focal-solid" cx="143" cy="81" r="2.2"/>
+            </g>
+            <!-- Live stock & pricing readout leader emerging on hover -->
             <g class="d-sq-meta">
-              <line class="d-focal" x1="212" y1="62" x2="232" y2="62"/>
-              <line class="d-hair" x1="212" y1="68" x2="226" y2="68"/>
+              <polyline class="d-focal" points="172,56 194,42 238,42"/>
+              <line class="d-hair" x1="194" y1="49" x2="226" y2="49"/>
+              <circle class="d-focal-solid" cx="238" cy="42" r="2"/>
             </g>
           </svg>`,
         events: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Architectural ticket body + detachable admission stub (height 48px = 26.7% of 180px 16:9 canvas) -->
-            <rect class="d-fill-bg d-hair" x="96" y="66" width="88" height="48"/>
-            <line class="d-hair" x1="110" y1="82" x2="164" y2="82"/>
-            <line class="d-hair" x1="110" y1="90" x2="148" y2="90"/>
-            <line class="d-hair" x1="110" y1="100" x2="132" y2="100"/>
-            <!-- Perforation seam ticks -->
-            <line class="d-hair d-sq-seam" x1="184" y1="60" x2="184" y2="66"/>
-            <line class="d-hair d-sq-seam" x1="184" y1="114" x2="184" y2="120"/>
-            <!-- Detachable stub: flush at rest, peels cleanly right & rotates on hover -->
+            <!-- Architectural datum ticks along perforation seam -->
+            <line class="d-hair d-sq-seam" x1="194" y1="34" x2="194" y2="48"/>
+            <line class="d-hair d-sq-seam" x1="194" y1="132" x2="194" y2="146"/>
+            <!-- Main ticket body with left letterpress notch -->
+            <path class="d-fill-bg d-hair" d="M 70 54 H 194 V 126 H 70 V 98 A 8 8 0 0 0 70 82 Z"/>
+            <!-- Native event date-grid module inside ticket body -->
+            <rect class="d-hair" x="88" y="68" width="30" height="30"/>
+            <line class="d-hair" x1="88" y1="76" x2="118" y2="76"/>
+            <line class="d-hair" x1="98" y1="76" x2="98" y2="98" stroke-dasharray="2 2"/>
+            <line class="d-hair" x1="108" y1="76" x2="108" y2="98" stroke-dasharray="2 2"/>
+            <line class="d-hair" x1="88" y1="87" x2="118" y2="87" stroke-dasharray="2 2"/>
+            <rect class="d-focal-solid" x="101" y="80" width="4" height="4"/>
+            <!-- Event metadata drafting rules (venue, schedule, tier) -->
+            <line class="d-focal" x1="130" y1="74" x2="178" y2="74"/>
+            <line class="d-hair" x1="130" y1="84" x2="168" y2="84"/>
+            <line class="d-hair" x1="130" y1="94" x2="154" y2="94"/>
+            <line class="d-hair" x1="88" y1="112" x2="178" y2="112" stroke-dasharray="2 3"/>
+            <!-- Detachable admission stub with right letterpress notch -->
             <g class="d-sq-stub">
-              <rect class="d-fill-bg d-focal" x="184" y="66" width="40" height="48"/>
-              <line class="d-focal" x1="184" y1="66" x2="184" y2="114" stroke-dasharray="3 3"/>
-              <circle class="d-focal-solid" cx="204" cy="90" r="3"/>
+              <path class="d-fill-bg d-focal" d="M 194 54 H 250 V 82 A 8 8 0 0 0 250 98 V 126 H 194 Z"/>
+              <line class="d-focal" x1="194" y1="54" x2="194" y2="126" stroke-dasharray="3 3"/>
+              <circle class="d-hair" cx="220" cy="90" r="13" stroke-dasharray="2 3"/>
+              <circle class="d-fill-bg d-focal" cx="220" cy="90" r="6.5"/>
+              <circle class="d-focal-solid" cx="220" cy="90" r="2.2"/>
             </g>
           </svg>`,
         donations: `<svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-            <!-- Concentric architectural cradle arcs + rising contribution beacon (height 60px = 33.3% of 180px) -->
-            <path class="d-hair" d="M122 92 A38 38 0 0 0 198 92"/>
-            <path class="d-hair" d="M134 92 A26 26 0 0 0 186 92"/>
-            <!-- Upward contribution hairlines (draw in on hover) -->
+            <!-- Architectural datum axes -->
+            <line class="d-hair" x1="160" y1="26" x2="160" y2="156" stroke-dasharray="2 4"/>
+            <line class="d-hair" x1="68" y1="122" x2="252" y2="122" stroke-dasharray="2 4"/>
+            <!-- Three concentric perspective contribution tier rings -->
+            <ellipse class="d-hair d-sq-tier-3" cx="160" cy="122" rx="74" ry="23"/>
+            <ellipse class="d-hair d-sq-tier-2" cx="160" cy="122" rx="50" ry="15.5"/>
+            <ellipse class="d-hair d-sq-tier-1" cx="160" cy="122" rx="26" ry="8" stroke-dasharray="2 3"/>
+            <!-- Tax ID / ledger registration brackets emerging on hover -->
             <g class="d-sq-rays">
-              <line class="d-hair" x1="160" y1="104" x2="160" y2="92"/>
-              <line class="d-hair" x1="148" y1="100" x2="152" y2="92"/>
-              <line class="d-hair" x1="172" y1="100" x2="168" y2="92"/>
+              <path class="d-focal" d="M 86 116 V 128 M 234 116 V 128"/>
+              <line class="d-hair" x1="138" y1="154" x2="182" y2="154"/>
             </g>
-            <!-- Expanding halo + focal circle rising cleanly on hover -->
+            <!-- 3D wireframe contribution sphere poised above basin at rest; drops into tiers on hover -->
             <g class="d-sq-don">
-              <circle class="d-focal d-sq-halo" cx="160" cy="84" r="21" stroke-dasharray="3 3"/>
-              <circle class="d-fill-bg d-focal" cx="160" cy="84" r="12"/>
-              <circle class="d-focal-solid" cx="160" cy="84" r="3"/>
+              <circle class="d-focal d-sq-halo" cx="160" cy="72" r="32" stroke-dasharray="3 3"/>
+              <circle class="d-fill-bg d-focal" cx="160" cy="72" r="22"/>
+              <ellipse class="d-hair" cx="160" cy="72" rx="10" ry="22"/>
+              <ellipse class="d-hair" cx="160" cy="72" rx="22" ry="7.5" stroke-dasharray="2 3"/>
+              <circle class="d-focal-solid" cx="160" cy="72" r="2.4"/>
             </g>
           </svg>`
       };
@@ -1350,6 +1378,376 @@ ${headerAndMain}
 
     'writing-glyph'(attrs) {
       return renderWritingGlyph(attrs.name, attrs.class || 'publication-glyph');
+    },
+
+    'square-editor'(attrs) {
+      const figNum = attrs.fig || 'FIG. 03';
+      const capDesc = attrs.alt || 'Interactive exploration of four early WYSIWYG and in-page editor concepts';
+      return `<figure class="editorial-plate sq-ed-plate" data-sq-editor>
+          <div class="sq-ed-tabs" role="tablist" aria-label="Editor UI concepts">
+            <button type="button" class="sq-ed-tab is-active" role="tab" aria-selected="true" aria-controls="sq-ed-panel-1" id="sq-ed-tab-1" data-ed-tab="1"><span>01</span>Rail Popover</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-2" id="sq-ed-tab-2" data-ed-tab="2"><span>02</span>Side Drawer</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-3" id="sq-ed-tab-3" data-ed-tab="3"><span>03</span>Top Carousel</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-4" id="sq-ed-tab-4" data-ed-tab="4"><span>04</span>Drag &amp; Outline</button>
+          </div>
+
+          <div class="sq-ed-stage">
+            <!-- Concept 01: Left Rail + Contextual Popover -->
+            <div class="sq-ed-panel is-active is-open" id="sq-ed-panel-1" role="tabpanel" aria-labelledby="sq-ed-tab-1" data-ed-panel="1">
+              <div class="sq-ed-frame sq-ed-frame--rail">
+                <div class="sq-ed-rail">
+                  <div class="sq-ed-rail-group">
+                    <span class="sq-ed-ico" aria-hidden="true">‹</span>
+                    <button type="button" class="sq-ed-ico sq-ed-ico--trigger" data-ed-toggle aria-label="Toggle popover menu" title="Toggle popover">+</button>
+                  </div>
+                  <div class="sq-ed-rail-group">
+                    <span class="sq-ed-pill-mini" aria-hidden="true"><span></span></span>
+                    <span class="sq-ed-ico" aria-hidden="true"></span>
+                    <span class="sq-ed-ico" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="sq-ed-canvas">
+                  <div class="sq-ed-popover" aria-hidden="true">
+                    <span class="sq-ed-pop-title"></span>
+                    <span class="sq-ed-pop-line"></span>
+                    <span class="sq-ed-pop-line"></span>
+                    <span class="sq-ed-pop-line sq-ed-pop-line--short"></span>
+                  </div>
+                  <div class="sq-ed-hero-wire">
+                    <span class="sq-ed-wire-h"></span>
+                    <span class="sq-ed-wire-p"></span>
+                    <span class="sq-ed-wire-p sq-ed-wire-p--short"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="sq-ed-note"><strong>01 / Left Rail + Popover:</strong> Keeps nearly the entire live storefront unobstructed while adding blocks from a compact contextual menu. <em>Click + on the rail to toggle.</em></p>
+            </div>
+
+            <!-- Concept 02: Left Rail + Slide-Out Section Drawer -->
+            <div class="sq-ed-panel is-open" id="sq-ed-panel-2" role="tabpanel" aria-labelledby="sq-ed-tab-2" data-ed-panel="2" hidden>
+              <div class="sq-ed-frame sq-ed-frame--rail">
+                <div class="sq-ed-rail">
+                  <div class="sq-ed-rail-group">
+                    <span class="sq-ed-ico" aria-hidden="true">‹</span>
+                    <button type="button" class="sq-ed-ico sq-ed-ico--trigger" data-ed-toggle aria-label="Toggle section drawer" title="Toggle drawer">×</button>
+                  </div>
+                  <div class="sq-ed-rail-group">
+                    <span class="sq-ed-pill-mini" aria-hidden="true"><span></span></span>
+                    <span class="sq-ed-ico" aria-hidden="true"></span>
+                    <span class="sq-ed-ico" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="sq-ed-canvas">
+                  <div class="sq-ed-drawer">
+                    <div class="sq-ed-drawer-head">
+                      <span class="sq-ed-drawer-title"></span>
+                      <span class="sq-ed-drawer-x" aria-hidden="true">×</span>
+                    </div>
+                    <div class="sq-ed-drawer-list">
+                      <button type="button" class="sq-ed-card is-selected" data-ed-card><span>Hero</span></button>
+                      <button type="button" class="sq-ed-card" data-ed-card><span>Items</span></button>
+                      <button type="button" class="sq-ed-card" data-ed-card><span>Events</span></button>
+                      <button type="button" class="sq-ed-card" data-ed-card><span>Donations</span></button>
+                    </div>
+                  </div>
+                  <div class="sq-ed-hero-wire sq-ed-hero-wire--shifted">
+                    <span class="sq-ed-wire-h"></span>
+                    <span class="sq-ed-wire-p"></span>
+                    <span class="sq-ed-wire-p sq-ed-wire-p--short"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="sq-ed-note"><strong>02 / Left Rail + Section Drawer:</strong> Surfaces visual thumbnails of each module in a vertical library, at the cost of overlapping the left side of the canvas. <em>Click × to toggle drawer.</em></p>
+            </div>
+
+            <!-- Concept 03: Top Toolbar + Horizontal Carousel Tray -->
+            <div class="sq-ed-panel is-open" id="sq-ed-panel-3" role="tabpanel" aria-labelledby="sq-ed-tab-3" data-ed-panel="3" hidden>
+              <div class="sq-ed-frame sq-ed-frame--top">
+                <div class="sq-ed-topbar">
+                  <span class="sq-ed-switch" aria-hidden="true"><span></span></span>
+                  <button type="button" class="sq-ed-ico sq-ed-ico--trigger" data-ed-toggle aria-label="Toggle section carousel" title="Toggle tray">×</button>
+                  <div class="sq-ed-topbar-actions">
+                    <span class="sq-ed-btn-ghost" aria-hidden="true"></span>
+                    <span class="sq-ed-btn-primary" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="sq-ed-canvas sq-ed-canvas--col">
+                  <div class="sq-ed-tray">
+                    <div class="sq-ed-tray-head">
+                      <span class="sq-ed-drawer-title"></span>
+                      <span class="sq-ed-drawer-x" aria-hidden="true">×</span>
+                    </div>
+                    <div class="sq-ed-tray-row">
+                      <button type="button" class="sq-ed-ico" data-ed-carousel="prev" aria-label="Previous module">‹</button>
+                      <div class="sq-ed-tray-cards">
+                        <button type="button" class="sq-ed-tray-card is-selected" data-ed-card><span>Items Grid</span></button>
+                        <button type="button" class="sq-ed-tray-card" data-ed-card><span>Event Pass</span></button>
+                        <button type="button" class="sq-ed-tray-card" data-ed-card><span>Donation</span></button>
+                      </div>
+                      <button type="button" class="sq-ed-ico" data-ed-carousel="next" aria-label="Next module">›</button>
+                    </div>
+                    <div class="sq-ed-tray-bar"><span class="sq-ed-tray-progress"></span></div>
+                  </div>
+                  <div class="sq-ed-hero-wire sq-ed-hero-wire--compact">
+                    <span class="sq-ed-wire-p"></span>
+                    <span class="sq-ed-wire-p sq-ed-wire-p--short"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="sq-ed-note"><strong>03 / Top Toolbar + Horizontal Carousel:</strong> Preserves full-width storefront proportions while browsing modules horizontally. <em>Click × or arrows to interact.</em></p>
+            </div>
+
+            <!-- Concept 04: Page Outline + Drag-and-Drop WYSIWYG Canvas -->
+            <div class="sq-ed-panel is-open" id="sq-ed-panel-4" role="tabpanel" aria-labelledby="sq-ed-tab-4" data-ed-panel="4" hidden>
+              <div class="sq-ed-frame sq-ed-frame--top">
+                <div class="sq-ed-topbar">
+                  <span class="sq-ed-switch" aria-hidden="true"><span></span></span>
+                  <span class="sq-ed-ico sq-ed-ico--accent" aria-hidden="true">+</span>
+                  <div class="sq-ed-topbar-actions">
+                    <span class="sq-ed-btn-ghost" aria-hidden="true"></span>
+                    <span class="sq-ed-btn-primary" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="sq-ed-split">
+                  <div class="sq-ed-outline">
+                    <div class="sq-ed-outline-head"><span></span></div>
+                    <button type="button" class="sq-ed-thumb" data-ed-thumb="0" aria-label="Header block">
+                      <span class="sq-ed-thumb-line"></span>
+                      <span class="sq-ed-thumb-line sq-ed-thumb-line--sm"></span>
+                    </button>
+                    <button type="button" class="sq-ed-thumb is-selected" data-ed-thumb="1" aria-label="Split grid block">
+                      <span class="sq-ed-thumb-rings"></span>
+                    </button>
+                    <button type="button" class="sq-ed-thumb sq-ed-thumb--empty" data-ed-thumb="2" aria-label="Empty section slot">×</button>
+                    <div class="sq-ed-drag-ghost" aria-hidden="true">
+                      <span class="sq-ed-dg-a"></span>
+                      <span class="sq-ed-dg-b"></span>
+                      <span class="sq-ed-dg-c"></span>
+                    </div>
+                  </div>
+                  <div class="sq-ed-wy-canvas">
+                    <div class="sq-ed-wy-grid">
+                      <div class="sq-ed-wy-col-a">
+                        <span class="sq-ed-wy-top"></span>
+                        <span class="sq-ed-wy-dark"></span>
+                      </div>
+                      <div class="sq-ed-wy-col-b">
+                        <span class="sq-ed-wy-mid"></span>
+                        <span class="sq-ed-wy-add">+ Add Block</span>
+                      </div>
+                      <div class="sq-ed-wy-col-c">
+                        <span class="sq-ed-wy-dark"></span>
+                        <span class="sq-ed-wy-light"></span>
+                        <span class="sq-ed-wy-top"></span>
+                      </div>
+                    </div>
+                    <div class="sq-ed-wy-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+              </div>
+              <p class="sq-ed-note"><strong>04 / Page Outline + Drag-and-Drop WYSIWYG:</strong> Powerful for freeform grids, but brittle to maintain across distinct item, event, and donation data models. <em>Click outline thumbnails to inspect.</em></p>
+            </div>
+          </div>
+
+          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">${escapeHtml(figNum)}</span><span class="editorial-plate-desc">${escapeHtml(capDesc)}</span></figcaption>
+        </figure>`;
+    },
+
+    'square-flow'(attrs) {
+      const figNum = attrs.fig || 'FIG. 05C';
+      const capDesc = attrs.alt || 'End-to-end merchant onboarding, selling-type branching, and Square Dashboard management flow';
+      const uiChrome = `<rect class="swf-frame" x="1" y="1" width="158" height="94"/><line class="swf-line" x1="1" y1="12" x2="159" y2="12"/><circle class="swf-dot" cx="8" cy="6.5" r="1.5"/><circle class="swf-dot" cx="14" cy="6.5" r="1.5"/><circle class="swf-dot" cx="20" cy="6.5" r="1.5"/>`;
+      const arrowSvg = `<svg class="sq-flow-arrow" viewBox="0 0 24 12" fill="none" aria-hidden="true"><line x1="0" y1="6" x2="21" y2="6"/><polyline points="16,2 21,6 16,10"/></svg>`;
+      return `<section class="editorial-band--media">
+      <div class="frame">
+        <figure class="editorial-plate sq-flow-plate">
+          <div class="sq-flow-head">
+            <div class="sq-flow-head-left">
+              <span class="sq-flow-kicker">03.1 / Information Architecture</span>
+              <h3 class="sq-flow-title">Onboarding &amp; Storefront Flow</h3>
+            </div>
+            <div class="sq-flow-legend" aria-label="Diagram legend">
+              <span class="sq-flow-legend-item"><span class="sq-flow-swatch sq-flow-swatch--main"></span>Core Path</span>
+              <span class="sq-flow-legend-item"><span class="sq-flow-swatch sq-flow-swatch--branch"></span>Optional Step</span>
+              <span class="sq-flow-legend-item"><span class="sq-flow-swatch sq-flow-swatch--type"></span>Offering Schema</span>
+            </div>
+          </div>
+
+          <div class="sq-flow-scroll">
+            <div class="sq-flow-canvas">
+              <div class="sq-flow-phase">
+                <p class="sq-flow-phase-label"><span>Phase 01</span> Onboarding to First Publish</p>
+                <div class="sq-flow-track sq-flow-track--p1">
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">01</span><span class="sq-flow-node-name">Template Selection</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-block-strong" x="54" y="21" width="52" height="6"/>
+                        <rect class="swf-block" x="42" y="31" width="76" height="3"/>
+                        <rect class="swf-block" x="14" y="42" width="40" height="42"/>
+                        <rect class="swf-block" x="60" y="42" width="40" height="42"/>
+                        <rect class="swf-block" x="106" y="42" width="40" height="42"/>
+                      </svg>
+                      <p class="sq-flow-meta">Welcome message · Choose template</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">02</span><span class="sq-flow-node-name">Template Preview</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-bar" x="2" y="13" width="156" height="9"/>
+                        <rect class="swf-cta" x="132" y="15.5" width="22" height="4"/>
+                        <rect class="swf-block-strong" x="14" y="30" width="132" height="34"/>
+                        <rect class="swf-block" x="14" y="70" width="62" height="16"/>
+                        <rect class="swf-block" x="84" y="70" width="62" height="16"/>
+                      </svg>
+                      <p class="sq-flow-meta">Full scrollable storefront preview</p>
+                    </div>
+                    <div class="sq-flow-branch-link" aria-hidden="true"></div>
+                    <div class="sq-flow-node sq-flow-node--branch">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">02B</span><span class="sq-flow-node-name">General Disclaimer</span></div>
+                      <p class="sq-flow-meta">Confirm &amp; supply basic business info before editing</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">03</span><span class="sq-flow-node-name">Business Info</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-modal" x="2" y="13" width="156" height="81"/>
+                        <rect class="swf-cta" x="130" y="16" width="22" height="4.5"/>
+                        <rect class="swf-field" x="56" y="25" width="48" height="7"/>
+                        <rect class="swf-field" x="34" y="38" width="28" height="28"/>
+                        <rect class="swf-field" x="68" y="38" width="58" height="10"/>
+                        <rect class="swf-field" x="68" y="52" width="58" height="14"/>
+                        <rect class="swf-field" x="34" y="72" width="92" height="10"/>
+                      </svg>
+                      <p class="sq-flow-meta">Logo, Name, Description · Map &amp; Street Address</p>
+                    </div>
+                    <div class="sq-flow-branch-link" aria-hidden="true"></div>
+                    <div class="sq-flow-node sq-flow-node--branch">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">03B</span><span class="sq-flow-node-name">Business Hours</span></div>
+                      <p class="sq-flow-meta">Optional weekly schedule for local pickup</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node sq-flow-node--accent">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">04</span><span class="sq-flow-node-name">Select Selling Type</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-modal" x="2" y="13" width="156" height="81"/>
+                        <rect class="swf-cta" x="130" y="16" width="22" height="4.5"/>
+                        <rect class="swf-field" x="56" y="26" width="48" height="7"/>
+                        <rect class="swf-field" x="42" y="38" width="76" height="4"/>
+                        <rect class="swf-field" x="24" y="50" width="34" height="28"/>
+                        <rect class="swf-field-accent" x="63" y="50" width="34" height="28"/>
+                        <rect class="swf-field" x="102" y="50" width="34" height="28"/>
+                      </svg>
+                      <p class="sq-flow-meta">Branches into dedicated offering schemas</p>
+                    </div>
+                    <div class="sq-flow-fan">
+                      <div class="sq-flow-sub"><strong>Ticket</strong><span>Event Name · Date Range · Tiers · Location</span></div>
+                      <div class="sq-flow-sub"><strong>Item</strong><span>Import Items · Create New · Filter / Search</span></div>
+                      <div class="sq-flow-sub"><strong>Donation</strong><span>Campaign · Price Tiers · Social Sharing</span></div>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">05</span><span class="sq-flow-node-name">Site Editor</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-bar" x="2" y="13" width="156" height="9"/>
+                        <rect class="swf-cta" x="130" y="15.5" width="24" height="4"/>
+                        <rect class="swf-block-strong" x="14" y="29" width="132" height="42"/>
+                        <rect class="swf-block" x="48" y="75" width="64" height="5"/>
+                        <rect class="swf-bar" x="2" y="85" width="156" height="9"/>
+                      </svg>
+                      <p class="sq-flow-meta">Add Widgets · Page Controls · Save &amp; Publish</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sq-flow-handoff" aria-hidden="true">
+                <span class="sq-flow-handoff-line"></span>
+                <span class="sq-flow-handoff-tag">Published Storefront ↳ Continues in Square Dashboard</span>
+                <span class="sq-flow-handoff-line"></span>
+              </div>
+
+              <div class="sq-flow-phase">
+                <p class="sq-flow-phase-label"><span>Phase 02</span> Dashboard &amp; Ongoing Management</p>
+                <div class="sq-flow-track sq-flow-track--p2">
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">06</span><span class="sq-flow-node-name">Order Management</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-bar" x="1" y="12" width="12" height="83"/>
+                        <rect class="swf-block" x="20" y="20" width="22" height="4"/>
+                        <rect class="swf-block-strong" x="20" y="34" width="62" height="40"/>
+                        <rect class="swf-cta" x="34" y="79" width="30" height="4.5"/>
+                        <rect class="swf-block" x="90" y="34" width="58" height="22"/>
+                        <rect class="swf-block" x="90" y="60" width="58" height="16"/>
+                      </svg>
+                      <p class="sq-flow-meta">Incoming Orders · Filter / Search · New &amp; Complete · Campaigns</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">07</span><span class="sq-flow-node-name">Online Products</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-bar" x="1" y="12" width="12" height="83"/>
+                        <rect class="swf-cta" x="122" y="20" width="26" height="5"/>
+                        <rect class="swf-block-strong" x="20" y="32" width="128" height="6"/>
+                        <rect class="swf-block" x="20" y="42" width="128" height="6"/>
+                        <rect class="swf-block" x="20" y="52" width="128" height="6"/>
+                        <rect class="swf-block" x="20" y="62" width="128" height="6"/>
+                        <rect class="swf-block" x="20" y="72" width="128" height="6"/>
+                        <rect class="swf-block" x="20" y="82" width="128" height="6"/>
+                      </svg>
+                      <p class="sq-flow-meta">All Items · Filter / Search · Create New</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-node sq-flow-node--accent">
+                      <div class="sq-flow-node-top"><span class="sq-flow-step">08</span><span class="sq-flow-node-name">Selling Type Popup</span></div>
+                      <svg class="sq-flow-wire" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                        ${uiChrome}
+                        <rect class="swf-modal" x="2" y="13" width="156" height="81"/>
+                        <rect class="swf-field" x="56" y="28" width="48" height="7"/>
+                        <rect class="swf-field" x="24" y="46" width="34" height="28"/>
+                        <rect class="swf-field-accent" x="63" y="46" width="34" height="28"/>
+                        <rect class="swf-field" x="102" y="46" width="34" height="28"/>
+                      </svg>
+                      <p class="sq-flow-meta">Tickets · Items · Donations launcher</p>
+                    </div>
+                  </div>
+                  ${arrowSvg}
+                  <div class="sq-flow-col">
+                    <div class="sq-flow-fan sq-flow-fan--standalone">
+                      <div class="sq-flow-sub"><strong>Event Modal</strong><span>Event Name · Description · Date Range · Tiers · Location</span></div>
+                      <div class="sq-flow-sub"><strong>Generic Item Modal</strong><span>Import Items · Create New Item · Filter / Search</span></div>
+                      <div class="sq-flow-sub"><strong>Donation Modal</strong><span>Campaign Name · Description · Price Tiers · Social Sharing</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">${escapeHtml(figNum)}</span><span class="editorial-plate-desc">${escapeHtml(capDesc)}</span></figcaption>
+        </figure>
+      </div>
+    </section>`;
     },
 
     'arrow-list'(attrs, slot) {

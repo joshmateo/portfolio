@@ -544,7 +544,51 @@ Low overhead and minimal setup time to start selling online.
 
 Balancing technical constraints with ease of use for non-technical merchants.
 
-*FIG. 03 Early WYSIWYG layout editing concepts evaluated against engineering and structured item-model constraints*
+01 Rail Popover
+02 Side Drawer
+03 Top Carousel
+04 Drag & Outline
+
+‹
++
+
+01 / Left Rail + Popover: Keeps nearly the entire live storefront unobstructed while adding blocks from a compact contextual menu. Click + on the rail to toggle.
+
+‹
+×
+
+×
+
+Hero
+Items
+Events
+Donations
+
+02 / Left Rail + Section Drawer: Surfaces visual thumbnails of each module in a vertical library, at the cost of overlapping the left side of the canvas. Click × to toggle drawer.
+
+×
+
+×
+
+‹
+
+Items Grid
+Event Pass
+Donation
+
+›
+
+03 / Top Toolbar + Horizontal Carousel: Preserves full-width storefront proportions while browsing modules horizontally. Click × or arrows to interact.
+
++
+
+×
+
++ Add Block
+
+04 / Page Outline + Drag-and-Drop WYSIWYG: Powerful for freeform grids, but brittle to maintain across distinct item, event, and donation data models. Click outline thumbnails to inspect.
+
+*FIG. 03 Interactive exploration of four early WYSIWYG and in-page editor concepts evaluated against structured item-model constraints*
 
 02.1 In-Page Editing vs. WYSIWYG
 
@@ -588,9 +632,71 @@ FIG. 05A
 
 *End-to-end Square Online Store onboarding flow taking merchants from template choice to live storefront*
 
-*FIG. 05B Lightweight horizontal step-progression bar guiding merchants through storefront setup checkpoints*
+*FIG. 05B Merchant business details, storefront verification, and custom domain configuration screen*
 
-*FIG. 05C Merchant business details, storefront verification, and custom domain configuration screen*
+03.1 / Information Architecture
+
+### Onboarding & Storefront Flow
+
+Core Path
+Optional Step
+Offering Schema
+
+Phase 01 Onboarding to First Publish
+
+01 Template Selection
+
+Welcome message · Choose template
+
+02 Template Preview
+
+Full scrollable storefront preview
+
+02B General Disclaimer
+
+Confirm & supply basic business info before editing
+
+03 Business Info
+
+Logo, Name, Description · Map & Street Address
+
+03B Business Hours
+
+Optional weekly schedule for local pickup
+
+04 Select Selling Type
+
+Branches into dedicated offering schemas
+
+Ticket Event Name · Date Range · Tiers · Location
+Item Import Items · Create New · Filter / Search
+Donation Campaign · Price Tiers · Social Sharing
+
+05 Site Editor
+
+Add Widgets · Page Controls · Save & Publish
+
+Published Storefront ↳ Continues in Square Dashboard
+
+Phase 02 Dashboard & Ongoing Management
+
+06 Order Management
+
+Incoming Orders · Filter / Search · New & Complete · Campaigns
+
+07 Online Products
+
+All Items · Filter / Search · Create New
+
+08 Selling Type Popup
+
+Tickets · Items · Donations launcher
+
+Event Modal Event Name · Description · Date Range · Tiers · Location
+Generic Item Modal Import Items · Create New Item · Filter / Search
+Donation Modal Campaign Name · Description · Price Tiers · Social Sharing
+
+*FIG. 05C End-to-end merchant onboarding, selling-type branching, and Square Dashboard management flow*
 
 FIG. 06A
 
