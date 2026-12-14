@@ -1823,11 +1823,7 @@ footer .grid-12 {
 
 /* Mobile editorial system (<= 680px): preserve textures & assets, streamline layout & rhythm */
 @media (max-width: 680px) {
-  /* Prevent negative-inset ambient canvases from expanding iOS root viewport on pinch-zoom */
-  .hero-broadsheet,
-  footer {
-    overflow-x: clip;
-  }
+  /* Keep ambient canvases within 0..100% horizontally without clipping their vertical top bleed on iOS WebKit */
   .hero-sculpture-wrap,
   .footer-texture-clip {
     left: 0;
