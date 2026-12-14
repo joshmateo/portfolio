@@ -341,7 +341,28 @@ function createRegistry(siteData, cssHash, jsHash) {
     'amplify': `<rect class="g-base" x="4" y="4" width="80" height="80" stroke-width="1.5"/>
                 <path class="g-accent g-spin" d="M12 76 A64 64 0 0 1 76 12" stroke-width="1.8"/>
                 <path class="g-fill g-accent g-lift" d="M24 76 A40 40 0 0 1 64 36 L64 76 Z" stroke-width="1.5"/>
-                <circle class="g-dot g-pulse" cx="26" cy="26" r="5"/>`
+                <circle class="g-dot g-pulse" cx="26" cy="26" r="5"/>`,
+    'home': `<rect class="g-base g-spin-neg" x="8" y="8" width="72" height="72" stroke-width="1.4"/>
+                <circle class="g-accent g-spin" cx="44" cy="44" r="24" stroke-width="1.6"/>
+                <circle class="g-fill g-accent g-pulse" cx="44" cy="44" r="11" stroke-width="1.4"/>
+                <circle class="g-dot g-pulse" cx="44" cy="44" r="3.8"/>`,
+    'blending-brand-and-product': `<circle class="g-fill g-accent g-shift" cx="30" cy="44" r="22" stroke-width="1.5"/>
+                <rect class="g-base" x="38" y="20" width="42" height="48" stroke-width="1.4"/>
+                <line class="g-base" x1="52" y1="20" x2="52" y2="68" stroke-width="1.1"/>
+                <line class="g-base" x1="66" y1="20" x2="66" y2="68" stroke-width="1.1"/>
+                <line class="g-base" x1="38" y1="36" x2="80" y2="36" stroke-width="1.1"/>
+                <line class="g-base" x1="38" y1="52" x2="80" y2="52" stroke-width="1.1"/>`,
+    'the-paradox-of-design-systems': `<line class="g-base" x1="44" y1="6" x2="44" y2="82" stroke-width="1.2"/>
+                <g class="g-spin">
+                  <path class="g-fill g-accent" d="M 44 14 A 30 30 0 0 0 44 74 Z" stroke-width="1.5"/>
+                  <path class="g-accent" d="M 44 14 A 30 30 0 0 1 44 74 Z" stroke-width="1.5"/>
+                  <circle class="g-dot g-pulse" cx="44" cy="44" r="9"/>
+                </g>`,
+    'a-design-system-isnt-one-size-fits-all': `<line class="g-base" x1="6" y1="74" x2="82" y2="74" stroke-width="1.4"/>
+                <rect class="g-base g-shift" x="10" y="50" width="14" height="24" stroke-width="1.4"/>
+                <rect class="g-fill g-accent g-lift" x="28" y="30" width="18" height="44" stroke-width="1.5"/>
+                <rect class="g-accent" x="50" y="16" width="20" height="58" stroke-width="1.5"/>
+                <circle class="g-dot g-pulse" cx="76" cy="64" r="8"/>`
   };
 
   const renderBrandGlyph = (slug, cls) => {
@@ -352,7 +373,32 @@ function createRegistry(siteData, cssHash, jsHash) {
   const renderNextBanner = (pageKey) => {
     const idx = projects.findIndex((p) => p.slug === pageKey);
     if (idx === -1) return '';
-    const next = projects[(idx + 1) % projects.length];
+    const isLast = idx === projects.length - 1;
+    if (isLast) {
+      return `
+    <section class="next-section">
+      <a class="next-card" href="/" data-brand="home">
+        <div class="next-card-copy">
+          <div class="next-card-top">
+            <span class="next-brand-text">${escapeHtml(site.name)}</span>
+            <h2 class="next-card-years">Back to Portfolio</h2>
+          </div>
+          <p class="next-card-title">Return home to explore selected work, writing, and leadership.</p>
+          <div class="next-card-foot">
+            <span class="next-card-scope">Work · Writing · About</span>
+            <span class="next-card-cta">Return Home <span class="next-card-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </div>
+        <div class="next-card-bay" aria-hidden="true">
+          <span class="next-bay-cross-h"></span>
+          <span class="next-bay-cross-v"></span>
+          ${renderBrandGlyph('home', 'next-glyph')}
+        </div>
+      </a>
+    </section>`;
+    }
+
+    const next = projects[idx + 1];
     const nameHtml = next.heroLogo
       ? `<img class="next-brand-logo next-brand-logo--${escapeHtml(next.slug)}" src="${escapeHtml(next.heroLogo)}" width="${escapeHtml(next.heroLogoW)}" height="${escapeHtml(next.heroLogoH)}" loading="lazy" decoding="async" alt="${escapeHtml(next.tag)}">`
       : `<span class="next-brand-text">${escapeHtml(next.tag)}</span>`;
@@ -401,46 +447,58 @@ function createRegistry(siteData, cssHash, jsHash) {
           </div>`
       : '';
 
-    const otherWriting = writing.filter((w) => w.href !== `/${article.slug}.html` && w.title !== article.title);
-    const moreItemsHtml = otherWriting.map((item) => {
-      const isExternal = item.href && /^https?:\/\//.test(item.href);
-      const summaryHtml = item.summary ? `<p class="article-more-summary">${escapeHtml(item.summary)}</p>` : '';
-      if (!item.href) {
-        return `<li class="article-more-item article-more-item--static">
-            <div class="article-more-copy">
-              <span class="article-more-meta">${escapeHtml(item.meta)}</span>
-              <span class="article-more-title">${escapeHtml(item.title)}</span>
-              ${summaryHtml}
-            </div>
-          </li>`;
-      }
-      const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-      const arrow = isExternal ? '↗' : '→';
-      return `<li class="article-more-item">
-            <a class="article-more-link" href="${escapeHtml(item.href)}"${targetAttrs}>
-              <div class="article-more-copy">
-                <span class="article-more-meta">${escapeHtml(item.meta)}</span>
-                <span class="article-more-title">${escapeHtml(item.title)}</span>
-                ${summaryHtml}
+    const artIdx = articles.findIndex((a) => a.slug === article.slug);
+    const nextArt = artIdx !== -1 && artIdx < articles.length - 1 ? articles[artIdx + 1] : null;
+    const nextWritingItem = nextArt ? writing.find((w) => w.href === `/${nextArt.slug}.html`) : null;
+
+    const nextCardHtml = nextArt
+      ? `<a class="next-card next-card--contained" href="/${escapeHtml(nextArt.slug)}.html" data-brand="writing">
+            <div class="next-card-copy">
+              <div class="next-card-top">
+                <span class="next-brand-text">${escapeHtml(nextArt.publication || nextArt.category || 'Essay')}</span>
+                <span class="next-card-years">Next Article</span>
               </div>
-              <span class="article-more-arrow" aria-hidden="true">${arrow}</span>
-            </a>
-          </li>`;
-    }).join('\n          ');
+              <p class="next-card-title">${escapeHtml(nextArt.title)}${nextWritingItem?.summary ? `—${escapeHtml(nextWritingItem.summary)}` : ''}</p>
+              <div class="next-card-foot">
+                <span class="next-card-scope">${escapeHtml(nextArt.dateLabel || '')}${nextArt.readTime ? ` · ${escapeHtml(nextArt.readTime)}` : ''}</span>
+                <span class="next-card-cta">Read Article <span class="next-card-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+            <div class="next-card-bay" aria-hidden="true">
+              <span class="next-bay-cross-h"></span>
+              <span class="next-bay-cross-v"></span>
+              ${renderBrandGlyph(nextArt.slug, 'next-glyph')}
+            </div>
+          </a>`
+      : `<a class="next-card next-card--contained" href="/" data-brand="home">
+            <div class="next-card-copy">
+              <div class="next-card-top">
+                <span class="next-brand-text">${escapeHtml(site.name)}</span>
+                <span class="next-card-years">Back to Portfolio</span>
+              </div>
+              <p class="next-card-title">Return home to explore selected work, writing, and leadership.</p>
+              <div class="next-card-foot">
+                <span class="next-card-scope">Work · Writing · About</span>
+                <span class="next-card-cta">Return Home <span class="next-card-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </div>
+            <div class="next-card-bay" aria-hidden="true">
+              <span class="next-bay-cross-h"></span>
+              <span class="next-bay-cross-v"></span>
+              ${renderBrandGlyph('home', 'next-glyph')}
+            </div>
+          </a>`;
 
     return `
-    <section class="article-colophon" aria-label="Article attribution and further reading">
+    <section class="article-colophon" aria-label="Article attribution and next reading">
       <div class="frame grid-12">
         <div class="article-colophon-rail">
           ${sourceHtml}
           ${tagsHtml}
           <a class="article-back-link" href="/#writing">← All Writing</a>
         </div>
-        <aside class="article-colophon-main article-more-writing" aria-label="More writing and speaking">
-          <p class="article-colophon-label">More Writing &amp; Speaking</p>
-          <ul class="article-more-list">
-            ${moreItemsHtml}
-          </ul>
+        <aside class="article-colophon-main article-more-writing" aria-label="Continue reading">
+          ${nextCardHtml}
         </aside>
       </div>
     </section>`;

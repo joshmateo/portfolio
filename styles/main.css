@@ -1229,6 +1229,16 @@
   .next-card[data-brand="spotify"] { --next-accent: var(--brand-spotify); --next-ink: var(--brand-spotify-ink); }
   .next-card[data-brand="square"]  { --next-accent: var(--brand-square); --next-ink: var(--brand-square-ink); }
   .next-card[data-brand="amplify"] { --next-accent: var(--brand-amplify); --next-ink: var(--brand-amplify-ink); }
+  .next-card[data-brand="writing"],
+  .next-card[data-brand="home"]    { --next-accent: var(--accent-plum); --next-ink: var(--ink-on-dark); }
+
+  .next-card--contained {
+    border: 1px solid var(--line);
+  }
+
+  .next-card--contained .next-card-copy {
+    padding: clamp(28px, 3.2vw, 44px);
+  }
 
   .next-card:hover .next-glyph .g-base { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 0.45; }
   .next-card:hover .next-glyph .g-accent { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
@@ -2570,7 +2580,6 @@
 
   /* Editorial Colophon & Related Writing (Left Meta Rail · Right Stacked Stories) */
   .article-colophon {
-    border-top: 1px solid var(--line);
     padding: clamp(56px, 8vh, 96px) 0 clamp(36px, 5vh, 64px);
   }
 
