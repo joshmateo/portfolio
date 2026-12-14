@@ -121,22 +121,24 @@ Design Intelligence Encoding craft, standards, and context
 
 ## 01 / Experience
 
-I started in visual design, obsessed with typography, composition, and the feeling of a single surface. Fifteen years later, I'm still chasing that same craft, just at the level of the architecture that scales it.
+I cut my teeth at an agency in New York, where the magic was simple: take an idea and make it feel iconic.
 
-Each chapter shifted the lever I pulled: from hand-crafting individual campaigns in New York, to building modular product ecosystems, to encoding taste, standards, and judgment across entire organizations.
+Fifteen years later, that brand-first obsession still guides the consumer platforms and teams I lead.
+
+Great platforms don't separate brand from utility. When the thrill of a brand, product simplicity, and systems thinking come together, complex products start to feel effortless, special, and alive.
 
 Download Resume ↗
 
 2019–Present
 
-Senior Manager, Design Intelligence
+Senior Manager, Product Design
 
 ### Turning a career rooted in visual craft into Design Intelligence, encoding taste, standards, and context so quality scales across Netflix.
 
 2026–Present
-Design Intelligence
+Leading Design Intelligence
 
-Building and leading Netflix's Design Intelligence team, encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
+Building and leading Netflix's Design Intelligence team and Accessibility program, encoding institutional craft, inclusive standards, and context as the authoritative foundation scaling across teams, tools, and agents.
 
 2024–2026
 Head of Design Systems and Standards
@@ -150,17 +152,17 @@ Pioneered Netflix's code-as-source-of-truth token architecture across Consumer p
 
 Reflection · On Scaling Craft
 
-> “ Systems only matter if they raise the floor of craft without lowering the ceiling of taste. ”
+> “ Systems stabilize the craft. Platforms accelerate the magic, giving teams the shared foundation they need to move fast and build things with real heart. ”
 
 2016–2019
 
-Senior Product Designer · Design System Lead
+Senior Product Designer
 
-### Bridging brand craft and product velocity, catalyzing Encore and formalizing Central Design Systems.
+### Bridging brand and product led to formalizing a new framework for design systems, called Encore.
 
-My visual design background became the wedge. At Spotify, brand campaigns and product surfaces lived in separate worlds, so I led the creative strategy and Premium web vision uniting them from Campaign to Play, art directing seasonal launches alongside Growth engineering and replacing brittle Bootstrap templates with reusable merchandising cards.
+At Spotify, brand campaigns and product surfaces lived in separate worlds. I used my visual design roots to connect them, art directing a team on Spotify Premium launches and partnering with Growth and payments to bring cohesive brand energy from Campaign to Play.
 
-That proved craft didn't have to slow teams down. Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components, turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
+That momentum grew into Encore. Leading creative strategy as Web Design System Lead, I built the centralized team and shaped its vision, roadmap, and operating model, uniting web experiences across consumer, enterprise, marketing, and advertiser products.
 
 Read Spotify case study →
 
@@ -168,27 +170,27 @@ Read Spotify case study →
 
 Product Designer
 
-### Learning to systematize visual decisions, launching Square Online Store beta and early style-guide tooling.
+### Translating visual craft into flexible commerce tools, from Square Online Store to Retail POS.
 
-Square was where my instinct for visual craft first collided with true system design. Building the Square Online Store beta meant designing theme-agnostic storefront templates and an in-page AJAX editor that still felt unmistakably crafted, whether a merchant was selling physical goods, ticketed events, or tax-deductible donations.
+At Square, my visual design background met real-world commerce at scale. Designing the Square Online Store beta meant creating adaptable storefront templates and a live in-page editor that helped every seller look distinctive, whether they were offering physical goods, event tickets, or donations.
 
-Because every pattern had to hold up across hundreds of merchant variations, I began treating UI as shared infrastructure: streamlining checkout and order management for Square Dashboard, refining Retail POS search and scan flows, and prototyping Chrome extensions that linked live production UI directly to component documentation.
+Seeing patterns stretch across hundreds of merchant use cases changed how I approached the work. Across Square Dashboard and Retail POS, I streamlined checkout, order management, and scan flows while prototyping Chrome extensions that linked live production code directly to design documentation.
 
 Read Square case study →
 
 Reflection · On Repetition
 
-> “ Every visual decision you repeat across a hundred surfaces eventually becomes an architectural one. ”
+> “ Every visual decision you repeat across a hundred surfaces becomes an architectural one. ”
 
 2013–2015
 
 Senior Visual Designer
 
-### Moving from standalone visuals to end-to-end product ecosystems, designing Amplify Market for K–12 classrooms.
+### Moving from standalone campaigns to end-to-end product ecosystems, designing Amplify Market and the 1:1 tablet solution for classrooms.
 
-Joining Amplify as a Senior Visual Designer pushed my craft beyond single-moment campaigns into a multi-surface learning platform. I shaped the web and tablet experience for Amplify Market, helping teachers discover, curate, and share standards-aligned lesson playlists and approved educational apps.
+Amplify was my first leap from standalone brand campaigns into a multi-surface product platform. I designed the web and tablet experience for Amplify Market, making it effortless for teachers to discover, curate, and share lesson playlists and classroom apps.
 
-Unveiling the concept at SXSW and designing a self-serve developer CMS portal for third-party app publishing taught me how visual clarity and structural rules work together when you're building a platform for other creators.
+Launching the concept at SXSW and building a self-serve publishing portal for third-party developers showed me how good foundations empower other creators without getting in their way.
 
 Read Amplify case study →
 
@@ -198,15 +200,15 @@ Barbarian
 
 Designer · New York
 
-### Where it started: forging an instinct for brand, typography, and visual craft in New York.
+### Where it started: learning to give any idea unmistakable energy and visual craft in New York.
 
-Everything I build today traces back to agency life at Barbarian. Working hands-on across digital products and brand campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis trained my eye for composition, rhythm, and visual detail under real creative pressure.
+Everything I build today traces back to agency life at Barbarian. Working hands-on across digital products and brand campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis taught me how to sweat the visual details and give every launch a distinct point of view.
 
-Those early years gave me an enduring conviction: systems only matter if they raise the floor of craft without lowering the ceiling of taste.
+That was where my brand-first obsession took root. No matter how complex the product or platform gets later on, the goal stays the same: bring real emotion, clarity, and life to the things people touch.
 
 ## 02 / Elsewhere
 
-Outside of digital systems and governance, I gravitate toward things that are physical, permanent, and a little unruly. It's the counterpoint that keeps my eye honest.
+I gravitate toward things that are physical, impermanent, and a little chaotic.
 
 Seattle, WA
 
@@ -222,43 +224,35 @@ Seattle, WA
 
 ### Rooted in Seattle: loud mornings, grey skies, and longing for summer.
 
-After chapters in New Jersey, New York, and California, home is Seattle, shared with my wife, our daughters, and Frankie, a Bernese Mountain Dog who keeps every room loud, muddy, and grounded.
+After chapters in New Jersey, New York, and California, home is Seattle. Life there is shared with my wife, our daughters, and Frankie, a Bernese Mountain Dog who keeps every room loud, muddy, and grounded.
 
-Most weekends are spent cooking and baking together, chasing good food around the city, and soaking up the small, chaotic moments of family life, usually while waiting for the Pacific Northwest sun to come back out.
+Off the clock, weekends are spent cooking and baking from scratch, hunting down great food around the city, and enjoying the loud, happy chaos of family life while waiting for the Pacific Northwest sun to make an appearance.
 
 *FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle.*
 
 *FIG. 02 Walking out onto a wooden ocean pier toward the horizon in search of sun and slower rhythms.*
 
-02.2 The Counterweight
+02.2 Chasing the Sun
 
-### Stepping away from screens: travel, open water, and things that can't be undone.
+### Warm water, slow mornings, and loud records at home.
 
-Between Seattle's long grey stretches, we're usually plotting a trip somewhere warmer in search of good food, open water, and slower rhythms, giving us space to zoom out from roadmaps and back into real life.
+That longing for summer usually turns into a flight somewhere warm. Whenever we get the chance, we love heading toward the coast for open water, long walks, and unhurried days with zero schedule.
 
-Software is endlessly reversible. Every token, layout, and component can be refactored by Friday. Away from screens, I crave mediums with real friction: ink on paper, pigment in skin, lines you can't undo.
+Closer to home, a good weekend means spinning records too loudly, getting lost in a good manga, or letting the afternoon stretch out with nowhere to be.
 
-> “ Putting pen to paper lets me say what words can’t. Slow, tactile, and answerable to no one. ”
+> “ When words feel clumsy, I reach for a sketchbook. Drawing things out is usually the fastest way for me to make sense of an idea. ”
 
-02.3 Pen, Ink & Permanence
+02.3 Pen, Ink & Impermanence
 
-### Weird, mildly violent experiments, from sketchbook studies to skin.
+### Sketchbook studies, dense black ink, and lines made to last.
 
-I've always been drawn to the tension between nature and bodily forms: lions, skulls, botanicals, and sharp geometry rendered in dense black ink. Most drawings start with no brief and no intended meaning; half the joy is seeing what other people project onto them.
-
-That same obsession carries into a fairly large blackwork tattoo collection. Slow, permanent collaborations with artists whose linework and restraint I admire, including a piece by Ray Hauer that once landed on the front page of Reddit.
+I still think best with a pen in hand, drawing things out on paper to capture what words never quite can. Most sketchbook studies start with no plan at all, exploring the tension between nature and bodily forms, botanicals, and sharp geometry.
 
 *FIG. 03A Chrysanthemum & arrow sketchbook study.*
 
-*FIG. 03B Arrowhead line-weight detail.*
+*FIG. 03B Stipple botanical and skeletal anatomy study.*
 
 *FIG. 03C Hand-cut studio transfer stencil.*
-
-*FIG. 04B Finished blackwork lion and eye illustration.*
-
-*FIG. 04A Raw pencil and ink lion anatomy study.*
-
-*FIG. 04B Finished blackwork lion and eye illustration.*
 
 ### 02.4 Collected Tattoo Artists
 

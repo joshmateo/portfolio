@@ -1448,7 +1448,7 @@ a.publication-card:focus-visible .p-paradox-square {
 }
 
 .next-writing-glyph .p-fill-bg {
-  fill: var(--bg-elevated);
+  fill: var(--bg);
 }
 
 .next-card:hover .next-writing-glyph .p-hair,
@@ -2189,7 +2189,22 @@ footer .grid-12 {
     display: none;
   }
 
-  /* About Experience: flush-left logos, full-bleed chapter rules, vertical Netflix tracks, auto-condensed summaries */
+  /* About Experience: portrait intro, flush-left logos, full-bleed chapter rules */
+  .about-intro-grid {
+    row-gap: 20px;
+  }
+  .about-intro-portrait {
+    max-width: none;
+    aspect-ratio: 4 / 4;
+    order: 2;
+  }
+  .about-intro-rail {
+    order: 1;
+  }
+  .about-intro-body {
+    order: 3;
+    gap: 16px;
+  }
   .about-spine {
     gap: 0;
     padding-left: 0;

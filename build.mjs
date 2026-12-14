@@ -2209,27 +2209,6 @@ function injectMobileEnhancements(html, pageKey) {
     if (lintErrors.length > 0) {
       throw new Error(`Mobile copy grammar lint failed:\n- ${lintErrors.join('\n- ')}`);
     }
-
-    // 2. Unify Elsewhere Pen, Ink & Permanence into ONE 3-image horizontal rail on mobile
-    const lionMatch = out.match(/<figure class="editorial-plate">\s*<div class="editorial-plate-media"><img[^>]*06-lion\.webp[\s\S]*?<\/figure>/);
-    if (lionMatch) {
-      const mobileLion = lionMatch[0].replace(
-        '<figure class="editorial-plate">',
-        '<figure class="editorial-plate about-coda-mobile-only">'
-      );
-      out = out.replace(
-        /(<figure class="editorial-plate">\s*<div class="editorial-plate-media"><img[^>]*01-tattoo-drawing-close\.webp)/,
-        (m) => m.replace('<figure class="editorial-plate">', '<figure class="editorial-plate about-coda-desktop-only">')
-      );
-      out = out.replace(
-        /(<div class="media-grid media-grid--3">[\s\S]*?)(<\/div>\s*<div class="media-grid media-grid--2">)/,
-        `$1\n            ${mobileLion}\n          $2`
-      );
-      out = out.replace(
-        '<div class="media-grid media-grid--2">',
-        '<div class="media-grid media-grid--2 about-coda-desktop-only">'
-      );
-    }
   }
 
   return out;
