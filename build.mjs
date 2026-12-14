@@ -1877,7 +1877,8 @@ function buildLlmsFullTxt(siteData, compiledPages) {
     if (meta.noindex) continue;
     const html = compiledPages[key];
     if (!html) continue;
-    const text = htmlToMarkdownText(html);
+    const cleanHtml = html.replace(/<p class="about-role-mobile-summary">[\s\S]*?<\/p>/g, '');
+    const text = htmlToMarkdownText(cleanHtml);
     sections.push(
       '',
       '---',

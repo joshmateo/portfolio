@@ -11,7 +11,7 @@
   pointer-events: none;
   z-index: 95;
   opacity: 0;
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
@@ -1803,32 +1803,6 @@ footer .grid-12 {
   .scroll-toast { display: none; }
 }
 
-@media (max-width: 680px) {
-  .publication-grid { grid-template-columns: 1fr; }
-  .hero-meta-grid--4 { grid-template-columns: 1fr; }
-  .footer-col-left { grid-column: 1 / span 4; }
-  .footer-col-right { grid-column: 5 / span 8; justify-content: flex-end; }
-  footer { padding-bottom: 96px; }
-  .vinyl-bleed { --vinyl-size: 168px; bottom: calc(var(--vinyl-size) * -0.58); opacity: 0.72; }
-  .poster-project { grid-column: 1 / span 6; }
-  .poster-logo-col { grid-column: 7 / span 4; }
-  .poster-end { grid-column: 11 / span 2; }
-  .mast-nav { gap: 10px; }
-  .mast-nav a,
-  .mast-resume-link { font-size: 0.6875rem; }
-  .mast-actions { gap: 10px; flex-shrink: 0; }
-  .masthead .grid-12 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  .mast-center { flex-shrink: 0; }
-  .mast-brand { flex-shrink: 0; white-space: nowrap; }
-  .mast-brand a { font-size: 0.84rem; }
-  .theme-opt { width: 22px; height: 20px; }
-}
-
 @media (max-width: 480px) {
   :root { --pad-x: 20px; }
   .mast-nav { gap: 8px; }
@@ -1849,6 +1823,17 @@ footer .grid-12 {
 
 /* Mobile editorial system (<= 680px): preserve textures & assets, streamline layout & rhythm */
 @media (max-width: 680px) {
+  /* Prevent negative-inset ambient canvases from expanding iOS root viewport on pinch-zoom */
+  .hero-broadsheet,
+  footer {
+    overflow-x: clip;
+  }
+  .hero-sculpture-wrap,
+  .footer-texture-clip {
+    left: 0;
+    right: 0;
+  }
+
   /* Navigation: Name left, About + Resume + Theme right */
   .masthead .grid-12 {
     display: flex;
@@ -1857,11 +1842,24 @@ footer .grid-12 {
     gap: 16px;
   }
   .mast-brand {
+    flex-shrink: 0;
+    white-space: nowrap;
     margin-right: auto;
+  }
+  .mast-brand a {
+    font-size: 0.84rem;
   }
   .mast-center {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
+  }
+  .mast-nav {
+    gap: 10px;
+  }
+  .mast-nav a,
+  .mast-resume-link {
+    font-size: 0.6875rem;
   }
   .mast-nav a:not([href="/about.html"]),
   .mast-case-crumb {
@@ -1869,7 +1867,14 @@ footer .grid-12 {
   }
   .mast-actions {
     gap: 14px;
+    flex-shrink: 0;
   }
+  .theme-opt {
+    width: 22px;
+    height: 20px;
+  }
+  .footer-col-left { grid-column: 1 / span 4; }
+  .footer-col-right { grid-column: 5 / span 8; justify-content: flex-end; }
 
   /* Uniform mobile vertical rhythm (56px between sections, zero double padding) */
   :root {
