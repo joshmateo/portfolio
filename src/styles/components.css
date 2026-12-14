@@ -821,6 +821,7 @@
 .approach-glyph g,
 .approach-glyph rect,
 .approach-glyph circle,
+.approach-glyph ellipse,
 .approach-glyph path,
 .approach-glyph polyline,
 .approach-glyph polygon,
@@ -831,6 +832,13 @@
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, fill 0.3s ease, opacity 0.35s ease;
 }
 
+.approach-glyph .t-struct {
+  stroke: var(--draft-focal);
+  stroke-opacity: 0.72;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
 .approach-glyph .t-hair {
   stroke: var(--draft-hair);
   stroke-width: 1;
@@ -838,7 +846,8 @@
 
 .approach-glyph .t-focal {
   stroke: var(--draft-focal);
-  stroke-width: 1.1;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
 }
 
 .approach-glyph .t-focal-solid {
@@ -858,50 +867,48 @@
   fill: var(--tenet-accent);
 }
 
-/* 01.1 Trust: nested lemniscate breathes smoothly into harmonic balance */
-.approach-row:hover .t-lem-outer {
-  transform: scale(1.04);
+/* 01.1 Trust (Hover): tile sits flush in the grid at rest and lifts cleanly out on hover */
+.approach-glyph .t-hover-tethers {
+  opacity: 0;
 }
-.approach-row:hover .t-lem-mid {
-  transform: scale(1.06);
-  stroke: var(--draft-focal);
+.approach-row:hover .t-hover-tethers {
+  opacity: 1;
 }
-.approach-row:hover .t-lem-inner {
-  transform: scale(1.08);
+.approach-row:hover .t-hover-plane {
+  transform: translateY(-42px) rotate(-5deg);
 }
 
-/* 01.2 Transparency: three intersecting 3D wireframe planes open slightly around shared axis */
-.approach-row:hover .t-plane-xy {
-  transform: translateY(5px);
-}
-.approach-row:hover .t-plane-xz {
-  transform: translate(-5px, -3px);
-}
-.approach-row:hover .t-plane-yz {
-  transform: translate(5px, -3px);
-}
-.approach-row:hover .t-plane-xy .t-hair,
-.approach-row:hover .t-plane-xz .t-hair {
+/* 01.2 Transparency (Axes): outer peer cubes breathe gently outward along their 3 isometric axes */
+.approach-row:hover .t-ax-pz { transform: translateY(-5px); }
+.approach-row:hover .t-ax-nz { transform: translateY(5px); }
+.approach-row:hover .t-ax-px { transform: translate(4.5px, 2.6px); }
+.approach-row:hover .t-ax-nx { transform: translate(-4.5px, -2.6px); }
+.approach-row:hover .t-ax-py { transform: translate(-4.5px, 2.6px); }
+.approach-row:hover .t-ax-ny { transform: translate(4.5px, -2.6px); }
+.approach-row:hover .t-axes-guides .t-hair {
   stroke: var(--draft-focal);
 }
 
-/* 01.3 Curiosity: armillary orbital rings counter-rotate smoothly around the living core */
-.approach-glyph .t-arm-ring1 { transform: rotate(-18deg); }
-.approach-glyph .t-arm-ring2 { transform: rotate(22deg); }
-.approach-glyph .t-arm-ring3 { transform: rotate(34deg); }
-.approach-row:hover .t-arm-ring1 {
-  transform: rotate(-6deg);
+/* 01.3 Curiosity (Field): top ring follows arrows up, bottom ring down, middle ring expands */
+.approach-row:hover .t-field-top {
+  transform: translateY(-20px) scaleX(0.82);
   stroke: var(--draft-focal);
 }
-.approach-row:hover .t-arm-ring2 {
-  transform: rotate(34deg);
+.approach-row:hover .t-field-bot {
+  transform: translateY(20px) scaleX(0.82);
   stroke: var(--draft-focal);
 }
-.approach-row:hover .t-arm-ring3 {
-  transform: rotate(20deg);
+.approach-row:hover .t-field-mid {
+  transform: scale(1.22);
 }
-.approach-row:hover .t-arm-axis {
-  stroke: var(--tenet-accent);
+.approach-row:hover .t-field-core {
+  transform: scale(1.35);
+}
+.approach-row:hover .t-field-flux {
+  transform: scaleX(1.06);
+}
+.approach-row:hover .t-field-flux .t-hair {
+  stroke: var(--draft-focal);
 }
 
 /* Calm neutral italic serif at rest; subtle color tint on hover (no solid background block) */
@@ -1428,6 +1435,75 @@ a.publication-card:focus-visible .p-paradox-circle {
 a.publication-card:hover .p-paradox-square,
 a.publication-card:focus-visible .p-paradox-square {
   transform: translateX(-14px);
+}
+
+/* Next Article Bay: theme-aware overrides for shared .publication-glyph inside .next-card-bay */
+.next-writing-glyph {
+  position: relative;
+  z-index: 1;
+  width: clamp(200px, 22vw, 300px);
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.next-writing-glyph .p-fill-bg {
+  fill: var(--bg-elevated);
+}
+
+.next-card:hover .next-writing-glyph .p-hair,
+.next-card:focus-visible .next-writing-glyph .p-hair {
+  stroke: var(--next-ink, var(--ink-on-dark));
+  stroke-opacity: 0.48;
+}
+
+.next-card:hover .next-writing-glyph .p-focal,
+.next-card:focus-visible .next-writing-glyph .p-focal {
+  stroke: var(--next-ink, var(--ink-on-dark));
+}
+
+.next-card:hover .next-writing-glyph .p-focal-solid,
+.next-card:focus-visible .next-writing-glyph .p-focal-solid {
+  fill: var(--next-ink, var(--ink-on-dark));
+}
+
+.next-card:hover .next-writing-glyph .p-fill-bg,
+.next-card:focus-visible .next-writing-glyph .p-fill-bg {
+  fill: var(--next-accent, var(--accent-plum));
+}
+
+.next-card:hover .next-writing-glyph .p-blend-brand .p-hair,
+.next-card:focus-visible .next-writing-glyph .p-blend-brand .p-hair,
+.next-card:hover .next-writing-glyph .p-blend-product .p-hair,
+.next-card:focus-visible .next-writing-glyph .p-blend-product .p-hair {
+  stroke: var(--next-ink, var(--ink-on-dark));
+  stroke-opacity: 0.78;
+}
+
+.next-card:hover .next-writing-glyph .p-blend-lens,
+.next-card:focus-visible .next-writing-glyph .p-blend-lens {
+  transform: scale(1.03);
+}
+
+.next-card:hover .next-writing-glyph .p-paradox-circle,
+.next-card:focus-visible .next-writing-glyph .p-paradox-circle {
+  transform: translateX(14px);
+}
+
+.next-card:hover .next-writing-glyph .p-paradox-square,
+.next-card:focus-visible .next-writing-glyph .p-paradox-square {
+  transform: translateX(-14px);
+}
+
+.next-card:hover .next-writing-glyph .p-fit-peg,
+.next-card:focus-visible .next-writing-glyph .p-fit-peg {
+  transform: translate(68px, -30px);
+}
+
+.next-card:hover .next-writing-glyph .p-fit-target,
+.next-card:focus-visible .next-writing-glyph .p-fit-target {
+  stroke: var(--next-ink, var(--ink-on-dark));
+  stroke-opacity: 1;
 }
 
 a.publication-card:hover .p-paradox-seam,

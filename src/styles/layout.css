@@ -969,7 +969,8 @@ main > section:has(+ .next-section) {
   transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
 }
 
-.next-card:hover .next-card-bay {
+.next-card:hover .next-card-bay,
+.next-card:focus-visible .next-card-bay {
   background-color: var(--next-accent, var(--accent-brass));
   border-left-color: transparent;
 }
@@ -1010,47 +1011,6 @@ main > section:has(+ .next-section) {
   display: block;
   overflow: visible;
 }
-
-.next-writing-glyph {
-  position: relative;
-  z-index: 1;
-  width: clamp(200px, 22vw, 300px);
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-
-.next-card:hover .next-writing-glyph .p-hair,
-.next-card:focus-visible .next-writing-glyph .p-hair {
-  stroke: var(--next-ink, var(--ink-on-dark));
-  stroke-opacity: 0.45;
-}
-
-.next-card:hover .next-writing-glyph .p-focal,
-.next-card:focus-visible .next-writing-glyph .p-focal {
-  stroke: var(--next-ink, var(--ink-on-dark));
-}
-
-.next-card:hover .next-writing-glyph .p-focal-solid,
-.next-card:focus-visible .next-writing-glyph .p-focal-solid {
-  fill: var(--next-ink, var(--ink-on-dark));
-}
-
-.next-card:hover .next-writing-glyph .p-fill-bg,
-.next-card:focus-visible .next-writing-glyph .p-fill-bg {
-  fill: var(--next-accent, var(--accent-plum));
-}
-
-.next-card:hover .p-blend-lens,
-.next-card:focus-visible .p-blend-lens { transform: scale(1.03); }
-.next-card:hover .p-paradox-circle,
-.next-card:focus-visible .p-paradox-circle { transform: translateX(14px); }
-.next-card:hover .p-paradox-square,
-.next-card:focus-visible .p-paradox-square { transform: translateX(-14px); }
-.next-card:hover .p-fit-peg,
-.next-card:focus-visible .p-fit-peg { transform: translate(68px, -30px); }
-.next-card:hover .p-fit-target,
-.next-card:focus-visible .p-fit-target { stroke: var(--next-ink, var(--ink-on-dark)); stroke-opacity: 1; }
 
 .next-glyph g,
 .next-glyph rect,

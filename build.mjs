@@ -873,7 +873,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#0c0d0f">
   <script>
-    (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
+    (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
   <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${jsonLdHtml}
   <meta property="og:locale" content="en_US">

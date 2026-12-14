@@ -76,20 +76,35 @@
       if (themeColorMeta) themeColorMeta.setAttribute('content', '#0c0d0f');
     }
   };
+  var lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var resolveTheme = function (saved) {
+    if (saved === 'paper' || saved === 'ink' || saved === 'obsidian') return saved;
+    return (lightQuery && lightQuery.matches) ? 'paper' : 'ink';
+  };
   var savedTheme = null;
   try { savedTheme = localStorage.getItem('jm-theme'); } catch (e) {}
-  applyTheme(savedTheme);
+  applyTheme(resolveTheme(savedTheme));
   if (btn) {
     btn.addEventListener('click', function () {
-      var next = isPaperTheme ? 'obsidian' : 'paper';
+      var next = isPaperTheme ? 'ink' : 'paper';
       try { localStorage.setItem('jm-theme', next); } catch (e) {}
       applyTheme(next);
       repaintAllCanvases();
     });
   }
+  if (lightQuery && lightQuery.addEventListener) {
+    lightQuery.addEventListener('change', function () {
+      var current = null;
+      try { current = localStorage.getItem('jm-theme'); } catch (e) {}
+      if (!current) {
+        applyTheme(resolveTheme(null));
+        repaintAllCanvases();
+      }
+    });
+  }
   window.addEventListener('storage', function (e) {
     if (e.key === 'jm-theme') {
-      applyTheme(e.newValue);
+      applyTheme(resolveTheme(e.newValue));
       repaintAllCanvases();
     }
   });
@@ -793,7 +808,7 @@
   var abCtx = abCanvas ? abCanvas.getContext('2d') : null;
   var abW = 0, abH = 0, abDpr = 1;
   var abHover = 0, abHoverTarget = 0;
-  var abNx = 0, abNy = 0, abSmoothNx = 0, abSmoothNy = 0;
+  var abPtrX = 0, abPtrY = 0, abSmoothX = 0, abSmoothY = 0;
 
   function resizeAboutHero() {
     if (!abCanvas) return;
@@ -807,120 +822,157 @@
     resizeAboutHero();
     if (abStage) {
       abStage.addEventListener('pointermove', function (e) {
+        if (reduced) return;
         var r = abCanvas.getBoundingClientRect();
         if (!r.width || !r.height) return;
-        abNx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        abNy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        abPtrX = e.clientX - r.left;
+        abPtrY = e.clientY - r.top;
+        if (abHover < 0.01) {
+          abSmoothX = abPtrX;
+          abSmoothY = abPtrY;
+        }
         abHoverTarget = 1;
       }, { passive: true });
       abStage.addEventListener('pointerleave', function () {
         abHoverTarget = 0;
-        abNx = 0;
-        abNy = 0;
       }, { passive: true });
     }
   }
+
+  var abBufX = new Float64Array(120);
+  var abBufY = new Float64Array(120);
 
   function drawAboutHeroExtrude(p) {
     if (!abCtx || !abW || !abH) return;
     var ctx = abCtx;
     var isPaper = isPaperTheme;
-    var neu = isPaper ? [38, 35, 30] : [224, 219, 210];
-    var plum = isPaper ? [133, 33, 82] : [206, 84, 144];
-    var rose = isPaper ? [168, 42, 66] : [226, 98, 118];
 
     ctx.save();
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
     ctx.clearRect(0, 0, abW, abH);
 
     var slices = 68;
-    var ptsCount = 88;
-    var baseR = Math.max(abW, abH) * 0.56;
-    var fov = Math.max(abW, abH) * 1.05;
+    var ptsCount = 120;
+    var baseRadius = Math.max(abW * 0.50, abH * 0.72);
+    var magR = Math.min(abW, abH) * 0.3;
+    var magR2 = magR * magR;
 
-    // Oblique 3/4 camera angle with gentle living drift + pointer parallax
-    var camYaw = 0.62 + Math.sin(p * 0.22) * 0.08 + abSmoothNx * 0.16 * abHover;
-    var camPitch = -0.44 + Math.cos(p * 0.19) * 0.06 - abSmoothNy * 0.12 * abHover;
-    var cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-    var cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+    // Anchored on the left behind "I make things for the internet", receding smoothly into depth
+    var frontX = abW * 0.34;
+    var frontY = abH * 0.52;
+    var rearX = abW * 0.40;
+    var rearY = abH * 0.48;
 
-    // Anchor sculpture off-center right/lower-right so it frames the headline dynamically
-    var originX = abW * 0.64;
-    var originY = abH * 0.50;
+    var ptsX = abBufX;
+    var ptsY = abBufY;
+    var trig = getTrigTable(ptsCount);
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1);
-      // Sweeping 3D helical spine from near-foreground to deep receding space
-      var zDepth = -baseR * 0.55 + d * baseR * 1.95;
-      var spineX = Math.sin(d * Math.PI * 1.15 - 0.55) * baseR * 0.26;
-      var spineY = Math.cos(d * Math.PI * 0.95 + 0.35) * baseR * 0.18 - d * baseR * 0.08;
+      var scale = 1.36 / (1 + d * 2.75);
+      var perspPos = 1 - (1 / (1 + d * 1.9));
+      var cx = frontX + (rearX - frontX) * perspPos;
+      var cy = frontY + (rearY - frontY) * perspPos;
 
-      // Bold scale expansion in foreground tapering smoothly into depth
-      var scale = 1.28 - d * 0.88;
-      // Superellipse exponent morph: architectural rounded-square -> pure sculpted ellipse
-      var n = 2.05 + Math.pow(1 - d, 1.35) * 4.6;
-      // Anisotropic aspect ratio gives dramatic twisted-ribbon caustics under high torsion
-      var aspectX = 1.32 - d * 0.24;
-      var aspectY = 0.72 + d * 0.16;
+      // Exact same traveling wave sequencing as #hero-sculpture
+      var localT = p - d * 1.85;
+      // Distinct counter-clockwise torsion with richer rotation than home
+      var tilt = 0.52 - d * 1.02 + Math.sin(p * 0.28) * 0.045;
+      var cosT = Math.cos(tilt);
+      var sinT = Math.sin(tilt);
 
-      // Rich helical rotation (160°+ continuous torsion, opening further on hover)
-      var rot = 0.42 + d * (2.85 + abHover * 0.75) + p * 0.14 + Math.sin(p * 0.38 + d * 2.4) * 0.12;
-      var cosR = Math.cos(rot), sinR = Math.sin(rot);
+      // Unique About-page sculpted form: 3 deep asymmetric canyons + 2 bold opposing crests
+      var cove1 = -1.45 + Math.sin(localT * 0.40) * 0.11;
+      var cove2 = 0.35 + Math.cos(localT * 0.36) * 0.11;
+      var cove3 = 2.42 + Math.sin(localT * 0.44 + 0.7) * 0.10;
+      var crest1 = -0.52 + Math.cos(localT * 0.34) * 0.09;
+      var crest2 = 1.48 + Math.sin(localT * 0.32 + 0.4) * 0.09;
+
+      for (var i = 0; i < ptsCount; i++) {
+        var theta = trig.theta[i];
+        var d1 = angDiff(theta, cove1) / 0.46;
+        var d2 = angDiff(theta, cove2) / 0.42;
+        var d3 = angDiff(theta, cove3) / 0.48;
+        var r1 = angDiff(theta, crest1) / 0.44;
+        var r2 = angDiff(theta, crest2) / 0.46;
+
+        var rMod =
+          1.0
+          - 0.34 * Math.exp(-d1 * d1)
+          - 0.28 * Math.exp(-d2 * d2)
+          - 0.24 * Math.exp(-d3 * d3)
+          + 0.20 * Math.exp(-r1 * r1)
+          + 0.16 * Math.exp(-r2 * r2)
+          + 0.038 * Math.sin(theta * 2 - localT * 0.55)
+          + 0.024 * Math.cos(theta * 4 + localT * 0.48);
+
+        var rx = baseRadius * scale * 0.94 * rMod;
+        var ry = baseRadius * scale * 1.22 * rMod;
+        var lx = trig.cos[i] * rx;
+        var ly = trig.sin[i] * ry;
+
+        var px = cx + lx * cosT - ly * sinT;
+        var py = cy + lx * sinT + ly * cosT;
+
+        if (abHover > 0.003) {
+          var dx = px - abSmoothX;
+          var dy = py - abSmoothY;
+          var dist2 = dx * dx + dy * dy;
+          var w = Math.exp(-dist2 / magR2);
+          var depthWeight = 1 - d * 0.45;
+          var swell = w * 56 * abHover * depthWeight;
+          px += (dx / magR) * swell;
+          py += (dy / magR) * swell;
+        }
+
+        ptsX[i] = px;
+        ptsY[i] = py;
+      }
 
       ctx.beginPath();
-      for (var i = 0; i <= ptsCount; i++) {
-        var theta = (i / ptsCount) * Math.PI * 2;
-        var ct = Math.cos(theta), st = Math.sin(theta);
-        var sx = (ct < 0 ? -1 : 1) * Math.pow(Math.abs(ct), 2 / n) * aspectX;
-        var sy = (st < 0 ? -1 : 1) * Math.pow(Math.abs(st), 2 / n) * aspectY;
-
-        // Local twisted slice coordinates
-        var lx = sx * baseR * scale;
-        var ly = sy * baseR * scale;
-        var wx = spineX + lx * cosR - ly * sinR;
-        var wy = spineY + lx * sinR + ly * cosR;
-        var wz = zDepth;
-
-        // Rotate into oblique 3/4 camera space (yaw then pitch)
-        var rx = wx * cosY + wz * sinY;
-        var rz1 = -wx * sinY + wz * cosY;
-        var ry = wy * cosP - rz1 * sinP;
-        var rz = wy * sinP + rz1 * cosP;
-
-        // Perspective projection
-        var persp = fov / (fov + rz + baseR * 0.65);
-        var px = originX + rx * persp;
-        var py = originY + ry * persp;
-
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      ctx.moveTo((ptsX[ptsCount - 1] + ptsX[0]) * 0.5, (ptsY[ptsCount - 1] + ptsY[0]) * 0.5);
+      for (var j = 0; j < ptsCount; j++) {
+        var nj = (j + 1) % ptsCount;
+        ctx.quadraticCurveTo(ptsX[j], ptsY[j], (ptsX[j] + ptsX[nj]) * 0.5, (ptsY[j] + ptsY[nj]) * 0.5);
       }
       ctx.closePath();
 
-      // Depth envelope: crisp mid-twist ridges, smooth foreground entry and deep abyss fade
-      var entryRamp = Math.sin(Math.min(1, d * 4.0) * Math.PI * 0.5);
-      var abyssFade = Math.pow(1 - d, 1.45);
-      var ridgeBoost = 0.72 + 0.28 * Math.sin(d * Math.PI);
+      // Exact same volumetric fill, depthBell luminosity & palette as #hero-sculpture
+      var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
+      if (isPaper) {
+        ctx.fillStyle = 'rgba(234, 232, 225, 0.08)';
+        var pAlpha = 0.035 + 0.24 * depthBell;
+        var pr = Math.round(58 + 75 * d);
+        var pg = Math.round(42 - 9 * d);
+        var pb = Math.round(50 + 32 * d);
+        ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
+      } else {
+        ctx.fillStyle = 'rgba(12, 13, 15, 0.09)';
+        var dAlpha = 0.03 + 0.28 * depthBell;
+        var rCol = Math.round(202 - 6 * d);
+        var gCol = Math.round(142 - 65 * d);
+        var bCol = Math.round(168 - 33 * d);
+        ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
+      }
 
-      // Chromatic shift along depth: neutral -> plum/rose across the twisted belly
-      var colorMix = 0.22 + 0.52 * Math.sin(d * Math.PI);
-      var accentR = plum[0] * (1 - d * 0.45) + rose[0] * (d * 0.45);
-      var accentG = plum[1] * (1 - d * 0.45) + rose[1] * (d * 0.45);
-      var accentB = plum[2] * (1 - d * 0.45) + rose[2] * (d * 0.45);
-
-      var restR = neu[0] * (1 - colorMix) + accentR * colorMix;
-      var restG = neu[1] * (1 - colorMix) + accentG * colorMix;
-      var restB = neu[2] * (1 - colorMix) + accentB * colorMix;
-
-      var sr = Math.round(restR * (1 - abHover * 0.55) + accentR * (abHover * 0.55));
-      var sg = Math.round(restG * (1 - abHover * 0.55) + accentG * (abHover * 0.55));
-      var sb = Math.round(restB * (1 - abHover * 0.55) + accentB * (abHover * 0.55));
-
-      var alpha = (isPaper ? 0.36 : 0.44) * (1 + abHover * 0.24) * entryRamp * abyssFade * ridgeBoost;
-      ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.85 + (1 - d) * 0.35;
+      ctx.lineWidth = 0.84 - d * 0.26;
+      ctx.fill();
       ctx.stroke();
     }
+
+    // Matching core atmospheric glow at the vanishing focal center
+    var coreGlow = ctx.createRadialGradient(rearX, rearY, baseRadius * 0.04, rearX, rearY, baseRadius * 0.52);
+    if (isPaper) {
+      coreGlow.addColorStop(0, 'rgba(234, 232, 225, 0.82)');
+      coreGlow.addColorStop(0.55, 'rgba(234, 232, 225, 0.26)');
+      coreGlow.addColorStop(1, 'rgba(234, 232, 225, 0)');
+    } else {
+      coreGlow.addColorStop(0, 'rgba(12, 13, 15, 0.86)');
+      coreGlow.addColorStop(0.55, 'rgba(12, 13, 15, 0.3)');
+      coreGlow.addColorStop(1, 'rgba(12, 13, 15, 0)');
+    }
+    ctx.fillStyle = coreGlow;
+    ctx.fillRect(0, 0, abW, abH);
     ctx.restore();
   }
   if (abCtx) drawAboutHeroExtrude(0);
@@ -1074,9 +1126,9 @@
     smoothPtrY += (targetPtrY - smoothPtrY) * k8;
     chSmoothX += (chPtrX - chSmoothX) * k8;
     chSmoothY += (chPtrY - chSmoothY) * k8;
-    abHover += (abHoverTarget - abHover) * lerpFactor(0.06, dtFrames);
-    abSmoothNx += (abNx - abSmoothNx) * k8;
-    abSmoothNy += (abNy - abSmoothNy) * k8;
+    abHover += (abHoverTarget - abHover) * lerpFactor(0.05, dtFrames);
+    abSmoothX += (abPtrX - abSmoothX) * k8;
+    abSmoothY += (abPtrY - abSmoothY) * k8;
 
     if (sculptCtx && vis.sculpt) drawSculpture(phase);
     if (ftCtx && vis.footer) drawFooterSculpture(phase);

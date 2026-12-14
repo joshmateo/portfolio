@@ -21,25 +21,25 @@ Netflix · Spotify · Square · Amplify · Barbarian
 
 ## 01 / Approach
 
-Design architecture is the backbone, never the boundary. Fifteen years across consumer platforms, brand systems, and creative teams, now focused on encoding human taste into how organizations make decisions.
+Inspiring platforms happen where brand and product meet. I lead teams that pair systems thinking with deep visual craft, intuition, and heart.
 
 01.1 / Trust
 
-### Craft doesn't scale on volume. It scales on judgment.
+### Skip the rulebooks.
 
-The real measure of a design organization isn't ticket output. It's whether people trust you enough to say something uncomfortable when it matters, and whether clear standards raise everyone's floor.
+Great work comes from hiring people with strong taste, giving them room to bring their own flavor, and trusting their instincts.
 
 01.2 / Transparency
 
-### Systems were the backbone, not the ceiling.
+### Work through the mud together.
 
-Years spent architecting Hawkins at Netflix and Encore at Spotify shaped a broader thesis: durable design connects brand intent, product behavior, and engineering under one shared language.
+Titles don't ship great products. The best leadership happens side by side with the team, solving hard problems openly and keeping the work fun.
 
 01.3 / Curiosity
 
-### Encoding taste into living intelligence.
+### Build for how it feels.
 
-Design Intelligence turns institutional craft into adaptive context, multiplying human judgment across teams, workflows, and agents without flattening originality into generic templates.
+Scale only matters if people love what's on the other side of the screen. Stay hands-on, experiment relentlessly, and chase the moment an experience finally clicks.
 
 ## 02 / Selected Work
 
@@ -131,9 +131,9 @@ Design Intelligence
 Building and leading Netflix's Design Intelligence team, encoding institutional craft, standards, and context as the authoritative foundation scaling across teams, tools, and agents.
 
 2024–2026
-Systems & Standards Lead
+Hawkins Consumer & Standards
 
-Led two core functions within Hawkins: Systems (multi-platform foundations across TV, iOS, Android, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).
+Led the Hawkins Consumer organization (multi-platform foundations across TV, iOS, Android, Web, and Email) alongside a dedicated Standards team translating foundational craft decisions into enforceable guardrails.
 
 2019–2024
 Design Architect & Creative Director

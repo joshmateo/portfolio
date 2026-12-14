@@ -14,9 +14,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#0c0d0f">
   <script>
-    (function(){try{if(localStorage.getItem('jm-theme')==='paper'){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
+    (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=f920a317">
+  <link rel="stylesheet" href="/styles/main.css?v=4df6a943">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","@id":"https://joshmateo.com/about.html#profile","url":"https://joshmateo.com/about.html","name":"About | Josh Mateo, Product Design Leader at Netflix","description":"Product Design Leader who built Netflix's Hawkins and Spotify's Encore from the ground up, leading with trust, transparency, and curiosity.","mainEntity":{"@id":"https://joshmateo.com/#person"}},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Design Intelligence","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -165,8 +165,8 @@
                 </div>
                 <div class="about-role-track">
                   <span class="about-role-track-date">2024–2026</span>
-                  <h4 class="about-role-track-name">Systems &amp; Standards Lead</h4>
-                  <p>Led two core functions within Hawkins: Systems (multi-platform foundations across TV, iOS, Android, Web, and Email) and Standards (translating foundational craft decisions into enforceable guardrails).</p>
+                  <h4 class="about-role-track-name">Hawkins Consumer &amp; Standards</h4>
+                  <p>Led the Hawkins Consumer organization (multi-platform foundations across TV, iOS, Android, Web, and Email) alongside a dedicated Standards team translating foundational craft decisions into enforceable guardrails.</p>
                 </div>
                 <div class="about-role-track">
                   <span class="about-role-track-date">2019–2024</span>
@@ -502,7 +502,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=03d48408"></script>
+  <script defer src="/scripts/site.js?v=cc0e4347"></script>
 </body>
 </html>
 
