@@ -154,7 +154,7 @@
 
 .mast-nav a:hover,
 .mast-nav a:focus-visible,
-.mast-nav a[aria-current="page"],
+.mast-nav a[aria-current],
 .mast-resume-link:hover,
 .mast-resume-link:focus-visible {
   color: var(--ink);

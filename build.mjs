@@ -914,8 +914,8 @@ ${slot.trim()}${renderNextBanner(pageKey)}
       <div class="mast-brand"><a href="/">${escapeHtml(site.name)}</a></div>
       <div class="mast-center">
         <nav class="mast-nav" aria-label="Primary">
-          <a href="${workHref}"${active === 'work' || proj ? ' aria-current="page"' : ''}>Work</a>
-          <a href="${writingHref}"${active === 'writing' || article ? ' aria-current="page"' : ''}>Writing</a>
+          <a href="${workHref}"${(active === 'work' && pageKey !== 'index') || proj ? ' aria-current="page"' : ''}>Work</a>
+          <a href="${writingHref}"${(active === 'writing' && pageKey !== 'index') || article ? ' aria-current="page"' : ''}>Writing</a>
           <a href="/about.html"${active === 'about' ? ' aria-current="page"' : ''}>About</a>
         </nav>${navCrumbHtml}
       </div>

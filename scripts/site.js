@@ -137,6 +137,42 @@
     window.addEventListener('scroll', syncNavBlur, { passive: true });
   }
 
+  // 3b. Homepage section scroll-spy: underline Work / Writing only when scrolled into each section
+  var workSectionEl = document.getElementById('work');
+  var writingSectionEl = document.getElementById('writing');
+  var navWorkLink = document.querySelector('.mast-nav a[href="#work"]');
+  var navWritingLink = document.querySelector('.mast-nav a[href="#writing"]');
+  if (workSectionEl && writingSectionEl && navWorkLink && navWritingLink) {
+    var activeHomeSection = null;
+    var syncHomeNavSpy = function () {
+      var triggerY = window.innerHeight * 0.35;
+      var workTop = workSectionEl.getBoundingClientRect().top;
+      var writingTop = writingSectionEl.getBoundingClientRect().top;
+      var atBottom = (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 24);
+      var next = null;
+      if (atBottom || writingTop <= triggerY) {
+        next = 'writing';
+      } else if (workTop <= triggerY) {
+        next = 'work';
+      }
+      if (next === activeHomeSection) return;
+      activeHomeSection = next;
+      if (next === 'work') {
+        navWorkLink.setAttribute('aria-current', 'location');
+        navWritingLink.removeAttribute('aria-current');
+      } else if (next === 'writing') {
+        navWritingLink.setAttribute('aria-current', 'location');
+        navWorkLink.removeAttribute('aria-current');
+      } else {
+        navWorkLink.removeAttribute('aria-current');
+        navWritingLink.removeAttribute('aria-current');
+      }
+    };
+    syncHomeNavSpy();
+    window.addEventListener('scroll', syncHomeNavSpy, { passive: true });
+    window.addEventListener('resize', syncHomeNavSpy, { passive: true });
+  }
+
   // 4. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
   var scrollPlates = document.querySelectorAll('.editorial-scroll-plate');
   if (scrollPlates.length) {
