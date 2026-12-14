@@ -965,6 +965,7 @@ ${headerAndMain}
     </div>
 
     <div class="frame grid-12">
+      <p class="footer-mobile-meta">Josh Mateo · © ${site.fallbackYear} · Seattle, WA</p>
       <div class="footer-col-left">
         <a class="footer-top-link" href="${topHref}">Top ↑</a>
       </div>
@@ -2091,6 +2092,148 @@ function validateVerbatimArticles(siteData, compiledPages) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 4b. Deterministic Mobile Enhancers & Grammar Linter (Single Source of Truth)
+// ---------------------------------------------------------------------------
+const MOBILE_TRAILING_TAIL_RE = /,\s+(?:art directing|whether|including|usually while|especially|which\b|while\b).*$/i;
+const MOBILE_LEADERSHIP_RE = /\b(?:system|systems|lead|leader|leadership|architecture|infrastructure|platform|organization|standards|guidelines|strategy|scale|structural|encore|hawkins|formalize|conviction|craft)\b/gi;
+const MOBILE_ORPHAN_OPENER_RE = /^(?:That|This|It)\s+(?:proved|meant|became|created|pushed|was|were)\b/i;
+const MOBILE_DANGLING_END_RE = /\b(?:and|or|but|so|the|a|an|to|of|for|with|in|on|at|by|from|into|across|about)\s*[.!?]$/i;
+const MOBILE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became)\b/i;
+
+function stripSafeTrailingTail(sentence) {
+  let s = sentence.replace(/\s+/g, ' ').trim();
+  if (s.length > 210) {
+    const trimmed = s.replace(MOBILE_TRAILING_TAIL_RE, '.');
+    if (trimmed.length >= 90) s = trimmed;
+  }
+  if (s.length > 260 && s.includes(':')) {
+    const beforeColon = s.split(':')[0].trim();
+    if (beforeColon.length >= 80 && MOBILE_FINITE_VERB_RE.test(beforeColon)) {
+      s = beforeColon.replace(/[,;:\s]+$/, '') + '.';
+    }
+  }
+  return s;
+}
+
+function lintCondensedSentence(text) {
+  const issues = [];
+  if (text.length < 95) issues.push('too-short');
+  if (text.length > 290) issues.push('too-long');
+  if (MOBILE_ORPHAN_OPENER_RE.test(text)) issues.push('orphan-anaphora');
+  if (MOBILE_DANGLING_END_RE.test(text)) issues.push('dangling-end');
+  if (!MOBILE_FINITE_VERB_RE.test(text)) issues.push('missing-verb');
+  if (!/[.!?]$/.test(text)) issues.push('missing-terminal-punct');
+  return issues;
+}
+
+function decodeBasicEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function condenseNarrativeParagraphs(paraTexts) {
+  const candidates = [];
+  paraTexts.forEach((pText, pIdx) => {
+    const sentences = (pText.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+/g) || [])
+      .map((s) => s.trim());
+    for (const raw of sentences) {
+      const clean = stripSafeTrailingTail(raw);
+      const issues = lintCondensedSentence(clean);
+      const leadershipHits = (clean.match(MOBILE_LEADERSHIP_RE) || []).length;
+      const sweetSpotDelta = Math.abs(195 - clean.length);
+      const score = (issues.length === 0 ? 1000 : 0)
+        - (issues.length * 250)
+        + (leadershipHits * 85)
+        + (pIdx > 0 ? 35 : 0)
+        - (raw.length < 65 ? 160 : 0)
+        - (MOBILE_ORPHAN_OPENER_RE.test(raw) ? 300 : 0)
+        - (sweetSpotDelta * 0.4);
+      candidates.push({ text: clean, issues, score });
+    }
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0] || { text: '', issues: ['empty'], score: -999 };
+}
+
+function injectMobileEnhancements(html, pageKey) {
+  let out = html;
+
+  if (pageKey === 'index') {
+    // Clone desktop hover-plate geometric glyphs into each poster-row for mobile Visual Posters
+    const glyphsByBrand = {};
+    for (const m of out.matchAll(/<svg\b([^>]*class="hover-plate-glyph"[^>]*data-brand="([^"]+)"[^>]*)>([\s\S]*?)<\/svg>/g)) {
+      const cleanAttrs = m[1]
+        .replace(/\bhidden\b/g, '')
+        .replace(/class="hover-plate-glyph"/, 'class="poster-mobile-glyph"')
+        .replace(/\s+/g, ' ')
+        .trim();
+      glyphsByBrand[m[2]] = `<svg ${cleanAttrs}>${m[3]}</svg>`;
+    }
+
+    out = out.replace(
+      /(<(?:a|div)\b[^>]*class="poster-row[^"]*"[^>]*data-brand="([^"]+)"[^>]*data-plate-label="([^"]+)"[^>]*>\s*<div class="frame grid-12">)/g,
+      (full, openTag, brand, plateLabel) => {
+        const svg = glyphsByBrand[brand];
+        if (!svg) return full;
+        return `${openTag}\n              <div class="poster-mobile-stage" aria-hidden="true">${svg}<span class="poster-mobile-fig">${plateLabel}</span></div>`;
+      }
+    );
+  }
+
+  if (pageKey === 'about') {
+    // 1. Generate & grammar-lint deterministic condensed mobile summaries from desktop prose
+    const lintErrors = [];
+    let chapterIdx = 0;
+    out = out.replace(
+      /(<div class="about-role-narrative">)([\s\S]*?)(<\/div>)/g,
+      (full, open, inner, close) => {
+        chapterIdx += 1;
+        const paraTexts = [...inner.matchAll(/<p>([\s\S]*?)<\/p>/g)]
+          .map((m) => decodeBasicEntities(m[1].replace(/<[^>]+>/g, '')));
+        if (!paraTexts.length) return full;
+
+        const result = condenseNarrativeParagraphs(paraTexts);
+        if (result.issues.length > 0) {
+          lintErrors.push(`About chapter #${chapterIdx} mobile summary failed grammar lint (${result.issues.join(', ')}): "${result.text}"`);
+        }
+        const taggedInner = inner.replace(/<p>/g, '<p class="about-role-desktop-p">');
+        return `${open}\n                <p class="about-role-mobile-summary">${escapeHtml(result.text)}</p>${taggedInner}${close}`;
+      }
+    );
+    if (lintErrors.length > 0) {
+      throw new Error(`Mobile copy grammar lint failed:\n- ${lintErrors.join('\n- ')}`);
+    }
+
+    // 2. Unify Elsewhere Pen, Ink & Permanence into ONE 3-image horizontal rail on mobile
+    const lionMatch = out.match(/<figure class="editorial-plate">\s*<div class="editorial-plate-media"><img[^>]*06-lion\.webp[\s\S]*?<\/figure>/);
+    if (lionMatch) {
+      const mobileLion = lionMatch[0].replace(
+        '<figure class="editorial-plate">',
+        '<figure class="editorial-plate about-coda-mobile-only">'
+      );
+      out = out.replace(
+        /(<figure class="editorial-plate">\s*<div class="editorial-plate-media"><img[^>]*01-tattoo-drawing-close\.webp)/,
+        (m) => m.replace('<figure class="editorial-plate">', '<figure class="editorial-plate about-coda-desktop-only">')
+      );
+      out = out.replace(
+        /(<div class="media-grid media-grid--3">[\s\S]*?)(<\/div>\s*<div class="media-grid media-grid--2">)/,
+        `$1\n            ${mobileLion}\n          $2`
+      );
+      out = out.replace(
+        '<div class="media-grid media-grid--2">',
+        '<div class="media-grid media-grid--2 about-coda-desktop-only">'
+      );
+    }
+  }
+
+  return out;
+}
+
 function validateSocialMetadata(siteData) {
   const { pages, site } = siteData;
   const errors = [];
@@ -2180,7 +2323,8 @@ function main() {
     }
     const rendered = renderTemplate(srcHtml, registry);
     // Strip whole-line internal template comments while keeping the top generated banner and inline spacing
-    const compiledHtml = rendered.replace(/^[ \t]*<!--(?! GENERATED BY build\.mjs)[\s\S]*?-->[ \t]*\r?\n/gm, '');
+    const strippedHtml = rendered.replace(/^[ \t]*<!--(?! GENERATED BY build\.mjs)[\s\S]*?-->[ \t]*\r?\n/gm, '');
+    const compiledHtml = injectMobileEnhancements(strippedHtml, key);
     try {
       validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash);
     } catch (err) {

@@ -11,6 +11,26 @@ html {
   -webkit-font-smoothing: antialiased;
   /* WCAG 2.4.11 Focus Not Obscured: keep focused elements & anchor targets clear of the fixed nav */
   scroll-padding-top: calc(var(--nav-h) + 24px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+h1, h2, h3, h4, p, blockquote {
+  text-wrap: pretty;
 }
 
 body {
