@@ -857,7 +857,6 @@ main > section:has(+ .next-section) {
   background: var(--bg);
   -webkit-backdrop-filter: blur(2.5px) saturate(1.3);
   backdrop-filter: blur(2.5px) saturate(1.3);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
   text-decoration: none;
   color: var(--ink);
   overflow: hidden;
@@ -1576,7 +1575,6 @@ main > section:has(+ .next-section) {
   background: color-mix(in srgb, var(--bg-elevated) 22%, transparent);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.4);
   backdrop-filter: blur(1.5px) saturate(1.4);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 [data-theme="paper"] .about-coda-ledger {
