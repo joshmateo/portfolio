@@ -43,19 +43,27 @@ Scale only matters if people love what's on the other side of the screen. Stay h
 
 ## 02 / Selected Work
 
+FIG. 00 / NETFLIX · HAWKINS
+
 ### Hawkins
 
 Design intelligence & unified system across TV, mobile, web, and 150+ enterprise tools.
 
 NDA
 
+FIG. 01 / SPOTIFY · ENCORE
+
 ### Encore
 
 Central Design leadership uniting brand and product cohesion across the organization.
 
+FIG. 02 / SQUARE · ONLINE STORE
+
 ### Online Store
 
 Merchant eCommerce and template system extending Square beyond brick & mortar.
+
+FIG. 03 / AMPLIFY · AMPLIFY MARKET
 
 ### Amplify Market
 
@@ -150,6 +158,8 @@ Senior Product Designer · Design System Lead
 
 ### Bridging brand craft and product velocity, catalyzing Encore and formalizing Central Design Systems.
 
+Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components, turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
+
 My visual design background became the wedge. At Spotify, brand campaigns and product surfaces lived in separate worlds, so I led the creative strategy and Premium web vision uniting them from Campaign to Play, art directing seasonal launches alongside Growth engineering and replacing brittle Bootstrap templates with reusable merchandising cards.
 
 That proved craft didn't have to slow teams down. Stepping into Web Design System Lead across Consumer, Enterprise, and Marketing, I shipped shared guidelines, toolkits, and accessible React components, turning an ad-hoc visual effort into Encore and helping formalize Spotify's Central Design Systems organization.
@@ -161,6 +171,8 @@ Read Spotify case study →
 Product Designer
 
 ### Learning to systematize visual decisions, launching Square Online Store beta and early style-guide tooling.
+
+Because every pattern had to hold up across hundreds of merchant variations, I began treating UI as shared infrastructure.
 
 Square was where my instinct for visual craft first collided with true system design. Building the Square Online Store beta meant designing theme-agnostic storefront templates and an in-page AJAX editor that still felt unmistakably crafted, whether a merchant was selling physical goods, ticketed events, or tax-deductible donations.
 
@@ -178,6 +190,8 @@ Senior Visual Designer
 
 ### Moving from standalone visuals to end-to-end product ecosystems, designing Amplify Market for K–12 classrooms.
 
+Unveiling the concept at SXSW and designing a self-serve developer CMS portal for third-party app publishing taught me how visual clarity and structural rules work together when you're building a platform for other creators.
+
 Joining Amplify as a Senior Visual Designer pushed my craft beyond single-moment campaigns into a multi-surface learning platform. I shaped the web and tablet experience for Amplify Market, helping teachers discover, curate, and share standards-aligned lesson playlists and approved educational apps.
 
 Unveiling the concept at SXSW and designing a self-serve developer CMS portal for third-party app publishing taught me how visual clarity and structural rules work together when you're building a platform for other creators.
@@ -191,6 +205,8 @@ Barbarian
 Designer · New York
 
 ### Where it started: forging an instinct for brand, typography, and visual craft in New York.
+
+Those early years gave me an enduring conviction: systems only matter if they raise the floor of craft without lowering the ceiling of taste.
 
 Everything I build today traces back to agency life at Barbarian. Working hands-on across digital products and brand campaigns for GE, Bacardi, The Wall Street Journal, Bloomberg, Samsung, Facebook, Sears, and Dos Equis trained my eye for composition, rhythm, and visual detail under real creative pressure.
 
@@ -245,6 +261,8 @@ That same obsession carries into a fairly large blackwork tattoo collection. Slo
 *FIG. 03B Arrowhead line-weight detail.*
 
 *FIG. 03C Hand-cut studio transfer stencil.*
+
+*FIG. 04B Finished blackwork lion and eye illustration.*
 
 *FIG. 04A Raw pencil and ink lion anatomy study.*
 
