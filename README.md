@@ -90,14 +90,44 @@ Standards only scale when they are enforceable. Every local build (`npm run buil
 
 <sub><samp>03 / SYSTEM ARCHITECTURE</samp></sub>
 
-| Layer | Source | Role |
-|---|---|---|
-| **Tokens** | [`src/tokens.json`](src/tokens.json) | Two-tier `primitives` (33 colors, `IBM Plex Sans` / `Serif` / `Mono`) mapped to `ink` & `paper` themes |
-| **Cascade** | [`src/styles/`](src/styles) | Strict `@layer tokens, base, layout, components, utilities` compiled to hashed `styles/main.css` |
-| **Metadata** | [`src/data/site.json`](src/data/site.json) | Routes, case studies, writing metadata, Open Graph cards, `SHA-256` digests & Schema.org `JSON-LD` |
-| **Templates** | [`src/pages/`](src/pages) | Semantic HTML composed with build-time `<ui-*>` editorial components |
-| **Runtime** | [`scripts/site.js`](scripts/site.js) | Progressive enhancement for Ink/Paper theme polarity, X-ray grid overlay, and scroll choreography |
-| **Compiler** | [`build.mjs`](build.mjs) | Zero-dependency Node.js compiler, condenser, accessibility auditor, and `llms.txt` generator |
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 01 · </samp><a href="src/tokens.json"><code>src/tokens.json</code></a></sub><br>
+      <strong>Tokens</strong><br>
+      <sub>Two-tier <code>primitives</code> (33 colors, <code>IBM Plex Sans</code>, <code>Serif</code>, and <code>Mono</code>) mapped cleanly into semantic <code>ink</code> and <code>paper</code> polarity themes.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 02 · </samp><a href="src/styles"><code>src/styles/</code></a></sub><br>
+      <strong>Cascade</strong><br>
+      <sub>Strict <code>@layer tokens, base, layout, components, utilities</code> cascade compiled into a single content-hashed <code>styles/main.css</code> bundle.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 03 · </samp><a href="src/data/site.json"><code>src/data/site.json</code></a></sub><br>
+      <strong>Metadata</strong><br>
+      <sub>Authoritative graph for routes, case studies, writing metadata, Open Graph cards, <code>SHA-256</code> digests, and Schema.org <code>JSON-LD</code>.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 04 · </samp><a href="src/pages"><code>src/pages/</code></a></sub><br>
+      <strong>Templates</strong><br>
+      <sub>Semantic HTML pages composed with build-time <code>&lt;ui-*&gt;</code> editorial spreads, interactive plates, and responsive media grids.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 05 · </samp><a href="scripts/site.js"><code>scripts/site.js</code></a></sub><br>
+      <strong>Runtime</strong><br>
+      <sub>Zero-dependency progressive enhancement for Ink/Paper theme polarity, 12-column X-ray grid overlay, and scroll choreography.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <sub><samp>LAYER 06 · </samp><a href="build.mjs"><code>build.mjs</code></a></sub><br>
+      <strong>Compiler</strong><br>
+      <sub>Atomic Node.js compiler, mobile narrative condenser, WCAG 2.2 AA contrast auditor, route linter, and <code>llms.txt</code> generator.</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary><sub><samp>VIEW TOKEN &amp; SURFACE CRAFT DETAILS ↘</samp></sub></summary>
