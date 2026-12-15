@@ -22,6 +22,85 @@ const escapeHtml = (str = '') =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+// Deterministic mobile case-study copy condenser & asset curator (build-time, zero client shift)
+const stripTagsPlain = (html = '') =>
+  String(html)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const CASE_TRAILING_TAIL_RE = /,\s+(?:art directing|whether|including|usually while|especially|which\b|while\b).*$/i;
+const CASE_LEADERSHIP_RE = /\b(?:system|systems|lead|leader|leadership|architecture|infrastructure|platform|organization|standards|guidelines|strategy|scale|structural|encore|hawkins|formalize|formalized|conviction|craft|increase|lift|upgrades|conversion|baseline|adoption|surged|invest)\b/gi;
+const CASE_ORPHAN_OPENER_RE = /^(?:(?:This|That|These|Those|It)\b|\S+\s+\S+\s+also\b|\S+\s+also\b)/i;
+const CASE_DANGLING_END_RE = /\b(?:and|or|but|so|the|a|an|to|of|for|with|in|on|at|by|from|into|across|about)\s*[.!?]$/i;
+const CASE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became|drove|brought|took|made|kept|can|could|would|should|[a-z]{3,}ed)\b/i;
+
+function condenseCaseParagraphs(texts) {
+  const candidates = [];
+  texts.forEach((pText, pIdx) => {
+    const sentences = (String(pText).replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+/g) || [])
+      .map((s) => s.trim());
+    sentences.forEach((raw) => {
+      let clean = raw;
+      if (clean.length > 210) {
+        const trimmed = clean.replace(CASE_TRAILING_TAIL_RE, '.');
+        if (trimmed.length >= 90) clean = trimmed;
+      }
+      if (clean.length > 260 && clean.includes(':')) {
+        const beforeColon = clean.split(':')[0].trim();
+        if (beforeColon.length >= 80 && CASE_FINITE_VERB_RE.test(beforeColon)) {
+          clean = beforeColon.replace(/[,;:\s]+$/, '') + '.';
+        }
+      }
+      const issues = [];
+      if (clean.length < 95) issues.push('too-short');
+      if (clean.length > 290) issues.push('too-long');
+      if (CASE_ORPHAN_OPENER_RE.test(clean)) issues.push('orphan-anaphora');
+      if (CASE_DANGLING_END_RE.test(clean)) issues.push('dangling-end');
+      if (!CASE_FINITE_VERB_RE.test(clean)) issues.push('missing-verb');
+      if (!/[.!?]$/.test(clean)) issues.push('missing-terminal-punct');
+      const leadershipHits = (clean.match(CASE_LEADERSHIP_RE) || []).length;
+      const sweetSpotDelta = Math.abs(195 - clean.length);
+      const score = (issues.length === 0 ? 1000 : 0)
+        - (issues.length * 250)
+        + (leadershipHits * 85)
+        + (pIdx > 0 ? 35 : 0)
+        - (raw.length < 65 ? 160 : 0)
+        - (CASE_ORPHAN_OPENER_RE.test(raw) ? 300 : 0)
+        - (sweetSpotDelta * 0.4);
+      candidates.push({ text: clean, issues, score });
+    });
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0] || { text: texts[0] || '', issues: ['empty'], score: -999 };
+}
+
+const MOBILE_KEEP_WIDE_SRCS = ['02-brand-elements.webp'];
+const MOBILE_OPTIONAL_ASSET_SRCS = [
+  '02-current.webp', 'workshop-01.webp', 'workshop-02.webp', 'workshop-03.webp',
+  'ex-home.webp', 'ex-premium.webp', 'ex-article.webp', '05-D-Success.webp', '06-D-Account-01.webp',
+  '04-editing-items.webp', '04-editing-events.webp', '04-editing-donations.webp',
+  '03-explorations-templates.webp', 'edit-item-01.webp', 'edit-item-02.webp', 'edit-item-03.webp', 'edit-item-04.webp',
+  '10-order-management.webp', '11-order-management.webp', '12-order-management.webp',
+  'styleguide-01.webp', 'styleguide-02.webp', 'exten-01.webp', 'exten-02.webp',
+  '01-amplify-homepage-full.webp', '01-amplify-homepage-nav.webp',
+  '05-process-01.webp', '05-process-02.webp', '05-process-03.webp',
+  '08-amplify-dev-landing.webp', '08-amplify-dev-form.webp'
+];
+
+function isMobileOptionalAsset(src = '', width = 0, height = 0) {
+  const s = String(src || '');
+  const w = parseFloat(width) || 0;
+  const h = parseFloat(height) || 0;
+  const tooWide = (w > 0 && h > 0 && (w / h) >= 2.5) && !MOBILE_KEEP_WIDE_SRCS.some((name) => s.includes(name));
+  return tooWide || MOBILE_OPTIONAL_ASSET_SRCS.some((name) => s.includes(name));
+}
+
 // ---------------------------------------------------------------------------
 // 1. Token Compiler (Primitives -> Semantic Themes: Ink default + Paper)
 // ---------------------------------------------------------------------------
@@ -1006,9 +1085,22 @@ ${headerAndMain}
       while ((m = colRe.exec(slot)) !== null) {
         cols.push(m[1].trim());
       }
-      const extraHtml = cols.length
-        ? cols.map((c, idx) => `\n        <div class="${idx === 0 ? 'editorial-overview-sub' : 'editorial-overview-sub-2'}">${c}</div>`).join('')
-        : (slot.trim() ? `\n        <div class="editorial-overview-lead" style="margin-top:24px;">${slot.trim()}</div>` : '');
+      let extraHtml = '';
+      if (cols.length >= 2) {
+        const plainTexts = cols.map((c) => stripTagsPlain(c));
+        const combinedLen = plainTexts[0].length + plainTexts[1].length;
+        const mobileText = combinedLen <= 250
+          ? `${plainTexts[0]} ${plainTexts[1]}`
+          : (condenseCaseParagraphs(plainTexts).text || plainTexts[1] || plainTexts[0]);
+        const col0Html = cols[0].replace(/class="editorial-body"/g, 'class="editorial-body case-desktop-p"');
+        const mobileP = `\n          <p class="editorial-body case-mobile-summary">${escapeHtml(mobileText)}</p>`;
+        extraHtml = `\n        <div class="editorial-overview-sub">${col0Html}${mobileP}</div>`
+          + cols.slice(1).map((c) => `\n        <div class="editorial-overview-sub-2">${c}</div>`).join('');
+      } else if (cols.length === 1) {
+        extraHtml = `\n        <div class="editorial-overview-sub">${cols[0]}</div>`;
+      } else if (slot.trim()) {
+        extraHtml = `\n        <div class="editorial-overview-lead" style="margin-top:24px;">${slot.trim()}</div>`;
+      }
       return `<section class="editorial-band">
       <div class="frame grid-12">
         <div class="editorial-overview-rail">
@@ -1036,15 +1128,38 @@ ${headerAndMain}
     spread(attrs, slot) {
       const textMatch = slot.match(/<!--UI_SPREAD_TEXT-->([\s\S]*?)<!--\/UI_SPREAD_TEXT-->/);
       const mediaMatch = slot.match(/<!--UI_SPREAD_MEDIA-->([\s\S]*?)<!--\/UI_SPREAD_MEDIA-->/);
-      const textHtml = textMatch ? textMatch[1].trim() : '';
-      const mediaHtml = mediaMatch ? mediaMatch[1].trim() : '';
+      let textHtml = textMatch ? textMatch[1].trim() : '';
+      let mediaHtml = mediaMatch ? mediaMatch[1].trim() : '';
+
+      // Deterministically condense multi-paragraph spreads for mobile (desktop copy unchanged)
+      const bodyParas = [...textHtml.matchAll(/<p class="editorial-body">([\s\S]*?)<\/p>/g)].map((m) => stripTagsPlain(m[1]));
+      if (bodyParas.length > 1) {
+        const res = condenseCaseParagraphs(bodyParas);
+        const mobileText = res.text || bodyParas[0];
+        textHtml = textHtml.replace(/class="editorial-body"/g, 'class="editorial-body case-desktop-p"')
+          + `\n          <p class="editorial-body case-mobile-summary">${escapeHtml(mobileText)}</p>`;
+      }
+
+      // Zero-orphan spread guard + single-item media-grid expansion inside spreads
+      let spreadMobileHide = false;
+      const figs = [...mediaHtml.matchAll(/<figure\b[^>]*class="([^"]*)"/g)].map((m) => m[1]);
+      const hasInteractive = mediaHtml.includes('sq-ed-plate');
+      if (!hasInteractive && figs.length > 0) {
+        const visibleCount = figs.filter((cls) => !cls.includes('mobile-asset-hide')).length;
+        if (visibleCount === 0) {
+          spreadMobileHide = true;
+        } else if (visibleCount === 1 && mediaHtml.includes('media-grid')) {
+          mediaHtml = mediaHtml.replace(/class="(media-grid[^"]*)"/, 'class="$1 mobile-single-media"');
+        }
+      }
+
       const kickerHtml = attrs.kicker
         ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n          `
         : '';
       const headingHtml = attrs.heading
         ? `<h3 class="editorial-spread-h3">${escapeHtml(attrs.heading)}</h3>\n          `
         : '';
-      const secClasses = ['editorial-band--tight', attrs.class || ''].filter(Boolean).join(' ');
+      const secClasses = ['editorial-band--tight', attrs.class || '', spreadMobileHide ? 'mobile-asset-hide' : ''].filter(Boolean).join(' ');
       if (attrs.align === 'right') {
         return `<section class="${secClasses}">
       <div class="frame grid-12">
@@ -1308,7 +1423,9 @@ ${headerAndMain}
       const isPaper = attrs.paper === 'true' || (attrs.class || '').includes('media-paper');
       const isScroll = attrs.scroll === 'true';
       const isBleed = attrs.bleed === 'true';
-      const extraCls = attrs.class ? escapeHtml(attrs.class) : '';
+      const mobileHide = isMobileOptionalAsset(attrs.src, attrs.width, attrs.height);
+      const mobileCls = mobileHide ? 'mobile-asset-hide' : '';
+      const extraCls = [attrs.class ? escapeHtml(attrs.class) : '', mobileCls].filter(Boolean).join(' ');
       // Keep only the figure number (e.g. "FIG. 14A"), dropping any trailing "— NAME"
       const figNum = attrs.fig ? attrs.fig.replace(/\s*[—–-]\s*.*$/, '').trim() : '';
 
@@ -1326,7 +1443,8 @@ ${headerAndMain}
           ? `\n          <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">${escapeHtml(descText)}</span></figcaption>`
           : '';
         const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum}, click or press Enter to scroll` : 'Scrollable specimen, click or press Enter to scroll');
-        const plate = `<figure class="editorial-scroll-plate"${scrollH}>
+        const plateCls = ['editorial-scroll-plate', mobileCls].filter(Boolean).join(' ');
+        const plate = `<figure class="${plateCls}"${scrollH}>
           <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
             <span class="editorial-scroll-cue">Click to scroll ↓</span>
@@ -1345,7 +1463,7 @@ ${headerAndMain}
         const capBar = (figNum || descText)
           ? `\n          <figcaption class="editorial-plate-cap">${figHtml}${descHtml}</figcaption>`
           : '';
-        const plateCls = isPaper ? 'editorial-plate editorial-plate--paper' : 'editorial-plate';
+        const plateCls = [isPaper ? 'editorial-plate editorial-plate--paper' : 'editorial-plate', mobileCls].filter(Boolean).join(' ');
         const plate = `<figure class="${plateCls}">
           <div class="editorial-plate-media">${img}</div>${capBar}
         </figure>`;
@@ -1355,15 +1473,21 @@ ${headerAndMain}
       }
 
       if (attrs.variant === 'inline') {
-        return `<div class="editorial-media-clean">${img}</div>`;
+        const cleanCls = ['editorial-media-clean', mobileCls].filter(Boolean).join(' ');
+        return `<div class="${cleanCls}">${img}</div>`;
       }
       const secClasses = ['editorial-band--media', extraCls].filter(Boolean).join(' ');
       return `<section class="${secClasses}"><div class="frame"><div class="editorial-media-clean">${img}</div></div></section>`;
     },
 
     'media-grid'(attrs, slot) {
-      const secClasses = ['editorial-band--media', attrs.class ? escapeHtml(attrs.class) : ''].filter(Boolean).join(' ');
-      const gridCls = attrs.cols === '2' ? 'media-grid media-grid--2' : attrs.cols === '3' ? 'media-grid media-grid--3' : 'media-grid';
+      const figs = [...slot.matchAll(/<figure\b[^>]*class="([^"]*)"/g)].map((m) => m[1]);
+      const visibleCount = figs.filter((cls) => !cls.includes('mobile-asset-hide')).length;
+      const allHidden = figs.length > 0 && visibleCount === 0;
+      const singleVisible = figs.length > 1 && visibleCount === 1;
+      const secClasses = ['editorial-band--media', attrs.class ? escapeHtml(attrs.class) : '', allHidden ? 'mobile-asset-hide' : ''].filter(Boolean).join(' ');
+      const baseGridCls = attrs.cols === '2' ? 'media-grid media-grid--2' : attrs.cols === '3' ? 'media-grid media-grid--3' : 'media-grid';
+      const gridCls = singleVisible ? `${baseGridCls} mobile-single-media` : baseGridCls;
       const headerHtml = attrs.kicker
         ? `<div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="editorial-grid-head-main"><p class="editorial-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
         : '';
@@ -1558,7 +1682,7 @@ ${headerAndMain}
       const capDesc = attrs.alt || 'End-to-end merchant onboarding, selling-type branching, and Square Dashboard management flow';
       const uiChrome = `<rect class="swf-frame" x="1" y="1" width="158" height="94"/><line class="swf-line" x1="1" y1="12" x2="159" y2="12"/><circle class="swf-dot" cx="8" cy="6.5" r="1.5"/><circle class="swf-dot" cx="14" cy="6.5" r="1.5"/><circle class="swf-dot" cx="20" cy="6.5" r="1.5"/>`;
       const arrowSvg = `<svg class="sq-flow-arrow" viewBox="0 0 24 12" fill="none" aria-hidden="true"><line x1="0" y1="6" x2="21" y2="6"/><polyline points="16,2 21,6 16,10"/></svg>`;
-      return `<section class="editorial-band--media">
+      return `<section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
         <figure class="editorial-plate sq-flow-plate">
           <div class="sq-flow-head">

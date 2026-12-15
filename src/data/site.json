@@ -13,7 +13,7 @@
       "@type": "Person",
       "name": "Josh Mateo",
       "url": "https://joshmateo.com",
-      "jobTitle": "Senior Manager, Design Intelligence",
+      "jobTitle": "Senior Manager, Product Design",
       "worksFor": {
         "@type": "Organization",
         "name": "Netflix"
@@ -155,7 +155,7 @@
       "tag": "Spotify",
       "figure": "01",
       "years": "2016–2019",
-      "role": "Senior Product Designer · Design System Lead",
+      "role": "Senior Product Designer",
       "responsibilities": "Strategic vision · Product design · Project management",
       "scope": "Brand · Web Funnel · Encore Catalyst",
       "accent": "var(--brand-spotify)",

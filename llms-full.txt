@@ -13,7 +13,7 @@ URL: https://joshmateo.com/
 
 Current Role
 
-Senior Manager, Design Intelligence Netflix · 2019–Present
+Senior Manager, Product Design Netflix · 2019–Present
 
 Experience
 
@@ -45,21 +45,21 @@ Scale only matters if people love what's on the other side of the screen. Stay h
 
 ### Hawkins
 
-Design intelligence & unified system across TV, mobile, web, and 150+ enterprise tools.
+Architected the Consumer Design System across TV, Web, Android, iOS, and Email surfaces.
 
 NDA
 
 ### Encore
 
-Central Design leadership uniting brand and product cohesion across the organization.
+Building a case for infrastructure that creates scalable cohesion between brand and product.
 
 ### Online Store
 
-Merchant eCommerce and template system extending Square beyond brick & mortar.
+Extending a Square merchant's capabilities beyond brick & mortar.
 
 ### Amplify Market
 
-Web and tablet learning platform uniting K–12 curriculum and app delivery.
+Empowering a shared learning platform for teachers.
 
 ## 03 / Writing & Speaking
 
@@ -220,6 +220,8 @@ After chapters in New Jersey, New York, and California, home is Seattle. Life th
 
 Off the clock, weekends are spent cooking and baking from scratch, hunting down great food around the city, and enjoying the loud, happy chaos of family life while waiting for the Pacific Northwest sun to make an appearance.
 
+Off the clock, weekends are spent cooking and baking from scratch, hunting down great food around the city, and enjoying the loud, happy chaos of family life while waiting for the Pacific Northwest sun to make an appearance.
+
 *FIG. 01 Josh Mateo with his wife and daughters baking in the kitchen at home in Seattle.*
 
 *FIG. 02 Walking out onto a wooden ocean pier toward the horizon in search of sun and slower rhythms.*
@@ -231,6 +233,8 @@ Off the clock, weekends are spent cooking and baking from scratch, hunting down 
 That longing for summer usually turns into a flight somewhere warm. Whenever we get the chance, we love heading toward the coast for open water, long walks, and unhurried days with zero schedule.
 
 Closer to home, a good weekend means spinning records too loudly, getting lost in a good manga, or letting the afternoon stretch out with nowhere to be.
+
+Whenever we get the chance, we love heading toward the coast for open water, long walks, and unhurried days with zero schedule.
 
 > “ When words feel clumsy, I reach for a sketchbook. Drawing things out is usually the fastest way for me to make sense of an idea. ”
 
@@ -273,7 +277,7 @@ URL: https://joshmateo.com/work/spotify.html
 
 # Building a case for infrastructure that creates scalable cohesion between brand and product.
 
-Senior Product Designer · Design System Lead
+Senior Product Designer
 Strategic vision · Product design · Project management
 
 00 Overview
@@ -281,6 +285,8 @@ Strategic vision · Product design · Project management
 When I joined Spotify, I was in a horizontal role on Premium product while liaising with Brand on campaigns, exposing the fractures in how our brand showed up from Campaign to Play.
 
 I set out to create a vision that would establish a point of view around how to give the Spotify brand a proper home in our Premium web funnel.
+
+The result became a narrative tool to influence and formalize a team within Central Design dedicated to centralizing and distributing Design Systems at Spotify.
 
 The result became a narrative tool to influence and formalize a team within Central Design dedicated to centralizing and distributing Design Systems at Spotify.
 
@@ -297,6 +303,8 @@ This created fractures in how the brand was perceived by a customer, and even ho
 In order to pay for Spotify, users had to go through the website, making the Premium web flow a perfect revenue-tied candidate to anchor this vision.
 
 Analyzing February 2017 data, the Growth team learned that a majority of traffic were new visitors or existing listeners looking for music. Sessions didn't last long and interactions were limited.
+
+In order to pay for Spotify, users had to go through the website, making the Premium web flow a perfect revenue-tied candidate to anchor this vision.
 
 *FIG. 02 Comparison of fragmented Spotify brand styles across an evergreen ad, Premium landing page, and payment form*
 
@@ -370,6 +378,8 @@ Taking inspiration from editorial formats within the music industry to celebrate
 
 Scroll inside each specimen to inspect the full page.
 
+Taking inspiration from editorial formats within the music industry to celebrate Spotify's catalog across two contrasting directions: an interactive album grid and a dark-themed discovery layout.
+
 02.3 Beyond Premium
 
 ### Testing Spotify.com as a music destination, not just a paywall.
@@ -377,6 +387,8 @@ Scroll inside each specimen to inspect the full page.
 To change gears, I explored making Spotify.com a destination for more than Premium: a place to discover music, learn about artists, and pick the plan that makes sense for a fan.
 
 This opened opportunities with artists to uplevel their content and drive editorial-based revenue with labels. Ultimately too drastic for v1, it was tested by Growth and pushed the team's thinking.
+
+Ultimately too drastic for v1, it was tested by Growth and pushed the team's thinking.
 
 FIG. 08A
 
@@ -484,6 +496,8 @@ Engineering constructed reusable cards in React, moving away from Bootstrap and 
 
 A community ensures teams buy into a shared point of view. This vision directly influenced and formalized a team within Central Design to focus on centralizing and distributing Design Systems at Spotify.
 
+Growth used the consolidated visual foundation for a baseline test, driving an increase in Premium upgrades, deeper scroll past the fold, and a significant lift in Web Player plays.
+
 *FIG. 16 Side-by-side comparison of the updated Spotify Homepage and Premium landing page used for Growth baseline testing*
 
 *FIG. 17 End-to-end unified desktop and mobile flow diagram across Homepage, Premium, Login, Payment, Success, and Account Overview*
@@ -503,6 +517,8 @@ Product design · Visual design · Project management · Writing
 Square classically empowered merchants to sell in physical storefronts. As our base grew, merchants needed to bring inventory online, tied directly to the tools they already used.
 
 This was my first project at Square, shipped on a rapid timeline with a small, largely remote team.
+
+The beta focused on a simple, customized web editing UI while extending Square's offering from standard items to donation campaigns and ticketed events.
 
 The beta focused on a simple, customized web editing UI while extending Square's offering from standard items to donation campaigns and ticketed events.
 
@@ -595,6 +611,8 @@ Donation
 ### Choosing structured in-page editing over brittle WYSIWYG.
 
 Because most merchants were unfamiliar with web design and development, I initially explored a full WYSIWYG editor.
+
+Given engineering constraints and the distinct data models behind items, events, and donations, structured in-page editing proved far more usable and reliable.
 
 Given engineering constraints and the distinct data models behind items, events, and donations, structured in-page editing proved far more usable and reliable.
 
@@ -750,6 +768,8 @@ Online Store adoption surged and Square [continued investing](https://squareup.c
 
 The project also catalyzed an early exploration into shared design systems, articulating a common visual language and prototyping Chrome extensions that let designers and engineers inspect live pages and jump directly into component documentation.
 
+Online Store adoption surged and Square continued investing in it as a core merchant platform.
+
 *FIG. 11 Animated prototype of Square Online Store add-to-cart interaction and slide-out checkout drawer*
 
 04.2 Design System & Tooling Explorations
@@ -786,6 +806,8 @@ Amplify brought a 1:1 tablet solution to schools, but teachers had no shared hom
 
 I visualized our assignment model, support system, and playful classroom interactions across the Amplify ecosystem.
 
+I visualized our assignment model, support system, and playful classroom interactions across the Amplify ecosystem. That work culminated in designing Amplify Market, a content delivery platform and social curation network for educators.
+
 That work culminated in designing Amplify Market, a content delivery platform and social curation network for educators.
 
 FIG. 01
@@ -803,6 +825,8 @@ Extending Amplify beyond a 1:1 tablet into a web-first platform built to reach m
 We began investigating the web as a path beyond a single native tablet experience, building a robust web tool that could make Amplify usable across far more schools and markets.
 
 These explorations sparked a leadership conversation to invest dedicated resources into a new content delivery system.
+
+We began investigating the web as a path beyond a single native tablet experience, building a robust web tool that could make Amplify usable across far more schools and markets.
 
 *FIG. 02 The 1:1 Amplify classroom tablet hardware that Amplify Market expanded onto the web*
 
@@ -860,6 +884,8 @@ Discovery was crucial, both within a teacher's immediate school network and acro
 
 Playlists (lesson plans) could be assembled and shared like mixtapes, while explicitly mapping each activity back to educational standards.
 
+Playlists (lesson plans) could be assembled and shared like mixtapes, while explicitly mapping each activity back to educational standards.
+
 ## 04 / Impact
 
 This vision prompted leadership to invest in a full product experience, debuting at SXSW.
@@ -871,6 +897,8 @@ This vision prompted leadership to invest in a full product experience, debuting
 At SXSW, Amplify unveiled its first Amplify Market concept. We partnered with educational app makers and trusted curriculum providers to seed curated lesson plans.
 
 I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market, including a dedicated CMS portal for engineers to upload and manage their apps.
+
+I designed the core product experience for teachers to share content and for third-party developers to publish directly into Amplify Market.
 
 *FIG. 07 Animated walkthrough of the shipped Amplify Market educator storefront and app discovery flow*
 
