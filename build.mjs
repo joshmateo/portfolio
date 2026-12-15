@@ -878,17 +878,21 @@ function createRegistry(siteData, cssHash, jsHash) {
               : '',
         ].filter(Boolean).join('\n            ');
 
-        return `    <header class="article-hero">
+        const metaHtml = `<aside class="article-hero-meta" aria-label="Article metadata">
+            ${metaItems}
+          </aside>`;
+
+        return {
+          heroHtml: `    <header class="article-hero">
       <div class="frame grid-12 article-hero-grid">
         <div class="article-hero-head">
           <p class="article-eyebrow">${numPrefix}${escapeHtml(art.category || 'Essay')}</p>
           <h1 class="article-title">${escapeHtml(art.title)}</h1>${dekHtml}
         </div>
-        <div class="article-hero-meta">
-          ${metaItems}
-        </div>
       </div>
-    </header>`;
+    </header>`,
+          metaHtml,
+        };
       };
 
       const headerAndMain = isCustom
@@ -919,12 +923,24 @@ ${slot.trim()}
 ${slot.trim()}${renderNextBanner(pageKey)}
   </main>`
           : article
-            ? `  <main id="main" class="article-main" data-article="${escapeHtml(article.slug)}">
-${renderArticleHero(article)}
+            ? (() => {
+                const { heroHtml, metaHtml } = renderArticleHero(article);
+                let bodySlot = slot.trim();
+                const heroBandRe = /(<div class="article-figure-band article-figure-band--hero[^"]*">[\s\S]*?<figure class="article-spread-figure grid-12">[\s\S]*?<div class="article-spread-media">[\s\S]*?<\/div>)([\s\S]*?)(<\/figure>)/;
+                if (heroBandRe.test(bodySlot)) {
+                  bodySlot = bodySlot.replace(heroBandRe, (_, mediaPart, capPart, closeFig) =>
+                    `${mediaPart}\n          <div class="article-spread-aside">\n            ${metaHtml}${capPart.trim() ? `\n            ${capPart.trim()}` : ''}\n          </div>\n        ${closeFig}`
+                  );
+                } else {
+                  bodySlot = `<div class="frame grid-12" style="margin-bottom:32px;">${metaHtml}</div>\n${bodySlot}`;
+                }
+                return `  <main id="main" class="article-main" data-article="${escapeHtml(article.slug)}">
+${heroHtml}
     <article class="article-body">
-${slot.trim()}
+${bodySlot}
     </article>${renderArticleFooter(article)}
-  </main>`
+  </main>`;
+              })()
             : `  <main id="main">
     <header class="case-header">
       <div class="frame grid-12">
@@ -2512,6 +2528,7 @@ function extractArticleCopyText(html) {
 
   // Strip template-generated chrome (attribution note, rail numbers, figure numbers, quote marks, playlist chrome, inline diagrams) so only the author's verbatim copy is hashed
   body = body
+    .replace(/<aside\b[^>]*class="[^"]*\barticle-hero-meta\b[^"]*"[^>]*>[\s\S]*?<\/aside>/gi, '')
     .replace(/<p\b[^>]*class="[^"]*\barticle-note\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
     .replace(/<p\b[^>]*class="[^"]*\barticle-section-num\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
     .replace(/<span\b[^>]*class="[^"]*\beditorial-plate-fig\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
