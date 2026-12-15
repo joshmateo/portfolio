@@ -328,14 +328,14 @@
     "system": {
       "output": "system.html",
       "url": "/system.html",
-      "title": "Design System & Architecture | Josh Mateo",
-      "description": "The living design system and Design Intelligence build pipeline powering joshmateo.com: semantic tokens, Ink & Paper polarity, 12-column Swiss grid, architectural drafting glyphs, and automated build-time guardrails.",
-      "ogTitle": "Design System & Architecture | Josh Mateo",
-      "ogDescription": "Living design system monograph and build-time Design Intelligence architecture powering joshmateo.com.",
+      "title": "Platform Architecture | Josh Mateo",
+      "description": "How joshmateo.com is architected from the ground up: a six-layer causal design platform connecting a 12-column Swiss grid, 33 polarity tokens, scoped brand worlds, calibrated material craft, and six automated build-time compiler gates.",
+      "ogTitle": "Platform Architecture | Josh Mateo",
+      "ogDescription": "Six beliefs on design platforms in practice, explored through an interactive causal architecture stack.",
       "ogImage": "/media/system-og.png",
       "ogImageWidth": 1344,
       "ogImageHeight": 756,
-      "ogImageAlt": "Josh Mateo Design System & Architecture monograph",
+      "ogImageAlt": "Josh Mateo Platform Architecture causal stack monograph",
       "sitemapPriority": "0.7"
     },
     "404": {

@@ -16,7 +16,7 @@
   <script>
     (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=c80053e8">
+  <link rel="stylesheet" href="/styles/main.css?v=9dc1832a">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://joshmateo.com/#website","url":"https://joshmateo.com/","name":"Josh Mateo","description":"Design Intelligence & architecture leader at Netflix. Josh's team is defining cross-platform standards, semantics, and product evidence across TV, mobile, and web.","publisher":{"@id":"https://joshmateo.com/#person"}},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Product Design","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -80,13 +80,6 @@
             </svg>
           </span>
         </button>
-        <button class="xray-toggle" id="xray-toggle" type="button" aria-label="Architecture X-Ray mode" title="Inspect site architecture (Shift+X)" aria-pressed="false">
-          <svg class="xray-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <polygon points="8,2 14,5 8,8 2,5" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,8.2 8,11.2 14,8.2" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,11.4 8,14.4 14,11.4" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -100,7 +93,7 @@
       <div class="hero-upper">
         <div class="frame grid-12">
           <div class="hero-title-col">
-            <h1 class="hero-h1 hero-h1--about" id="hero-h1">Crafting the <em class="serif-em">architecture</em> behind the craft, encoding <em class="serif-em">taste</em> into how teams scale their best work.</h1>
+            <h1 class="hero-h1 hero-h1--about" id="hero-h1">Crafting the <a class="hero-arch-link" href="/system.html"><em class="serif-em">architecture</em><svg class="hero-arch-stack" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon class="has-plane has-plane--bot" points="12,13.6 21,17.4 12,21.2 3,17.4"/><polygon class="has-plane has-plane--mid" points="12,8.8 21,12.6 12,16.4 3,12.6"/><polygon class="has-plane has-plane--top" points="12,4 21,7.8 12,11.6 3,7.8"/></svg></a> behind the craft, encoding <em class="serif-em">taste</em> into how teams scale their best work.</h1>
           </div>
         </div>
       </div>
@@ -651,7 +644,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=01795989"></script>
+  <script defer src="/scripts/site.js?v=e8db51a7"></script>
 </body>
 </html>
 

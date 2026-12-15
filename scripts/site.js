@@ -1347,903 +1347,585 @@
     });
   });
 
-  // 7. Interactive Design System Workbench (/system.html)
-  var sysRoot = document.querySelector('[data-sys-workbench]');
-  if (sysRoot) {
-    var telTheme = document.getElementById('sys-tel-theme');
-    var telVp = document.getElementById('sys-tel-vp');
-    var gridMetrics = document.getElementById('sys-grid-metrics');
+  // 7. Causal Platform Architecture Stack (/system.html)
+  var csRoot = document.querySelector('[data-causal-stack]');
+  if (csRoot) {
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var csSvg = document.getElementById('cs-exploded-svg');
+    var csLayers = csSvg ? Array.prototype.slice.call(csSvg.querySelectorAll('.cs-layer')) : [];
+    var csConduits = csSvg ? Array.prototype.slice.call(csSvg.querySelectorAll('.cs-conduit')) : [];
+    var csActiveLabel = document.getElementById('cs-active-label');
 
-    function updateSysTelemetry() {
-      if (telTheme) telTheme.textContent = document.documentElement.getAttribute('data-theme') === 'paper' ? 'Paper' : 'Ink';
-      if (telVp) telVp.textContent = window.innerWidth + 'px';
-      if (gridMetrics) gridMetrics.textContent = window.innerWidth <= 680 ? '6 mobile tracks' : '12 tracks · ' + window.innerWidth + 'px';
-      sysRoot.querySelectorAll('[data-measure-target]').forEach(function (el) {
-        var key = el.getAttribute('data-measure-target');
-        var out = sysRoot.querySelector('[data-measure="' + key + '"]');
-        if (out) {
-          var cs = window.getComputedStyle(el);
-          out.textContent = Math.round(parseFloat(cs.fontSize)) + 'px / ' + Math.round(parseFloat(cs.lineHeight)) + 'px';
+    var csState = {
+      railCols: 3,
+      vpMode: 'desktop',
+      wavesOn: true,
+      blurPx: 2.5,
+      faulted: false
+    };
+
+    var csLayerTitles = {
+      '1': '01 / SPATIAL GRID → FEEDS 04, 06',
+      '2': '02 / TOKENS 33 → FEEDS 03 TO 06 + WCAG',
+      '3': '03 / BRANDS 5 → FEEDS 04 TO 06 ACCENTS',
+      '4': '04 / CRAFT & SKELETON → FEEDS 06 UI',
+      '5': '05 / COMPILER 6 → GATES 06 OUTPUT',
+      '6': '06 / LIVE SITE · COMPILED OUTPUT'
+    };
+
+    var csOutCopy = {
+      desktop: {
+        short: '1440PX',
+        badge: '1440PX · RAIL + SPINE',
+        tel: 'DESKTOP 1440PX',
+        html: '<strong>Desktop Broadsheet (joshmateo.com)</strong><br>Full 12-column Swiss monograph: Col 1 to 3 sticky section rail, Col 4 to 12 complete narrative prose, floating Col 7 to 12 hover preview cards, and dual procedural contour fields.'
+      },
+      mobile: {
+        short: 'MOBILE -41%',
+        badge: '375PX · -41% SCROLL',
+        tel: 'MOBILE -41%',
+        html: '<strong>Condensed Mobile Flow (Deterministic Build Edit)</strong><br>Same grid, same tokens, same compiler: <code>condenseCaseParagraphs()</code> distills multi-paragraph spreads into tight mobile arcs and hides secondary process frames, cutting scroll depth 41% with zero desktop changes.'
+      },
+      essay: {
+        short: 'ESSAY',
+        badge: 'SHA-256 VERBATIM',
+        tel: 'VERBATIM ESSAY',
+        html: '<strong>Syndicated Essay Surface</strong><br>Right-rail metadata ledger paired with 60 to 66ch editorial measure. Body prose is cryptographically locked via SHA-256 so template redesigns never alter published writing.'
+      },
+      llms: {
+        short: 'LLMS.TXT',
+        badge: 'AGENT GRAPH',
+        tel: 'LLMS.TXT SYNCED',
+        html: '<pre># Josh Mateo · Design Intelligence &amp; Platform Architecture\n&gt; Senior Manager, Product Design at Netflix (Hawkins, Design Intelligence)\n- /work/spotify.html · Encore Multi-Brand Design System\n- /work/square.html  · Multi-Vertical Commerce Architecture\n- /system.html       · 6-Layer Causal Platform Monograph</pre>'
+      }
+    };
+
+    function csIsoPt(u, v, cy, lift) {
+      var l = lift || 0;
+      return [184 + u * 172 + v * 172, cy - u * 66 + v * 66 - l];
+    }
+
+    function csEl(tag, attrs) {
+      var el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      return el;
+    }
+
+    function csIsoPoly(u0, v0, u1, v1, cy, cls, lift) {
+      var pts = [
+        csIsoPt(u0, v0, cy, lift),
+        csIsoPt(u1, v0, cy, lift),
+        csIsoPt(u1, v1, cy, lift),
+        csIsoPt(u0, v1, cy, lift)
+      ].map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      return csEl('polygon', { class: cls, points: pts });
+    }
+
+    function csIsoLine(u0, v0, u1, v1, cy, attrs) {
+      var p0 = csIsoPt(u0, v0, cy, 0);
+      var p1 = csIsoPt(u1, v1, cy, 0);
+      var merged = {
+        x1: p0[0].toFixed(1),
+        y1: p0[1].toFixed(1),
+        x2: p1[0].toFixed(1),
+        y2: p1[1].toFixed(1)
+      };
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) { merged[k] = attrs[k]; });
+      }
+      return csEl('line', merged);
+    }
+
+    function renderCausalPlanes() {
+      var railFrac = csState.railCols / 12;
+      var spineStart = railFrac > 0 ? railFrac + 0.02 : 0.03;
+      var spineW = 0.97 - spineStart;
+      var halfW = (spineW - 0.03) / 2;
+
+      // Layer 01: Spatial Grid
+      var g1 = document.getElementById('cs-l1-grid');
+      if (g1) {
+        g1.innerHTML = '';
+        if (csState.vpMode === 'mobile') {
+          g1.appendChild(csIsoPoly(0.32, 0.04, 0.68, 0.96, 686, 'cs-ui-rail'));
+        } else if (csState.vpMode === 'llms') {
+          g1.appendChild(csIsoPoly(0.08, 0.08, 0.92, 0.92, 686, 'cs-ui-rail'));
+        } else {
+          if (railFrac > 0) {
+            g1.appendChild(csIsoPoly(0, 0, railFrac, 1, 686, 'cs-ui-rail'));
+            g1.appendChild(csIsoLine(railFrac, 0, railFrac, 1, 686, { stroke: 'var(--cs-accent)', 'stroke-opacity': '0.82', 'stroke-width': '1' }));
+          }
+          [0.5, 0.75].forEach(function (u) {
+            if (Math.abs(u - railFrac) > 0.05) {
+              g1.appendChild(csIsoLine(u, 0, u, 1, 686, { stroke: 'var(--line-strong)', 'stroke-opacity': '0.38', 'stroke-width': '0.65' }));
+            }
+          });
+          [0.10, 0.34, 0.58, 0.80].forEach(function (v) {
+            g1.appendChild(csIsoLine(0, v, 1, v, 686, { stroke: 'var(--line-strong)', 'stroke-opacity': '0.3', 'stroke-width': '0.6' }));
+          });
         }
-      });
+      }
+
+      // Layer 04: Site Skeleton
+      var g4 = document.getElementById('cs-l4-skeleton');
+      if (g4) {
+        g4.innerHTML = '';
+        var cy4 = 352;
+        g4.appendChild(csIsoPoly(0.03, 0.03, 0.97, 0.09, cy4, 'cs-chunk'));
+        if (railFrac > 0) {
+          g4.appendChild(csIsoPoly(0.03, 0.34, railFrac - 0.01, 0.90, cy4, 'cs-ui-rail'));
+        }
+        g4.appendChild(csIsoPoly(0.03, 0.12, 0.72, 0.30, cy4, 'cs-chunk'));
+        g4.appendChild(csIsoPoly(0.75, 0.12, 0.97, 0.30, cy4, 'cs-chunk'));
+        [0, 1, 2].forEach(function (i) {
+          var cw = (spineW - 0.04) / 3;
+          var u0 = spineStart + i * (cw + 0.02);
+          g4.appendChild(csIsoPoly(u0, 0.34, u0 + cw, 0.53, cy4, 'cs-chunk'));
+        });
+        [0.57, 0.625, 0.68, 0.735].forEach(function (v) {
+          g4.appendChild(csIsoLine(spineStart, v, 0.97, v, cy4, { stroke: 'var(--line-strong)', 'stroke-width': '0.75' }));
+        });
+        g4.appendChild(csIsoPoly(spineStart, 0.77, spineStart + halfW, 0.90, cy4, 'cs-chunk'));
+        g4.appendChild(csIsoPoly(spineStart + halfW + 0.03, 0.77, 0.97, 0.90, cy4, 'cs-chunk'));
+      }
+
+      // Layer 06: Live Site Output
+      var g6 = document.getElementById('cs-l6-site');
+      if (g6) {
+        g6.innerHTML = '';
+        var cy6 = 102;
+        if (csState.vpMode === 'mobile') {
+          g6.appendChild(csIsoPoly(0.32, 0.04, 0.68, 0.96, cy6, 'cs-ui-row'));
+          g6.appendChild(csIsoPoly(0.35, 0.07, 0.65, 0.12, cy6, 'cs-ui-nav'));
+          g6.appendChild(csIsoPoly(0.35, 0.15, 0.62, 0.23, cy6, 'cs-ui-ink'));
+          g6.appendChild(csIsoPoly(0.35, 0.29, 0.56, 0.47, cy6, 'cs-ui-card', 7));
+          g6.appendChild(csIsoPoly(0.58, 0.29, 0.66, 0.47, cy6, 'cs-ui-row'));
+          g6.appendChild(csIsoPoly(0.35, 0.53, 0.65, 0.72, cy6, 'cs-ui-card', 9));
+          g6.appendChild(csIsoPoly(0.35, 0.78, 0.65, 0.91, cy6, 'cs-ui-rail'));
+        } else if (csState.vpMode === 'essay') {
+          g6.appendChild(csIsoPoly(0.03, 0.03, 0.97, 0.08, cy6, 'cs-ui-nav'));
+          g6.appendChild(csIsoPoly(0.03, 0.11, 0.62, 0.18, cy6, 'cs-ui-ink'));
+          g6.appendChild(csIsoPoly(0.03, 0.21, 0.68, 0.52, cy6, 'cs-card-shadow'));
+          g6.appendChild(csIsoPoly(0.03, 0.21, 0.68, 0.52, cy6, 'cs-ui-card', 8));
+          g6.appendChild(csIsoPoly(0.72, 0.21, 0.97, 0.46, cy6, 'cs-ui-rail'));
+          [0.57, 0.64, 0.71, 0.78, 0.85].forEach(function (v) {
+            g6.appendChild(csIsoPoly(0.22, v, 0.74, v + 0.03, cy6, 'cs-ui-row'));
+          });
+        } else if (csState.vpMode === 'llms') {
+          g6.appendChild(csIsoPoly(0.06, 0.08, 0.44, 0.13, cy6, 'cs-ui-accent'));
+          [0.18, 0.25, 0.34, 0.41, 0.48, 0.57, 0.64, 0.71, 0.80, 0.87].forEach(function (v, idx) {
+            var indent = idx % 3 === 0 ? 0.06 : 0.12;
+            var width = idx % 3 === 0 ? 0.58 : 0.84;
+            g6.appendChild(csIsoPoly(indent, v, width, v + 0.028, cy6, idx % 3 === 0 ? 'cs-ui-rail' : 'cs-ui-row'));
+          });
+        } else {
+          g6.appendChild(csIsoPoly(0.03, 0.03, 0.97, 0.08, cy6, 'cs-ui-nav'));
+          g6.appendChild(csIsoPoly(0.05, 0.045, 0.18, 0.065, cy6, 'cs-ui-ink'));
+          g6.appendChild(csIsoPoly(0.86, 0.042, 0.95, 0.068, cy6, 'cs-ui-accent'));
+          g6.appendChild(csIsoPoly(0.03, 0.12, 0.64, 0.165, cy6, 'cs-ui-ink'));
+          g6.appendChild(csIsoPoly(0.03, 0.185, 0.52, 0.23, cy6, 'cs-ui-ink'));
+          g6.appendChild(csIsoPoly(0.74, 0.12, 0.97, 0.26, cy6, 'cs-ui-rail'));
+          if (railFrac > 0) {
+            g6.appendChild(csIsoPoly(0.03, 0.32, railFrac - 0.01, 0.89, cy6, 'cs-ui-rail'));
+          }
+          [0, 1, 2].forEach(function (i) {
+            var cw = (spineW - 0.04) / 3;
+            var u0 = spineStart + i * (cw + 0.02);
+            g6.appendChild(csIsoPoly(u0, 0.32, u0 + cw, 0.49, cy6, 'cs-ui-row'));
+          });
+          [0.53, 0.585, 0.64, 0.695].forEach(function (v) {
+            g6.appendChild(csIsoPoly(spineStart, v, 0.97, v + 0.036, cy6, 'cs-ui-row'));
+          });
+          g6.appendChild(csIsoPoly(0.58, 0.52, 0.94, 0.70, cy6, 'cs-card-shadow'));
+          var hoverCard = csEl('g', { class: 'cs-float-card' });
+          hoverCard.appendChild(csIsoPoly(0.58, 0.52, 0.94, 0.70, cy6, 'cs-ui-card', 10));
+          hoverCard.appendChild(csIsoPoly(0.62, 0.56, 0.78, 0.59, cy6, 'cs-ui-accent', 10));
+          g6.appendChild(hoverCard);
+          g6.appendChild(csIsoPoly(spineStart, 0.77, spineStart + halfW, 0.90, cy6, 'cs-card-shadow'));
+          g6.appendChild(csIsoPoly(spineStart + halfW + 0.03, 0.77, 0.97, 0.90, cy6, 'cs-card-shadow'));
+          var writeCard = csEl('g', { class: 'cs-float-card-2' });
+          writeCard.appendChild(csIsoPoly(spineStart, 0.77, spineStart + halfW, 0.90, cy6, 'cs-ui-card', 7));
+          writeCard.appendChild(csIsoPoly(spineStart + halfW + 0.03, 0.77, 0.97, 0.90, cy6, 'cs-ui-card', 7));
+          g6.appendChild(writeCard);
+        }
+      }
     }
-    updateSysTelemetry();
-    window.addEventListener('resize', updateSysTelemetry, { passive: true });
-    var themeToggleBtn = document.getElementById('theme-toggle');
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', function () {
-        window.setTimeout(updateSysTelemetry, 20);
+
+    // Layer 02: Token Constellation
+    (function buildCsConstellation() {
+      var g = document.getElementById('cs-l2-constellation');
+      if (!g) return;
+      var cy = 584;
+      var hubs = [
+        { u: 0.24, v: 0.30, spokes: 6 },
+        { u: 0.52, v: 0.50, spokes: 8 },
+        { u: 0.76, v: 0.32, spokes: 6 },
+        { u: 0.34, v: 0.74, spokes: 5 },
+        { u: 0.70, v: 0.74, spokes: 5 }
+      ];
+      [[0, 1], [1, 2], [1, 3], [1, 4], [0, 3], [2, 4]].forEach(function (pair) {
+        var p0 = csIsoPt(hubs[pair[0]].u, hubs[pair[0]].v, cy, 0);
+        var p1 = csIsoPt(hubs[pair[1]].u, hubs[pair[1]].v, cy, 0);
+        var mx = ((p0[0] + p1[0]) / 2).toFixed(1);
+        var my = (((p0[1] + p1[1]) / 2) - 5).toFixed(1);
+        g.appendChild(csEl('path', {
+          d: 'M ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' Q ' + mx + ' ' + my + ' ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1),
+          stroke: 'var(--cs-accent)',
+          'stroke-opacity': '0.34',
+          'stroke-width': '0.8',
+          fill: 'none'
+        }));
+      });
+      hubs.forEach(function (h, hi) {
+        var hp = csIsoPt(h.u, h.v, cy, 0);
+        for (var s = 0; s < h.spokes; s++) {
+          var ang = (s / h.spokes) * Math.PI * 2 + hi * 0.4;
+          var r = 0.08 + (s % 2) * 0.04;
+          var tp = csIsoPt(
+            Math.min(0.94, Math.max(0.06, h.u + Math.cos(ang) * r)),
+            Math.min(0.94, Math.max(0.06, h.v + Math.sin(ang) * r)),
+            cy,
+            0
+          );
+          g.appendChild(csEl('line', {
+            x1: hp[0].toFixed(1), y1: hp[1].toFixed(1),
+            x2: tp[0].toFixed(1), y2: tp[1].toFixed(1),
+            stroke: 'var(--ink-muted)', 'stroke-opacity': '0.38', 'stroke-width': '0.65'
+          }));
+          g.appendChild(csEl('circle', {
+            cx: tp[0].toFixed(1), cy: tp[1].toFixed(1),
+            r: '1.3', fill: 'var(--ink-muted)', opacity: '0.65'
+          }));
+        }
+        g.appendChild(csEl('rect', {
+          x: (hp[0] - 2.6).toFixed(1), y: (hp[1] - 2.6).toFixed(1),
+          width: '5.2', height: '5.2', fill: 'var(--cs-accent)', opacity: '0.95'
+        }));
+      });
+    })();
+
+    renderCausalPlanes();
+
+    function setCsActiveLayer(num) {
+      var n = Number(num);
+      csLayers.forEach(function (el) {
+        var l = Number(el.getAttribute('data-cs-layer'));
+        el.classList.toggle('is-active', l === n);
+        el.classList.toggle('is-upstream', l > n);
+        el.classList.toggle('is-below', l < n);
+      });
+      csConduits.forEach(function (c) {
+        var cid = Number(c.getAttribute('data-cs-conduit'));
+        c.classList.toggle('is-upstream', cid >= n);
+      });
+      if (csActiveLabel) csActiveLabel.textContent = csLayerTitles[String(n)] || '';
+    }
+
+    function fireCsUpstream(startLayer) {
+      if (!csSvg) return;
+      for (var c = startLayer; c <= 5; c++) {
+        (function (cid) {
+          var cg = csSvg.querySelector('.cs-conduit[data-cs-conduit="' + cid + '"]');
+          if (!cg || cg.classList.contains('is-blocked')) return;
+          cg.classList.add('is-firing');
+          window.setTimeout(function () { cg.classList.remove('is-firing'); }, 1100);
+        })(c);
+      }
+      var maxLayer = csState.faulted ? 5 : 6;
+      for (var l = startLayer; l <= maxLayer; l++) {
+        (function (lid) {
+          var el = csSvg.querySelector('.cs-layer[data-cs-layer="' + lid + '"]');
+          if (!el) return;
+          window.setTimeout(function () {
+            el.classList.remove('is-rippling');
+            void el.offsetWidth;
+            el.classList.add('is-rippling');
+          }, (lid - startLayer) * 90);
+        })(l);
+      }
+    }
+
+    csLayers.forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-cs-layer');
+        setCsActiveLayer(id);
+        var chap = document.getElementById('layer-' + id);
+        if (chap) chap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      var csObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            setCsActiveLayer(entry.target.getAttribute('data-cs-observe'));
+          }
+        });
+      }, { rootMargin: '-30% 0px -52% 0px', threshold: 0 });
+      csRoot.querySelectorAll('[data-cs-observe]').forEach(function (s) { csObs.observe(s); });
+    }
+
+    // Collapse / Explode stack button
+    var explodeBtn = document.getElementById('cs-btn-explode');
+    if (explodeBtn && csSvg) {
+      explodeBtn.addEventListener('click', function () {
+        var collapsed = csSvg.classList.toggle('is-collapsed');
+        explodeBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+        explodeBtn.textContent = collapsed ? 'Explode' : 'Collapse';
       });
     }
 
-    // Click-to-copy CSS token chips
-    sysRoot.querySelectorAll('[data-copy-token]').forEach(function (chip) {
+    // Layer 01: Rail / Spine Ratio
+    var railNotes = {
+      '3': { label: '3 / 9 SWISS', tel: '3 / 9', note: 'Col 1 to 3 sticky section rail + Col 4 to 12 narrative spine across Home, About & Case Studies.' },
+      '4': { label: '4 / 8 EDITORIAL', tel: '4 / 8', note: 'Wider Col 1 to 4 rail + tighter Col 5 to 12 editorial measure: notice Layers 04 and 06 shift immediately.' },
+      '0': { label: '0 / 12 FULL-BLEED', tel: '0 / 12', note: 'Rail removed; content spans all 12 columns across Layers 01, 04, and 06.' }
+    };
+    csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (rBtn) {
+      rBtn.addEventListener('click', function () {
+        var cols = Number(rBtn.getAttribute('data-cs-rail'));
+        csState.railCols = cols;
+        csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (b) {
+          b.classList.toggle('is-active', b === rBtn);
+        });
+        csRoot.querySelectorAll('#cs-grid-vis .cs-col').forEach(function (col, idx) {
+          col.classList.toggle('is-rail', idx < cols);
+        });
+        var info = railNotes[String(cols)];
+        var noteEl = document.getElementById('cs-rail-note');
+        var tag1 = document.getElementById('cs-tag-l1');
+        var telRail = document.getElementById('cs-tel-rail');
+        if (noteEl) noteEl.textContent = info.note;
+        if (tag1) tag1.textContent = info.label;
+        if (telRail) telRail.textContent = info.tel;
+        renderCausalPlanes();
+        fireCsUpstream(1);
+      });
+    });
+
+    // Layer 02: Bidirectional Polarity Sync with real site #theme-toggle + Hairline Weight
+    function syncCsPolarityUI(pol, shouldFire) {
+      csRoot.querySelectorAll('#cs-polarity-tabs [data-cs-pol]').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cs-pol') === pol);
+      });
+      var tag2 = document.getElementById('cs-tag-l2');
+      if (tag2) tag2.textContent = pol === 'paper' ? 'PAPER POLARITY' : 'INK POLARITY';
+      if (shouldFire) fireCsUpstream(2);
+    }
+
+    syncCsPolarityUI(document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'ink', false);
+
+    csRoot.querySelectorAll('#cs-polarity-tabs [data-cs-pol]').forEach(function (pBtn) {
+      pBtn.addEventListener('click', function () {
+        var pol = pBtn.getAttribute('data-cs-pol');
+        applyTheme(pol);
+        try { localStorage.setItem('jm-theme', pol); } catch (_) {}
+        repaintAllCanvases();
+        syncCsPolarityUI(pol, true);
+      });
+    });
+
+    if (btn) {
+      btn.addEventListener('click', function () {
+        window.setTimeout(function () {
+          var pol = document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'ink';
+          syncCsPolarityUI(pol, true);
+        }, 16);
+      });
+    }
+
+    csRoot.querySelectorAll('#cs-hairline-tabs [data-cs-hl]').forEach(function (hBtn) {
+      hBtn.addEventListener('click', function () {
+        csRoot.style.setProperty('--cs-hairline-boost', hBtn.getAttribute('data-cs-hl'));
+        csRoot.querySelectorAll('#cs-hairline-tabs [data-cs-hl]').forEach(function (b) {
+          b.classList.toggle('is-active', b === hBtn);
+        });
+        fireCsUpstream(2);
+      });
+    });
+
+    csRoot.querySelectorAll('[data-cs-copy]').forEach(function (chip) {
       chip.addEventListener('click', function () {
-        var tok = chip.getAttribute('data-copy-token');
-        var label = chip.querySelector('strong');
-        var orig = label ? label.textContent : '';
+        var val = chip.getAttribute('data-cs-copy');
+        var st = chip.querySelector('strong');
+        var orig = st ? st.textContent : '';
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(tok).catch(function () {});
+          navigator.clipboard.writeText(val).catch(function () {});
         }
         chip.classList.add('is-copied');
-        if (label) label.textContent = 'Copied ✓';
+        if (st) st.textContent = 'Copied ✓';
         window.setTimeout(function () {
           chip.classList.remove('is-copied');
-          if (label) label.textContent = orig;
-        }, 1100);
+          if (st) st.textContent = orig;
+        }, 1000);
+        fireCsUpstream(2);
       });
     });
 
-    // Live Brand Scoping Sandbox
-    var sandbox = document.getElementById('sys-brand-sandbox');
-    var sbLabel = document.getElementById('sys-sb-label');
-    var brandNames = {
-      plum: 'SCOPE · PERSONAL SURFACE',
-      netflix: 'SCOPE · NETFLIX HAWKINS',
-      spotify: 'SCOPE · SPOTIFY ENCORE',
-      square: 'SCOPE · SQUARE ONLINE STORE',
-      amplify: 'SCOPE · AMPLIFY MARKET'
+    // Layer 03: Brand Scope Propagator (clickable from both right-side tabs AND 3D tiles)
+    var csBrandData = {
+      plum: { label: 'PLUM', tag: 'PERSONAL · --ACCENT-PLUM', title: 'Editorial Monograph & System Shell', desc: 'Carries personal identity across Home, About, Writing, and Architecture without clashing with case study brands.' },
+      netflix: { label: 'NETFLIX', tag: 'HAWKINS · --BRAND-NETFLIX', title: 'Consumer & Enterprise Design Intelligence', desc: 'Scoped exclusively to Netflix surfaces across TV, Web, Android, iOS, and 150+ studio tools.' },
+      spotify: { label: 'SPOTIFY', tag: 'ENCORE · --BRAND-SPOTIFY', title: 'Scalable Cohesion Between Brand & Product', desc: 'Powers Spotify case study typography highlights, interactive plates, and WCAG-verified fills.' },
+      square: { label: 'SQUARE', tag: 'ONLINE STORE · --BRAND-SQUARE', title: 'Multi-Vertical Merchant Architecture', desc: 'Drives interactive Square editor states, isometric merchant glyphs, and onboarding blueprints.' },
+      amplify: { label: 'AMPLIFY', tag: 'AMPLIFY MARKET · --BRAND-AMPLIFY', title: 'Shared Learning Platform for Teachers', desc: 'Scopes warm architectural accents to Amplify Market case study headers and figures.' }
     };
-    if (sandbox) {
-      sandbox.querySelectorAll('[data-set-brand]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var b = btn.getAttribute('data-set-brand');
-          sandbox.setAttribute('data-sys-brand', b);
-          sandbox.querySelectorAll('[data-set-brand]').forEach(function (x) {
-            x.classList.toggle('is-active', x === btn);
-          });
-          if (sbLabel && brandNames[b]) sbLabel.textContent = brandNames[b];
-        });
+
+    function setCsBrand(key) {
+      var d = csBrandData[key];
+      if (!d) return;
+      csRoot.setAttribute('data-cs-brand', key);
+      csRoot.querySelectorAll('#cs-brand-tabs [data-cs-brand-btn]').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cs-brand-btn') === key);
       });
-    }
-  }
-
-  /* ==========================================================================
-     FULL-SITE 3D Z-AXIS EXTRUDED ARCHITECTURE MODE
-     - 2D Spatial Isometric Pan & Zoom Rig (drag, 2-finger pan, wheel, zoom, presets)
-     - Isometric & Flat camera modes (Angled removed)
-     - 4-Tier 3D Sculptural SVG Object Extruder + Topographic Contour Terraces
-     ========================================================================== */
-  (function initArchitectureXray() {
-    var toggle = document.getElementById('xray-toggle');
-    if (!toggle) return;
-
-    var root = document.documentElement;
-    var mounted = false;
-    var mainEl = document.querySelector('main');
-    var footerEl = document.querySelector('footer');
-    var stageRig = null;
-    var worldEl = null;
-    var hudInspect = null;
-    var zoomValEl = null;
-
-    // =========================================================================
-    // 2D SPATIAL CAMERA PHYSICS FOR LIVE 4-DOF AXIS & SKEW PROJECTION:
-    //   scale(z) rotateX(rx) rotateY(ry) rotateZ(rz) skewX(sk) translate3d(-px, -py, 0)
-    // Recomputes exact inverse 2x2 Jacobian live whenever user tweaks Axis/Skew!
-    // =========================================================================
-    var axisState = { rx: 62, ry: 16, rz: -38, skew: 0, depth: 1.5 };
-    var INV_UX = 1.15181;
-    var INV_UY = -1.31140;
-    var INV_VX = 0.21548;
-    var INV_VY = 1.67851;
-    var V_SCROLL_SIGN = 1;
-
-    function recomputeAxisJacobian() {
-      var d2r = Math.PI / 180;
-      var cX = Math.cos(axisState.rx * d2r), sX = Math.sin(axisState.rx * d2r);
-      var cY = Math.cos(axisState.ry * d2r), sY = Math.sin(axisState.ry * d2r);
-      var cZ = Math.cos(axisState.rz * d2r), sZ = Math.sin(axisState.rz * d2r);
-      var tS = Math.tan(axisState.skew * d2r);
-
-      var A1 = cZ, B1 = cZ * tS - sZ;
-      var A2 = sZ, B2 = sZ * tS + cZ;
-
-      var M11 = cY * A1;
-      var M12 = cY * B1;
-      var M21 = cX * A2 + sX * sY * A1;
-      var M22 = cX * B2 + sX * sY * B1;
-
-      var det = M11 * M22 - M12 * M21;
-      if (Math.abs(det) < 0.04) det = det < 0 ? -0.04 : 0.04;
-
-      INV_UX =  M22 / det;
-      INV_UY = -M12 / det;
-      INV_VX = -M21 / det;
-      INV_VY =  M11 / det;
-      V_SCROLL_SIGN = M22 < -0.05 ? -1 : 1;
-    }
-
-    function applyAxisVars() {
-      root.style.setProperty('--xray-depth', String(axisState.depth));
-      if (worldEl) {
-        worldEl.style.setProperty('--xray-rx', axisState.rx + 'deg');
-        worldEl.style.setProperty('--xray-ry', axisState.ry + 'deg');
-        worldEl.style.setProperty('--xray-rz', axisState.rz + 'deg');
-        worldEl.style.setProperty('--xray-skew', axisState.skew + 'deg');
-      }
-      recomputeAxisJacobian();
-    }
-
-    var cam = { px: 590, py: 400, zoom: 0.48, tpx: 590, tpy: 400, tzoom: 0.48 };
-    var camRaf = 0;
-    var moveTimer = 0;
-    var miniLensEl = null;
-    var miniMapEl = null;
-
-    function markStageMoving() {
-      if (!stageRig) return;
-      stageRig.classList.add('is-moving');
-      if (moveTimer) clearTimeout(moveTimer);
-      moveTimer = setTimeout(function () {
-        if (stageRig) stageRig.classList.remove('is-moving');
-      }, 160);
-    }
-
-    function getWorldMetrics() {
-      var isMob = root.getAttribute('data-xray-vp') === 'mobile';
-      var w = isMob ? 410 : 1260;
-      var h = (worldEl && worldEl.offsetHeight > 400) ? worldEl.offsetHeight : 3600;
-      return { w: w, h: h };
-    }
-
-    function clampZoom(z) {
-      return Math.max(0.24, Math.min(1.25, z));
-    }
-
-    function clampPageCoords() {
-      var m = getWorldMetrics();
-      var padX = m.w <= 420 ? 40 : 80;
-      var padY = 120;
-      cam.tpx = Math.max(padX, Math.min(m.w - padX, cam.tpx));
-      cam.tpy = Math.max(padY, Math.min(Math.max(padY + 100, m.h - padY), cam.tpy));
-    }
-
-    function updateMiniMap() {
-      if (!miniLensEl) return;
-      var m = getWorldMetrics();
-      var u = Math.max(0, Math.min(1, cam.px / m.w));
-      var v = Math.max(0, Math.min(1, cam.py / m.h));
-      miniLensEl.style.left = (u * 100).toFixed(1) + '%';
-      miniLensEl.style.top = (v * 100).toFixed(1) + '%';
-      var scaleBox = Math.max(0.55, Math.min(1.8, 0.54 / cam.zoom));
-      miniLensEl.style.transform = 'scale(' + scaleBox.toFixed(2) + ')';
-    }
-
-    function applyCamImmediate() {
-      if (!worldEl) return;
-      worldEl.style.setProperty('--page-x', cam.px.toFixed(1) + 'px');
-      worldEl.style.setProperty('--page-y', cam.py.toFixed(1) + 'px');
-      worldEl.style.setProperty('--cam-zoom', cam.zoom.toFixed(3));
-      if (zoomValEl) zoomValEl.textContent = Math.round(cam.zoom * 100) + '%';
-      updateMiniMap();
-    }
-
-    // Direct 1:1 instant camera update for trackpad two-finger scroll & mouse drag (zero mushy lag!)
-    function commitDirectCam() {
-      if (camRaf) {
-        cancelAnimationFrame(camRaf);
-        camRaf = 0;
-      }
-      clampPageCoords();
-      cam.px = cam.tpx;
-      cam.py = cam.tpy;
-      cam.zoom = cam.tzoom;
-      applyCamImmediate();
-    }
-
-    // Convert a screen-pixel delta (dsx, dsy) into exact local page delta (dpx, dpy)
-    function panByScreenDelta(dsx, dsy) {
-      markStageMoving();
-      var z = cam.tzoom;
-      var sx = dsx / z;
-      var sy = dsy / z;
-      var du = INV_UX * sx + INV_UY * sy;
-      var dv = INV_VX * sx + INV_VY * sy;
-      cam.tpx -= du;
-      cam.tpy -= dv;
-      commitDirectCam();
-    }
-
-    // Cursor-anchored pinch/Ctrl+wheel zoom
-    function zoomAtScreenPoint(newZoom, clientX, clientY) {
-      markStageMoving();
-      var z1 = cam.tzoom;
-      var z2 = clampZoom(newZoom);
-      if (Math.abs(z2 - z1) < 0.0005) return;
-      if (stageRig && clientX !== undefined && clientY !== undefined) {
-        var r = stageRig.getBoundingClientRect();
-        var sx = (clientX - (r.left + r.width / 2 - 120)) / z1;
-        var sy = (clientY - (r.top + r.height / 2)) / z1;
-        var du = INV_UX * sx + INV_UY * sy;
-        var dv = INV_VX * sx + INV_VY * sy;
-        var ratio = 1 - (z1 / z2);
-        cam.tpx += du * ratio;
-        cam.tpy += dv * ratio;
-      }
-      cam.tzoom = z2;
-      commitDirectCam();
-    }
-
-    // Smooth animated glide ONLY for discrete preset/button jumps
-    function stepCam() {
-      camRaf = 0;
-      var dx = cam.tpx - cam.px;
-      var dy = cam.tpy - cam.py;
-      var dz = cam.tzoom - cam.zoom;
-      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 && Math.abs(dz) < 0.001) {
-        cam.px = cam.tpx;
-        cam.py = cam.tpy;
-        cam.zoom = cam.tzoom;
-        applyCamImmediate();
-        return;
-      }
-      cam.px += dx * 0.22;
-      cam.py += dy * 0.22;
-      cam.zoom += dz * 0.22;
-      applyCamImmediate();
-      camRaf = requestAnimationFrame(stepCam);
-    }
-
-    function animateToPagePoint(px, py, targetZoom) {
-      var m = getWorldMetrics();
-      cam.tpx = px !== null ? px : m.w * 0.5;
-      cam.tpy = py;
-      if (targetZoom !== undefined) cam.tzoom = clampZoom(targetZoom);
-      clampPageCoords();
-      if (!camRaf) camRaf = requestAnimationFrame(stepCam);
-    }
-
-    // Classify an SVG shape leaf into one of 4 3D sculptural Z-tiers (1 = lowest datum, 4 = highest apex)
-    function classifySvgLeafTier(node, idx, total) {
-      var cur = node;
-      while (cur && cur.tagName && cur.tagName.toLowerCase() !== 'svg') {
-        var cls = (typeof cur.className === 'string' ? cur.className : (cur.getAttribute && cur.getAttribute('class'))) || '';
-        if (/\b(t-focal-solid|p-focal-solid|g-fill|g-dot|t-hover-plane|t-ax-c|t-field-core)\b/.test(cls)) return 4;
-        if (/\b(t-focal|p-focal|g-accent|t-ax-px|t-ax-py|t-ax-pz|t-field-mid|t-field-top)\b/.test(cls)) return 3;
-        if (/\b(t-struct|p-struct|t-ax-nx|t-ax-ny|t-ax-nz|t-field-bot)\b/.test(cls)) return 2;
-        if (/\b(t-hair|p-hair|g-base|t-hover-grid|t-axes-guides|t-field-flux)\b/.test(cls)) return 1;
-        cur = cur.parentNode;
-      }
-      // Fallback: distribute unclassified shapes evenly across tiers 1-4
-      return Math.min(4, Math.max(1, Math.floor((idx / Math.max(1, total)) * 4) + 1));
-    }
-
-    // Extrude flat 2D site SVG illustrations into real 4-tier CSS-3D sculptural maquettes
-    function extrudeIllustrations() {
-      var selectors = '.approach-glyph, .publication-glyph, .editorial-principle-glyph, .about-glyph, .next-glyph';
-      var svgs = document.querySelectorAll(selectors);
-      var shapeSel = 'path, line, polyline, polygon, rect, circle, ellipse';
-
-      svgs.forEach(function (svg) {
-        if (svg.classList.contains('xray-svg-source')) return;
-        var parent = svg.parentElement;
-        if (!parent) return;
-
-        // Ensure unbroken preserve-3d chain from this illustration all the way up to .xray-world
-        var anc = parent;
-        while (anc && anc !== document.body && anc !== worldEl) {
-          anc.classList.add('xray-3d-chain');
-          anc = anc.parentElement;
-        }
-
-        var leaves = svg.querySelectorAll(shapeSel);
-        if (!leaves.length) return;
-        var tiersAssigned = [];
-        for (var i = 0; i < leaves.length; i++) {
-          tiersAssigned.push(classifySvgLeafTier(leaves[i], i, leaves.length));
-        }
-
-        svg.classList.add('xray-svg-source');
-
-        var obj = document.createElement('div');
-        obj.className = 'xray-3d-object';
-        obj.setAttribute('aria-hidden', 'true');
-        obj.innerHTML =
-          '<div class="xray-3d-plinth"></div>' +
-          '<span class="xray-3d-strut xray-3d-strut--tl"></span>' +
-          '<span class="xray-3d-strut xray-3d-strut--tr"></span>' +
-          '<span class="xray-3d-strut xray-3d-strut--bl"></span>' +
-          '<span class="xray-3d-strut xray-3d-strut--br"></span>' +
-          '<div class="xray-3d-cap"></div>';
-
-        for (var tier = 1; tier <= 4; tier++) {
-          var hasAny = false;
-          for (var k = 0; k < tiersAssigned.length; k++) {
-            if (tiersAssigned[k] === tier) { hasAny = true; break; }
-          }
-          if (!hasAny) continue;
-
-          var clone = svg.cloneNode(true);
-          clone.classList.remove('xray-svg-source');
-          clone.removeAttribute('id');
-          clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
-
-          var cloneLeaves = clone.querySelectorAll(shapeSel);
-          for (var m = 0; m < cloneLeaves.length; m++) {
-            if (tiersAssigned[m] !== tier && cloneLeaves[m].parentNode) {
-              cloneLeaves[m].parentNode.removeChild(cloneLeaves[m]);
-            }
-          }
-
-          var tierWrap = document.createElement('div');
-          tierWrap.className = 'xray-3d-tier xray-3d-tier--' + tier;
-          tierWrap.appendChild(clone);
-          obj.appendChild(tierWrap);
-        }
-
-        parent.appendChild(obj);
-      });
-
-      // Add stepped 3D topographic elevation terraces to procedural contour canvases
-      document.querySelectorAll('.hero-sculpture-wrap, .hero-texture-clip, .footer-texture-clip').forEach(function (clip) {
-        if (clip.querySelector('.xray-topo-terrace')) return;
-        var t1 = document.createElement('div');
-        t1.className = 'xray-topo-terrace xray-topo-terrace--1';
-        t1.setAttribute('aria-hidden', 'true');
-        var t2 = document.createElement('div');
-        t2.className = 'xray-topo-terrace xray-topo-terrace--2';
-        t2.setAttribute('aria-hidden', 'true');
-        clip.appendChild(t1);
-        clip.appendChild(t2);
-      });
-
-      // Guarantee unbroken preserve-3d ancestor chains for all Z-extruded headings, cards & ledgers
-      var zTargets = '.hero-h1, .manifesto-copy, .work-title, .case-hero-h1, .article-h1, .hero-meta-band, .hero-bottom, .section-rail, .approach-row, .poster-row, .publication-card, .next-card, .about-spine-item, .case-plate, .article-hero-meta';
-      document.querySelectorAll(zTargets).forEach(function (el) {
-        var anc = el.parentElement;
-        while (anc && anc !== document.body && anc !== worldEl) {
-          anc.classList.add('xray-3d-chain');
-          anc = anc.parentElement;
-        }
-      });
-    }
-
-    function mountOverlay() {
-      if (mounted) return;
-      mounted = true;
-
-      // 1. Wrap <main> + <footer> inside .xray-stage-rig > .xray-world (display: contents when off)
-      if (mainEl && mainEl.parentNode) {
-        stageRig = document.createElement('div');
-        stageRig.className = 'xray-stage-rig';
-        worldEl = document.createElement('div');
-        worldEl.className = 'xray-world';
-
-        mainEl.parentNode.insertBefore(stageRig, mainEl);
-        stageRig.appendChild(worldEl);
-        worldEl.appendChild(mainEl);
-        if (footerEl) worldEl.appendChild(footerEl);
-
-        // Inject localized per-section Z=0 base slab, Z=+54px grid sheet & 4 vertical Z-axis laser pillars
-        // (eliminates 3800px full-page mega-quads that cause Chromium BSP polygon-splitting flicker!)
-        var sections = worldEl.querySelectorAll('main > section, main > article, footer');
-        sections.forEach(function (sec) {
-          if (sec.querySelector('.xray-sec-base')) return;
-          var frag = document.createDocumentFragment();
-          var base = document.createElement('div');
-          base.className = 'xray-sec-base';
-          base.setAttribute('aria-hidden', 'true');
-          frag.appendChild(base);
-
-          var grid = document.createElement('div');
-          grid.className = 'xray-sec-grid';
-          grid.setAttribute('aria-hidden', 'true');
-          frag.appendChild(grid);
-
-          ['tl', 'tr', 'bl', 'br'].forEach(function (corner) {
-            var pil = document.createElement('span');
-            pil.className = 'xray-sec-pillar xray-sec-pillar--' + corner;
-            pil.setAttribute('aria-hidden', 'true');
-            frag.appendChild(pil);
-          });
-          sec.insertBefore(frag, sec.firstChild);
+      if (csSvg) {
+        csSvg.querySelectorAll('[data-cs-brand-tile]').forEach(function (tile) {
+          tile.classList.toggle('is-selected', tile.getAttribute('data-cs-brand-tile') === key);
         });
       }
-
-      // 2. Extrude all site SVG illustrations into 4-tier 3D sculptural objects
-      extrudeIllustrations();
-
-      // 3. Build dynamic section jump buttons for the current page
-      var jumpPresetsHtml = '<button type="button" class="xray-hud-btn" data-xray-jump="overview">Overview</button>' +
-                            '<button type="button" class="xray-hud-btn is-active" data-xray-jump="hero">Hero</button>';
-      var sectionCandidates = [
-        { sel: '#approach', label: 'Approach 3D' },
-        { sel: '#work', label: 'Work' },
-        { sel: '#writing', label: 'Writing 3D' },
-        { sel: '.about-spine', label: 'Timeline 3D' },
-        { sel: '.case-chapter', label: 'Chapters' },
-        { sel: '.article-body', label: 'Essay' },
-        { sel: 'footer', label: 'Footer' }
-      ];
-      sectionCandidates.forEach(function (c) {
-        if (document.querySelector(c.sel)) {
-          jumpPresetsHtml += '<button type="button" class="xray-hud-btn" data-xray-jump-sel="' + c.sel + '">' + c.label + '</button>';
-        }
-      });
-
-      // 4. Right-Side Extruded Layer Stack Legend Pills (05 -> 00)
-      var legend = document.createElement('aside');
-      legend.className = 'xray-legend';
-      legend.setAttribute('aria-label', 'Extruded 3D layer stack');
-      legend.innerHTML =
-        '<button type="button" class="xray-pill" data-xray-layer="5"><strong>05 · 3D Sculptures &amp; Glass</strong><span>Z +372–600px · 4-Tier Maquettes</span></button>' +
-        '<button type="button" class="xray-pill" data-xray-layer="4"><strong>04 · Composed Typography</strong><span>Z +354px · Carrier Glass Sheets</span></button>' +
-        '<button type="button" class="xray-pill" data-xray-layer="3"><strong>03 · Structural UI &amp; Plates</strong><span>Z +258px · Shadowed Section Cards</span></button>' +
-        '<button type="button" class="xray-pill" data-xray-layer="2"><strong>02 · Topographic Contours</strong><span>Z +168–264px · Stepped Relief</span></button>' +
-        '<button type="button" class="xray-pill" data-xray-layer="1"><strong>01 · 12-Col Swiss Grid</strong><span>Z +81px · Per-Section Glass</span></button>' +
-        '<button type="button" class="xray-pill" data-xray-layer="0"><strong>00 · Base Polarity Slabs</strong><span>Z 0px · 33 Semantic Tokens</span></button>';
-      document.body.appendChild(legend);
-
-      var lockedLayer = null;
-      legend.querySelectorAll('[data-xray-layer]').forEach(function (pill) {
-        var id = pill.getAttribute('data-xray-layer');
-        pill.addEventListener('mouseenter', function () {
-          if (lockedLayer !== null) return;
-          if (id !== '0') root.setAttribute('data-xray-focus', id);
-          else root.removeAttribute('data-xray-focus');
-        });
-        pill.addEventListener('mouseleave', function () {
-          if (lockedLayer !== null) return;
-          root.removeAttribute('data-xray-focus');
-        });
-        pill.addEventListener('click', function () {
-          if (lockedLayer === id) {
-            lockedLayer = null;
-            root.removeAttribute('data-xray-focus');
-            legend.querySelectorAll('.xray-pill').forEach(function (p) { p.classList.remove('is-active'); });
-          } else {
-            lockedLayer = id;
-            if (id !== '0') root.setAttribute('data-xray-focus', id);
-            else root.removeAttribute('data-xray-focus');
-            legend.querySelectorAll('.xray-pill').forEach(function (p) { p.classList.toggle('is-active', p === pill); });
-          }
-        });
-      });
-
-      // 5. Bottom-center spatial navigation hint pill
-      var panHint = document.createElement('div');
-      panHint.className = 'xray-pan-hint';
-      panHint.setAttribute('aria-hidden', 'true');
-      panHint.textContent = 'DRAG OR 2-FINGER SCROLL TO PAN IN 2D · PINCH / CMD+SCROLL TO ZOOM';
-      document.body.appendChild(panHint);
-
-      // 6. Left Architecture Control Rail (Angled option removed: Isometric + Flat only)
-      var rail = document.createElement('aside');
-      rail.className = 'xray-rail';
-      rail.setAttribute('aria-label', '3D Architecture Controls');
-      rail.innerHTML =
-        '<div>' +
-          '<div class="xray-rail-head">' +
-            '<span class="xray-rail-kicker">3D EXTRUDED ARCHITECTURE</span>' +
-            '<h2 class="xray-rail-title">Spatial Layer Explorer</h2>' +
-          '</div>' +
-          '<div class="xray-nodes">' +
-            '<div class="xray-node">' +
-              '<div class="xray-node-head"><span class="xray-node-label">2D Pan &amp; Zoom</span><span class="xray-node-meta" id="xray-zoom-val">48%</span></div>' +
-              '<div class="xray-btn-row">' +
-                '<button type="button" class="xray-hud-btn" id="xray-zoom-out" aria-label="Zoom out">−</button>' +
-                '<button type="button" class="xray-hud-btn" id="xray-zoom-in" aria-label="Zoom in">+</button>' +
-                '<button type="button" class="xray-hud-btn" id="xray-cam-reset">Reset</button>' +
-              '</div>' +
-              '<div class="xray-minimap-row">' +
-                '<div class="xray-minimap" id="xray-minimap" title="Click or drag to scrub 2D camera position">' +
-                  '<span class="xray-minimap-rail"></span>' +
-                  '<span class="xray-minimap-lens" id="xray-minimap-lens"></span>' +
-                '</div>' +
-                '<div class="xray-jump-col" id="xray-jump-row">' + jumpPresetsHtml + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="xray-node">' +
-              '<div class="xray-node-head"><span class="xray-node-label">Explode &amp; Skew</span><button type="button" class="xray-hud-btn" id="xray-axis-reset" style="padding:2px 6px;">Reset</button></div>' +
-              '<div class="xray-axis-grid">' +
-                '<label class="xray-axis-row"><span class="xray-axis-lbl">Depth</span><input type="range" id="xray-depth-slider" min="0" max="3" step="0.05" value="1.5"><span class="xray-axis-val" id="xray-depth-val">150%</span></label>' +
-                '<label class="xray-axis-row"><span class="xray-axis-lbl">Pitch X</span><input type="range" id="xray-rx-slider" min="0" max="80" step="1" value="62"><span class="xray-axis-val" id="xray-rx-val">62°</span></label>' +
-                '<label class="xray-axis-row"><span class="xray-axis-lbl">Roll Y</span><input type="range" id="xray-ry-slider" min="-45" max="45" step="1" value="16"><span class="xray-axis-val" id="xray-ry-val">16°</span></label>' +
-                '<label class="xray-axis-row"><span class="xray-axis-lbl">Spin Z</span><input type="range" id="xray-rz-slider" min="-80" max="80" step="1" value="-38"><span class="xray-axis-val" id="xray-rz-val">-38°</span></label>' +
-                '<label class="xray-axis-row"><span class="xray-axis-lbl">Skew</span><input type="range" id="xray-skew-slider" min="-35" max="35" step="1" value="0"><span class="xray-axis-val" id="xray-skew-val">0°</span></label>' +
-              '</div>' +
-            '</div>' +
-            '<div class="xray-node">' +
-              '<div class="xray-node-head"><span class="xray-node-label">Projection</span><span class="xray-node-meta">CAMERA</span></div>' +
-              '<div class="xray-btn-row">' +
-                '<button type="button" class="xray-hud-btn is-active" data-xray-cam="iso">Isometric</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-cam="flat">Flat</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="xray-node">' +
-              '<div class="xray-node-head"><span class="xray-node-label">Viewport &amp; Grid</span><span class="xray-node-meta">12-COL</span></div>' +
-              '<div class="xray-btn-row">' +
-                '<button type="button" class="xray-hud-btn is-active" data-xray-vp="desktop">Desktop</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-vp="mobile">Mobile</button>' +
-                '<button type="button" class="xray-hud-btn is-active" id="xray-grid-btn">Grid: On</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="xray-node">' +
-              '<div class="xray-node-head"><span class="xray-node-label">Polarity &amp; Brand</span><span class="xray-node-meta">33 TOKENS</span></div>' +
-              '<div class="xray-btn-row" style="margin-bottom:6px;">' +
-                '<button type="button" class="xray-hud-btn" data-xray-pol="ink">Ink</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-pol="paper">Paper</button>' +
-              '</div>' +
-              '<div class="xray-btn-row">' +
-                '<button type="button" class="xray-hud-btn is-active" data-xray-set-scope="plum">Plum</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-set-scope="netflix">Netflix</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-set-scope="spotify">Spotify</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-set-scope="square">Square</button>' +
-                '<button type="button" class="xray-hud-btn" data-xray-set-scope="amplify">Amplify</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="xray-rail-foot">' +
-          '<div class="xray-inspect-box" id="xray-hud-inspect">Drag canvas to pan in 2D, or jump to Approach 3D / Writing 3D to inspect sculptural objects.</div>' +
-          '<div class="xray-btn-row">' +
-            '<a class="xray-hud-btn" href="/system-lab.html">Causal Stack ↗</a>' +
-            '<button type="button" class="xray-hud-btn" id="xray-exit-btn">Exit (Esc)</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(rail);
-      hudInspect = document.getElementById('xray-hud-inspect');
-      zoomValEl = document.getElementById('xray-zoom-val');
-      miniMapEl = document.getElementById('xray-minimap');
-      miniLensEl = document.getElementById('xray-minimap-lens');
-
-      // 7. Wire up Figma-Grade 1:1 2D Pan & Cursor-Anchored Zoom on Window/Stage
-      window.addEventListener('wheel', function (e) {
-        if (root.getAttribute('data-xray') !== 'on' || root.getAttribute('data-xray-cam') === 'flat') return;
-        if (e.target && e.target.closest && e.target.closest('.xray-rail')) return;
-        e.preventDefault();
-
-        // Normalize line-mode mouse wheels (Firefox / Windows) into pixels
-        var mult = e.deltaMode === 1 ? 18 : (e.deltaMode === 2 ? 400 : 1);
-        var dx = e.deltaX * mult;
-        var dy = e.deltaY * mult;
-
-        if (e.ctrlKey || e.metaKey) {
-          var factor = Math.exp(-dy * 0.0055);
-          zoomAtScreenPoint(cam.tzoom * factor, e.clientX, e.clientY);
-        } else {
-          markStageMoving();
-          var hDx = (e.shiftKey && Math.abs(dx) < 0.5) ? dy : dx;
-          var vDy = (e.shiftKey && Math.abs(dx) < 0.5) ? 0 : dy;
-          var z = cam.tzoom;
-          cam.tpx += (INV_UX * hDx) / z;
-          cam.tpy += (INV_VX * hDx + 1.48 * V_SCROLL_SIGN * vDy) / z;
-          commitDirectCam();
-        }
-      }, { passive: false });
-
-      if (stageRig) {
-        var dragging = false;
-        var dragMoved = false;
-        var lastX = 0, lastY = 0;
-        var velX = 0, velY = 0;
-
-        stageRig.addEventListener('pointerdown', function (e) {
-          if (root.getAttribute('data-xray') !== 'on' || root.getAttribute('data-xray-cam') === 'flat') return;
-          if (e.button !== 0) return;
-          dragging = true;
-          dragMoved = false;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          velX = 0;
-          velY = 0;
-          stageRig.classList.add('is-dragging');
-          try { stageRig.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-
-        stageRig.addEventListener('pointermove', function (e) {
-          if (!dragging) return;
-          var dx = e.clientX - lastX;
-          var dy = e.clientY - lastY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
-          velX = dx;
-          velY = dy;
-          panByScreenDelta(dx, dy);
-        });
-
-        function endDrag(e) {
-          if (!dragging) return;
-          dragging = false;
-          stageRig.classList.remove('is-dragging');
-          try { stageRig.releasePointerCapture(e.pointerId); } catch (_) {}
-          // Subtle coasting release inertia on mouse flick-drag
-          if (Math.hypot(velX, velY) > 3) {
-            (function coast() {
-              if (dragging || Math.hypot(velX, velY) < 0.6) return;
-              velX *= 0.88;
-              velY *= 0.88;
-              panByScreenDelta(velX, velY);
-              requestAnimationFrame(coast);
-            })();
-          }
-        }
-        stageRig.addEventListener('pointerup', endDrag);
-        stageRig.addEventListener('pointercancel', endDrag);
-
-        stageRig.addEventListener('click', function (e) {
-          if (dragMoved) {
-            e.preventDefault();
-            e.stopPropagation();
-            dragMoved = false;
-          }
-        }, true);
-      }
-
-      // Interactive 2D Mini-Map Scrubbing (click or drag inside mini-map)
-      if (miniMapEl) {
-        var scrubbingMini = false;
-        function scrubMiniAt(e) {
-          var r = miniMapEl.getBoundingClientRect();
-          var u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-          var v = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-          var m = getWorldMetrics();
-          cam.tpx = u * m.w;
-          cam.tpy = v * m.h;
-          commitDirectCam();
-        }
-        miniMapEl.addEventListener('pointerdown', function (e) {
-          scrubbingMini = true;
-          try { miniMapEl.setPointerCapture(e.pointerId); } catch (_) {}
-          scrubMiniAt(e);
-        });
-        miniMapEl.addEventListener('pointermove', function (e) {
-          if (scrubbingMini) scrubMiniAt(e);
-        });
-        miniMapEl.addEventListener('pointerup', function (e) {
-          scrubbingMini = false;
-          try { miniMapEl.releasePointerCapture(e.pointerId); } catch (_) {}
-        });
-      }
-
-      // Zoom buttons & Section Camera Jump Presets
-      document.getElementById('xray-zoom-in').addEventListener('click', function () {
-        animateToPagePoint(cam.tpx, cam.tpy, cam.tzoom * 1.22);
-      });
-      document.getElementById('xray-zoom-out').addEventListener('click', function () {
-        animateToPagePoint(cam.tpx, cam.tpy, cam.tzoom / 1.22);
-      });
-      document.getElementById('xray-cam-reset').addEventListener('click', function () {
-        var m = getWorldMetrics();
-        animateToPagePoint(m.w <= 420 ? 205 : 590, 400, 0.48);
-      });
-
-      var jumpRow = document.getElementById('xray-jump-row');
-      jumpRow.querySelectorAll('button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          jumpRow.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-          var preset = btn.getAttribute('data-xray-jump');
-          var sel = btn.getAttribute('data-xray-jump-sel');
-          var m = getWorldMetrics();
-          if (preset === 'overview') {
-            animateToPagePoint(m.w * 0.5, m.h * 0.45, 0.27);
-          } else if (preset === 'hero') {
-            animateToPagePoint(m.w <= 420 ? 205 : 590, 400, 0.48);
-          } else if (sel) {
-            var target = document.querySelector(sel);
-            if (target && worldEl) {
-              var y = 0;
-              var cur = target;
-              while (cur && cur !== worldEl) {
-                y += cur.offsetTop || 0;
-                cur = cur.offsetParent;
-              }
-              animateToPagePoint(m.w * 0.5, y + Math.min(440, target.offsetHeight * 0.46), 0.52);
-            }
-          }
-        });
-      });
-
-      // Explode Depth + 4-Axis Skew Controls (persisted across reloads in sessionStorage)
-      var depthSlider = document.getElementById('xray-depth-slider');
-      var depthVal = document.getElementById('xray-depth-val');
-      var rxSlider = document.getElementById('xray-rx-slider');
-      var rxVal = document.getElementById('xray-rx-val');
-      var rySlider = document.getElementById('xray-ry-slider');
-      var ryVal = document.getElementById('xray-ry-val');
-      var rzSlider = document.getElementById('xray-rz-slider');
-      var rzVal = document.getElementById('xray-rz-val');
-      var skewSlider = document.getElementById('xray-skew-slider');
-      var skewVal = document.getElementById('xray-skew-val');
-
-      try {
-        var savedAxis = sessionStorage.getItem('jm-xray-axis');
-        if (savedAxis) {
-          var parsed = JSON.parse(savedAxis);
-          if (typeof parsed.depth === 'number') axisState.depth = parsed.depth;
-          if (typeof parsed.rx === 'number') axisState.rx = parsed.rx;
-          if (typeof parsed.ry === 'number') axisState.ry = parsed.ry;
-          if (typeof parsed.rz === 'number') axisState.rz = parsed.rz;
-          if (typeof parsed.skew === 'number') axisState.skew = parsed.skew;
-        }
-      } catch (_) {}
-
-      function syncAxisUI() {
-        depthSlider.value = String(axisState.depth);
-        depthVal.textContent = Math.round(axisState.depth * 100) + '%';
-        rxSlider.value = String(axisState.rx);
-        rxVal.textContent = axisState.rx + '°';
-        rySlider.value = String(axisState.ry);
-        ryVal.textContent = axisState.ry + '°';
-        rzSlider.value = String(axisState.rz);
-        rzVal.textContent = axisState.rz + '°';
-        skewSlider.value = String(axisState.skew);
-        skewVal.textContent = axisState.skew + '°';
-        applyAxisVars();
-        try { sessionStorage.setItem('jm-xray-axis', JSON.stringify(axisState)); } catch (_) {}
-      }
-      syncAxisUI();
-
-      depthSlider.addEventListener('input', function () { axisState.depth = Number(depthSlider.value); syncAxisUI(); });
-      rxSlider.addEventListener('input', function () { axisState.rx = Number(rxSlider.value); syncAxisUI(); });
-      rySlider.addEventListener('input', function () { axisState.ry = Number(rySlider.value); syncAxisUI(); });
-      rzSlider.addEventListener('input', function () { axisState.rz = Number(rzSlider.value); syncAxisUI(); });
-      skewSlider.addEventListener('input', function () { axisState.skew = Number(skewSlider.value); syncAxisUI(); });
-
-      document.getElementById('xray-axis-reset').addEventListener('click', function () {
-        axisState = { rx: 62, ry: 16, rz: -38, skew: 0, depth: 1.5 };
-        syncAxisUI();
-      });
-
-      // Projection switcher (Isometric vs Flat only)
-      rail.querySelectorAll('[data-xray-cam]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var camMode = btn.getAttribute('data-xray-cam');
-          if (camMode === 'iso') root.removeAttribute('data-xray-cam');
-          else root.setAttribute('data-xray-cam', camMode);
-          rail.querySelectorAll('[data-xray-cam]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        });
-      });
-
-      // Viewport toggle (re-centers pageX inside new width so switching Desktop <-> Mobile stays centered!)
-      rail.querySelectorAll('[data-xray-vp]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var vp = btn.getAttribute('data-xray-vp');
-          if (vp === 'mobile') root.setAttribute('data-xray-vp', 'mobile');
-          else root.removeAttribute('data-xray-vp');
-          rail.querySelectorAll('[data-xray-vp]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-          var m = getWorldMetrics();
-          cam.tpx = m.w * 0.5;
-          commitDirectCam();
-        });
-      });
-
-      // Grid plane toggle
-      var gridBtn = document.getElementById('xray-grid-btn');
-      gridBtn.addEventListener('click', function () {
-        var off = root.getAttribute('data-xray-grid') === 'off';
-        if (off) root.removeAttribute('data-xray-grid');
-        else root.setAttribute('data-xray-grid', 'off');
-        gridBtn.classList.toggle('is-active', off);
-        gridBtn.textContent = off ? 'Grid: On' : 'Grid: Off';
-      });
-
-      // Polarity toggle
-      function syncPol() {
-        var isPaper = root.getAttribute('data-theme') === 'paper';
-        rail.querySelectorAll('[data-xray-pol]').forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-xray-pol') === (isPaper ? 'paper' : 'ink'));
-        });
-      }
-      syncPol();
-      rail.querySelectorAll('[data-xray-pol]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var wantPaper = btn.getAttribute('data-xray-pol') === 'paper';
-          var isPaper = root.getAttribute('data-theme') === 'paper';
-          if (wantPaper !== isPaper) {
-            var themeBtn = document.getElementById('theme-toggle');
-            if (themeBtn) themeBtn.click();
-          }
-          syncPol();
-        });
-      });
-
-      // Brand Scope switcher
-      rail.querySelectorAll('[data-xray-set-scope]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var scope = btn.getAttribute('data-xray-set-scope');
-          root.setAttribute('data-xray-scope', scope);
-          rail.querySelectorAll('[data-xray-set-scope]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        });
-      });
-
-      // Exit button
-      document.getElementById('xray-exit-btn').addEventListener('click', function () { setXray(false); });
-
-      // Throttled hover readout (skipped completely while stage is moving to prevent repaint flicker)
-      var lastHoverTime = 0;
-      document.addEventListener('mouseover', function (e) {
-        if (root.getAttribute('data-xray') !== 'on' || !hudInspect) return;
-        if (stageRig && stageRig.classList.contains('is-moving')) return;
-        var now = Date.now();
-        if (now - lastHoverTime < 80) return;
-        lastHoverTime = now;
-        var t = e.target;
-        if (!t || (t.closest && (t.closest('.xray-rail') || t.closest('.xray-legend') || t.closest('.masthead')))) return;
-        var el = t.closest ? (t.closest('.xray-3d-object, h1, h2, h3, .publication-card, .next-card, .poster-row, .approach-row, .hero-sculpture-wrap, .hero-texture-clip, .hero-meta-band, .hero-bottom') || t) : t;
-        if (el.classList && el.classList.contains('xray-3d-object')) {
-          var tierCount = el.querySelectorAll('.xray-3d-tier').length;
-          hudInspect.innerHTML = '<strong>3D Sculptural Object</strong><br/>' + tierCount + ' extruded Z-tiers · Z +45..228px';
-          return;
-        }
-        var tag = el.tagName.toLowerCase();
-        var cls = (typeof el.className === 'string' && el.className.trim()) ? '.' + el.className.trim().split(/\s+/)[0] : '';
-        hudInspect.innerHTML = '<strong>' + tag + cls + '</strong>';
-      }, { passive: true });
-
-      applyCamImmediate();
+      var telScope = document.getElementById('cs-tel-scope');
+      var tag3 = document.getElementById('cs-tag-l3');
+      var bTag = document.getElementById('cs-brand-tag');
+      var bTitle = document.getElementById('cs-brand-title');
+      var bDesc = document.getElementById('cs-brand-desc');
+      if (telScope) telScope.textContent = d.label;
+      if (tag3) tag3.textContent = 'SCOPE: ' + d.label;
+      if (bTag) bTag.textContent = d.tag;
+      if (bTitle) bTitle.textContent = d.title;
+      if (bDesc) bDesc.textContent = d.desc;
+      fireCsUpstream(3);
     }
 
-    function setXray(on) {
-      if (on) {
-        mountOverlay();
-        root.setAttribute('data-xray', 'on');
-        toggle.setAttribute('aria-pressed', 'true');
-        applyCamImmediate();
-        try { sessionStorage.setItem('jm-xray', 'on'); } catch (_) {}
-      } else {
-        root.removeAttribute('data-xray');
-        root.removeAttribute('data-xray-scope');
-        root.removeAttribute('data-xray-vp');
-        root.removeAttribute('data-xray-cam');
-        root.removeAttribute('data-xray-focus');
-        root.style.removeProperty('--xray-depth');
-        toggle.setAttribute('aria-pressed', 'false');
-        try { sessionStorage.removeItem('jm-xray'); } catch (_) {}
-      }
-    }
-
-    toggle.addEventListener('click', function () { setXray(root.getAttribute('data-xray') !== 'on'); });
-    document.addEventListener('keydown', function (e) {
-      if (e.shiftKey && (e.key === 'X' || e.key === 'x') && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        var tag = document.activeElement && document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        e.preventDefault();
-        setXray(root.getAttribute('data-xray') !== 'on');
-      } else if (root.getAttribute('data-xray') === 'on') {
-        var activeTag = document.activeElement && document.activeElement.tagName;
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-        if (e.key === 'Escape') {
-          setXray(false);
-        } else if (root.getAttribute('data-xray-cam') !== 'flat') {
-          var step = 95;
-          if (e.key === 'ArrowLeft') { e.preventDefault(); panByScreenDelta(step, 0); }
-          else if (e.key === 'ArrowRight') { e.preventDefault(); panByScreenDelta(-step, 0); }
-          else if (e.key === 'ArrowUp') { e.preventDefault(); panByScreenDelta(0, step); }
-          else if (e.key === 'ArrowDown') { e.preventDefault(); panByScreenDelta(0, -step); }
-          else if (e.key === '=' || e.key === '+') { e.preventDefault(); animateToPagePoint(cam.tpx, cam.tpy, cam.tzoom * 1.18); }
-          else if (e.key === '-') { e.preventDefault(); animateToPagePoint(cam.tpx, cam.tpy, cam.tzoom / 1.18); }
-          else if (e.key === '0') { e.preventDefault(); animateToPagePoint(590, 400, 0.48); }
-        }
-      }
+    csRoot.querySelectorAll('#cs-brand-tabs [data-cs-brand-btn]').forEach(function (bBtn) {
+      bBtn.addEventListener('click', function () {
+        setCsBrand(bBtn.getAttribute('data-cs-brand-btn'));
+      });
     });
 
-    try {
-      if (sessionStorage.getItem('jm-xray') === 'on') setXray(true);
-    } catch (_) {}
-  })();
+    if (csSvg) {
+      csSvg.querySelectorAll('[data-cs-brand-tile]').forEach(function (tile) {
+        tile.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setCsBrand(tile.getAttribute('data-cs-brand-tile'));
+          setCsActiveLayer(3);
+        });
+      });
+    }
+
+    // Layer 04: Glass Blur + Procedural Waves Toggle
+    var blurSlider = document.getElementById('cs-blur-slider');
+    var wavesBtn = document.getElementById('cs-waves-toggle');
+    function updateCsCraftTag() {
+      var tag4 = document.getElementById('cs-tag-l4');
+      if (tag4) tag4.textContent = csState.blurPx + 'PX · ' + (csState.wavesOn ? 'WAVES ON' : 'WAVES OFF');
+    }
+    if (blurSlider) {
+      blurSlider.addEventListener('input', function () {
+        csState.blurPx = Number(blurSlider.value);
+        csRoot.style.setProperty('--cs-glass-blur', csState.blurPx + 'px');
+        var readout = document.getElementById('cs-blur-readout');
+        if (readout) readout.textContent = csState.blurPx + 'px';
+        updateCsCraftTag();
+        fireCsUpstream(4);
+      });
+    }
+    if (wavesBtn) {
+      wavesBtn.addEventListener('click', function () {
+        csState.wavesOn = !csState.wavesOn;
+        wavesBtn.classList.toggle('is-active', csState.wavesOn);
+        wavesBtn.textContent = csState.wavesOn ? 'Waves: On' : 'Waves: Off';
+        var l4Waves = document.getElementById('cs-l4-waves');
+        var demoWaves = document.getElementById('cs-glass-waves-demo');
+        if (l4Waves) l4Waves.classList.toggle('is-off', !csState.wavesOn);
+        if (demoWaves) demoWaves.classList.toggle('is-off', !csState.wavesOn);
+        updateCsCraftTag();
+        fireCsUpstream(4);
+      });
+    }
+
+    // Layer 05: Compiler Gate Fault Simulator
+    var faultMap = {
+      none: { fail: [], tel: '6 / 6 PASS', log: '✓ build.mjs exited 0 · 10 pages, styles/main.css, sitemap.xml, llms.txt written atomically.' },
+      hex: { fail: [1], tel: '5 / 6 BLOCKED', log: '✗ GATE 01 FAILED: Raw color literal "#FF0000" detected. Conduit 05 → 06 severed; Live Site locked.' },
+      wcag: { fail: [2], tel: '5 / 6 BLOCKED', log: '✗ GATE 02 FAILED: Pair (--ink-muted on --bg-elevated) dropped below 4.5:1 AA. Build halted.' },
+      sha: { fail: [3], tel: '5 / 6 BLOCKED', log: '✗ GATE 03 FAILED: Verbatim SHA-256 mismatch on syndicated essay. Live Site protected from drift.' }
+    };
+    csRoot.querySelectorAll('#cs-fault-tabs [data-cs-fault]').forEach(function (fBtn) {
+      fBtn.addEventListener('click', function () {
+        var key = fBtn.getAttribute('data-cs-fault');
+        var spec = faultMap[key];
+        if (!spec) return;
+        csState.faulted = spec.fail.length > 0;
+        csRoot.querySelectorAll('#cs-fault-tabs [data-cs-fault]').forEach(function (b) {
+          b.classList.toggle('is-active', b === fBtn);
+        });
+        csRoot.querySelectorAll('#cs-gate-list [data-cs-gate]').forEach(function (row) {
+          var gId = Number(row.getAttribute('data-cs-gate'));
+          var failed = spec.fail.indexOf(gId) !== -1;
+          row.classList.toggle('is-fail', failed);
+          var st = row.querySelector('.cs-gate-status');
+          if (st) st.textContent = failed ? 'FAIL' : 'PASS';
+        });
+        if (csSvg) {
+          csSvg.querySelectorAll('[data-cs-gate-dot]').forEach(function (dot) {
+            var dId = Number(dot.getAttribute('data-cs-gate-dot'));
+            dot.classList.toggle('is-fail', spec.fail.indexOf(dId) !== -1);
+          });
+          csSvg.classList.toggle('is-blocked', csState.faulted);
+        }
+        var telGates = document.getElementById('cs-tel-gates');
+        var tag5 = document.getElementById('cs-tag-l5');
+        var tag6 = document.getElementById('cs-tag-l6');
+        var cond56 = document.getElementById('cs-conduit-5-6');
+        var logEl = document.getElementById('cs-gate-log');
+        if (telGates) {
+          telGates.textContent = spec.tel;
+          telGates.className = csState.faulted ? 'is-fail' : 'is-pass';
+        }
+        if (tag5) {
+          tag5.textContent = spec.tel;
+          tag5.setAttribute('class', csState.faulted ? 'is-fail' : '');
+        }
+        if (tag6) {
+          tag6.textContent = csState.faulted ? 'LOCKED · HALTED' : ('LIVE · ' + csOutCopy[csState.vpMode].short);
+          tag6.setAttribute('class', csState.faulted ? 'is-fail' : '');
+        }
+        if (cond56) cond56.classList.toggle('is-blocked', csState.faulted);
+        if (logEl) logEl.textContent = spec.log;
+        fireCsUpstream(5);
+      });
+    });
+
+    // Layer 06 + Global Viewport Switcher
+    function setCsViewport(vp) {
+      var spec = csOutCopy[vp];
+      if (!spec) return;
+      csState.vpMode = vp;
+      csRoot.querySelectorAll('[data-cs-vp]').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cs-vp') === vp);
+      });
+      var badge = document.getElementById('cs-out-badge');
+      var preview = document.getElementById('cs-out-preview');
+      var telOut = document.getElementById('cs-tel-output');
+      var tag6 = document.getElementById('cs-tag-l6');
+      if (badge) badge.textContent = spec.badge;
+      if (preview) preview.innerHTML = spec.html;
+      if (telOut) telOut.textContent = spec.tel;
+      if (tag6 && !csState.faulted) tag6.textContent = 'LIVE · ' + spec.short;
+      renderCausalPlanes();
+      fireCsUpstream(1);
+    }
+
+    csRoot.querySelectorAll('[data-cs-vp]').forEach(function (vBtn) {
+      vBtn.addEventListener('click', function () {
+        setCsViewport(vBtn.getAttribute('data-cs-vp'));
+      });
+    });
+  }
 
   ensureLoop();
 })();

@@ -720,7 +720,9 @@ function createRegistry(siteData, cssHash, jsHash) {
         ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span>${navCrumbLogoHtml}</div>`
         : article
           ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(article.publication || article.category || 'Essay')}</span></div>`
-          : '';
+          : pageKey === 'system'
+            ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">Architecture</span></div>`
+            : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
       const mimeMap = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' };
@@ -1027,13 +1029,6 @@ ${slot.trim()}${renderNextBanner(pageKey)}
               <circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.3"/>
             </svg>
           </span>
-        </button>
-        <button class="xray-toggle" id="xray-toggle" type="button" aria-label="Architecture X-Ray mode" title="Inspect site architecture (Shift+X)" aria-pressed="false">
-          <svg class="xray-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <polygon points="8,2 14,5 8,8 2,5" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,8.2 8,11.2 14,8.2" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,11.4 8,14.4 14,11.4" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-          </svg>
         </button>
       </div>
     </div>
