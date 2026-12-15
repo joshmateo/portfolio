@@ -1,0 +1,344 @@
+<ui-layout page="system" mode="custom">
+  <div class="sys-shell" data-sys-workbench>
+    <!-- LEFT STICKY TECHNICAL SPECIFICATION RAIL -->
+    <aside class="sys-rail" aria-label="Design system navigation and telemetry">
+      <div class="sys-rail-stamp">
+        <span class="sys-stamp-code">SPEC. 001 / LIVING SYSTEM</span>
+        <strong class="sys-stamp-title">Josh Mateo<br>Design System</strong>
+        <span class="sys-stamp-sub">Zero-framework Swiss monograph &amp; Design Intelligence pipeline</span>
+      </div>
+
+      <nav class="sys-rail-nav" aria-label="System modules">
+        <a href="#sys-tokens"><span>01</span>Token Matrix</a>
+        <a href="#sys-sandbox"><span>02</span>Brand Scoping</a>
+        <a href="#sys-type"><span>03</span>Type &amp; Grid</a>
+        <a href="#sys-craft"><span>04</span>Drafting &amp; Glass</a>
+        <a href="#sys-intelligence"><span>05</span>Build Intelligence</a>
+      </nav>
+
+      <dl class="sys-rail-telemetry" aria-label="Live system telemetry">
+        <div class="sys-tel-row">
+          <dt>Active Theme</dt>
+          <dd id="sys-tel-theme">Ink</dd>
+        </div>
+        <div class="sys-tel-row">
+          <dt>Viewport</dt>
+          <dd id="sys-tel-vp">1440px</dd>
+        </div>
+        <div class="sys-tel-row">
+          <dt>WCAG Gates</dt>
+          <dd class="sys-tel-pass">23 / 23 PASS</dd>
+        </div>
+        <div class="sys-tel-row">
+          <dt>Framework JS</dt>
+          <dd>0 KB</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <!-- RIGHT INTERACTIVE WORKBENCH -->
+    <div class="sys-workbench">
+      <!-- ARCHITECTURAL DRAWING TITLE BLOCK -->
+      <header class="sys-titleblock">
+        <div class="sys-tb-top">
+          <span class="sys-tb-tag">ARCHITECTURAL SPECIFICATION · REV. 2026</span>
+          <span class="sys-tb-coords">47.6062° N, 122.3321° W · SEATTLE</span>
+        </div>
+        <div class="sys-tb-main">
+          <h1 class="sys-tb-h1">A living system where <em class="serif-em">craft</em> is enforced at build time.</h1>
+          <p class="sys-tb-lead">Every color, typographic step, frosted surface, and mobile edit on this site compiles from one authoritative token and metadata graph. Click any swatch to copy its token, switch brand accents live, or inspect the build guardrails below.</p>
+        </div>
+        <div class="sys-tb-bar">
+          <div><span>Primitives</span><strong>33 Colors · 3 Fonts</strong></div>
+          <div><span>Polarity</span><strong>Ink &amp; Paper</strong></div>
+          <div><span>Linters</span><strong>6 Automated Gates</strong></div>
+          <div><span>Outputs</span><strong>10 Pages + llms.txt</strong></div>
+        </div>
+      </header>
+
+      <!-- 01 / INTERACTIVE TOKEN MATRIX (CLICK TO COPY) -->
+      <section class="sys-mod" id="sys-tokens">
+        <div class="sys-mod-head">
+          <span class="sys-mod-num">01</span>
+          <div>
+            <h2 class="sys-mod-title">Semantic Token Matrix</h2>
+            <p class="sys-mod-desc">Live-bound to <code>src/tokens.json</code>. Flip Ink / Paper in the top bar to watch every surface invert; click any chip to copy its CSS variable.</p>
+          </div>
+        </div>
+
+        <div class="sys-token-group-label">Surfaces &amp; Hairlines</div>
+        <div class="sys-chip-grid">
+          <button type="button" class="sys-chip" data-copy-token="var(--bg)">
+            <span class="sys-chip-well sys-chip-well--bg"></span>
+            <span class="sys-chip-info"><strong>--bg</strong><small>#0C0D0F / #EAE8E1</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--bg-elevated)">
+            <span class="sys-chip-well sys-chip-well--elevated"></span>
+            <span class="sys-chip-info"><strong>--bg-elevated</strong><small>#131518 / #DFDDD4</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--draft-bg)">
+            <span class="sys-chip-well sys-chip-well--draft"></span>
+            <span class="sys-chip-info"><strong>--draft-bg</strong><small>#111111 / #E3E1DA</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--ink)">
+            <span class="sys-chip-well sys-chip-well--ink"></span>
+            <span class="sys-chip-info"><strong>--ink</strong><small>#F5F3EE / #0C0D0F</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--ink-secondary)">
+            <span class="sys-chip-well sys-chip-well--ink-sec"></span>
+            <span class="sys-chip-info"><strong>--ink-secondary</strong><small>#B6B7BC / #3C3E44</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--ink-muted)">
+            <span class="sys-chip-well sys-chip-well--ink-muted"></span>
+            <span class="sys-chip-info"><strong>--ink-muted</strong><small>#83858E / #595B62</small></span>
+          </button>
+        </div>
+
+        <div class="sys-token-group-label">Personal &amp; Scoped Brand Accents (WCAG AA Paired)</div>
+        <div class="sys-chip-grid sys-chip-grid--5">
+          <button type="button" class="sys-chip" data-copy-token="var(--accent-plum)">
+            <span class="sys-chip-well sys-chip-well--plum"><em>Aa</em></span>
+            <span class="sys-chip-info"><strong>--accent-plum</strong><small>Personal · #C7568D</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--brand-netflix)">
+            <span class="sys-chip-well sys-chip-well--netflix"><em>Aa</em></span>
+            <span class="sys-chip-info"><strong>--brand-netflix</strong><small>Hawkins · #E50914</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--brand-spotify)">
+            <span class="sys-chip-well sys-chip-well--spotify"><em>Aa</em></span>
+            <span class="sys-chip-info"><strong>--brand-spotify</strong><small>Encore · #1DB954</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--brand-square)">
+            <span class="sys-chip-well sys-chip-well--square"><em>Aa</em></span>
+            <span class="sys-chip-info"><strong>--brand-square</strong><small>Online Store · #0064F0</small></span>
+          </button>
+          <button type="button" class="sys-chip" data-copy-token="var(--brand-amplify)">
+            <span class="sys-chip-well sys-chip-well--amplify"><em>Aa</em></span>
+            <span class="sys-chip-info"><strong>--brand-amplify</strong><small>Amplify · #F37321</small></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 02 / INTERACTIVE BRAND SCOPING SANDBOX -->
+      <section class="sys-mod" id="sys-sandbox">
+        <div class="sys-mod-head">
+          <span class="sys-mod-num">02</span>
+          <div>
+            <h2 class="sys-mod-title">Scoped Brand Theme Sandbox</h2>
+            <p class="sys-mod-desc">One structural system adapts to five brand worlds by swapping two CSS variables (<code>--case-accent</code> and <code>--case-accent-text</code>). Click a brand below to retheme the live workbench.</p>
+          </div>
+        </div>
+
+        <div class="sys-sandbox" id="sys-brand-sandbox" data-sys-brand="plum">
+          <div class="sys-sandbox-bar" role="tablist" aria-label="Scope brand accent">
+            <button type="button" class="sys-brand-btn is-active" data-set-brand="plum">Rhododendron Plum</button>
+            <button type="button" class="sys-brand-btn" data-set-brand="netflix">Netflix · Hawkins</button>
+            <button type="button" class="sys-brand-btn" data-set-brand="spotify">Spotify · Encore</button>
+            <button type="button" class="sys-brand-btn" data-set-brand="square">Square · Online Store</button>
+            <button type="button" class="sys-brand-btn" data-set-brand="amplify">Amplify · Market</button>
+          </div>
+
+          <div class="sys-sandbox-stage">
+            <div class="sys-sb-preview-card">
+              <div class="sys-sb-meta">
+                <span class="sys-sb-dot"></span>
+                <span id="sys-sb-label">SCOPE · PERSONAL SURFACE</span>
+              </div>
+              <h3 class="sys-sb-headline">Shared foundations scale <em>brand expression</em> without fragmentation.</h3>
+              <p class="sys-sb-copy">Hairlines, spacing, and typography stay invariant while focal accents, focus rings, and hover states inherit the active brand scope.</p>
+              <div class="sys-sb-actions">
+                <span class="sys-sb-pill">Primary Accent Fill</span>
+                <span class="sys-sb-outline">Hairline Action →</span>
+              </div>
+            </div>
+
+            <div class="sys-sb-draft">
+              <div class="editorial-principles-grid sys-sb-glyph-wrap">
+                <div class="editorial-index-item sys-sb-glyph-item">
+                  <div class="editorial-principle-box">
+                    <svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+                      <polygon class="d-fill-bg d-hair" points="75,124 177,73 245,107 143,158"/>
+                      <polyline class="d-hair" points="75,124 75,131 143,165 245,114 245,107"/>
+                      <line class="d-hair" x1="143" y1="158" x2="143" y2="165"/>
+                      <line class="d-hair" x1="109" y1="141" x2="211" y2="90" stroke-dasharray="2 3"/>
+                      <line class="d-hair" x1="109" y1="107" x2="177" y2="141" stroke-dasharray="2 3"/>
+                      <line class="d-hair" x1="143" y1="90" x2="211" y2="124" stroke-dasharray="2 3"/>
+                      <polygon class="d-hair d-sq-slot" points="119,107 143,95 167,107 143,119" stroke-dasharray="2 3"/>
+                      <g class="d-sq-rails">
+                        <line class="d-hair" x1="119" y1="107" x2="119" y2="83" stroke-dasharray="2 3"/>
+                        <line class="d-hair" x1="167" y1="107" x2="167" y2="83" stroke-dasharray="2 3"/>
+                        <line class="d-hair" x1="143" y1="119" x2="143" y2="95" stroke-dasharray="2 3"/>
+                      </g>
+                      <g class="d-sq-item">
+                        <polygon class="d-fill-bg d-focal" points="119,81 143,93 143,119 119,107"/>
+                        <polygon class="d-fill-bg d-focal" points="143,93 167,81 167,107 143,119"/>
+                        <polygon class="d-fill-bg d-focal" points="119,81 143,69 167,81 143,93"/>
+                        <circle class="d-focal-solid" cx="143" cy="81" r="2.2"/>
+                      </g>
+                      <g class="d-sq-meta">
+                        <polyline class="d-focal" points="172,56 194,42 238,42"/>
+                        <line class="d-hair" x1="194" y1="49" x2="226" y2="49"/>
+                        <circle class="d-focal-solid" cx="238" cy="42" r="2"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <span class="sys-sb-hint">Hover drafting plate to preview scoped accent choreography</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / LIVE TYPOGRAPHY & 12-COLUMN GRID -->
+      <section class="sys-mod" id="sys-type">
+        <div class="sys-mod-head">
+          <span class="sys-mod-num">03</span>
+          <div>
+            <h2 class="sys-mod-title">Fluid Type Scale &amp; 12-Column Grid</h2>
+            <p class="sys-mod-desc">One unified typographic family (<strong>IBM Plex Sans, Serif &amp; Mono</strong>) with live computed pixel readouts at your current viewport width.</p>
+          </div>
+        </div>
+
+        <div class="sys-type-table">
+          <div class="sys-type-item">
+            <div class="sys-type-spec">
+              <strong>--type-display</strong>
+              <span class="sys-live-px" data-measure="display">66px</span>
+            </div>
+            <p class="sys-type-demo sys-type-demo--display" data-measure-target="display">Encoding <em class="serif-em">taste</em> into systems.</p>
+          </div>
+          <div class="sys-type-item">
+            <div class="sys-type-spec">
+              <strong>--type-heading</strong>
+              <span class="sys-live-px" data-measure="heading">36px</span>
+            </div>
+            <p class="sys-type-demo sys-type-demo--heading" data-measure-target="heading">Raise the floor of craft without lowering the ceiling.</p>
+          </div>
+          <div class="sys-type-item">
+            <div class="sys-type-spec">
+              <strong>--type-body</strong>
+              <span class="sys-live-px" data-measure="body">17px</span>
+            </div>
+            <p class="sys-type-demo sys-type-demo--body" data-measure-target="body">Long-form case studies and syndicated essays maintain a 60–66ch measure, generous 1.72 line-height, and deterministic build-time condensation on mobile viewports.</p>
+          </div>
+          <div class="sys-type-item">
+            <div class="sys-type-spec">
+              <strong>--type-meta</strong>
+              <span class="sys-live-px" data-measure="meta">12px</span>
+            </div>
+            <p class="sys-type-demo sys-type-demo--meta" data-measure-target="meta">IBM PLEX MONO · +0.08EM TRACKING · TABULAR NUMERALS · 01–12</p>
+          </div>
+        </div>
+
+        <div class="sys-grid-lab">
+          <div class="sys-grid-lab-top">
+            <span>12-COLUMN ARCHITECTURAL GRID · MAX 1920PX · FLUID GUTTER</span>
+            <span id="sys-grid-metrics">12 tracks</span>
+          </div>
+          <div class="grid-12 sys-grid-tracks">
+            <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span>
+            <span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+          </div>
+          <div class="grid-12 sys-grid-bars">
+            <div class="sys-bar sys-bar--a">1–3 · Index Rail</div>
+            <div class="sys-bar sys-bar--b">4–12 · Narrative Spine</div>
+          </div>
+          <div class="grid-12 sys-grid-bars">
+            <div class="sys-bar sys-bar--c">1–8 · Hero Spread Media</div>
+            <div class="sys-bar sys-bar--d">9–12 · Metadata &amp; Caption</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / SIGNATURE CRAFT: FROSTED GLASS CALIBRATION -->
+      <section class="sys-mod" id="sys-craft">
+        <div class="sys-mod-head">
+          <span class="sys-mod-num">04</span>
+          <div>
+            <h2 class="sys-mod-title">Calibrated Frosted Glass &amp; Procedural Contours</h2>
+            <p class="sys-mod-desc">Standard 16px+ blur averages fine 1px procedural contour hairlines into flat mud. Every frosted card on the site is tuned to <code>blur(2.5px) saturate(1.3)</code> at <code>48%</code> elevated fill so lines refract cleanly.</p>
+          </div>
+        </div>
+
+        <div class="sys-glass-lab">
+          <div class="sys-glass-waves" aria-hidden="true"></div>
+          <div class="sys-glass-compare">
+            <div class="sys-glass-panel sys-glass-panel--calibrated">
+              <span class="sys-glass-badge">SITE STANDARD · 2.5PX BLUR · 48% FILL</span>
+              <strong>Refracted Hairlines Preserved</strong>
+              <p>Rising contour arcs stay visibly crisp through Writing cards and Next Case Study panels in both Ink and Paper modes.</p>
+            </div>
+            <div class="sys-glass-panel sys-glass-panel--heavy">
+              <span class="sys-glass-badge">ANTI-PATTERN · 18PX BLUR · 72% FILL</span>
+              <strong>Hairlines Washed Out</strong>
+              <p>Heavy blur and high fill opacity erase fine vector geometry underneath, making the surface look flat and opaque.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 / BUILD-TIME DESIGN INTELLIGENCE & GUARDRAILS -->
+      <section class="sys-mod" id="sys-intelligence">
+        <div class="sys-mod-head">
+          <span class="sys-mod-num">05</span>
+          <div>
+            <h2 class="sys-mod-title">Design Intelligence &amp; Build-Time Guardrails</h2>
+            <p class="sys-mod-desc">Standards only scale when they are enforceable. <code>build.mjs</code> compiles tokens, expands components, condenses mobile copy, and runs 6 automated quality gates before writing a single file.</p>
+          </div>
+        </div>
+
+        <div class="sys-pipe">
+          <div class="sys-pipe-col">
+            <span class="sys-pipe-tag">INPUT GRAPH</span>
+            <strong>Single Source</strong>
+            <p><code>tokens.json</code>, <code>site.json</code>, semantic HTML pages, and token-only CSS.</p>
+          </div>
+          <div class="sys-pipe-col sys-pipe-col--core">
+            <span class="sys-pipe-tag">COMPILER</span>
+            <strong>build.mjs</strong>
+            <p>Atomic in-memory compilation, content-hashed assets, and build-time mobile condensation.</p>
+          </div>
+          <div class="sys-pipe-col">
+            <span class="sys-pipe-tag">DUAL OUTPUT</span>
+            <strong>Human + Agent</strong>
+            <p>10 static HTML pages, <code>styles/main.css</code>, JSON-LD <code>@graph</code>, <code>llms.txt</code>, and <code>llms-full.txt</code>.</p>
+          </div>
+        </div>
+
+        <div class="sys-gates">
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 01</span><em>ENFORCED</em></div>
+            <strong>Token Purity Linter</strong>
+            <p>Fails the build if any raw hex or <code>rgba()</code> literal appears in <code>src/styles/*.css</code> outside <code>tokens.json</code>.</p>
+          </div>
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 02</span><em>23/23 PASS</em></div>
+            <strong>WCAG Contrast Audit</strong>
+            <p>Computes relative luminance across all 16 text tokens, focus rings, and 6 brand fill pairs in Ink and Paper themes.</p>
+          </div>
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 03</span><em>SHA-256</em></div>
+            <strong>Verbatim Essay Lock</strong>
+            <p>Hashes syndicated essay prose against locked digests so templates can evolve without ever altering published words.</p>
+          </div>
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 04</span><em>BUILD-TIME</em></div>
+            <strong>Mobile Narrative Condenser</strong>
+            <p>Deterministically selects high-signal sentences, rejects orphan openers, and curates ultra-wide desktop diagrams on mobile.</p>
+          </div>
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 05</span><em>STRICT</em></div>
+            <strong>Route, Alt &amp; Punctuation Lint</strong>
+            <p>Validates internal links, explicit image dimensions, unique OG metadata, and zero em-dashes in UI copy.</p>
+          </div>
+          <div class="sys-gate">
+            <div class="sys-gate-top"><span>GATE 06</span><em>SYNCED</em></div>
+            <strong>Agent Context Compiler</strong>
+            <p>Generates <code>llms.txt</code> and <code>llms-full.txt</code> straight from rendered HTML so AI tools read the exact same source of truth.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</ui-layout>

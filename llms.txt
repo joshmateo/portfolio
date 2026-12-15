@@ -28,6 +28,7 @@
 
 - [Full Plain-Text Portfolio (llms-full.txt)](https://joshmateo.com/llms-full.txt): Complete text of all pages and case studies in a single Markdown document.
 - [Sitemap](https://joshmateo.com/sitemap.xml): XML sitemap of all public URLs.
+- [System](/system.html)
 - [LinkedIn](https://www.linkedin.com/in/joshmateo/)
 - [Threads](https://www.threads.net/@joshmateo)
 - [Source Repository](https://github.com/joshmateo/portfolio): Two-tier design token system and static compiler powering this site.
