@@ -1028,13 +1028,6 @@ ${slot.trim()}${renderNextBanner(pageKey)}
             </svg>
           </span>
         </button>
-        <button class="xray-toggle" id="xray-toggle" type="button" aria-label="Architecture X-Ray mode" title="Inspect site architecture (Shift+X)" aria-pressed="false">
-          <svg class="xray-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <polygon points="8,2 14,5 8,8 2,5" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,8.2 8,11.2 14,8.2" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-            <polyline points="2,11.4 8,14.4 14,11.4" stroke="currentColor" stroke-width="1.15" stroke-linejoin="miter"/>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -1073,7 +1066,6 @@ ${headerAndMain}
       </div>
       <div class="footer-col-right">
         <ul class="footer-links footer-links--inline">
-          <li><a href="/system.html">System</a></li>
           <li><a href="https://www.linkedin.com/in/joshmateo/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
           <li><a href="https://www.threads.net/@joshmateo" target="_blank" rel="noopener noreferrer">Threads ↗</a></li>
         </ul>

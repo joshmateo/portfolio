@@ -40,7 +40,6 @@
     { "id": "resume", "label": "Resume", "href": "/media/JoshMateo-Resume.pdf", "external": true }
   ],
   "footerNav": [
-    { "label": "System", "href": "/system.html" },
     { "label": "LinkedIn", "href": "https://www.linkedin.com/in/joshmateo/", "external": true },
     { "label": "Threads", "href": "https://www.threads.net/@joshmateo", "external": true }
   ],
@@ -324,19 +323,6 @@
       "ogImageHeight": 1000,
       "ogImageAlt": "A Design System Isn't One-Size-Fits-All editorial illustration from Spotify Design",
       "sitemapPriority": "0.8"
-    },
-    "system": {
-      "output": "system.html",
-      "url": "/system.html",
-      "title": "Design System & Architecture | Josh Mateo",
-      "description": "The living design system and Design Intelligence build pipeline powering joshmateo.com: semantic tokens, Ink & Paper polarity, 12-column Swiss grid, architectural drafting glyphs, and automated build-time guardrails.",
-      "ogTitle": "Design System & Architecture | Josh Mateo",
-      "ogDescription": "Living design system monograph and build-time Design Intelligence architecture powering joshmateo.com.",
-      "ogImage": "/media/system-og.png",
-      "ogImageWidth": 1344,
-      "ogImageHeight": 756,
-      "ogImageAlt": "Josh Mateo Design System & Architecture monograph",
-      "sitemapPriority": "0.7"
     },
     "404": {
       "output": "404.html",
