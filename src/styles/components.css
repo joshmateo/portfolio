@@ -2101,6 +2101,8 @@ footer .grid-12 {
     background: color-mix(in srgb, var(--row-accent) 13%, var(--bg));
     border-color: color-mix(in srgb, var(--row-accent) 55%, var(--line));
   }
+  :root:not([data-theme="paper"]) .poster-row[data-logo-ink="dark"]:hover .poster-logo,
+  :root:not([data-theme="paper"]) .poster-row[data-logo-ink="dark"]:focus-visible .poster-logo,
   .poster-row:hover .poster-logo,
   .poster-row:focus-visible .poster-logo {
     filter: none;

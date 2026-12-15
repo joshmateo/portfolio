@@ -357,21 +357,21 @@
       var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
       if (isPaper) {
         ctx.fillStyle = 'rgba(234, 232, 225, 0.08)';
-        var pAlpha = 0.035 + 0.24 * depthBell;
+        var pAlpha = 0.05 + 0.31 * depthBell;
         var pr = Math.round(58 + 75 * d);
         var pg = Math.round(42 - 9 * d);
         var pb = Math.round(50 + 32 * d);
         ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
       } else {
         ctx.fillStyle = 'rgba(12, 13, 15, 0.09)';
-        var dAlpha = 0.03 + 0.28 * depthBell;
+        var dAlpha = 0.045 + 0.36 * depthBell;
         var rCol = Math.round(202 - 6 * d);
         var gCol = Math.round(142 - 65 * d);
         var bCol = Math.round(168 - 33 * d);
         ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
       }
 
-      ctx.lineWidth = 0.84 - d * 0.26;
+      ctx.lineWidth = 0.94 - d * 0.26;
       ctx.fill();
       ctx.stroke();
     }
@@ -559,12 +559,12 @@
       var outerFade = Math.sin(Math.min(1, d * 2.2) * Math.PI * 0.5);
       var innerFade = Math.pow(1 - d, 1.65);
       var depthBell = outerFade * innerFade;
-      var alpha = isPaper ? (0.36 * depthBell) : (0.46 * depthBell);
+      var alpha = isPaper ? (0.44 * depthBell) : (0.55 * depthBell);
       var sr = isPaper ? Math.round(78 + 55 * d) : Math.round(182 + 14 * d);
       var sg = isPaper ? Math.round(48 - 15 * d) : Math.round(126 - 49 * d);
       var sb = isPaper ? Math.round(62 + 20 * d) : Math.round(152 - 17 * d);
       ctx.strokeStyle = 'rgba(' + sr + ', ' + sg + ', ' + sb + ', ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.08 - d * 0.36;
+      ctx.lineWidth = 1.14 - d * 0.36;
       ctx.stroke();
     }
     ctx.restore();
@@ -722,10 +722,10 @@
       var sr = Math.round(neu[0] * (1 - chromaMix) + acc[0] * chromaMix);
       var sg = Math.round(neu[1] * (1 - chromaMix) + acc[1] * chromaMix);
       var sb = Math.round(neu[2] * (1 - chromaMix) + acc[2] * chromaMix);
-      var alpha = Math.min(0.85, (isPaper ? 0.38 : 0.46) * aBoost * outerRamp * abyssFade);
+      var alpha = Math.min(0.88, (isPaper ? 0.46 : 0.56) * aBoost * outerRamp * abyssFade);
 
       ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.88 - d * 0.38;
+      ctx.lineWidth = 0.98 - d * 0.38;
       ctx.stroke();
     }
 
@@ -987,21 +987,21 @@
       var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
       if (isPaper) {
         ctx.fillStyle = 'rgba(234, 232, 225, 0.08)';
-        var pAlpha = 0.035 + 0.24 * depthBell;
+        var pAlpha = 0.05 + 0.31 * depthBell;
         var pr = Math.round(58 + 75 * d);
         var pg = Math.round(42 - 9 * d);
         var pb = Math.round(50 + 32 * d);
         ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
       } else {
         ctx.fillStyle = 'rgba(12, 13, 15, 0.09)';
-        var dAlpha = 0.03 + 0.28 * depthBell;
+        var dAlpha = 0.045 + 0.36 * depthBell;
         var rCol = Math.round(202 - 6 * d);
         var gCol = Math.round(142 - 65 * d);
         var bCol = Math.round(168 - 33 * d);
         ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
       }
 
-      ctx.lineWidth = 0.84 - d * 0.26;
+      ctx.lineWidth = 0.94 - d * 0.26;
       ctx.fill();
       ctx.stroke();
     }
