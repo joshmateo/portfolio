@@ -8,7 +8,6 @@
 
 <p align="right">
   <a href="https://joshmateo.com"><kbd>joshmateo.com ↗</kbd></a>&nbsp;
-  <a href="https://joshmateo.com/system.html"><kbd>Interactive System Spec ↗</kbd></a>&nbsp;
   <a href="https://joshmateo.com/llms.txt"><kbd>llms.txt ↗</kbd></a>&nbsp;
   <a href="https://joshmateo.com/llms-full.txt"><kbd>llms-full.txt ↗</kbd></a>
 </p>
@@ -153,5 +152,5 @@ Pushing to `main` validates the full design system via GitHub Actions and deploy
 ---
 
 <p align="right">
-  <sub><samp>SPEC. 001 · </samp><a href="https://joshmateo.com">Portfolio</a> · <a href="https://joshmateo.com/system.html">Living System</a> · <a href="https://github.com/joshmateo">GitHub Profile</a> · <a href="https://www.linkedin.com/in/joshmateo/">LinkedIn</a> · <a href="https://www.threads.net/@joshmateo">Threads</a></sub>
+  <sub><samp>SPEC. 001 · </samp><a href="https://joshmateo.com">Portfolio</a> · <a href="https://github.com/joshmateo">GitHub Profile</a> · <a href="https://www.linkedin.com/in/joshmateo/">LinkedIn</a> · <a href="https://www.threads.net/@joshmateo">Threads</a></sub>
 </p>
