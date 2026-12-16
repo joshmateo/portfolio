@@ -963,14 +963,15 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <meta name="description" content="${escapeHtml(description)}">${robotsHtml}${canonicalHtml}
   <link rel="icon" type="image/png" href="${escapeHtml(site.favicon)}">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#0c0d0f">
   <script>
     (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${jsonLdHtml}
+  <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet"></noscript>${jsonLdHtml}
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">
   <meta property="og:title" content="${escapeHtml(pageMeta.ogTitle)}">
@@ -987,13 +988,27 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <meta name="twitter:image" content="${escapeHtml(ogImage)}">
   <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}">
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(site.gtagId)}"></script>
+  <!-- Google tag (gtag.js) deferred off critical load path -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', ${JSON.stringify(site.gtagId)});
+    (function(){
+      var loaded = false;
+      function loadGtag(){
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(site.gtagId)}';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function(){
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2500 });
+        else setTimeout(loadGtag, 1500);
+      }, { once: true });
+    })();
   </script>
 
   <title>${escapeHtml(pageMeta.title)}</title>
@@ -2278,6 +2293,8 @@ function htmlToMarkdownText(html) {
     .replace(/<div class="hover-plate"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
     .replace(/<a class="scroll-toast"[\s\S]*?<\/a>/gi, '')
     .replace(/<span class="editorial-scroll-cue">[\s\S]*?<\/span>/gi, '')
+    .replace(/<template\b[\s\S]*?<\/template>/gi, '')
+    .replace(/<span class="arch-i"><span class="arch-i-stem">i<\/span><span class="arch-tittle"[\s\S]*?<\/span><\/span>/gi, 'i')
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
@@ -2535,6 +2552,8 @@ function extractArticleCopyText(html) {
     .replace(/<span\b[^>]*class="[^"]*\barticle-quote-mark\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
     .replace(/<div\b[^>]*class="[^"]*\barticle-diagram-bar\b[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '')
     .replace(/<div\b[^>]*class="[^"]*\barticle-playlist-band\b[^"]*"[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
+    .replace(/<template\b[\s\S]*?<\/template>/gi, '')
+    .replace(/<span class="arch-i"><span class="arch-i-stem">i<\/span><span class="arch-tittle"[\s\S]*?<\/span><\/span>/gi, 'i')
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
