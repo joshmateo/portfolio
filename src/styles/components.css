@@ -1052,13 +1052,13 @@
   stroke: var(--draft-focal);
 }
 
-/* 01.3 Curiosity (Trial & Error): tests branches, marks dead ends (x), locks onto 3D breakthrough */
+/* 01.3 Curiosity (Trial & Error): complete branching tree at rest; traces & tests branches on hover */
 .approach-glyph .t-exp-p1,
 .approach-glyph .t-exp-p2,
 .approach-glyph .t-exp-p3 {
   stroke-dasharray: 120;
   stroke-dashoffset: 120;
-  opacity: 0.35;
+  opacity: 0;
 }
 .approach-glyph .t-exp-x1,
 .approach-glyph .t-exp-x3 {
