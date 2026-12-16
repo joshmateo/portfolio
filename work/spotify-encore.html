@@ -13,7 +13,7 @@
   <script>
     (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=1052094d">
+  <link rel="stylesheet" href="/styles/main.css?v=bd6730d7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -209,7 +209,7 @@
   <section class="editorial-band">
       <div class="frame">
         <p class="editorial-kicker"><span>01.3</span>Key Takeaways</p>
-        <div class="editorial-index-grid editorial-index-grid--4">
+        <div class="editorial-index-grid editorial-index-grid--4" data-carousel="rail">
           <div class="editorial-index-item">
           <span class="editorial-index-num">01 / Language</span>
           <p class="editorial-index-copy">There were language inconsistencies in how we communicated Spotify Plans.</p>
@@ -232,7 +232,7 @@
 
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
-        <div class="media-grid media-grid--3">
+        <div class="media-grid media-grid--3" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/central-design/workshop-01.webp" width="1280" height="960" loading="lazy" decoding="async" alt="Sticky-note component inventory on a whiteboard grouping navigation, buttons, modules, and forms across Spotify web pages"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 05A</span><span class="editorial-plate-desc">Sticky-note component inventory on a whiteboard grouping navigation, buttons, modules, and forms across Spotify web pages</span></figcaption>
@@ -263,7 +263,7 @@
   <section class="editorial-principles-band">
       <div class="frame">
         <p class="editorial-kicker"><span>02.1</span>Three Guiding Themes</p>
-        <div class="editorial-index-grid editorial-principles-grid">
+        <div class="editorial-index-grid editorial-principles-grid" data-carousel="rail">
           <div class="editorial-index-item">
           <div class="editorial-principle-box"><svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <line class="d-hair" x1="68" y1="90" x2="108" y2="90"/>
@@ -353,8 +353,8 @@
   <section class="editorial-band--tight">
       <div class="frame grid-12">
         <div class="editorial-spread-media--left">
-          <div class="media-grid media-grid--2">
-        <figure class="editorial-scroll-plate" style="--scroll-h:560px;">
+          <div class="media-grid media-grid--2" data-carousel="rail">
+          <figure class="editorial-scroll-plate" style="--scroll-h:560px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 07A</strong></span>
             <span class="editorial-scroll-cue">Click to scroll ↓</span>
@@ -370,7 +370,7 @@
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 07B, click or press Enter to scroll"><img src="/media/central-design/06-home-explore-03.webp" width="1496" height="5365" loading="lazy" decoding="async" alt="Dark-themed Spotify homepage exploration highlighting Kendrick Lamar, Bruce Springsteen search results, and new releases"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Dark-themed Spotify homepage exploration highlighting Kendrick Lamar, Bruce Springsteen search results, and new releases</span></figcaption>
         </figure>
-      </div>
+        </div>
         </div>
         <div class="editorial-spread-text--right">
           <p class="editorial-kicker"><span>02.2</span>Homepage Explorations</p>
@@ -392,8 +392,8 @@
           <p class="editorial-body case-mobile-summary">Ultimately too drastic for v1, it was tested by Growth and pushed the team&#39;s thinking.</p>
         </div>
         <div class="editorial-spread-media">
-          <div class="media-grid media-grid--3">
-        <figure class="editorial-scroll-plate mobile-asset-hide" style="--scroll-h:480px;">
+          <div class="media-grid media-grid--3" data-carousel="rail">
+          <figure class="editorial-scroll-plate mobile-asset-hide" style="--scroll-h:480px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 08A</strong></span>
             <span class="editorial-scroll-cue">Click to scroll ↓</span>
@@ -417,7 +417,7 @@
           <div class="editorial-scroll-viewport" tabindex="0" role="region" aria-label="Scrollable specimen FIG. 08C, click or press Enter to scroll"><img src="/media/central-design/ex-article.webp" width="1440" height="5766" loading="lazy" decoding="async" alt="Concept editorial interview article page on Spotify featuring Kendrick Lamar and an embedded tracklist"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-desc">Concept editorial interview article page on Spotify featuring Kendrick Lamar and an embedded tracklist</span></figcaption>
         </figure>
-      </div>
+        </div>
         </div>
       </div>
     </section>
@@ -433,7 +433,7 @@
 
   <section class="editorial-band--media">
       <div class="frame">
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate">
           <div class="editorial-plate-media"><img src="/media/central-design/spotify-web.webp" width="1440" height="800" loading="lazy" decoding="async" alt="Animated prototype of the Spotify homepage concept with interactive navigation and playlist preview"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 09A</span><span class="editorial-plate-desc">Animated prototype of the Spotify homepage concept with interactive navigation and playlist preview</span></figcaption>
@@ -474,7 +474,7 @@
   <section class="editorial-band--media">
       <div class="frame">
         <div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;"><span>04.1</span>Desktop Architecture</p></div><div class="editorial-grid-head-main"><p class="editorial-grid-intro">Scroll inside each full-page desktop template to inspect the unified visual hierarchy across Home and Premium.</p></div></div>
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-scroll-plate" style="--scroll-h:580px;">
           <div class="editorial-scroll-chrome">
             <span><strong>FIG. 11A</strong></span>
@@ -498,7 +498,7 @@
   <section class="editorial-band">
       <div class="frame">
         <p class="editorial-kicker"><span>04.2</span>Beyond MVP: The Technical Layer</p>
-        <div class="editorial-index-grid editorial-index-grid--4">
+        <div class="editorial-index-grid editorial-index-grid--4" data-carousel="rail">
           <div class="editorial-index-item">
           <span class="editorial-index-num">01 / Live Data</span>
           <p class="editorial-index-copy">Interactive content that ties back directly to live Spotify catalog data.</p>
@@ -521,7 +521,7 @@
 
   <section class="editorial-band--media">
       <div class="frame">
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate">
           <div class="editorial-plate-media"><img src="/media/central-design/04-D-Payment.webp" width="2880" height="1912" loading="lazy" decoding="async" alt="Redesigned desktop Spotify Premium checkout page with credit card payment form"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 12A</span><span class="editorial-plate-desc">Redesigned desktop Spotify Premium checkout page with credit card payment form</span></figcaption>
@@ -552,7 +552,7 @@
 
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/central-design/05-D-Success.webp" width="2880" height="1600" loading="lazy" decoding="async" alt="Redesigned desktop Welcome to Premium confirmation page with receipt details and app download links"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 14A</span><span class="editorial-plate-desc">Redesigned desktop Welcome to Premium confirmation page with receipt details and app download links</span></figcaption>
@@ -577,8 +577,8 @@
           <p class="editorial-body">Using adaptive design techniques to align patterns across mobile experiences and lower cognitive load, bringing payment selection, plan switching, and recommended tiers into one consistent mobile web flow.</p>
         </div>
         <div class="editorial-spread-media">
-          <div class="media-grid media-grid--3">
-        <figure class="editorial-plate">
+          <div class="media-grid media-grid--3" data-carousel="rail">
+          <figure class="editorial-plate">
           <div class="editorial-plate-media"><img src="/media/central-design/payment.webp" width="640" height="1136" loading="lazy" decoding="async" alt="Animated mobile web prototype of the Spotify Premium landing page and trial signup flow"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 15A</span><span class="editorial-plate-desc">Animated mobile web prototype of the Spotify Premium landing page and trial signup flow</span></figcaption>
         </figure>
@@ -590,7 +590,7 @@
           <div class="editorial-plate-media"><img src="/media/central-design/01-M-Premium.webp" width="640" height="1136" loading="lazy" decoding="async" alt="Mobile web Recommended Plan card for Spotify Premium at $9.99 per month with a 30-day free trial"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 15C</span><span class="editorial-plate-desc">Mobile web Recommended Plan card for Spotify Premium at $9.99 per month with a 30-day free trial</span></figcaption>
         </figure>
-      </div>
+        </div>
         </div>
       </div>
     </section>
@@ -690,7 +690,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=57d69031"></script>
+  <script defer src="/scripts/site.js?v=7fa88b86"></script>
 </body>
 </html>
 

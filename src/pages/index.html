@@ -43,45 +43,38 @@
             </div>
           </div>
 
-          <div class="approach-cols">
+          <div class="approach-cols" data-carousel="rail">
             <article class="approach-row" data-tenet="0">
               <p class="approach-eyebrow">01.1 / <span>Trust</span></p>
               <h3 class="approach-statement">Skip the <span class="kw-callout">rulebooks</span>.</h3>
               <div class="approach-illustration" aria-hidden="true">
                 <svg class="approach-glyph" viewBox="0 0 320 180" fill="none">
-                  <!-- 01.1 Trust (Hover — elevated plane lifted cleanly out of its perspective grid cutout) -->
-                  <g class="t-hover-grid">
-                    <line class="t-struct" x1="106" y1="98" x2="214" y2="98"/>
-                    <line class="t-struct" x1="101.8" y1="104.4" x2="218.2" y2="104.4"/>
-                    <line class="t-struct" x1="97.1" y1="111.6" x2="128.5" y2="111.6"/>
-                    <line class="t-struct" x1="191.5" y1="111.6" x2="222.9" y2="111.6"/>
-                    <line class="t-struct" x1="91.8" y1="119.5" x2="125.9" y2="119.5"/>
-                    <line class="t-struct" x1="194.1" y1="119.5" x2="228.2" y2="119.5"/>
-                    <line class="t-struct" x1="86.1" y1="128.2" x2="233.9" y2="128.2"/>
-                    <line class="t-struct" x1="79.8" y1="137.7" x2="240.2" y2="137.7"/>
-                    <line class="t-struct" x1="73" y1="148" x2="247" y2="148"/>
-                    <line class="t-struct" x1="106" y1="98" x2="73" y2="148"/>
-                    <line class="t-struct" x1="119.5" y1="98" x2="94.8" y2="148"/>
-                    <line class="t-struct" x1="133" y1="98" x2="116.5" y2="148"/>
-                    <line class="t-struct" x1="146.5" y1="98" x2="145.4" y2="104.4"/>
-                    <line class="t-struct" x1="141.5" y1="128.2" x2="138.3" y2="148"/>
-                    <line class="t-struct" x1="160" y1="98" x2="160" y2="104.4"/>
-                    <line class="t-struct" x1="160" y1="128.2" x2="160" y2="148"/>
-                    <line class="t-struct" x1="173.5" y1="98" x2="174.6" y2="104.4"/>
-                    <line class="t-struct" x1="178.5" y1="128.2" x2="181.8" y2="148"/>
-                    <line class="t-struct" x1="187" y1="98" x2="203.5" y2="148"/>
-                    <line class="t-struct" x1="200.5" y1="98" x2="225.3" y2="148"/>
-                    <line class="t-struct" x1="214" y1="98" x2="247" y2="148"/>
+                  <!-- 01.1 Trust (Isometric Room to Breathe — center extruded tile rises while surrounding grid tiles part outward) -->
+                  <polygon class="t-struct t-iso-tile t-iso-n"  points="160,56 186,70 160,84 134,70"/>
+                  <polygon class="t-struct t-iso-tile t-iso-nw" points="130,72 156,86 130,100 104,86"/>
+                  <polygon class="t-struct t-iso-tile t-iso-ne" points="190,72 216,86 190,100 164,86"/>
+                  <polygon class="t-struct t-iso-tile t-iso-w"  points="100,88 126,102 100,116 74,102"/>
+                  <polygon class="t-struct t-iso-tile t-iso-e"  points="220,88 246,102 220,116 194,102"/>
+                  <polygon class="t-struct t-iso-tile t-iso-sw" points="130,104 156,118 130,132 104,118"/>
+                  <polygon class="t-struct t-iso-tile t-iso-se" points="190,104 216,118 190,132 164,118"/>
+                  <polygon class="t-struct t-iso-tile t-iso-s"  points="160,120 186,134 160,148 134,134"/>
+                  <!-- Plumb tether & ghosted origin socket revealed on hover -->
+                  <g class="t-iso-plumb">
+                    <polygon class="t-hair" points="160,88 186,102 160,116 134,102" stroke-dasharray="2 2"/>
+                    <line class="t-hair" x1="160" y1="102" x2="160" y2="68" stroke-dasharray="2 3"/>
+                    <circle class="t-focal-solid" cx="160" cy="102" r="2.2"/>
                   </g>
-                  <!-- Dashed elevation tethers fade in as the tile lifts out of the grid -->
-                  <g class="t-hover-tethers">
-                    <line class="t-hair" x1="130.9" y1="104.4" x2="130" y2="65" stroke-dasharray="2 3"/>
-                    <line class="t-hair" x1="189.1" y1="104.4" x2="188" y2="59.9" stroke-dasharray="2 3"/>
-                    <line class="t-hair" x1="197" y1="128.2" x2="197.9" y2="82.9" stroke-dasharray="2 3"/>
-                    <line class="t-hair" x1="123" y1="128.2" x2="124.2" y2="89.4" stroke-dasharray="2 3"/>
+                  <!-- Center tile sits flush & flat at rest; lifts and morphs into a 3D extruded circle on hover -->
+                  <g class="t-iso-center">
+                    <g class="t-iso-diamond">
+                      <polygon class="t-focal-solid" points="160,88 186,102 160,116 134,102"/>
+                    </g>
+                    <g class="t-iso-circle">
+                      <path class="t-side-l" d="M 138 102 A 22 11.5 0 0 0 160 113.5 L 160 119.5 A 22 11.5 0 0 1 138 108 Z"/>
+                      <path class="t-side-r" d="M 160 113.5 A 22 11.5 0 0 0 182 102 L 182 108 A 22 11.5 0 0 1 160 119.5 Z"/>
+                      <ellipse class="t-focal-solid" cx="160" cy="102" rx="22" ry="11.5"/>
+                    </g>
                   </g>
-                  <!-- Solid tile sits flush inside the perspective grid cutout at rest, lifting freely out on hover -->
-                  <polygon class="t-focal-solid t-hover-plane" points="130.9,104.4 189.1,104.4 197,128.2 123,128.2"/>
                 </svg>
               </div>
               <p class="approach-copy">Great work comes from hiring people with strong taste, giving them room to bring their own flavor, and trusting their instincts.</p>
@@ -106,7 +99,16 @@
                   <g class="t-axis-cube t-ax-nx"><polygon class="t-fill-bg t-struct" points="128.8,72 142.5,79.9 142.5,95.8 128.8,87.8"/><polygon class="t-fill-bg t-struct" points="156.3,72 156.3,87.8 142.5,95.8 142.5,79.9"/><polygon class="t-fill-bg t-struct" points="142.5,64.1 156.3,72 142.5,79.9 128.8,72"/></g>
                   <g class="t-axis-cube t-ax-ny"><polygon class="t-fill-bg t-struct" points="163.7,72 177.5,79.9 177.5,95.8 163.7,87.8"/><polygon class="t-fill-bg t-struct" points="191.2,72 191.2,87.8 177.5,95.8 177.5,79.9"/><polygon class="t-fill-bg t-struct" points="177.5,64.1 191.2,72 177.5,79.9 163.7,72"/></g>
                   <g class="t-axis-cube t-ax-nz"><polygon class="t-fill-bg t-struct" points="146.3,102.2 160,110.2 160,126 146.3,118.1"/><polygon class="t-fill-bg t-struct" points="173.7,102.2 173.7,118.1 160,126 160,110.2"/><polygon class="t-fill-bg t-struct" points="160,94.3 173.7,102.2 160,110.2 146.3,102.2"/></g>
-                  <g class="t-axis-cube t-ax-c"><polygon class="t-fill-bg t-focal" points="146.3,82.1 160,90 160,105.8 146.3,97.9"/><polygon class="t-fill-bg t-focal" points="173.7,82.1 173.7,97.9 160,105.8 160,90"/><polygon class="t-fill-bg t-focal" points="160,74.2 173.7,82.1 160,90 146.3,82.1"/></g>
+                  <g class="t-axis-cube t-ax-c">
+                    <polygon class="t-fill-bg t-focal" points="146.3,82.1 160,90 160,105.8 146.3,97.9"/>
+                    <polygon class="t-fill-bg t-focal" points="173.7,82.1 173.7,97.9 160,105.8 160,90"/>
+                    <polygon class="t-fill-bg t-focal" points="160,74.2 173.7,82.1 160,90 146.3,82.1"/>
+                    <g class="t-ax-c-extrude">
+                      <polygon class="t-side-l" points="146.3,82.1 160,90 160,105.8 146.3,97.9"/>
+                      <polygon class="t-side-r" points="173.7,82.1 173.7,97.9 160,105.8 160,90"/>
+                      <polygon class="t-focal-solid" points="160,74.2 173.7,82.1 160,90 146.3,82.1"/>
+                    </g>
+                  </g>
                   <g class="t-axis-cube t-ax-pz"><polygon class="t-fill-bg t-struct" points="146.3,61.9 160,69.8 160,85.7 146.3,77.8"/><polygon class="t-fill-bg t-struct" points="173.7,61.9 173.7,77.8 160,85.7 160,69.8"/><polygon class="t-fill-bg t-struct" points="160,54 173.7,61.9 160,69.8 146.3,61.9"/></g>
                   <g class="t-axis-cube t-ax-px"><polygon class="t-fill-bg t-struct" points="163.7,92.2 177.5,100.1 177.5,115.9 163.7,108"/><polygon class="t-fill-bg t-struct" points="191.2,92.2 191.2,108 177.5,115.9 177.5,100.1"/><polygon class="t-fill-bg t-struct" points="177.5,84.2 191.2,92.2 177.5,100.1 163.7,92.2"/></g>
                   <g class="t-axis-cube t-ax-py"><polygon class="t-fill-bg t-struct" points="128.8,92.2 142.5,100.1 142.5,115.9 128.8,108"/><polygon class="t-fill-bg t-struct" points="156.3,92.2 156.3,108 142.5,115.9 142.5,100.1"/><polygon class="t-fill-bg t-struct" points="142.5,84.2 156.3,92.2 142.5,100.1 128.8,92.2"/></g>
@@ -129,32 +131,32 @@
               <h3 class="approach-statement">Build for how it <span class="kw-callout">feels</span>.</h3>
               <div class="approach-illustration" aria-hidden="true">
                 <svg class="approach-glyph" viewBox="0 0 320 180" fill="none">
-                  <!-- 01.3 Curiosity (Field — resonant energy rings & flowing directional vectors around a living core) -->
-                  <g class="t-field-flux">
-                    <!-- Central vertical pole axis with top & bottom arrows -->
-                    <line class="t-hair" x1="160" y1="34" x2="160" y2="146" stroke-dasharray="2 3"/>
-                    <polyline class="t-hair" points="157.5,38 160,34 162.5,38"/>
-                    <polyline class="t-hair" points="157.5,142 160,146 162.5,142"/>
-                    <!-- Inner curved field vectors (left & right) -->
-                    <path class="t-hair" d="M 140 44 C 118 68, 118 112, 140 136" stroke-dasharray="2 3"/>
-                    <polyline class="t-hair" points="136,44.5 140,44 139.5,48"/>
-                    <polyline class="t-hair" points="136,135.5 140,136 139.5,132"/>
-                    <path class="t-hair" d="M 180 44 C 202 68, 202 112, 180 136" stroke-dasharray="2 3"/>
-                    <polyline class="t-hair" points="184,44.5 180,44 180.5,48"/>
-                    <polyline class="t-hair" points="184,135.5 180,136 180.5,132"/>
-                    <!-- Outer curved field vectors (left & right) -->
-                    <path class="t-hair" d="M 122 50 C 92 72, 92 108, 122 130" stroke-dasharray="2 3"/>
-                    <polyline class="t-hair" points="118,50.5 122,50 121,54"/>
-                    <polyline class="t-hair" points="118,129.5 122,130 121,126"/>
-                    <path class="t-hair" d="M 198 50 C 228 72, 228 108, 198 130" stroke-dasharray="2 3"/>
-                    <polyline class="t-hair" points="202,50.5 198,50 199,54"/>
-                    <polyline class="t-hair" points="202,129.5 198,130 199,126"/>
+                  <!-- 01.3 Curiosity (Trial & Error — tests branches, marks dead ends, locks onto the 3D breakthrough) -->
+                  <path class="t-hair t-exp-p1" d="M 96 90 C 128 90, 142 52, 186 52" stroke-dasharray="2 3"/>
+                  <path class="t-hair t-exp-p2" d="M 96 90 L 186 90"/>
+                  <path class="t-hair t-exp-p3" d="M 96 90 C 128 90, 142 128, 186 128" stroke-dasharray="2 3"/>
+                  <!-- Seed origin -->
+                  <polygon class="t-struct" points="82,80 98,90 82,100 66,90"/>
+                  <!-- Dead end 1 (triangle + X) -->
+                  <polygon class="t-struct" points="200,42 214,58 186,58"/>
+                  <g class="t-exp-x1">
+                    <line class="t-hair" x1="224" y1="47" x2="232" y2="55"/>
+                    <line class="t-hair" x1="232" y1="47" x2="224" y2="55"/>
                   </g>
-                  <!-- Three stacked horizontal perspective rings -->
-                  <ellipse class="t-struct t-field-top" cx="160" cy="74" rx="34" ry="11"/>
-                  <ellipse class="t-focal t-field-mid" cx="160" cy="90" rx="44" ry="13"/>
-                  <ellipse class="t-struct t-field-bot" cx="160" cy="106" rx="34" ry="11"/>
-                  <circle class="t-focal-solid t-field-core" cx="160" cy="90" r="2.8"/>
+                  <!-- Dead end 3 (circle + X) -->
+                  <ellipse class="t-struct" cx="200" cy="128" rx="14" ry="7"/>
+                  <g class="t-exp-x3">
+                    <line class="t-hair" x1="224" y1="124" x2="232" y2="132"/>
+                    <line class="t-hair" x1="232" y1="124" x2="224" y2="132"/>
+                  </g>
+                  <!-- Breakthrough confirmation ring -->
+                  <ellipse class="t-focal t-exp-ring" cx="202" cy="86" rx="28" ry="15"/>
+                  <!-- Winning experiment: flat at rest, extrudes into 3D slate slab on hover -->
+                  <g class="t-exp-win">
+                    <polygon class="t-side-l" points="182,90 202,101 202,109 182,98"/>
+                    <polygon class="t-side-r" points="202,101 222,90 222,98 202,109"/>
+                    <polygon class="t-focal-solid" points="202,79 222,90 202,101 182,90"/>
+                  </g>
                 </svg>
               </div>
               <p class="approach-copy">Scale only matters if people love what's on the other side of the screen. Stay hands-on, experiment relentlessly, and chase the moment an experience finally clicks.</p>
@@ -171,7 +173,7 @@
         </div>
       </div>
 
-      <ol class="poster-list" id="poster-list">
+      <ol class="poster-list" id="poster-list" data-carousel="rail" data-carousel-dock=".work-head-num">
         <li class="poster-item">
           <div class="poster-row poster-row--static"
                role="group"
@@ -334,81 +336,40 @@
 
         <div class="writing-list-wrap">
           <ol class="publication-grid">
-            <li>
-              <a class="publication-card" href="https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&amp;p=f&amp;viewport=513%2C444%2C0.02&amp;t=ui2gg8h9NyPMBjui-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=0%3A4143&amp;page-id=0%3A1" target="_blank" rel="noopener noreferrer">
-                <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>03.1</span>
-                  <span>DSW Day · Keynote · 2023</span>
-                </div>
-                <div class="publication-card-graphic" aria-hidden="true">
-                  <ui-writing-glyph name="breaking-the-monotony" />
-                </div>
-                <div class="publication-card-body">
-                  <h3 class="publication-title">Breaking the Monotony of Maintenance</h3>
-                  <p class="publication-hook">Reframing design systems beyond routine upkeep, keeping teams energized around craft, leverage, and meaningful evolution.</p>
-                  <div class="publication-card-foot">
-                    <span class="publication-card-action">View keynote deck ↗</span>
-                  </div>
-                </div>
-              </a>
-            </li>
-
-            <li>
-              <a class="publication-card" href="/writing/blending-brand-and-product.html">
-                <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>03.2</span>
-                  <span>Article · 2021</span>
-                </div>
-                <div class="publication-card-graphic" aria-hidden="true">
-                  <ui-writing-glyph name="blending-brand-and-product" />
-                </div>
-                <div class="publication-card-body">
-                  <h3 class="publication-title">Blending Brand and Product</h3>
-                  <p class="publication-hook">By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time.</p>
-                  <div class="publication-card-foot">
-                    <span class="publication-card-action">Read the article →</span>
-                  </div>
-                </div>
-              </a>
-            </li>
-
-            <li>
-              <a class="publication-card" href="/writing/the-paradox-of-design-systems.html">
-                <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>03.3</span>
-                  <span>Spotify Design · 2018</span>
-                </div>
-                <div class="publication-card-graphic" aria-hidden="true">
-                  <ui-writing-glyph name="the-paradox-of-design-systems" />
-                </div>
-                <div class="publication-card-body">
-                  <h3 class="publication-title">The Paradox of Design Systems</h3>
-                  <p class="publication-hook">Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors.</p>
-                  <div class="publication-card-foot">
-                    <span class="publication-card-action">Read the article →</span>
-                  </div>
-                </div>
-              </a>
-            </li>
-
-            <li>
-              <a class="publication-card" href="/writing/a-design-system-isnt-one-size-fits-all.html">
-                <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>03.4</span>
-                  <span>Spotify Design · 2018</span>
-                </div>
-                <div class="publication-card-graphic" aria-hidden="true">
-                  <ui-writing-glyph name="a-design-system-isnt-one-size-fits-all" />
-                </div>
-                <div class="publication-card-body">
-                  <h3 class="publication-title">A Design System Isn't One-Size-Fits-All</h3>
-                  <p class="publication-hook">A system is a community effort, meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community.</p>
-                  <div class="publication-card-foot">
-                    <span class="publication-card-action">Read the article →</span>
-                  </div>
-                </div>
-              </a>
-            </li>
+            <ui-writing-card
+              num="03.1"
+              meta="DSW Day · Keynote · 2023"
+              glyph="breaking-the-monotony"
+              title="Breaking the Monotony of Maintenance"
+              hook="Reframing design systems beyond routine upkeep, keeping teams energized around craft, leverage, and meaningful evolution."
+              href="https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&amp;p=f&amp;viewport=513%2C444%2C0.02&amp;t=ui2gg8h9NyPMBjui-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=0%3A4143&amp;page-id=0%3A1"
+              action="View keynote deck ↗"
+              external="true"
+            />
+            <ui-writing-card
+              num="03.2"
+              meta="Article · 2021"
+              glyph="blending-brand-and-product"
+              title="Blending Brand and Product"
+              hook="By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, you can scale those decisions over time."
+              href="/writing/blending-brand-and-product.html"
+            />
+            <ui-writing-card
+              num="03.3"
+              meta="Spotify Design · 2018"
+              glyph="the-paradox-of-design-systems"
+              title="The Paradox of Design Systems"
+              hook="Creating a paradigm shift where Spotify designers no longer view themselves as users of the system, but as core contributors and co-authors."
+              href="/writing/the-paradox-of-design-systems.html"
+            />
+            <ui-writing-card
+              num="03.4"
+              meta="Spotify Design · 2018"
+              glyph="a-design-system-isnt-one-size-fits-all"
+              title="A Design System Isn't One-Size-Fits-All"
+              hook="A system is a community effort, meeting peers in San Francisco to gauge where the industry is heading and share learnings back with the community."
+              href="/writing/a-design-system-isnt-one-size-fits-all.html"
+            />
           </ol>
         </div>
       </div>
@@ -650,12 +611,12 @@
                   <button type="button" class="cs-tab" data-cs-pol="paper">Paper (Light)</button>
                 </div>
                 <div class="cs-tok-grid">
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--bg)"><span class="cs-tok-well cs-tok-well--bg"></span><span><strong>Page</strong><small>--bg</small></span></button>
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--bg-elevated)"><span class="cs-tok-well cs-tok-well--elevated"></span><span><strong>Surface</strong><small>--bg-elevated</small></span></button>
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--draft-bg)"><span class="cs-tok-well cs-tok-well--draft"></span><span><strong>Stage</strong><small>--draft-bg</small></span></button>
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--ink)"><span class="cs-tok-well cs-tok-well--ink"></span><span><strong>Headline</strong><small>--ink</small></span></button>
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--ink-secondary)"><span class="cs-tok-well cs-tok-well--sec"></span><span><strong>Body</strong><small>--ink-secondary</small></span></button>
-                  <button type="button" class="cs-tok-chip" data-cs-copy="var(--ink-muted)"><span class="cs-tok-well cs-tok-well--muted"></span><span><strong>Caption</strong><small>--ink-muted</small></span></button>
+                  <ui-cs-token token="--bg" well="cs-tok-well--bg" label="Page" />
+                  <ui-cs-token token="--bg-elevated" well="cs-tok-well--elevated" label="Surface" />
+                  <ui-cs-token token="--draft-bg" well="cs-tok-well--draft" label="Stage" />
+                  <ui-cs-token token="--ink" well="cs-tok-well--ink" label="Headline" />
+                  <ui-cs-token token="--ink-secondary" well="cs-tok-well--sec" label="Body" />
+                  <ui-cs-token token="--ink-muted" well="cs-tok-well--muted" label="Caption" />
                 </div>
               </div>
             </section>
@@ -720,30 +681,12 @@
               <p class="cs-chap-copy">Teams move faster when nobody has to police the basics by hand. Before an update goes live, six automatic checks make sure contrast stays readable, links work, articles stay intact, and mobile pages stay tight. Turn off any check below to see how a broken rule stops a bad build from shipping.</p>
               <div class="cs-live-box">
                 <div class="cs-gate-list" id="cs-gate-list">
-                  <button type="button" class="cs-gate-switch" data-cs-gate="1" aria-pressed="false">
-                    <span class="cs-mono">01 · Shared Colors</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
-                  <button type="button" class="cs-gate-switch" data-cs-gate="2" aria-pressed="false">
-                    <span class="cs-mono">02 · Readable Contrast</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
-                  <button type="button" class="cs-gate-switch" data-cs-gate="3" aria-pressed="false">
-                    <span class="cs-mono">03 · Article Integrity</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
-                  <button type="button" class="cs-gate-switch" data-cs-gate="4" aria-pressed="false">
-                    <span class="cs-mono">04 · Mobile Editing</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
-                  <button type="button" class="cs-gate-switch" data-cs-gate="5" aria-pressed="false">
-                    <span class="cs-mono">05 · Links &amp; Copy</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
-                  <button type="button" class="cs-gate-switch" data-cs-gate="6" aria-pressed="false">
-                    <span class="cs-mono">06 · AI Summary</span>
-                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
-                  </button>
+                  <ui-cs-gate num="1" label="01 · Shared Colors" />
+                  <ui-cs-gate num="2" label="02 · Readable Contrast" />
+                  <ui-cs-gate num="3" label="03 · Article Integrity" />
+                  <ui-cs-gate num="4" label="04 · Mobile Editing" />
+                  <ui-cs-gate num="5" label="05 · Links &amp; Copy" />
+                  <ui-cs-gate num="6" label="06 · AI Summary" />
                 </div>
                 <div class="cs-gate-foot">
                   <span class="cs-gate-log" id="cs-gate-log">All 6 checks passing · ready to ship.</span>

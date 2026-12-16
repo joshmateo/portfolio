@@ -119,6 +119,38 @@
   filter: brightness(0);
 }
 
+/* Synchronized Ink <-> Paper polarity cross-fade across all surfaces, ink, borders, and SVG paths */
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0ms !important;
+}
+
+/* Prevent nested color-inheritance lag on inline text wrappers (e.g. hero "architecture" + "i" stem) */
+.theme-transitioning .hero-arch-link,
+.theme-transitioning .hero-arch-link .serif-em,
+.theme-transitioning .arch-i,
+.theme-transitioning .arch-i-stem,
+.theme-transitioning h1 em,
+.theme-transitioning h2 em,
+.theme-transitioning h3 em,
+.theme-transitioning p em {
+  transition-property: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transitioning,
+  .theme-transitioning *,
+  .theme-transitioning *::before,
+  .theme-transitioning *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .next-brand-logo--spotify { height: 24px; }
 .next-brand-logo--square { height: 20px; }
 .next-brand-logo--amplify { height: 22px; }

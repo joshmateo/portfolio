@@ -13,7 +13,7 @@
   <script>
     (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=1052094d">
+  <link rel="stylesheet" href="/styles/main.css?v=bd6730d7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -175,7 +175,7 @@
   <section class="editorial-band">
       <div class="frame">
         <p class="editorial-kicker"><span>01.2</span>Research Highlights</p>
-        <div class="editorial-index-grid editorial-index-grid--4">
+        <div class="editorial-index-grid editorial-index-grid--4" data-carousel="rail">
           <div class="editorial-index-item">
           <span class="editorial-index-num">01 / Inventory</span>
           <p class="editorial-index-copy">Seamless sync with existing Square in-store inventory.</p>
@@ -386,7 +386,7 @@
   <section class="editorial-principles-band">
       <div class="frame">
         <p class="editorial-kicker"><span>02.2</span>Three Merchant Offering Types</p>
-        <div class="editorial-index-grid editorial-principles-grid">
+        <div class="editorial-index-grid editorial-principles-grid" data-carousel="rail">
           <div class="editorial-index-item">
           <div class="editorial-principle-box"><svg class="editorial-principle-glyph" viewBox="0 0 320 180" fill="none" aria-hidden="true">
             <polygon class="d-fill-bg d-hair" points="75,124 177,73 245,107 143,158"/>
@@ -470,7 +470,7 @@
 
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
-        <div class="media-grid media-grid--3">
+        <div class="media-grid media-grid--3" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/square/04-editing-items.webp" width="800" height="995" loading="lazy" decoding="async" alt="In-page Edit Item Section modal for managing inventory options, pricing, modifiers, and taxes"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 04A</span><span class="editorial-plate-desc">In-page Edit Item Section modal for managing inventory options, pricing, modifiers, and taxes</span></figcaption>
@@ -738,7 +738,7 @@
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
         <div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;"><span>03.3</span>Item Management</p></div><div class="editorial-grid-head-main"><p class="editorial-grid-intro">Using AJAX loading to bring structured form editing directly into the storefront without page reloads.</p></div></div>
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/square/edit-item-01.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="In-page add-content module letting merchants insert items, events, or donations directly in context"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 07A</span><span class="editorial-plate-desc">In-page add-content module letting merchants insert items, events, or donations directly in context</span></figcaption>
@@ -772,7 +772,7 @@
   <section class="editorial-band--media">
       <div class="frame">
         <div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;"><span>03.4</span>Checkout &amp; Order Management</p></div><div class="editorial-grid-head-main"><p class="editorial-grid-intro">Simplifying staggered form layouts into a clear checkout flow, paired with proactive email alerts so merchants never have to babysit the Dashboard.</p></div></div>
-        <div class="media-grid media-grid--3">
+        <div class="media-grid media-grid--3" data-carousel="rail">
           <figure class="editorial-plate">
           <div class="editorial-plate-media"><img src="/media/square/08-checkout-01.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="Streamlined Square checkout cart summary and customer shipping details form"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 08A</span><span class="editorial-plate-desc">Streamlined Square checkout cart summary and customer shipping details form</span></figcaption>
@@ -791,7 +791,7 @@
 
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/square/10-order-management.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="Square Dashboard order queue showing pending and fulfilled online purchases"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 09A</span><span class="editorial-plate-desc">Square Dashboard order queue showing pending and fulfilled online purchases</span></figcaption>
@@ -836,7 +836,7 @@
   <section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
         <div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;"><span>04.2</span>Design System &amp; Tooling Explorations</p></div></div>
-        <div class="media-grid media-grid--2">
+        <div class="media-grid media-grid--2" data-carousel="rail">
           <figure class="editorial-plate mobile-asset-hide">
           <div class="editorial-plate-media"><img src="/media/square/styleguide-01.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="Early Square shared component style guide documenting typography, color, and UI primitives"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 12A</span><span class="editorial-plate-desc">Early Square shared component style guide documenting typography, color, and UI primitives</span></figcaption>
@@ -860,7 +860,7 @@
   <section class="editorial-band--media">
       <div class="frame">
         <div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;"><span>04.3</span>Style Guide Search Extension</p></div></div>
-        <div class="media-grid media-grid--3">
+        <div class="media-grid media-grid--3" data-carousel="rail">
           <figure class="editorial-plate">
           <div class="editorial-plate-media"><img src="/media/square/search-01.webp" width="2560" height="1800" loading="lazy" decoding="async" alt="Browser extension quick-search bar for instant Square component and token lookup"></div>
           <figcaption class="editorial-plate-cap"><span class="editorial-plate-fig">FIG. 13A</span><span class="editorial-plate-desc">Browser extension quick-search bar for instant Square component and token lookup</span></figcaption>
@@ -940,7 +940,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=57d69031"></script>
+  <script defer src="/scripts/site.js?v=7fa88b86"></script>
 </body>
 </html>
 

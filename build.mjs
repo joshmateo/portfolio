@@ -1180,7 +1180,9 @@ ${headerAndMain}
         if (visibleCount === 0) {
           spreadMobileHide = true;
         } else if (visibleCount === 1 && mediaHtml.includes('media-grid')) {
-          mediaHtml = mediaHtml.replace(/class="(media-grid[^"]*)"/, 'class="$1 mobile-single-media"');
+          mediaHtml = mediaHtml
+            .replace(/class="(media-grid[^"]*)"/, 'class="$1 mobile-single-media"')
+            .replace(/\s*data-carousel="rail"/, '');
         }
       }
 
@@ -1236,10 +1238,12 @@ ${headerAndMain}
       const kickerHtml = attrs.kicker
         ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n        `
         : '';
+      const isCarousel = attrs.cols === '4' || isPrinciples;
+      const carouselAttr = isCarousel ? ' data-carousel="rail"' : '';
       const secClasses = [isPrinciples ? 'editorial-principles-band' : 'editorial-band', attrs.class || ''].filter(Boolean).join(' ');
       return `<section class="${secClasses}">
       <div class="frame">
-        ${kickerHtml}<div class="${gridCls}">
+        ${kickerHtml}<div class="${gridCls}"${carouselAttr}>
           ${slot.trim()}
         </div>
       </div>
@@ -1519,16 +1523,75 @@ ${headerAndMain}
       const secClasses = ['editorial-band--media', attrs.class ? escapeHtml(attrs.class) : '', allHidden ? 'mobile-asset-hide' : ''].filter(Boolean).join(' ');
       const baseGridCls = attrs.cols === '2' ? 'media-grid media-grid--2' : attrs.cols === '3' ? 'media-grid media-grid--3' : 'media-grid';
       const gridCls = singleVisible ? `${baseGridCls} mobile-single-media` : baseGridCls;
+      const isCarousel = (attrs.cols === '2' || attrs.cols === '3') && !singleVisible;
+      const carouselAttr = isCarousel ? ' data-carousel="rail"' : '';
+      if (attrs.inline === 'true') {
+        return `<div class="${gridCls}"${carouselAttr}>
+          ${slot.trim()}
+        </div>`;
+      }
       const headerHtml = attrs.kicker
         ? `<div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="editorial-grid-head-main"><p class="editorial-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
         : '';
       return `<section class="${secClasses}">
       <div class="frame">
-        ${headerHtml}<div class="${gridCls}">
+        ${headerHtml}<div class="${gridCls}"${carouselAttr}>
           ${slot.trim()}
         </div>
       </div>
     </section>`;
+    },
+
+    'writing-card'(attrs) {
+      const extAttrs = attrs.external === 'true' ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<li>
+              <a class="publication-card" href="${escapeHtml(attrs.href || '#')}"${extAttrs}>
+                <div class="publication-card-meta">
+                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(attrs.num || '')}</span>
+                  <span>${escapeHtml(attrs.meta || '')}</span>
+                </div>
+                <div class="publication-card-graphic" aria-hidden="true">
+                  ${renderWritingGlyph(attrs.glyph || '', 'publication-glyph')}
+                </div>
+                <div class="publication-card-body">
+                  <h3 class="publication-title">${escapeHtml(attrs.title || '')}</h3>
+                  <p class="publication-hook">${escapeHtml(attrs.hook || '')}</p>
+                  <div class="publication-card-foot">
+                    <span class="publication-card-action">${escapeHtml(attrs.action || 'Read the article →')}</span>
+                  </div>
+                </div>
+              </a>
+            </li>`;
+    },
+
+    'career-quote'(attrs, slot) {
+      const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
+      return `<div class="about-spine-quote-band">
+            <div class="about-spine-quote-inner">
+              <div class="about-spine-quote-rail">
+                <span class="about-spine-pause-dot" aria-hidden="true"></span>
+                <p class="about-spine-quote-kicker">${escapeHtml(attrs.kicker || 'Reflection')}</p>
+              </div>
+              <div class="about-spine-quote-col">
+                <blockquote class="about-spine-quote">
+                  <span class="article-quote-mark article-quote-mark--open" aria-hidden="true">“</span>
+                  <span class="article-quote-text">${cleaned}</span>
+                  <span class="article-quote-mark article-quote-mark--close" aria-hidden="true">”</span>
+                </blockquote>
+              </div>
+            </div>
+          </div>`;
+    },
+
+    'cs-token'(attrs) {
+      return `<button type="button" class="cs-tok-chip" data-cs-copy="var(${escapeHtml(attrs.token || '')})"><span class="cs-tok-well ${escapeHtml(attrs.well || '')}"></span><span><strong>${escapeHtml(attrs.label || '')}</strong><small>${escapeHtml(attrs.token || '')}</small></span></button>`;
+    },
+
+    'cs-gate'(attrs) {
+      return `<button type="button" class="cs-gate-switch" data-cs-gate="${escapeHtml(attrs.num || '')}" aria-pressed="false">
+                    <span class="cs-mono">${escapeHtml(attrs.label || '')}</span>
+                    <span class="cs-gate-pill"><span class="cs-gate-led" aria-hidden="true"></span><em class="cs-gate-state">PASS</em></span>
+                  </button>`;
     },
 
     'writing-glyph'(attrs) {
@@ -2448,7 +2511,7 @@ function buildLlmsFullTxt(siteData, compiledPages) {
   return sections.join('\n') + '\n';
 }
 
-function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
+function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCss = '') {
   const errors = [];
 
   // Single h1 per page
@@ -2528,6 +2591,51 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash) {
   }
   if (jsHash && !html.includes(`/scripts/site.js?v=${jsHash}`)) {
     errors.push(`${fileName}: missing site script import /scripts/site.js?v=${jsHash}`);
+  }
+
+  // Guardrail: any inline element (<a>, <em>, <span>) that splits a single word with inner <span>/<i> tags
+  // MUST have a CSS class declaring `white-space: nowrap` so narrow viewports never break the word mid-letter.
+  if (compiledCss) {
+    const nowrapClasses = new Set();
+    for (const m of compiledCss.matchAll(/([^{}]+)\{([^{}]*white-space\s*:\s*nowrap[^{}]*)\}/gi)) {
+      for (const cls of m[1].matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
+        nowrapClasses.add(cls[1]);
+      }
+    }
+    const strippedTemplate = html.replace(/<template\b[\s\S]*?<\/template>/gi, '');
+    for (const m of strippedTemplate.matchAll(/<(a|em|span)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+      const attrs = m[2];
+      const inner = m[3];
+      // Detect letters immediately flanking an inner inline element (e.g. arch<span class="arch-i">...</span>tecture)
+      if (!/[a-zA-Z]<(?:span|i)\b[\s\S]*?<\/(?:span|i)>[a-zA-Z]/.test(inner)) continue;
+      const clsAttr = attrs.match(/\bclass="([^"]+)"/)?.[1] || '';
+      const classes = clsAttr.split(/\s+/).filter(Boolean);
+      const hasInlineNowrap = /style="[^"]*white-space\s*:\s*nowrap/i.test(attrs);
+      const hasClassNowrap = classes.some((c) => nowrapClasses.has(c));
+      // Also check if an immediate parent <a> wrapping this <em> already has a nowrap class
+      const matchStart = m.index || 0;
+      const before = strippedTemplate.slice(Math.max(0, matchStart - 220), matchStart);
+      const parentA = before.match(/<a\b([^>]*)>(?![\s\S]*<\/a>)\s*$/i);
+      const parentClasses = parentA ? (parentA[1].match(/\bclass="([^"]+)"/)?.[1] || '').split(/\s+/).filter(Boolean) : [];
+      const parentHasNowrap = parentClasses.some((c) => nowrapClasses.has(c));
+      if (!hasInlineNowrap && !hasClassNowrap && !parentHasNowrap) {
+        const plainWord = inner.replace(/<[^>]+>/g, '').trim();
+        errors.push(`${fileName}: decorated word "${plainWord}" splits letters with inner <span>/<i> tags without white-space: nowrap in CSS (prevents mid-word line breaks on mobile)`);
+      }
+    }
+  }
+
+  // Guardrail: every mobile horizontal snap rail MUST declare data-carousel="rail" so accessible
+  // chevron controls & spatial coupling are guaranteed on every page (skip .mobile-single-media).
+  const carouselClassRe = /\b(?:approach-cols|poster-list|media-grid--2|media-grid--3|editorial-index-grid--4|editorial-principles-grid)\b/;
+  for (const m of html.replace(/<template\b[\s\S]*?<\/template>/gi, '').matchAll(/<(div|ol|ul)\b([^>]*)>/gi)) {
+    const attrs = m[2];
+    const cls = attrs.match(/\bclass="([^"]+)"/)?.[1] || '';
+    if (!carouselClassRe.test(cls)) continue;
+    if (/\bmobile-single-media\b/.test(cls)) continue;
+    if (!/\bdata-carousel="rail"/.test(attrs)) {
+      errors.push(`${fileName}: mobile horizontal scroll rail <${m[1]} class="${cls}"> is missing data-carousel="rail" (use <ui-media-grid>/<ui-index-grid> or declare data-carousel="rail")`);
+    }
   }
 
   if (errors.length > 0) {
@@ -2896,7 +3004,7 @@ function main() {
     const strippedHtml = rendered.replace(/^[ \t]*<!--(?! GENERATED BY build\.mjs)[\s\S]*?-->[ \t]*\r?\n/gm, '');
     const compiledHtml = injectMobileEnhancements(strippedHtml, key);
     try {
-      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash);
+      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash, compiledCss);
     } catch (err) {
       allPageErrors.push(err.message);
     }
