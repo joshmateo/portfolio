@@ -4110,12 +4110,15 @@ html.is-arch-open footer {
   background: var(--bg-elevated);
 }
 
-/* Two-Pane Full-Viewport Takeover Body */
+/* Two-Pane Full-Viewport Takeover Body (7/5 12-col rhythm locked to site --max-w) */
 .cs-modal-body {
   flex: 1;
   min-height: 0;
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(420px, 50%) minmax(0, 50%);
+  grid-template-columns: minmax(460px, 7fr) minmax(0, 5fr);
 }
 
 /* Left Pinned Isometric Stage (with Integrated View & Collapse Controls) */
@@ -4147,7 +4150,7 @@ html.is-arch-open footer {
 .cs-svg {
   width: 100%;
   height: 100%;
-  max-width: 560px;
+  max-width: 640px;
   display: block;
   overflow: visible;
 }
@@ -4831,24 +4834,29 @@ html.is-arch-open footer {
   outline: none;
 }
 
+.cs-intro,
+.cs-chapter {
+  max-width: 680px;
+}
+
 .cs-intro {
-  padding: clamp(44px, 6.2vh, 72px) 44px clamp(28px, 4vh, 42px) 0;
+  padding: clamp(44px, 6.2vh, 72px) 0 clamp(28px, 4vh, 42px);
   border-bottom: 1px solid var(--line);
 }
 
 .cs-h1 {
   margin: 12px 0 16px;
+  padding-right: 44px;
   font-size: clamp(1.9rem, 2.9vw, 2.75rem);
   line-height: 1.07;
   letter-spacing: -0.035em;
   font-weight: 400;
   color: var(--ink);
-  max-width: 19ch;
+  text-wrap: balance;
 }
 
 .cs-lead {
   margin: 0;
-  max-width: 52ch;
   font-size: 0.94rem;
   line-height: 1.64;
   color: var(--ink-secondary);
@@ -4887,7 +4895,6 @@ html.is-arch-open footer {
 
 .cs-chap-copy {
   margin: 0 0 18px;
-  max-width: 52ch;
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--ink-secondary);
