@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/masthead-ink.svg">
     <source media="(prefers-color-scheme: light)" srcset="./.github/masthead-paper.svg">
-    <img alt="joshmateo.com · A living system where craft is enforced at build time across one authoritative token graph." src="./.github/masthead-ink.svg" width="100%">
+    <img alt="joshmateo.com · Crafting the architecture behind the craft, encoding taste into how teams scale their best work." src="./.github/masthead-ink.svg" width="100%">
   </picture>
 </a>
 

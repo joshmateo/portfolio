@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 304" width="880" height="304" role="img" aria-labelledby="title desc">
   <title id="title">joshmateo.com · Design System &amp; Static Compiler</title>
-  <desc id="desc">A living system where craft is enforced at build time across one authoritative token graph. Zero-framework Swiss monograph and Design Intelligence pipeline powering joshmateo.com.</desc>
+  <desc id="desc">Crafting the architecture behind the craft, encoding taste into how teams scale their best work. Zero-framework portfolio and design system powering joshmateo.com.</desc>
 
   <style>
     .bg { fill: #0c0d0f; }
@@ -126,14 +126,13 @@
 
     <!-- Top eyebrow row -->
     <circle class="status-dot" cx="31" cy="34" r="3" />
-    <text class="eyebrow" x="42" y="38">SPEC. 001  ·  JOSHMATEO.COM DESIGN SYSTEM</text>
-    <text class="eyebrow" x="636" y="38" text-anchor="end">REV. 2026</text>
-    <text class="eyebrow" x="770" y="38" text-anchor="middle">FIG. 02</text>
+    <text class="eyebrow" x="42" y="38">ED. DEC 26  ·  JOSHMATEO.COM</text>
+    <text class="eyebrow" x="770" y="38" text-anchor="middle">FIG. 01</text>
 
     <!-- Editorial Broadsheet Headline -->
-    <text class="headline" x="28" y="95">A living system where <tspan class="serif-em">craft</tspan> is</text>
-    <text class="headline" x="28" y="134">enforced at <tspan class="serif-em">build time</tspan> across one</text>
-    <text class="headline" x="28" y="173">authoritative <tspan class="serif-em">token</tspan> graph.</text>
+    <text class="headline" x="28" y="95">Crafting the <tspan class="serif-em">architecture</tspan> behind</text>
+    <text class="headline" x="28" y="134">the craft, encoding <tspan class="serif-em">taste</tspan> into how</text>
+    <text class="headline" x="28" y="173">teams scale their best work.</text>
 
     <!-- Animated Token Matrix -> Semantic Cascade Sculpture (centered at 770, 122) -->
     <g transform="translate(770, 122)">
@@ -177,12 +176,12 @@
     <!-- Cell 3: Runtime Footprint -->
     <text class="meta-label" x="468" y="242">RUNTIME FOOTPRINT</text>
     <text class="meta-value" x="468" y="263">0 KB Dependencies</text>
-    <text class="meta-sub" x="468" y="281">Strict CSS @layer &amp; Node compiler</text>
+    <text class="meta-sub" x="468" y="281">Plain HTML, CSS &amp; vanilla JS</text>
 
     <!-- Cell 4: Dual Output -->
     <text class="meta-label" x="688" y="242">DUAL OUTPUT</text>
-    <text class="meta-value" x="688" y="263">10 Pages + llms.txt</text>
-    <text class="meta-sub" x="688" y="281">SHA-256 locks &amp; Schema.org graph</text>
+    <text class="meta-value" x="688" y="263">People and Agents</text>
+    <text class="meta-sub" x="688" y="281">Web pages + plain text for AI</text>
   </g>
 
   <!-- Crisp 1px outer card border -->
