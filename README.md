@@ -75,7 +75,7 @@ Standards only hold up when they are enforced. Every local build (`npm run build
     <td width="50%" valign="top">
       <sub><samp>CHECK 05 · LINKS &amp; UI CONTRACTS</samp></sub><br>
       <strong>Routes, Media &amp; Layout Lint</strong><br>
-      <sub>Verifies internal links, image dimensions, unique social cards, zero em-dashes in UI copy, mid-word wrap protection, and mobile carousel controls.</sub>
+      <sub>Verifies internal links, image dimensions, unique social cards, zero em-dashes in UI copy, mid-word wrap protection, play-once hover motion, and mobile carousel controls.</sub>
     </td>
     <td width="50%" valign="top">
       <sub><samp>CHECK 06 · AI READABILITY</samp></sub><br>

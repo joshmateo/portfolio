@@ -1531,7 +1531,7 @@
       2: 'Readable Contrast failed: text contrast dropped below accessible limits · shipping paused.',
       3: 'Article Integrity failed: unexpected edit detected in a published article · shipping paused.',
       4: 'Mobile Editing failed: mobile case study copy was not trimmed cleanly · shipping paused.',
-      5: 'Links & Copy failed: a broken link or missing image description was found · shipping paused.',
+      5: 'Links & UI Craft failed: a broken link, looping hover, or missing carousel control was found · shipping paused.',
       6: 'AI Summary failed: plain-text site summary is out of sync with the pages · shipping paused.'
     };
 
