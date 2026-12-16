@@ -299,78 +299,112 @@
   text-wrap: pretty;
 }
 
-/* Home Hero Doorway: "architecture" -> /system.html */
+/* Home Hero Easter-Egg Doorway: circular tittle on "i" morphs into 3 stacked isometric planes */
 .hero-arch-link {
   position: relative;
-  display: inline-flex;
-  align-items: baseline;
+  display: inline;
   color: inherit;
   text-decoration: none;
-  padding-bottom: 0.03em;
-  background-image:
-    linear-gradient(var(--accent-plum), var(--accent-plum)),
-    linear-gradient(color-mix(in srgb, var(--accent-plum) 46%, var(--line-strong)), color-mix(in srgb, var(--accent-plum) 46%, var(--line-strong)));
-  background-repeat: no-repeat;
-  background-position: 0 96%, 0 96%;
-  background-size: 0% 1.5px, 100% 1px;
-  transition:
-    color 0.24s ease,
-    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
 }
 
 .hero-arch-link .serif-em {
-  transition: color 0.24s ease;
+  transition: color 0.28s ease;
 }
 
-.hero-arch-stack {
-  width: 0.36em;
-  height: 0.36em;
-  margin-left: 0.08em;
-  align-self: flex-start;
-  transform: translateY(0.18em);
-  overflow: visible;
-  flex-shrink: 0;
-}
-
-.hero-arch-stack .has-plane {
-  fill: var(--bg);
-  stroke: color-mix(in srgb, var(--accent-plum) 62%, var(--ink-muted));
-  stroke-width: 1.5;
-  stroke-linejoin: miter;
-  transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    stroke 0.24s ease,
-    fill 0.24s ease;
-}
-
-.hero-arch-link:hover,
 .hero-arch-link:focus-visible {
-  color: var(--accent-plum);
-  background-size: 100% 1.5px, 100% 1px;
+  outline: 1px dashed var(--accent-plum);
+  outline-offset: 6px;
 }
 
 .hero-arch-link:hover .serif-em,
-.hero-arch-link:focus-visible .serif-em {
+.hero-arch-link:focus-visible .serif-em,
+.hero-arch-link[aria-expanded="true"] .serif-em {
   color: var(--accent-plum);
 }
 
-.hero-arch-link:hover .has-plane--top,
-.hero-arch-link:focus-visible .has-plane--top {
-  transform: translateY(-2.8px);
-  stroke: var(--accent-plum);
-  fill: color-mix(in srgb, var(--accent-plum) 24%, var(--bg));
+.arch-i {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
 }
 
-.hero-arch-link:hover .has-plane--mid,
-.hero-arch-link:focus-visible .has-plane--mid {
-  stroke: var(--accent-plum);
-  fill: color-mix(in srgb, var(--accent-plum) 12%, var(--bg));
+.arch-i-stem {
+  display: inline-block;
+  line-height: 1;
+  clip-path: polygon(-30% 34.8%, 130% 34.8%, 130% 118%, -30% 118%);
 }
 
-.hero-arch-link:hover .has-plane--bot,
-.hero-arch-link:focus-visible .has-plane--bot {
-  transform: translateY(2.8px);
-  stroke: color-mix(in srgb, var(--accent-plum) 76%, var(--ink-secondary));
+.arch-tittle {
+  position: absolute;
+  left: 61.5%;
+  top: 25.2%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.at-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 0.26em;
+  height: 0.26em;
+  border-radius: 50%;
+  border: max(1.3px, 0.025em) solid transparent;
+  background: var(--bg);
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(0) scale(0.45) scaleY(1) rotate(45deg);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    opacity 0.24s ease;
+}
+
+.at-plane--top {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent-plum) 78%, var(--ink));
+}
+
+.hero-arch-link:hover .at-plane,
+.hero-arch-link:focus-visible .at-plane,
+.hero-arch-link[aria-expanded="true"] .at-plane {
+  opacity: 1;
+  border-radius: 1.5px;
+}
+
+.hero-arch-link:hover .at-plane--bot,
+.hero-arch-link:focus-visible .at-plane--bot,
+.hero-arch-link[aria-expanded="true"] .at-plane--bot {
+  background: var(--bg);
+  border-color: color-mix(in srgb, var(--accent-plum) 72%, var(--ink-muted));
+  transform: translate(-50%, -50%) translateY(0.015em) scale(1) scaleY(0.46) rotate(45deg);
+}
+
+.hero-arch-link:hover .at-plane--mid,
+.hero-arch-link:focus-visible .at-plane--mid,
+.hero-arch-link[aria-expanded="true"] .at-plane--mid {
+  background: color-mix(in srgb, var(--accent-plum) 15%, var(--bg));
+  border-color: var(--accent-plum);
+  transform: translate(-50%, -50%) translateY(-0.068em) scale(1) scaleY(0.46) rotate(45deg);
+}
+
+.hero-arch-link:hover .at-plane--top,
+.hero-arch-link:focus-visible .at-plane--top,
+.hero-arch-link[aria-expanded="true"] .at-plane--top {
+  background: color-mix(in srgb, var(--accent-plum) 32%, var(--bg));
+  border-color: var(--accent-plum);
+  transform: translate(-50%, -50%) translateY(-0.151em) scale(1) scaleY(0.46) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-plane {
+    transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  }
 }
 
 .hero-h1--internet {

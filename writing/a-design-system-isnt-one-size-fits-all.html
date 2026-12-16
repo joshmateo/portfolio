@@ -9,14 +9,15 @@
   <link rel="canonical" href="https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html">
   <link rel="icon" type="image/png" href="/media/favicon.png">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#0c0d0f">
   <script>
     (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eae8e1');}}catch(e){}})();
   </script>
-  <link rel="stylesheet" href="/styles/main.css?v=9dc1832a">
+  <link rel="stylesheet" href="/styles/main.css?v=f27c00e4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@1,400&display=swap" rel="stylesheet"></noscript>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html#article","url":"https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html","headline":"A Design System Isn't One-Size-Fits-All","description":"Lessons learned meeting design systems teams across San Francisco to gauge where the industry is heading and share learnings back with the community. Originally published on spotify.design.","image":"https://joshmateo.com/media/writing/a-design-system-isnt-one-size-fits-all/01-hero.png","author":[{"@type":"Person","name":"Jillian Nichols","sameAs":"https://www.linkedin.com/in/jillian-nichols/"},{"@id":"https://joshmateo.com/#person"}],"publisher":{"@id":"https://joshmateo.com/#person"},"isPartOf":{"@id":"https://joshmateo.com/#website"},"datePublished":"2018-12-01","keywords":"Design Systems, Spotify, Community, Design Leadership"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Writing","item":"https://joshmateo.com/#writing"},{"@type":"ListItem","position":2,"name":"A Design System Isn't One-Size-Fits-All","item":"https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html"}]},{"@type":"Person","name":"Josh Mateo","url":"https://joshmateo.com","jobTitle":"Senior Manager, Product Design","worksFor":{"@type":"Organization","name":"Netflix"},"sameAs":["https://www.linkedin.com/in/joshmateo/","https://www.threads.net/@joshmateo","https://github.com/joshmateo"],"knowsAbout":["Design Systems","Product Design","Design System Architecture","Design Infrastructure","Design Leadership","Design Intelligence","AI Enablement"],"@id":"https://joshmateo.com/#person"}]}
   </script>
@@ -42,12 +43,26 @@
   <meta name="twitter:image" content="https://joshmateo.com/media/writing/a-design-system-isnt-one-size-fits-all/01-hero.png">
   <meta name="twitter:image:alt" content="A Design System Isn&#39;t One-Size-Fits-All editorial illustration from Spotify Design">
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KST7P7P0W0"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', "G-KST7P7P0W0");
+    (function(){
+      var loaded = false;
+      function loadGtag(){
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-KST7P7P0W0';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function(){
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2500 });
+        else setTimeout(loadGtag, 1500);
+      }, { once: true });
+    })();
   </script>
 
   <title>A Design System Isn&#39;t One-Size-Fits-All | Josh Mateo</title>
@@ -314,7 +329,6 @@
       </div>
       <div class="footer-col-right">
         <ul class="footer-links footer-links--inline">
-          <li><a href="/system.html">System</a></li>
           <li><a href="https://www.linkedin.com/in/joshmateo/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
           <li><a href="https://www.threads.net/@joshmateo" target="_blank" rel="noopener noreferrer">Threads ↗</a></li>
         </ul>
@@ -322,7 +336,7 @@
     </div>
   </footer>
 
-  <script defer src="/scripts/site.js?v=e8db51a7"></script>
+  <script defer src="/scripts/site.js?v=896c1561"></script>
 </body>
 </html>
 
