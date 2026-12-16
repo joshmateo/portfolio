@@ -66,7 +66,7 @@ Empowering a shared learning platform for teachers.
 - [03.1 DSW Day · Keynote · 2023 Breaking the Monotony of Maintenance Reframing design systems beyond routine upkeep, keeping teams energized around craft, leverage, and meaningful evolution. View keynote deck ↗](https://www.figma.com/proto/ucZaS6PbD47a05PgR2j6n0/DSW-Day-2023---Breaking-the-Monotony-of-Maintenance---Josh-Mateo---Matt-Da-Silva?node-id=0-4143&p=f&viewport=513%2C444%2C0.02&t=ui2gg8h9NyPMBjui-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=0%3A4143&page-id=0%3A1)
 
 03.2
-Essay · 2021
+Article · 2021
 
 ### Blending Brand and Product
 
@@ -272,8 +272,8 @@ I love a good sing-along, provided it comes with heavy guitars and metal overtur
 
 ---
 
-## Page: Spotify Central Design | Josh Mateo
-URL: https://joshmateo.com/work/spotify.html
+## Page: Spotify Encore | Josh Mateo
+URL: https://joshmateo.com/work/spotify-encore.html
 
 # Building a case for infrastructure that creates scalable cohesion between brand and product.
 
@@ -505,7 +505,7 @@ Growth used the consolidated visual foundation for a baseline test, driving an i
 ---
 
 ## Page: Square Online Store | Josh Mateo
-URL: https://joshmateo.com/work/square.html
+URL: https://joshmateo.com/work/square-online-store.html
 
 # Extending a Square merchant's capabilities beyond brick & mortar.
 
@@ -793,7 +793,7 @@ Online Store adoption surged and Square continued investing in it as a core merc
 ---
 
 ## Page: Amplify Market | Josh Mateo
-URL: https://joshmateo.com/work/amplify.html
+URL: https://joshmateo.com/work/amplify-market.html
 
 # Empowering a shared learning platform for teachers.
 
@@ -927,7 +927,7 @@ I designed the core product experience for teachers to share content and for thi
 ## Page: Blending Brand and Product | Josh Mateo
 URL: https://joshmateo.com/writing/blending-brand-and-product.html
 
-03.2 / Essay
+03.2 / Article
 
 # Blending Brand and Product
 
@@ -1020,7 +1020,7 @@ When you centralize and diversify how people contribute to a design system, you 
 ## Page: The Paradox of Design Systems | Josh Mateo
 URL: https://joshmateo.com/writing/the-paradox-of-design-systems.html
 
-03.3 / Essay
+03.3 / Article
 
 # The Paradox of Design Systems
 
@@ -1042,7 +1042,7 @@ Companion Playlist
 
 Listen while you read
 
-Curated for this essay on Spotify.
+Curated for this article on Spotify.
 
 Design systems have been essential to building better, faster, and more cohesive products at scale. But systems are also restrictive, and any designer will naturally want to push the status quo.
 
@@ -1101,7 +1101,7 @@ Stay tuned for more from the Spotify Design System team. 👋🏼
 ## Page: A Design System Isn't One-Size-Fits-All | Josh Mateo
 URL: https://joshmateo.com/writing/a-design-system-isnt-one-size-fits-all.html
 
-03.4 / Essay
+03.4 / Article
 
 # A Design System Isn't One-Size-Fits-All
 
@@ -1121,7 +1121,7 @@ Companion Playlist
 
 Listen while you read
 
-Curated for this essay on Spotify.
+Curated for this article on Spotify.
 
 At Spotify, we’re investing in how we support and deliver a design system to the business. We’re starting to formalize flexible opinions around our foundations and shared components while exposing new ways to evolve our design language with our peers across the organization.
 

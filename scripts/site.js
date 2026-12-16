@@ -1517,17 +1517,17 @@
     };
 
     var gateSpecs = {
-      1: 'Gate 01 closed: raw color literal detected in CSS · deploy blocked.',
-      2: 'Gate 02 closed: WCAG 2.2 AA contrast pair below 4.5:1 · deploy blocked.',
-      3: 'Gate 03 closed: SHA-256 mismatch on essay prose · deploy blocked.',
-      4: 'Gate 04 closed: mobile condensation check failed · deploy blocked.',
-      5: 'Gate 05 closed: route or punctuation check failed · deploy blocked.',
-      6: 'Gate 06 closed: llms.txt index out of sync · deploy blocked.'
+      1: 'Shared Colors failed: a hardcoded color slipped past the theme · shipping paused.',
+      2: 'Readable Contrast failed: text contrast dropped below accessible limits · shipping paused.',
+      3: 'Article Integrity failed: unexpected edit detected in a published article · shipping paused.',
+      4: 'Mobile Editing failed: mobile case study copy was not trimmed cleanly · shipping paused.',
+      5: 'Links & Copy failed: a broken link or missing image description was found · shipping paused.',
+      6: 'AI Summary failed: plain-text site summary is out of sync with the pages · shipping paused.'
     };
 
     var csBrandData = {
       plum: {
-        proj: 'Monograph',
+        proj: 'Portfolio',
         wordmark: 'Josh Mateo',
         arrow: '→',
         descHtml: 'Crafting the <em class="serif-em">architecture</em> behind the craft across Home, About, and Writing.'
@@ -1581,65 +1581,6 @@
         });
       }
       return el;
-    }
-
-    function csIsoPoly(u0, v0, u1, v1, cy, cls, lift) {
-      var pts = [
-        csIsoPt(u0, v0, cy, lift),
-        csIsoPt(u1, v0, cy, lift),
-        csIsoPt(u1, v1, cy, lift),
-        csIsoPt(u0, v1, cy, lift)
-      ].map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-      return csEl('polygon', { class: cls, points: pts });
-    }
-
-    function csIsoBlock(parent, u0, v0, u1, v1, cy, lift, depth, faceCls, bevLCls, bevRCls) {
-      var pBL = csIsoPt(u0, v0, cy, lift);
-      var pBT = csIsoPt(u1, v0, cy, lift);
-      var pFR = csIsoPt(u1, v1, cy, lift);
-      var pFB = csIsoPt(u0, v1, cy, lift);
-      function fp(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
-      if (depth > 0) {
-        parent.appendChild(csEl('polygon', {
-          class: bevLCls,
-          points: fp([pBL, pFB, [pFB[0], pFB[1] + depth], [pBL[0], pBL[1] + depth]])
-        }));
-        parent.appendChild(csEl('polygon', {
-          class: bevRCls,
-          points: fp([pFB, pFR, [pFR[0], pFR[1] + depth], [pFB[0], pFB[1] + depth]])
-        }));
-      }
-      parent.appendChild(csEl('polygon', {
-        class: faceCls,
-        points: fp([pBL, pBT, pFR, pFB])
-      }));
-    }
-
-    function csIsoLine(u0, v0, u1, v1, cy, attrs) {
-      var p0 = csIsoPt(u0, v0, cy, 0);
-      var p1 = csIsoPt(u1, v1, cy, 0);
-      var merged = {
-        x1: p0[0].toFixed(1),
-        y1: p0[1].toFixed(1),
-        x2: p1[0].toFixed(1),
-        y2: p1[1].toFixed(1)
-      };
-      if (attrs) {
-        Object.keys(attrs).forEach(function (k) { merged[k] = attrs[k]; });
-      }
-      return csEl('line', merged);
-    }
-
-    function csIsoCurve(u0, v0, um, vm, u1, v1, cy, cls, lift) {
-      var p0 = csIsoPt(u0, v0, cy, lift || 0);
-      var pm = csIsoPt(um, vm, cy, lift || 0);
-      var p1 = csIsoPt(u1, v1, cy, lift || 0);
-      return csEl('path', {
-        class: cls,
-        d: 'M ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) +
-           ' Q ' + pm[0].toFixed(1) + ' ' + pm[1].toFixed(1) + ' ' +
-           p1[0].toFixed(1) + ' ' + p1[1].toFixed(1)
-      });
     }
 
     // Build persistent 3-lane x 5-stage conduit DOM nodes once so CSS animations never reset on state updates
@@ -1709,63 +1650,112 @@
       });
     })();
 
-    // Render 5-node extruded micro-prism token lattice on Layer 02's thin 2px membrane
-    function renderTokenLattice(mapU, mapV, vp) {
+    // Persistent pooled 5-node extruded micro-prism token lattice on Layer 02 (zero DOM churn during view tweens)
+    var TOK_ROLES = [
+      { tu: 0.22, tv: 0.22, role: 'surface' },
+      { tu: 0.78, tv: 0.22, role: 'line' },
+      { tu: 0.50, tv: 0.50, role: 'type' },
+      { tu: 0.22, tv: 0.78, role: 'brand' },
+      { tu: 0.78, tv: 0.78, role: 'glass' }
+    ];
+    var TOK_PAIRS = [[0, 1], [1, 4], [4, 3], [3, 0], [0, 2], [1, 2], [3, 2], [4, 2]];
+    var tokPool = { linksG: null, lines: [], nodes: [], trunk: null };
+
+    (function buildTokenLatticeOnce() {
       var g = document.getElementById('cs-l2-constellation');
       if (!g) return;
       g.innerHTML = '';
-      var cy = CS_CY[2];
-      var nodes = [
-        { u: mapU(0.22), v: mapV(0.22), role: 'surface' },
-        { u: mapU(0.78), v: mapV(0.22), role: 'line' },
-        { u: mapU(0.50), v: mapV(0.50), role: 'type' },
-        { u: mapU(0.22), v: mapV(0.78), role: 'brand' },
-        { u: mapU(0.78), v: mapV(0.78), role: 'glass' }
-      ];
-      var halfU = (mapU(1) - mapU(0)) * 0.052;
-      var halfV = (mapV(1) - mapV(0)) * 0.048;
-      var nodeLift = vp === 'llms' ? 0 : 3.5;
-
-      var linksDim = vp === 'llms';
-      var linksG = csEl('g', { class: 'cs-tok-cluster' + (linksDim ? ' is-dimmed' : ''), 'data-tok-role': 'links' });
-      [[0, 1], [1, 4], [4, 3], [3, 0], [0, 2], [1, 2], [3, 2], [4, 2]].forEach(function (pair) {
-        var p0 = csIsoPt(nodes[pair[0]].u, nodes[pair[0]].v, cy, 0);
-        var p1 = csIsoPt(nodes[pair[1]].u, nodes[pair[1]].v, cy, 0);
-        linksG.appendChild(csEl('line', {
-          x1: p0[0].toFixed(1), y1: p0[1].toFixed(1),
-          x2: p1[0].toFixed(1), y2: p1[1].toFixed(1),
+      var linksG = csEl('g', { class: 'cs-tok-cluster', 'data-tok-role': 'links' });
+      TOK_PAIRS.forEach(function () {
+        var ln = csEl('line', {
           stroke: 'var(--cs-accent)',
           'stroke-opacity': '0.34',
           'stroke-width': '0.8'
-        }));
+        });
+        linksG.appendChild(ln);
+        tokPool.lines.push(ln);
       });
       g.appendChild(linksG);
+      tokPool.linksG = linksG;
 
-      // Paint 5 extruded micro-blocks in back-to-front painter's order: [1] back-top -> [0,2,4] mid -> [3] front-bottom
+      // Back-to-front painter's order: [1] back-top -> [0,2,4] mid -> [3] front-bottom
       [1, 0, 2, 4, 3].forEach(function (nIdx) {
-        var n = nodes[nIdx];
-        var dim = vp === 'llms' ||
-                  (vp === 'essay' && (n.role === 'brand' || n.role === 'glass')) ||
-                  (vp === 'mobile' && n.role === 'glass');
-        var cg = csEl('g', { class: 'cs-tok-cluster' + (dim ? ' is-dimmed' : ''), 'data-tok-role': n.role });
-        csIsoBlock(cg, n.u - halfU, n.v - halfV, n.u + halfU, n.v + halfV, cy, nodeLift, nodeLift, 'cs-ui-rail', 'cs-micro-bevel-l', 'cs-micro-bevel-r');
-        var p = csIsoPt(n.u, n.v, cy, nodeLift);
-        cg.appendChild(csEl('rect', {
-          x: (p[0] - 2.0).toFixed(1), y: (p[1] - 2.0).toFixed(1),
-          width: '4', height: '4', fill: 'var(--cs-accent)'
-        }));
+        var n = TOK_ROLES[nIdx];
+        var cg = csEl('g', { class: 'cs-tok-cluster', 'data-tok-role': n.role });
+        var bevL = csEl('polygon', { class: 'cs-micro-bevel-l' });
+        var bevR = csEl('polygon', { class: 'cs-micro-bevel-r' });
+        var face = csEl('polygon', { class: 'cs-ui-rail' });
+        var pin = csEl('rect', { width: '4', height: '4', fill: 'var(--cs-accent)' });
+        cg.appendChild(bevL);
+        cg.appendChild(bevR);
+        cg.appendChild(face);
+        cg.appendChild(pin);
         g.appendChild(cg);
+        tokPool.nodes.push({ idx: nIdx, spec: n, cg: cg, bevL: bevL, bevR: bevR, face: face, pin: pin });
       });
 
-      var t0 = csIsoPt(mapU(0.50), mapV(0.12), cy, 0);
-      var t1 = csIsoPt(mapU(0.50), mapV(0.88), cy, 0);
-      g.appendChild(csEl('line', {
-        id: 'cs-tok-trunk',
-        class: 'cs-tok-trunk',
-        x1: t0[0].toFixed(1), y1: t0[1].toFixed(1),
-        x2: t1[0].toFixed(1), y2: t1[1].toFixed(1),
-        opacity: vp === 'llms' ? '1' : '0'
-      }));
+      var trunk = csEl('line', { id: 'cs-tok-trunk', class: 'cs-tok-trunk', opacity: '0' });
+      g.appendChild(trunk);
+      tokPool.trunk = trunk;
+    })();
+
+    function updateTokenLattice(mapU, mapV, flatMix, vp) {
+      if (!tokPool.linksG) return;
+      var cy = CS_CY[2];
+      var halfU = (mapU(1) - mapU(0)) * 0.052;
+      var halfV = (mapV(1) - mapV(0)) * 0.048;
+      var nodeLift = 3.5 * (1 - flatMix);
+      var mapped = TOK_ROLES.map(function (r) { return [mapU(r.tu), mapV(r.tv)]; });
+
+      tokPool.linksG.classList.toggle('is-dimmed', vp === 'llms');
+      TOK_PAIRS.forEach(function (pair, i) {
+        var p0 = csIsoPt(mapped[pair[0]][0], mapped[pair[0]][1], cy, 0);
+        var p1 = csIsoPt(mapped[pair[1]][0], mapped[pair[1]][1], cy, 0);
+        var ln = tokPool.lines[i];
+        ln.setAttribute('x1', p0[0].toFixed(1));
+        ln.setAttribute('y1', p0[1].toFixed(1));
+        ln.setAttribute('x2', p1[0].toFixed(1));
+        ln.setAttribute('y2', p1[1].toFixed(1));
+      });
+
+      function fp(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+      tokPool.nodes.forEach(function (entry) {
+        var u = mapped[entry.idx][0];
+        var v = mapped[entry.idx][1];
+        var role = entry.spec.role;
+        var dim = vp === 'llms' ||
+                  (vp === 'essay' && (role === 'brand' || role === 'glass')) ||
+                  (vp === 'mobile' && role === 'glass');
+        entry.cg.classList.toggle('is-dimmed', dim);
+
+        var pBL = csIsoPt(u - halfU, v - halfV, cy, nodeLift);
+        var pBT = csIsoPt(u + halfU, v - halfV, cy, nodeLift);
+        var pFR = csIsoPt(u + halfU, v + halfV, cy, nodeLift);
+        var pFB = csIsoPt(u - halfU, v + halfV, cy, nodeLift);
+        entry.face.setAttribute('points', fp([pBL, pBT, pFR, pFB]));
+        if (nodeLift <= 0.1) {
+          entry.bevL.setAttribute('opacity', '0');
+          entry.bevR.setAttribute('opacity', '0');
+        } else {
+          entry.bevL.setAttribute('opacity', '1');
+          entry.bevR.setAttribute('opacity', '1');
+          entry.bevL.setAttribute('points', fp([pBL, pFB, [pFB[0], pFB[1] + nodeLift], [pBL[0], pBL[1] + nodeLift]]));
+          entry.bevR.setAttribute('points', fp([pFB, pFR, [pFR[0], pFR[1] + nodeLift], [pFB[0], pFB[1] + nodeLift]]));
+        }
+        var pC = csIsoPt(u, v, cy, nodeLift);
+        entry.pin.setAttribute('x', (pC[0] - 2.0).toFixed(1));
+        entry.pin.setAttribute('y', (pC[1] - 2.0).toFixed(1));
+      });
+
+      if (tokPool.trunk) {
+        var t0 = csIsoPt(mapU(0.50), mapV(0.12), cy, 0);
+        var t1 = csIsoPt(mapU(0.50), mapV(0.88), cy, 0);
+        tokPool.trunk.setAttribute('x1', t0[0].toFixed(1));
+        tokPool.trunk.setAttribute('y1', t0[1].toFixed(1));
+        tokPool.trunk.setAttribute('x2', t1[0].toFixed(1));
+        tokPool.trunk.setAttribute('y2', t1[1].toFixed(1));
+        tokPool.trunk.setAttribute('opacity', flatMix.toFixed(2));
+      }
     }
 
     // Render clean collision-free miniature joshmateo.com specimen in Chapter 06
@@ -1776,7 +1766,7 @@
       var isBlocked = getTrippedIds().length > 0;
       var pol = document.documentElement.getAttribute('data-theme') === 'paper' ? 'PAPER' : 'INK';
       var lockHtml = isBlocked
-        ? '<div class="cs-win-lock-banner"><span>Release Gate Closed</span><span>Showing Last Permitted Build</span></div>'
+        ? '<div class="cs-win-lock-banner"><span>Guardrail Tripped</span><span>Showing Last Good Build</span></div>'
         : '';
 
       if (csState.vpMode === 'mobile') {
@@ -1789,8 +1779,8 @@
               '<div class="cs-phone-card"><strong>Encore · Spotify</strong>Scalable cohesion between brand and product.</div>' +
             '</div>' +
             '<div class="cs-mobile-note">' +
-              '<strong>375px · Condensed Narrative</strong>' +
-              'The 12-column rail and spine fold into one focused reading column while long-form case study spreads distill by 41% at build time.' +
+              '<strong>Phone View · Focused Read</strong>' +
+              'Side rails fold into one clean column and long case studies trim down by 41% so they read naturally on a smaller screen.' +
             '</div>' +
           '</div>';
         return;
@@ -1800,11 +1790,11 @@
         preview.innerHTML = lockHtml +
           '<div class="cs-win-mast">' +
             '<span class="cs-win-brand">Josh Mateo</span>' +
-            '<div class="cs-win-nav"><span>WORK</span><span>WRITING</span><span>ABOUT</span><span class="cs-win-crumb">/ ESSAY</span></div>' +
+            '<div class="cs-win-nav"><span>WORK</span><span>WRITING</span><span>ABOUT</span><span class="cs-win-crumb">/ ARTICLE</span></div>' +
             '<span class="cs-win-toggle">' + pol + '</span>' +
           '</div>' +
           '<div class="cs-win-essay-body">' +
-            '<div><span class="cs-eyebrow">03.2 / Essay</span><h4 class="cs-win-essay-h1">Blending Brand and Product</h4></div>' +
+            '<div><span class="cs-eyebrow">03.2 / Article</span><h4 class="cs-win-essay-h1">Blending Brand and Product</h4></div>' +
             '<div class="cs-win-essay-spread">' +
               '<div class="cs-win-essay-art" aria-hidden="true">' +
                 '<svg viewBox="0 0 200 60" fill="none">' +
@@ -1819,7 +1809,7 @@
                 '<div><small>Author</small><span>Josh Mateo</span></div>' +
                 '<div><small>Published</small><span>Apr 26, 2021</span></div>' +
                 '<div><small>Reading</small><span>5 min read</span></div>' +
-                '<div><small>Lock</small><span>SHA-256 ✓</span></div>' +
+                '<div><small>Status</small><span>Intact ✓</span></div>' +
               '</div>' +
             '</div>' +
             '<p class="cs-win-essay-prose">By giving elements within a brand a purpose, co-authoring a shared perspective, and connecting that to code, teams scale craft over time.</p>' +
@@ -1829,7 +1819,7 @@
 
       if (csState.vpMode === 'llms') {
         preview.innerHTML = lockHtml +
-          '<pre># Josh Mateo\n&gt; Senior Manager, Product Design at Netflix.\n\n## Selected Work\n- [Spotify Encore](/work/spotify.html): Cohesion between brand and product\n- [Square Online Store](/work/square.html): Multi-vertical commerce platform\n- [Amplify Market](/work/amplify.html): Shared learning platform for teachers\n\n## Writing\n- [Blending Brand and Product](/writing/blending-brand-and-product.html)</pre>';
+          '<pre># Josh Mateo\n&gt; Senior Manager, Product Design at Netflix.\n\n## Selected Work\n- [Spotify Encore](/work/spotify-encore.html): Cohesion between brand and product\n- [Square Online Store](/work/square-online-store.html): Multi-vertical commerce platform\n- [Amplify Market](/work/amplify-market.html): Shared learning platform for teachers\n\n## Writing\n- [Blending Brand and Product](/writing/blending-brand-and-product.html)</pre>';
         return;
       }
 
@@ -1928,7 +1918,7 @@
       if (leaderText) leaderText.setAttribute('y', (cy - 9).toFixed(1));
     }
 
-    // Morph right-pane Chapter 04 Material & Craft specimen across Desktop, Mobile, Essay, and llms.txt
+    // Morph right-pane Chapter 04 Craft specimen across Desktop, Mobile, Essay, and llms.txt
     function renderCraftPanel(vp) {
       var spec = document.getElementById('cs-craft-specimen');
       var demoWaves = document.getElementById('cs-glass-waves-demo');
@@ -1939,11 +1929,11 @@
         spec.innerHTML =
           '<div class="cs-craft-mobile">' +
             '<div class="cs-craft-mobile-card">' +
-              '<small>375px · Mobile Poster Card</small>' +
+              '<small>Phone View · Touch Card</small>' +
               '<strong>Encore · Spotify</strong>' +
-              '<span>Direct touch card replaces desktop hover-only plates over calibrated frost.</span>' +
+              '<span>Tappable cards replace hover previews on touch screens.</span>' +
             '</div>' +
-            '<span class="cs-craft-mobile-pill">Top ↑ · Mobile Colophon</span>' +
+            '<span class="cs-craft-mobile-pill">Back to Top ↑</span>' +
           '</div>';
         return;
       }
@@ -1960,7 +1950,7 @@
               '</svg>' +
             '</div>' +
             '<div class="cs-craft-essay-ledger">' +
-              '<small>03.2 · Right-Rail Ledger</small>' +
+              '<small>03.2 · Story Details</small>' +
               '<strong>Apr 26, 2021 · 5 min</strong>' +
             '</div>' +
           '</div>';
@@ -1970,7 +1960,7 @@
       if (vp === 'llms') {
         spec.innerHTML =
           '<div class="cs-craft-llms">' +
-            '<strong>0px Frost · Contours Bypassed</strong>' +
+            '<strong>Plain Text · Visual Effects Skipped</strong>' +
             '- [Blending Brand and Product](/writing/blending-brand-and-product.html)' +
           '</div>';
         return;
@@ -1980,7 +1970,7 @@
         '<div class="cs-mini-pub-card">' +
           '<div class="cs-mini-pub-meta">' +
             '<span><i class="cs-mini-pub-dot" aria-hidden="true"></i>03.2</span>' +
-            '<span>ESSAY · 2021</span>' +
+            '<span>ARTICLE · 2021</span>' +
           '</div>' +
           '<div class="cs-mini-pub-body">' +
             '<strong>Blending Brand and Product</strong>' +
@@ -1989,76 +1979,355 @@
         '</div>';
     }
 
-    // Morph all 6 isometric strata + 3-channel conduits + right-pane panels cleanly across Desktop, Mobile, Essay, and llms.txt
-    function renderFullCausalStack() {
+    // Zero-Allocation 380ms View & Layout Morph Engine (0% CPU when idle; ~22 lightweight attribute frames on click)
+    var VP_POSES = {
+      desktop: { u0: 0.00, u1: 1.00, v0: 0.00, v1: 1.00, flat: 0 },
+      mobile:  { u0: 0.28, u1: 0.72, v0: 0.02, v1: 0.98, flat: 0 },
+      essay:   { u0: 0.09, u1: 0.91, v0: 0.02, v1: 0.98, flat: 0 },
+      llms:    { u0: 0.16, u1: 0.84, v0: 0.05, v1: 0.95, flat: 1 }
+    };
+    var curPose = { u0: 0, u1: 1, v0: 0, v1: 1, flat: 0, rail: csState.railCols / 12 };
+    var vpTweenRaf = 0;
+    var lastBuiltVp = null;
+    var dynamicUpdaters = [];
+
+    // Build normalized [0..1] inner wireframes for Layers 01, 04, 06 ONCE per view change; tween updates attributes only
+    function buildInnerSilhouettes(vp, pulseFade) {
+      lastBuiltVp = vp;
+      dynamicUpdaters = [];
+      var g1 = document.getElementById('cs-l1-grid');
+      var g1Ticks = document.getElementById('cs-l1-bevel-ticks');
+      var g4 = document.getElementById('cs-l4-skeleton');
+      var g6 = document.getElementById('cs-l6-site');
+      if (g1) g1.innerHTML = '';
+      if (g1Ticks) g1Ticks.innerHTML = '';
+      if (g4) g4.innerHTML = '';
+      if (g6) g6.innerHTML = '';
+
+      function fmtPts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+
+      function addPoly(parent, cy, cls, coordsFn, lift, visFn) {
+        if (!parent) return;
+        var el = csEl('polygon', { class: cls });
+        parent.appendChild(el);
+        dynamicUpdaters.push(function (mapU, mapV, rF, bev1, flatMix) {
+          if (visFn && !visFn(rF, flatMix)) {
+            el.setAttribute('opacity', '0');
+            return;
+          }
+          if (visFn) el.setAttribute('opacity', '1');
+          var c = coordsFn(rF);
+          var lf = (lift || 0) * (1 - flatMix);
+          el.setAttribute('points', fmtPts([
+            csIsoPt(mapU(c[0]), mapV(c[1]), cy, lf),
+            csIsoPt(mapU(c[2]), mapV(c[1]), cy, lf),
+            csIsoPt(mapU(c[2]), mapV(c[3]), cy, lf),
+            csIsoPt(mapU(c[0]), mapV(c[3]), cy, lf)
+          ]));
+        });
+      }
+
+      function addBlock(parent, cy, lift, depth, faceCls, bevLCls, bevRCls, coordsFn) {
+        if (!parent) return;
+        var bevL = csEl('polygon', { class: bevLCls });
+        var bevR = csEl('polygon', { class: bevRCls });
+        var face = csEl('polygon', { class: faceCls });
+        parent.appendChild(bevL);
+        parent.appendChild(bevR);
+        parent.appendChild(face);
+        dynamicUpdaters.push(function (mapU, mapV, rF, bev1, flatMix) {
+          var c = coordsFn(rF);
+          var lf = lift * (1 - flatMix);
+          var dp = depth * (1 - flatMix);
+          var pBL = csIsoPt(mapU(c[0]), mapV(c[1]), cy, lf);
+          var pBT = csIsoPt(mapU(c[2]), mapV(c[1]), cy, lf);
+          var pFR = csIsoPt(mapU(c[2]), mapV(c[3]), cy, lf);
+          var pFB = csIsoPt(mapU(c[0]), mapV(c[3]), cy, lf);
+          face.setAttribute('points', fmtPts([pBL, pBT, pFR, pFB]));
+          if (dp <= 0.1) {
+            bevL.setAttribute('opacity', '0');
+            bevR.setAttribute('opacity', '0');
+          } else {
+            bevL.setAttribute('opacity', '1');
+            bevR.setAttribute('opacity', '1');
+            bevL.setAttribute('points', fmtPts([pBL, pFB, [pFB[0], pFB[1] + dp], [pBL[0], pBL[1] + dp]]));
+            bevR.setAttribute('points', fmtPts([pFB, pFR, [pFR[0], pFR[1] + dp], [pFB[0], pFB[1] + dp]]));
+          }
+        });
+      }
+
+      function addLine(parent, cy, attrs, coordsFn, styleFn) {
+        if (!parent) return;
+        var el = csEl('line', attrs || {});
+        parent.appendChild(el);
+        dynamicUpdaters.push(function (mapU, mapV, rF) {
+          var c = coordsFn(rF);
+          var p0 = csIsoPt(mapU(c[0]), mapV(c[1]), cy, 0);
+          var p1 = csIsoPt(mapU(c[2]), mapV(c[3]), cy, 0);
+          el.setAttribute('x1', p0[0].toFixed(1));
+          el.setAttribute('y1', p0[1].toFixed(1));
+          el.setAttribute('x2', p1[0].toFixed(1));
+          el.setAttribute('y2', p1[1].toFixed(1));
+          if (styleFn) styleFn(el, rF);
+        });
+      }
+
+      function addCurve(parent, cy, cls, coordsFn, lift) {
+        if (!parent) return;
+        var el = csEl('path', { class: cls });
+        parent.appendChild(el);
+        dynamicUpdaters.push(function (mapU, mapV, rF, bev1, flatMix) {
+          var c = coordsFn(rF);
+          var lf = (lift || 0) * (1 - flatMix);
+          var p0 = csIsoPt(mapU(c[0]), mapV(c[1]), cy, lf);
+          var pm = csIsoPt(mapU(c[2]), mapV(c[3]), cy, lf);
+          var p1 = csIsoPt(mapU(c[4]), mapV(c[5]), cy, lf);
+          el.setAttribute('d', 'M ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' Q ' + pm[0].toFixed(1) + ' ' + pm[1].toFixed(1) + ' ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1));
+        });
+      }
+
+      function addCheekTick(posFn, accFn) {
+        if (!g1Ticks) return;
+        var el = csEl('line', { class: 'cs-plinth-tick' });
+        g1Ticks.appendChild(el);
+        dynamicUpdaters.push(function (mapU, mapV, rF, bev1, flatMix) {
+          if (flatMix > 0.85) {
+            el.setAttribute('opacity', '0');
+            return;
+          }
+          var pos = posFn(rF);
+          var isAcc = accFn(rF);
+          if (pos === null) {
+            el.setAttribute('opacity', '0');
+            return;
+          }
+          el.setAttribute('opacity', (1 - flatMix).toFixed(2));
+          el.setAttribute('class', isAcc ? 'cs-plinth-tick cs-plinth-tick--accent' : 'cs-plinth-tick');
+          var topPt = csIsoPt(mapU(pos[0]), mapV(pos[1]), CS_CY[1], 0);
+          el.setAttribute('x1', topPt[0].toFixed(1));
+          el.setAttribute('y1', topPt[1].toFixed(1));
+          el.setAttribute('x2', topPt[0].toFixed(1));
+          el.setAttribute('y2', (topPt[1] + bev1).toFixed(1));
+        });
+      }
+
+      var cy1 = CS_CY[1], cy4 = CS_CY[4], cy6 = CS_CY[6];
+
+      if (vp === 'mobile') {
+        addPoly(g1, cy1, 'cs-ui-rail', function () { return [0.07, 0.04, 0.93, 0.96]; });
+        [0.23, 0.44, 0.65, 0.83].forEach(function (tv) {
+          addLine(g1, cy1, { stroke: 'var(--cs-accent)', 'stroke-opacity': '0.55', 'stroke-width': '0.7' }, function () { return [0.07, tv, 0.93, tv]; });
+          addCheekTick(function () { return [1, tv]; }, function () { return false; });
+        });
+        addCheekTick(function () { return [0.07, 1]; }, function () { return true; });
+        addCheekTick(function () { return [0.93, 1]; }, function () { return true; });
+
+        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.09, 0.06, 0.91, 0.27]; });
+        addPoly(g4, cy4, 'cs-chunk', function () { return [0.09, 0.33, 0.91, 0.67]; });
+        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.09, 0.73, 0.91, 0.93]; });
+
+        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.09, 0.04, 0.91, 0.10]; });
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.11, 0.16, 0.46, 0.20]; });
+        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.50, 0.16, 0.86, 0.20]; });
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.11, 0.22, 0.77, 0.26]; });
+        [0.54, 0.62, 0.70].forEach(function (tv, idx) {
+          addPoly(g6, cy6, 'cs-ui-row', function () { return [0.11, tv, 0.89, tv + 0.052]; });
+          addPoly(g6, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function () { return [0.18, tv + 0.015, 0.50, tv + 0.036]; });
+        });
+        var mFloat = csEl('g', { class: 'cs-float-card' });
+        if (g6) g6.appendChild(mFloat);
+        addBlock(mFloat, cy6, 4.5, 2.2, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.32, 0.89, 0.48]; });
+        addBlock(mFloat, cy6, 5.2, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.79, 0.89, 0.93]; });
+      } else if (vp === 'essay') {
+        addPoly(g1, cy1, 'cs-chunk', function () { return [0.04, 0.04, 0.68, 0.96]; });
+        addPoly(g1, cy1, 'cs-ui-rail', function () { return [0.72, 0.04, 0.96, 0.96]; });
+        addCheekTick(function () { return [0.70, 1]; }, function () { return true; });
+        [0.33, 0.66].forEach(function (tv) { addCheekTick(function () { return [1, tv]; }, function () { return false; }); });
+
+        addPoly(g4, cy4, 'cs-chunk', function () { return [0.05, 0.08, 0.68, 0.48]; });
+        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.72, 0.08, 0.96, 0.48]; });
+        addPoly(g4, cy4, 'cs-chunk', function () { return [0.18, 0.55, 0.79, 0.91]; });
+
+        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.04, 0.03, 0.96, 0.08]; });
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.13, 0.60, 0.17]; });
+        addPoly(g6, cy6, 'cs-card-shadow', function () { return [0.05, 0.22, 0.68, 0.50]; });
+        var eFloat = csEl('g', { class: 'cs-float-card' });
+        if (g6) g6.appendChild(eFloat);
+        addBlock(eFloat, cy6, 5.5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.05, 0.22, 0.68, 0.50]; });
+        addCurve(eFloat, cy6, 'cs-ui-contour', function () { return [0.11, 0.36, 0.37, 0.27, 0.62, 0.36]; }, 5.5);
+        addPoly(g6, cy6, 'cs-ui-rail', function () { return [0.72, 0.22, 0.96, 0.50]; });
+        [0.58, 0.66, 0.74, 0.82].forEach(function (tv, idx) {
+          addPoly(g6, cy6, 'cs-ui-ink-soft', function () { return [0.18, tv, idx === 3 ? 0.57 : 0.79, tv + 0.036]; });
+        });
+      } else if (vp === 'llms') {
+        addLine(g1, cy1, { stroke: 'var(--cs-accent)', 'stroke-width': '1' }, function () { return [0.09, 0.06, 0.09, 0.94]; });
+        [0.22, 0.41, 0.60, 0.79].forEach(function (tv) {
+          addLine(g1, cy1, { stroke: 'var(--line-strong)', 'stroke-dasharray': '3 3', 'stroke-width': '0.65' }, function () { return [0.16, tv, 0.93, tv]; });
+        });
+        [0.21, 0.41, 0.61, 0.81].forEach(function (tv) {
+          addLine(g4, cy4, { stroke: 'var(--line-strong)', 'stroke-dasharray': '4 3', 'stroke-width': '0.75' }, function () { return [0.09, tv, 0.91, tv]; });
+        });
+        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.06, 0.08, 0.50, 0.13]; });
+        [0.24, 0.34, 0.44, 0.58, 0.68, 0.78].forEach(function (tv, idx) {
+          var isHead = idx === 0 || idx === 3;
+          addPoly(g6, cy6, isHead ? 'cs-ui-ink' : 'cs-ui-ink-soft', function () { return [isHead ? 0.06 : 0.13, tv, isHead ? 0.41 : 0.91, tv + 0.035]; });
+        });
+      } else {
+        // Desktop 12-Col Broadsheet (smoothly responds to interpolated rF rail fraction too!)
+        addPoly(g1, cy1, 'cs-ui-rail', function (rF) { return [0, 0, Math.max(0.001, rF), 1]; }, 0, function (rF) { return rF > 0.015; });
+        [3, 6, 9].forEach(function (c) {
+          var cu = c / 12;
+          addLine(g1, cy1, {}, function () { return [cu, 0, cu, 1]; }, function (el, rF) {
+            var isEdge = Math.abs(cu - rF) < 0.02 && rF > 0.015;
+            el.setAttribute('stroke', isEdge ? 'var(--cs-accent)' : 'var(--line-strong)');
+            el.setAttribute('stroke-opacity', isEdge ? '0.9' : '0.35');
+            el.setAttribute('stroke-width', isEdge ? '1.1' : '0.6');
+          });
+          addCheekTick(function () { return [cu, 1]; }, function (rF) { return Math.abs(cu - rF) < 0.02 && rF > 0.015; });
+        });
+        addLine(g1, cy1, { stroke: 'var(--cs-accent)', 'stroke-width': '1.1' }, function (rF) { return [rF, 0, rF, 1]; }, function (el, rF) {
+          var showCustom = rF > 0.015 && Math.abs(rF - 0.25) >= 0.02;
+          el.setAttribute('stroke-opacity', showCustom ? '0.9' : '0');
+        });
+        addCheekTick(
+          function (rF) { return (rF > 0.015 && Math.abs(rF - 0.25) >= 0.02) ? [rF, 1] : null; },
+          function () { return true; }
+        );
+        [0.33, 0.66].forEach(function (tv) {
+          addLine(g1, cy1, { stroke: 'var(--line-strong)', 'stroke-opacity': '0.3', 'stroke-width': '0.6' }, function () { return [0, tv, 1, tv]; });
+          addCheekTick(function () { return [1, tv]; }, function () { return false; });
+        });
+
+        addPoly(g4, cy4, 'cs-chunk', function () { return [0.05, 0.08, 0.95, 0.30]; });
+        addPoly(g4, cy4, 'cs-ui-rail', function (rF) { return [0.05, 0.36, Math.max(0.055, rF - 0.01), 0.90]; }, 0, function (rF) { return rF > 0.02; });
+        addPoly(g4, cy4, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.36, 0.95, 0.60]; });
+        addPoly(g4, cy4, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.66, 0.95, 0.90]; });
+
+        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.04, 0.04, 0.96, 0.09]; });
+        addCurve(g6, cy6, 'cs-ui-contour', function () { return [0.32, 0.12, 0.70, 0.10, 0.94, 0.26]; }, 0);
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.14, 0.27, 0.18]; });
+        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.29, 0.14, 0.50, 0.18]; });
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.52, 0.14, 0.74, 0.18]; });
+        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.21, 0.62, 0.25]; });
+        addPoly(g6, cy6, 'cs-ui-rail', function (rF) { return [0.04, 0.33, Math.max(0.045, rF - 0.01), 0.91]; }, 0, function (rF) { return rF > 0.02; });
+
+        [0, 1, 2].forEach(function (i) {
+          addPoly(g6, cy6, 'cs-ui-row', function (rF) {
+            var ss = rF > 0.015 ? rF + 0.03 : 0.04;
+            var cw = (0.96 - ss - 0.04) / 3;
+            var u0 = ss + i * (cw + 0.02);
+            return [u0, 0.33, u0 + cw, 0.49];
+          });
+          addPoly(g6, cy6, 'cs-ui-ink', function (rF) {
+            var ss = rF > 0.015 ? rF + 0.03 : 0.04;
+            var cw = (0.96 - ss - 0.04) / 3;
+            var u0 = ss + i * (cw + 0.02);
+            return [u0 + 0.02, 0.36, u0 + cw * 0.66, 0.39];
+          });
+        });
+
+        [0.54, 0.61, 0.68].forEach(function (tv, idx) {
+          addPoly(g6, cy6, 'cs-ui-row', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, tv, 0.96, tv + 0.046]; });
+          addPoly(g6, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss + 0.10, tv + 0.013, ss + 0.28, tv + 0.032]; });
+        });
+
+        var dFloat = csEl('g', { class: 'cs-float-card' });
+        [0, 1, 2].forEach(function (i) {
+          addPoly(g6, cy6, 'cs-card-shadow', function (rF) {
+            var ss = rF > 0.015 ? rF + 0.03 : 0.04;
+            var wcw = (0.96 - ss - 0.04) / 3;
+            var wu0 = ss + i * (wcw + 0.02);
+            return [wu0, 0.77, wu0 + wcw, 0.91];
+          });
+          addBlock(dFloat, cy6, 5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function (rF) {
+            var ss = rF > 0.015 ? rF + 0.03 : 0.04;
+            var wcw = (0.96 - ss - 0.04) / 3;
+            var wu0 = ss + i * (wcw + 0.02);
+            return [wu0, 0.77, wu0 + wcw, 0.91];
+          });
+        });
+        if (g6) g6.appendChild(dFloat);
+      }
+
+      if (pulseFade && !reduced) {
+        [g1, g4, g6].forEach(function (grp) {
+          if (!grp) return;
+          grp.classList.remove('cs-inner-morphing');
+          void grp.offsetWidth;
+          grp.classList.add('cs-inner-morphing');
+        });
+      }
+    }
+
+    // Apply an arbitrary interpolated pose { u0, u1, v0, v1, flat, rail } across all 6 SVG strata with zero DOM allocations
+    function applyStackGeometry(pose) {
       var vp = csState.vpMode;
-      var railFrac = csState.railCols / 12;
-      var spineStart = railFrac > 0 ? railFrac + 0.03 : 0.04;
-      var spineW = 0.96 - spineStart;
+      var flatMix = pose.flat;
+      var rF = pose.rail;
       var isBlocked = getTrippedIds().length > 0;
       var featuredGates = TARGET_FEATURED_GATES[vp] || [1, 2];
 
-      // Unified slab footprint applied to ALL 6 strata + differentiated physical extrusion weights:
-      // 01 Grid Plinth (15px) -> 02 Token Membrane (2px) -> 03 Brand Blocks (7.5px) -> 04 Optical Glass (10px) -> 05 Release Gate (1.5px razor barrier) -> 06 Live Site (4.5px)
-      var isFlat = vp === 'llms';
-      var slab = vp === 'mobile'
-        ? { u0: 0.28, u1: 0.72, v0: 0.02, v1: 0.98 }
-        : vp === 'essay'
-          ? { u0: 0.09, u1: 0.91, v0: 0.02, v1: 0.98 }
-          : isFlat
-            ? { u0: 0.16, u1: 0.84, v0: 0.05, v1: 0.95 }
-            : { u0: 0.00, u1: 1.00, v0: 0.00, v1: 1.00 };
-
-      var bev1 = isFlat ? 2.5 : 15;
-      var bev2 = isFlat ? 0 : 2;
-      var bev3 = isFlat ? 0 : 7.5;
-      var bev4 = isFlat ? 1.5 : 10;
+      var bev1 = 15 - 12.5 * flatMix;
+      var bev2 = 2 * (1 - flatMix);
+      var bev3 = 7.5 * (1 - flatMix);
+      var bev4 = 10 - 8.5 * flatMix;
       var bev5 = 1.5;
-      var bev6 = isFlat ? 1.5 : 4.5;
+      var bev6 = 4.5 - 3.0 * flatMix;
 
-      var uSpan = slab.u1 - slab.u0;
-      var vSpan = slab.v1 - slab.v0;
-      function mapU(tu) { return slab.u0 + tu * uSpan; }
-      function mapV(tv) { return slab.v0 + tv * vSpan; }
+      var uSpan = pose.u1 - pose.u0;
+      var vSpan = pose.v1 - pose.v0;
+      function mapU(tu) { return pose.u0 + tu * uSpan; }
+      function mapV(tv) { return pose.v0 + tv * vSpan; }
       function fmtPts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
 
-      reshapeLayerSlab(1, CS_CY[1], slab.u0, slab.u1, slab.v0, slab.v1, bev1);
-      reshapeLayerSlab(2, CS_CY[2], slab.u0, slab.u1, slab.v0, slab.v1, bev2);
-      reshapeLayerSlab(4, CS_CY[4], slab.u0, slab.u1, slab.v0, slab.v1, bev4);
-      reshapeLayerSlab(6, CS_CY[6], slab.u0, slab.u1, slab.v0, slab.v1, bev6);
+      reshapeLayerSlab(1, CS_CY[1], pose.u0, pose.u1, pose.v0, pose.v1, bev1);
+      reshapeLayerSlab(2, CS_CY[2], pose.u0, pose.u1, pose.v0, pose.v1, bev2);
+      reshapeLayerSlab(4, CS_CY[4], pose.u0, pose.u1, pose.v0, pose.v1, bev4);
+      reshapeLayerSlab(6, CS_CY[6], pose.u0, pose.u1, pose.v0, pose.v1, bev6);
 
-      // Grounded shadow + machined column/rail ticks wrapped down Layer 01's heavy 15px foundation plinth
       var l1Shadow = document.getElementById('cs-l1-shadow');
       if (l1Shadow) {
-        var shDrop = bev1 + 3;
+        var shDrop = bev1 + 3 * (1 - flatMix);
         l1Shadow.setAttribute('points', fmtPts([
-          csIsoPt(slab.u0, slab.v0, CS_CY[1] + shDrop, 0),
-          csIsoPt(slab.u1, slab.v0, CS_CY[1] + shDrop, 0),
-          csIsoPt(slab.u1, slab.v1, CS_CY[1] + shDrop, 0),
-          csIsoPt(slab.u0, slab.v1, CS_CY[1] + shDrop, 0)
+          csIsoPt(pose.u0, pose.v0, CS_CY[1] + shDrop, 0),
+          csIsoPt(pose.u1, pose.v0, CS_CY[1] + shDrop, 0),
+          csIsoPt(pose.u1, pose.v1, CS_CY[1] + shDrop, 0),
+          csIsoPt(pose.u0, pose.v1, CS_CY[1] + shDrop, 0)
         ]));
-        l1Shadow.style.display = isFlat ? 'none' : '';
+        l1Shadow.style.opacity = (0.55 * (1 - flatMix)).toFixed(2);
       }
 
-      // Optical bottom-plane refraction corner inside Layer 04's thick 10px frosted glass block
       var l4Refract = document.getElementById('cs-l4-refract');
       if (l4Refract) {
-        if (isFlat) {
-          l4Refract.setAttribute('opacity', '0');
-        } else {
-          l4Refract.setAttribute('opacity', '1');
-          var rBL = csIsoPt(slab.u0, slab.v0, CS_CY[4], 0);
-          var rBT = csIsoPt(slab.u1, slab.v0, CS_CY[4], 0);
-          var rFR = csIsoPt(slab.u1, slab.v1, CS_CY[4], 0);
-          l4Refract.setAttribute('points', fmtPts([
-            [rBL[0] + 2, rBL[1]],
-            [rBT[0], rBT[1] + bev4],
-            [rFR[0] - 2, rFR[1]]
-          ]));
+        l4Refract.setAttribute('opacity', (1 - flatMix).toFixed(2));
+        var rBL = csIsoPt(pose.u0, pose.v0, CS_CY[4], 0);
+        var rBT = csIsoPt(pose.u1, pose.v0, CS_CY[4], 0);
+        var rFR = csIsoPt(pose.u1, pose.v1, CS_CY[4], 0);
+        l4Refract.setAttribute('points', fmtPts([
+          [rBL[0] + 2, rBL[1]],
+          [rBT[0], rBT[1] + bev4],
+          [rFR[0] - 2, rFR[1]]
+        ]));
+      }
+
+      var l4Waves = document.getElementById('cs-l4-waves');
+      if (l4Waves) {
+        l4Waves.classList.toggle('is-off', !csState.wavesOn || vp === 'llms');
+        var wavePaths = l4Waves.querySelectorAll('.cs-contour');
+        if (wavePaths[0]) {
+          var a0 = csIsoPt(mapU(0.11), mapV(0.22), CS_CY[4], 0);
+          var am = csIsoPt(mapU(0.50), mapV(0.09), CS_CY[4], 0);
+          var a1 = csIsoPt(mapU(0.89), mapV(0.25), CS_CY[4], 0);
+          wavePaths[0].setAttribute('d', 'M ' + a0[0].toFixed(1) + ' ' + a0[1].toFixed(1) + ' Q ' + am[0].toFixed(1) + ' ' + am[1].toFixed(1) + ' ' + a1[0].toFixed(1) + ' ' + a1[1].toFixed(1));
+        }
+        if (wavePaths[1]) {
+          var b0 = csIsoPt(mapU(0.12), mapV(0.78), CS_CY[4], 0);
+          var bm = csIsoPt(mapU(0.54), mapV(0.63), CS_CY[4], 0);
+          var b1 = csIsoPt(mapU(0.90), mapV(0.79), CS_CY[4], 0);
+          wavePaths[1].setAttribute('d', 'M ' + b0[0].toFixed(1) + ' ' + b0[1].toFixed(1) + ' Q ' + bm[0].toFixed(1) + ' ' + bm[1].toFixed(1) + ' ' + b1[0].toFixed(1) + ' ' + b1[1].toFixed(1));
         }
       }
 
-      // Reshape Layer 03 (5 Tactile 7.5px Modular Brand Blocks in Back-to-Front Isometric Cross)
       if (csSvg) {
         var l3El = csSvg.querySelector('.cs-layer[data-cs-layer="3"]');
         var cy3 = CS_CY[3];
@@ -2083,22 +2352,14 @@
           var bevR = tileG.querySelector('.cs-subtile-bevel-r');
           if (sub) sub.setAttribute('points', fmtPts([pBL, pBT, pFR, pFB]));
           if (bevL && bevR) {
-            if (tBev <= 0) {
+            if (tBev <= 0.1) {
               bevL.setAttribute('opacity', '0');
               bevR.setAttribute('opacity', '0');
             } else {
               bevL.setAttribute('opacity', '1');
               bevR.setAttribute('opacity', '1');
-              bevL.setAttribute('points', fmtPts([
-                pBL, pFB,
-                [pFB[0], pFB[1] + tBev],
-                [pBL[0], pBL[1] + tBev]
-              ]));
-              bevR.setAttribute('points', fmtPts([
-                pFB, pFR,
-                [pFR[0], pFR[1] + tBev],
-                [pFB[0], pFB[1] + tBev]
-              ]));
+              bevL.setAttribute('points', fmtPts([pBL, pFB, [pFB[0], pFB[1] + tBev], [pBL[0], pBL[1] + tBev]]));
+              bevR.setAttribute('points', fmtPts([pFB, pFR, [pFR[0], pFR[1] + tBev], [pFB[0], pFB[1] + tBev]]));
             }
           }
           tileG.classList.toggle('is-selected', bKey === csState.brand && vp !== 'llms');
@@ -2119,18 +2380,15 @@
           }
           if (l3Text) l3Text.setAttribute('y', (cy3 - 9).toFixed(1));
         }
-      }
 
-      // Reshape Layer 05: Razor-Thin (1.5px) Solid Blocking Release Gate Barrier with 3 Narrow Pass-Through Slits
-      if (csSvg) {
         var l5El = csSvg.querySelector('.cs-layer[data-cs-layer="5"]');
         if (l5El) {
           var cy5 = CS_CY[5];
           var gBev = bev5;
-          var oBL = csIsoPt(slab.u0, slab.v0, cy5, 0);
-          var oBT = csIsoPt(slab.u1, slab.v0, cy5, 0);
-          var oFR = csIsoPt(slab.u1, slab.v1, cy5, 0);
-          var oFB = csIsoPt(slab.u0, slab.v1, cy5, 0);
+          var oBL = csIsoPt(pose.u0, pose.v0, cy5, 0);
+          var oBT = csIsoPt(pose.u1, pose.v0, cy5, 0);
+          var oFR = csIsoPt(pose.u1, pose.v1, cy5, 0);
+          var oFB = csIsoPt(pose.u0, pose.v1, cy5, 0);
           var slitHw = uSpan * 0.052;
           var slitV0 = mapV(0.41);
           var slitV1 = mapV(0.59);
@@ -2146,7 +2404,6 @@
           if (gBevL) gBevL.setAttribute('points', fmtPts([oBL, oFB, [oFB[0], oFB[1] + gBev], [oBL[0], oBL[1] + gBev]]));
           if (gBevR) gBevR.setAttribute('points', fmtPts([oFB, oFR, [oFR[0], oFR[1] + gBev], [oFB[0], oFB[1] + gBev]]));
 
-          // Solid blocking plane with 3 tight evenodd pass-through slit ports
           var gantryD = 'M ' + oBL[0].toFixed(1) + ',' + oBL[1].toFixed(1) +
                         ' L ' + oBT[0].toFixed(1) + ',' + oBT[1].toFixed(1) +
                         ' L ' + oFR[0].toFixed(1) + ',' + oFR[1].toFixed(1) +
@@ -2164,7 +2421,6 @@
           });
           if (gantry) gantry.setAttribute('d', gantryD);
 
-          // Etched tolerance barrier rulings across the solid wings + central mechanical shutter track
           if (rulings) {
             var ruleSegs = [];
             function addRule(uA, vA, uB, vB) {
@@ -2196,7 +2452,7 @@
             gBus.setAttribute('points', fmtPts([b0, b1, b2]));
           }
 
-          var l5EdgeX = 164 + 2 * slab.u0 * 172;
+          var l5EdgeX = 164 + 2 * pose.u0 * 172;
           var l5StopX = Math.max(116, l5EdgeX - 16);
           var l5Path = l5El.querySelector('.cs-leader path');
           var l5Rect = l5El.querySelector('.cs-leader rect');
@@ -2248,7 +2504,6 @@
         }
       }
 
-      // A. Update persistent 3-channel conduits in place anchored directly to node & brand tile centers!
       var c56 = document.getElementById('cs-conduit-5-6');
       var vMid = mapV(0.50);
       var tokAnchors = [
@@ -2267,13 +2522,13 @@
         [mapU(GATE_LANES[1].u), vMid],
         [mapU(GATE_LANES[2].u), vMid]
       ];
-      var tokLift = isFlat ? 0 : 3.5;
+      var tokLift = 3.5 * (1 - flatMix);
 
       for (var li = 0; li < 3; li++) {
         var p1 = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[1], 0);
         var p2Bot = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[2], 0);
         var p2Top = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[2], tokLift);
-        var bLift = (csState.brand === brandKeys[li] && !isFlat) ? 2.8 : 0;
+        var bLift = (csState.brand === brandKeys[li]) ? 2.8 * (1 - flatMix) : 0;
         var p3Bot = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[3], 0);
         var p3Top = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[3], bLift);
         var p4 = csIsoPt(gateAnchors[li][0], gateAnchors[li][1], CS_CY[4], 0);
@@ -2301,99 +2556,47 @@
       });
       if (c56) c56.classList.toggle('is-blocked', isBlocked);
 
-      // B. Layer 01: Spatial Grid (Heavy 15px Monolithic Plinth + Bevel Cheek Engravings + Right Panel)
-      var g1 = document.getElementById('cs-l1-grid');
-      var g1Ticks = document.getElementById('cs-l1-bevel-ticks');
-      var gridVis = document.getElementById('cs-grid-vis');
+      updateTokenLattice(mapU, mapV, flatMix, vp);
+      for (var di = 0; di < dynamicUpdaters.length; di++) {
+        dynamicUpdaters[di](mapU, mapV, rF, bev1, flatMix);
+      }
+    }
+
+    function pulseRightSpecimens() {
+      if (reduced) return;
+      ['cs-grid-vis', 'cs-craft-specimen', 'cs-out-preview'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('is-vp-morphing');
+        void el.offsetWidth;
+        el.classList.add('is-vp-morphing');
+      });
+    }
+
+    // Morph all 6 isometric strata + 3-channel conduits + right-pane panels across Desktop, Mobile, Essay, and llms.txt
+    function renderFullCausalStack(animate, vpChanged) {
+      var vp = csState.vpMode;
+      var featuredGates = TARGET_FEATURED_GATES[vp] || [1, 2];
+
       csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (b) {
         b.classList.toggle('is-active', vp === 'desktop' && Number(b.getAttribute('data-cs-rail')) === csState.railCols);
       });
 
-      if (g1Ticks) {
-        g1Ticks.innerHTML = '';
-        if (!isFlat) {
-          function addCheekTick(uPos, vPos, isAcc) {
-            var topPt = csIsoPt(uPos, vPos, CS_CY[1], 0);
-            g1Ticks.appendChild(csEl('line', {
-              class: isAcc ? 'cs-plinth-tick cs-plinth-tick--accent' : 'cs-plinth-tick',
-              x1: topPt[0].toFixed(1),
-              y1: topPt[1].toFixed(1),
-              x2: topPt[0].toFixed(1),
-              y2: (topPt[1] + bev1).toFixed(1)
-            }));
-          }
-          if (vp === 'mobile') {
-            addCheekTick(0.31, slab.v1, true);
-            addCheekTick(0.69, slab.v1, true);
-            [0.24, 0.44, 0.64, 0.82].forEach(function (rv) { addCheekTick(slab.u1, rv, false); });
-          } else if (vp === 'essay') {
-            addCheekTick(0.665, slab.v1, true);
-            [0.33, 0.66].forEach(function (rv) { addCheekTick(slab.u1, rv, false); });
-          } else {
-            [3, 6, 9].forEach(function (c) {
-              var cu = c / 12;
-              addCheekTick(cu, 1, Math.abs(cu - railFrac) < 0.01 && railFrac > 0);
-            });
-            if (csState.railCols === 4) {
-              addCheekTick(4 / 12, 1, true);
-            }
-            [0.33, 0.66].forEach(function (rv) { addCheekTick(1, rv, false); });
-          }
-        }
-      }
-
-      if (g1) {
-        var cy1 = CS_CY[1];
-        g1.innerHTML = '';
-        if (vp === 'mobile') {
-          g1.appendChild(csIsoPoly(0.31, 0.06, 0.69, 0.94, cy1, 'cs-ui-rail'));
-          [0.24, 0.44, 0.64, 0.82].forEach(function (v) {
-            g1.appendChild(csIsoLine(0.31, v, 0.69, v, cy1, { stroke: 'var(--cs-accent)', 'stroke-opacity': '0.55', 'stroke-width': '0.7' }));
-          });
-        } else if (vp === 'essay') {
-          g1.appendChild(csIsoPoly(0.12, 0.06, 0.65, 0.94, cy1, 'cs-chunk'));
-          g1.appendChild(csIsoPoly(0.68, 0.06, 0.88, 0.94, cy1, 'cs-ui-rail'));
-        } else if (vp === 'llms') {
-          g1.appendChild(csIsoLine(0.22, 0.10, 0.22, 0.90, cy1, { stroke: 'var(--cs-accent)', 'stroke-width': '1' }));
-          [0.25, 0.42, 0.59, 0.76].forEach(function (v) {
-            g1.appendChild(csIsoLine(0.27, v, 0.79, v, cy1, { stroke: 'var(--line-strong)', 'stroke-dasharray': '3 3', 'stroke-width': '0.65' }));
-          });
-        } else {
-          if (railFrac > 0) {
-            g1.appendChild(csIsoPoly(0, 0, railFrac, 1, cy1, 'cs-ui-rail'));
-          }
-          [3, 6, 9].forEach(function (c) {
-            var cu = c / 12;
-            var isEdge = Math.abs(cu - railFrac) < 0.01 && railFrac > 0;
-            g1.appendChild(csIsoLine(cu, 0, cu, 1, cy1, {
-              stroke: isEdge ? 'var(--cs-accent)' : 'var(--line-strong)',
-              'stroke-opacity': isEdge ? '0.9' : '0.35',
-              'stroke-width': isEdge ? '1.1' : '0.6'
-            }));
-          });
-          if (csState.railCols === 4) {
-            g1.appendChild(csIsoLine(4 / 12, 0, 4 / 12, 1, cy1, { stroke: 'var(--cs-accent)', 'stroke-opacity': '0.9', 'stroke-width': '1.1' }));
-          }
-          [0.33, 0.66].forEach(function (v) {
-            g1.appendChild(csIsoLine(0, v, 1, v, cy1, { stroke: 'var(--line-strong)', 'stroke-opacity': '0.3', 'stroke-width': '0.6' }));
-          });
-        }
-      }
-
+      var gridVis = document.getElementById('cs-grid-vis');
       if (gridVis) {
         gridVis.className = 'cs-grid-vis' +
           (vp === 'mobile' ? ' cs-grid-vis--mobile' : vp === 'essay' ? ' cs-grid-vis--essay' : '');
         if (vp === 'mobile') {
           gridVis.innerHTML =
-            '<div class="cs-col is-ghost">Cols 1-3 Collapsed</div>' +
-            '<div class="cs-col is-rail">375px · 1-Col Mobile Track</div>' +
-            '<div class="cs-col is-ghost">Cols 10-12 Collapsed</div>';
+            '<div class="cs-col is-ghost">Left Rail Folded</div>' +
+            '<div class="cs-col is-rail">Single Reading Column</div>' +
+            '<div class="cs-col is-ghost">Right Margin Folded</div>';
         } else if (vp === 'essay') {
           gridVis.innerHTML =
-            '<div class="cs-col">Cols 1-8 · 62ch Reading Measure</div>' +
-            '<div class="cs-col is-rail">Cols 9-12 · Metadata Ledger</div>';
+            '<div class="cs-col">Reading Column · 8 Cols</div>' +
+            '<div class="cs-col is-rail">Story Details · 4 Cols</div>';
         } else if (vp === 'llms') {
-          gridVis.innerHTML = '<div class="cs-col is-stream"># UTF-8 MARKDOWN STREAM · ZERO CSS COLUMNS</div>';
+          gridVis.innerHTML = '<div class="cs-col is-stream">PLAIN TEXT STREAM · NO LAYOUT COLUMNS</div>';
         } else {
           var colsHtml = '';
           for (var gi = 0; gi < 12; gi++) {
@@ -2404,141 +2607,77 @@
         }
       }
 
-      // C. Layer 02: Token Lattice scaled inside the active slab
-      renderTokenLattice(mapU, mapV, vp);
       csRoot.querySelectorAll('.cs-tok-chip').forEach(function (chip) {
         chip.classList.toggle('is-dimmed', vp === 'llms');
       });
 
-      // E. Layer 04: Material & Craft (Left Reshaped Glass Slab + Contours + Right Specimen Panel)
-      var g4 = document.getElementById('cs-l4-skeleton');
-      var l4Waves = document.getElementById('cs-l4-waves');
-      var cy4 = CS_CY[4];
-      if (l4Waves) {
-        l4Waves.classList.toggle('is-off', !csState.wavesOn || vp === 'llms');
-        var wavePaths = l4Waves.querySelectorAll('.cs-contour');
-        var wA = vp === 'mobile'
-          ? [0.32, 0.24, 0.50, 0.14, 0.68, 0.28]
-          : vp === 'essay'
-            ? [0.16, 0.24, 0.48, 0.12, 0.82, 0.26]
-            : [0.14, 0.22, 0.50, 0.08, 0.86, 0.24];
-        var wB = vp === 'mobile'
-          ? [0.32, 0.76, 0.52, 0.64, 0.68, 0.80]
-          : vp === 'essay'
-            ? [0.18, 0.78, 0.52, 0.66, 0.84, 0.80]
-            : [0.16, 0.78, 0.54, 0.62, 0.88, 0.78];
-        if (wavePaths[0]) {
-          var a0 = csIsoPt(wA[0], wA[1], cy4, 0), am = csIsoPt(wA[2], wA[3], cy4, 0), a1 = csIsoPt(wA[4], wA[5], cy4, 0);
-          wavePaths[0].setAttribute('d', 'M ' + a0[0].toFixed(1) + ' ' + a0[1].toFixed(1) + ' Q ' + am[0].toFixed(1) + ' ' + am[1].toFixed(1) + ' ' + a1[0].toFixed(1) + ' ' + a1[1].toFixed(1));
-        }
-        if (wavePaths[1]) {
-          var b0 = csIsoPt(wB[0], wB[1], cy4, 0), bm = csIsoPt(wB[2], wB[3], cy4, 0), b1 = csIsoPt(wB[4], wB[5], cy4, 0);
-          wavePaths[1].setAttribute('d', 'M ' + b0[0].toFixed(1) + ' ' + b0[1].toFixed(1) + ' Q ' + bm[0].toFixed(1) + ' ' + bm[1].toFixed(1) + ' ' + b1[0].toFixed(1) + ' ' + b1[1].toFixed(1));
-        }
-      }
-      if (g4) {
-        g4.innerHTML = '';
-        if (vp === 'mobile') {
-          g4.appendChild(csIsoPoly(0.32, 0.08, 0.68, 0.28, cy4, 'cs-ui-rail'));
-          g4.appendChild(csIsoPoly(0.32, 0.34, 0.68, 0.66, cy4, 'cs-chunk'));
-          g4.appendChild(csIsoPoly(0.32, 0.72, 0.68, 0.91, cy4, 'cs-ui-rail'));
-        } else if (vp === 'essay') {
-          g4.appendChild(csIsoPoly(0.13, 0.10, 0.65, 0.48, cy4, 'cs-chunk'));
-          g4.appendChild(csIsoPoly(0.68, 0.10, 0.88, 0.48, cy4, 'cs-ui-rail'));
-          g4.appendChild(csIsoPoly(0.24, 0.55, 0.74, 0.89, cy4, 'cs-chunk'));
-        } else if (vp === 'llms') {
-          [0.24, 0.42, 0.60, 0.78].forEach(function (v) {
-            g4.appendChild(csIsoLine(0.22, v, 0.78, v, cy4, { stroke: 'var(--line-strong)', 'stroke-dasharray': '4 3', 'stroke-width': '0.75' }));
-          });
-        } else {
-          g4.appendChild(csIsoPoly(0.05, 0.08, 0.95, 0.30, cy4, 'cs-chunk'));
-          if (railFrac > 0) {
-            g4.appendChild(csIsoPoly(0.05, 0.36, railFrac - 0.01, 0.90, cy4, 'cs-ui-rail'));
-          }
-          g4.appendChild(csIsoPoly(spineStart, 0.36, 0.95, 0.60, cy4, 'cs-chunk'));
-          g4.appendChild(csIsoPoly(spineStart, 0.66, 0.95, 0.90, cy4, 'cs-chunk'));
-        }
-      }
       renderCraftPanel(vp);
 
-      // F. Layer 05: Right-Pane Switch Featured State
       csRoot.querySelectorAll('#cs-gate-list [data-cs-gate]').forEach(function (sw) {
         var gid = Number(sw.getAttribute('data-cs-gate'));
         sw.classList.toggle('is-featured', featuredGates.indexOf(gid) !== -1);
       });
 
-      // G. Layer 06: Live Site (Left Reshaped Isometric Slab + Floating UI + Right Window)
-      var g6 = document.getElementById('cs-l6-site');
-      if (g6) {
-        g6.innerHTML = '';
-        var cy6 = CS_CY[6];
-        if (vp === 'mobile') {
-          g6.appendChild(csIsoPoly(0.32, 0.06, 0.68, 0.12, cy6, 'cs-ui-nav'));
-          g6.appendChild(csIsoPoly(0.33, 0.17, 0.48, 0.21, cy6, 'cs-ui-ink'));
-          g6.appendChild(csIsoPoly(0.50, 0.17, 0.66, 0.21, cy6, 'cs-ui-accent'));
-          g6.appendChild(csIsoPoly(0.33, 0.23, 0.62, 0.27, cy6, 'cs-ui-ink'));
-          var mFloat = csEl('g', { class: 'cs-float-card' });
-          csIsoBlock(mFloat, 0.33, 0.33, 0.67, 0.48, cy6, 4.5, 2.2, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r');
-          csIsoBlock(mFloat, 0.33, 0.78, 0.67, 0.91, cy6, 5.2, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r');
-          [0.54, 0.62, 0.70].forEach(function (v, idx) {
-            g6.appendChild(csIsoPoly(0.33, v, 0.67, v + 0.05, cy6, 'cs-ui-row'));
-            g6.appendChild(csIsoPoly(0.36, v + 0.014, 0.50, v + 0.034, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink'));
-          });
-          g6.appendChild(mFloat);
-        } else if (vp === 'essay') {
-          g6.appendChild(csIsoPoly(0.12, 0.05, 0.88, 0.10, cy6, 'cs-ui-nav'));
-          g6.appendChild(csIsoPoly(0.13, 0.14, 0.58, 0.18, cy6, 'cs-ui-ink'));
-          g6.appendChild(csIsoPoly(0.13, 0.23, 0.65, 0.50, cy6, 'cs-card-shadow'));
-          var eFloat = csEl('g', { class: 'cs-float-card' });
-          csIsoBlock(eFloat, 0.13, 0.23, 0.65, 0.50, cy6, 5.5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r');
-          eFloat.appendChild(csIsoCurve(0.18, 0.36, 0.39, 0.28, 0.60, 0.36, cy6, 'cs-ui-contour', 5.5));
-          g6.appendChild(eFloat);
-          g6.appendChild(csIsoPoly(0.68, 0.23, 0.88, 0.50, cy6, 'cs-ui-rail'));
-          [0.58, 0.66, 0.74, 0.82].forEach(function (v, idx) {
-            g6.appendChild(csIsoPoly(0.24, v, idx === 3 ? 0.56 : 0.74, v + 0.035, cy6, 'cs-ui-ink-soft'));
-          });
-        } else if (vp === 'llms') {
-          g6.appendChild(csIsoPoly(0.20, 0.12, 0.50, 0.17, cy6, 'cs-ui-accent'));
-          [0.27, 0.36, 0.45, 0.57, 0.66, 0.75].forEach(function (v, idx) {
-            var isHead = idx === 0 || idx === 3;
-            g6.appendChild(csIsoPoly(isHead ? 0.20 : 0.25, v, isHead ? 0.44 : 0.78, v + 0.032, cy6, isHead ? 'cs-ui-ink' : 'cs-ui-ink-soft'));
-          });
-        } else {
-          g6.appendChild(csIsoPoly(0.04, 0.04, 0.96, 0.09, cy6, 'cs-ui-nav'));
-          g6.appendChild(csIsoCurve(0.32, 0.12, 0.70, 0.10, 0.94, 0.26, cy6, 'cs-ui-contour'));
-          g6.appendChild(csIsoPoly(0.05, 0.14, 0.27, 0.18, cy6, 'cs-ui-ink'));
-          g6.appendChild(csIsoPoly(0.29, 0.14, 0.50, 0.18, cy6, 'cs-ui-accent'));
-          g6.appendChild(csIsoPoly(0.52, 0.14, 0.74, 0.18, cy6, 'cs-ui-ink'));
-          g6.appendChild(csIsoPoly(0.05, 0.21, 0.62, 0.25, cy6, 'cs-ui-ink'));
-
-          if (railFrac > 0) {
-            g6.appendChild(csIsoPoly(0.04, 0.33, railFrac - 0.01, 0.91, cy6, 'cs-ui-rail'));
-          }
-
-          [0, 1, 2].forEach(function (i) {
-            var cw = (spineW - 0.04) / 3;
-            var u0 = spineStart + i * (cw + 0.02);
-            g6.appendChild(csIsoPoly(u0, 0.33, u0 + cw, 0.49, cy6, 'cs-ui-row'));
-            g6.appendChild(csIsoPoly(u0 + 0.02, 0.36, u0 + cw * 0.66, 0.39, cy6, 'cs-ui-ink'));
-          });
-
-          [0.54, 0.61, 0.68].forEach(function (v, idx) {
-            g6.appendChild(csIsoPoly(spineStart, v, 0.96, v + 0.046, cy6, 'cs-ui-row'));
-            g6.appendChild(csIsoPoly(spineStart + 0.10, v + 0.013, spineStart + 0.28, v + 0.032, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink'));
-          });
-
-          var dFloat = csEl('g', { class: 'cs-float-card' });
-          [0, 1, 2].forEach(function (i) {
-            var wcw = (spineW - 0.04) / 3;
-            var wu0 = spineStart + i * (wcw + 0.02);
-            g6.appendChild(csIsoPoly(wu0, 0.77, wu0 + wcw, 0.91, cy6, 'cs-card-shadow'));
-            csIsoBlock(dFloat, wu0, 0.77, wu0 + wcw, 0.91, cy6, 5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r');
-          });
-          g6.appendChild(dFloat);
-        }
+      renderLiveSiteWindow();
+      if (vpChanged && animate && csState.isOpen) {
+        pulseRightSpecimens();
       }
 
-      renderLiveSiteWindow();
+      if (lastBuiltVp !== vp) {
+        buildInnerSilhouettes(vp, !!(animate && csState.isOpen));
+      }
+
+      var baseTarget = VP_POSES[vp] || VP_POSES.desktop;
+      var targetPose = {
+        u0: baseTarget.u0,
+        u1: baseTarget.u1,
+        v0: baseTarget.v0,
+        v1: baseTarget.v1,
+        flat: baseTarget.flat,
+        rail: csState.railCols / 12
+      };
+
+      if (vpTweenRaf) {
+        window.cancelAnimationFrame(vpTweenRaf);
+        vpTweenRaf = 0;
+      }
+
+      if (!animate || reduced || !csState.isOpen) {
+        curPose = targetPose;
+        applyStackGeometry(curPose);
+        return;
+      }
+
+      var startPose = {
+        u0: curPose.u0,
+        u1: curPose.u1,
+        v0: curPose.v0,
+        v1: curPose.v1,
+        flat: curPose.flat,
+        rail: curPose.rail
+      };
+      var tStart = performance.now();
+      var dur = 380;
+
+      function stepMorph(now) {
+        var raw = Math.min(1, Math.max(0, (now - tStart) / dur));
+        var ease = 1 - Math.pow(1 - raw, 3);
+        curPose = {
+          u0: startPose.u0 + (targetPose.u0 - startPose.u0) * ease,
+          u1: startPose.u1 + (targetPose.u1 - startPose.u1) * ease,
+          v0: startPose.v0 + (targetPose.v0 - startPose.v0) * ease,
+          v1: startPose.v1 + (targetPose.v1 - startPose.v1) * ease,
+          flat: startPose.flat + (targetPose.flat - startPose.flat) * ease,
+          rail: startPose.rail + (targetPose.rail - startPose.rail) * ease
+        };
+        applyStackGeometry(curPose);
+        if (raw < 1 && csState.isOpen) {
+          vpTweenRaf = window.requestAnimationFrame(stepMorph);
+        } else {
+          vpTweenRaf = 0;
+        }
+      }
+      vpTweenRaf = window.requestAnimationFrame(stepMorph);
     }
 
     function setCsActiveLayer(num) {
@@ -2662,6 +2801,7 @@
       if (!csState.isOpen) return;
       csState.isOpen = false;
       if (explodeTimer) { window.clearTimeout(explodeTimer); explodeTimer = null; }
+      if (vpTweenRaf) { window.cancelAnimationFrame(vpTweenRaf); vpTweenRaf = 0; }
 
       updateDoorwayTransformOrigin();
       setPageBackgroundInert(false);
@@ -2753,12 +2893,14 @@
       });
     }
 
-    // Live Controls: Layer 01 Rail Ratio
+    // Live Controls: Layer 01 Layout Split
     csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (rBtn) {
       rBtn.addEventListener('click', function () {
         csState.railCols = Number(rBtn.getAttribute('data-cs-rail'));
+        var switchedVp = false;
         if (csState.vpMode !== 'desktop') {
           csState.vpMode = 'desktop';
+          switchedVp = true;
           csRoot.querySelectorAll('[data-cs-vp]').forEach(function (b) {
             b.classList.toggle('is-active', b.getAttribute('data-cs-vp') === 'desktop');
           });
@@ -2766,7 +2908,7 @@
         csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (b) {
           b.classList.toggle('is-active', b === rBtn);
         });
-        renderFullCausalStack();
+        renderFullCausalStack(true, switchedVp);
         fireCsUpstream(1);
       });
     });
@@ -2857,7 +2999,7 @@
         csState.blurPx = Number(blurSlider.value);
         csRoot.style.setProperty('--cs-glass-blur', csState.blurPx + 'px');
         var readout = document.getElementById('cs-blur-readout');
-        if (readout) readout.textContent = csState.blurPx + 'px';
+        if (readout) readout.textContent = csState.blurPx.toFixed(1) + 'px';
       });
       blurSlider.addEventListener('change', function () {
         fireCsUpstream(4);
@@ -2867,15 +3009,15 @@
       wavesBtn.addEventListener('click', function () {
         csState.wavesOn = !csState.wavesOn;
         wavesBtn.classList.toggle('is-active', csState.wavesOn);
-        wavesBtn.textContent = csState.wavesOn ? 'Contours: On' : 'Contours: Off';
+        wavesBtn.textContent = csState.wavesOn ? 'Linework: On' : 'Linework: Off';
         var demoWaves = document.getElementById('cs-glass-waves-demo');
         if (demoWaves) demoWaves.classList.toggle('is-off', !csState.wavesOn);
-        renderFullCausalStack();
+        renderFullCausalStack(false, false);
         fireCsUpstream(4);
       });
     }
 
-    // Layer 05: Release Gate Switches
+    // Layer 05: Guardrails Switches
     function syncGateStateUI(lastToggledId) {
       var tripped = getTrippedIds();
       var isBlocked = tripped.length > 0;
@@ -2886,7 +3028,7 @@
         sw.classList.toggle('is-fail', fail);
         sw.setAttribute('aria-pressed', fail ? 'true' : 'false');
         var st = sw.querySelector('.cs-gate-state');
-        if (st) st.textContent = fail ? 'CLOSED' : 'OPEN';
+        if (st) st.textContent = fail ? 'BLOCKED' : 'PASS';
       });
 
       var resetBtn = document.getElementById('cs-gate-reset');
@@ -2898,14 +3040,14 @@
       if (logEl) {
         logEl.classList.toggle('is-fail', isBlocked);
         if (!isBlocked) {
-          logEl.textContent = 'All 6 gates open · deploy permitted.';
+          logEl.textContent = 'All 6 checks passing · ready to ship.';
         } else {
           var focusId = (lastToggledId && csState.trippedGates[lastToggledId]) ? lastToggledId : tripped[0];
           logEl.textContent = gateSpecs[focusId];
         }
       }
 
-      renderFullCausalStack();
+      renderFullCausalStack(false, false);
       fireCsUpstream(4);
     }
 
@@ -2928,14 +3070,15 @@
       });
     }
 
-    // Global Compiled Target Switcher (Morphs Layers 01 -> 06)
+    // Global Surface View Switcher (Smoothly Tweens Layers 01 -> 06 with Zero Per-Frame DOM Allocations)
     function setCsViewport(vp) {
       if (vp !== 'desktop' && vp !== 'mobile' && vp !== 'essay' && vp !== 'llms') return;
+      var changed = csState.vpMode !== vp;
       csState.vpMode = vp;
       csRoot.querySelectorAll('[data-cs-vp]').forEach(function (b) {
         b.classList.toggle('is-active', b.getAttribute('data-cs-vp') === vp);
       });
-      renderFullCausalStack();
+      renderFullCausalStack(changed, changed);
       fireCsUpstream(1);
     }
 

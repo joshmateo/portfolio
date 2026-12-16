@@ -1,4 +1,4 @@
-<a href="https://joshmateo.com/system.html">
+<a href="https://joshmateo.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/masthead-ink.svg">
     <source media="(prefers-color-scheme: light)" srcset="./.github/masthead-paper.svg">
@@ -35,7 +35,7 @@ Every color, typographic step, frosted surface, and mobile narrative edit compil
     <td width="33%" valign="top">
       <sub><samp>STAGE 03 · DUAL OUTPUT</samp></sub><br>
       <strong>Human + Agent Surfaces</strong><br>
-      <sub>10 static HTML routes, cache-busted <code>styles/main.css</code>, Schema.org <code>JSON-LD</code>, <a href="https://joshmateo.com/llms.txt"><code>llms.txt</code></a>, and <a href="https://joshmateo.com/llms-full.txt"><code>llms-full.txt</code></a>.</sub>
+      <sub>9 static HTML routes, cache-busted <code>styles/main.css</code>, Schema.org <code>JSON-LD</code>, <a href="https://joshmateo.com/llms.txt"><code>llms.txt</code></a>, and <a href="https://joshmateo.com/llms-full.txt"><code>llms-full.txt</code></a>.</sub>
     </td>
   </tr>
 </table>
@@ -62,7 +62,7 @@ Standards only scale when they are enforceable. Every local build (`npm run buil
   <tr>
     <td width="50%" valign="top">
       <sub><samp>GATE 03 · SHA-256</samp></sub><br>
-      <strong>Verbatim Essay Lock</strong><br>
+      <strong>Verbatim Article Lock</strong><br>
       <sub>Hashes syndicated article prose against locked <code>verbatimSha256</code> digests in <code>site.json</code> so layout templates evolve without altering published words.</sub>
     </td>
     <td width="50%" valign="top">

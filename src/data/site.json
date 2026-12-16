@@ -52,7 +52,7 @@
     },
     {
       "title": "Blending Brand and Product",
-      "meta": "Essay · 2021",
+      "meta": "Article · 2021",
       "href": "/writing/blending-brand-and-product.html",
       "externalHref": "https://medium.com/design-systems-for-figma/blending-brand-and-product-539c49a98477",
       "externalLabel": "Medium",
@@ -77,7 +77,7 @@
     {
       "slug": "blending-brand-and-product",
       "figure": "03.2",
-      "category": "Essay",
+      "category": "Article",
       "title": "Blending Brand and Product",
       "hook": "Uniting brand identity and product craft through shared intent and code.",
       "author": "Josh Mateo",
@@ -99,7 +99,7 @@
     {
       "slug": "the-paradox-of-design-systems",
       "figure": "03.3",
-      "category": "Essay",
+      "category": "Article",
       "title": "The Paradox of Design Systems",
       "hook": "Shifting designers from users of a system to core contributors and co-authors.",
       "author": "Brendon Manwaring & Josh Mateo",
@@ -125,7 +125,7 @@
     {
       "slug": "a-design-system-isnt-one-size-fits-all",
       "figure": "03.4",
-      "category": "Essay",
+      "category": "Article",
       "title": "A Design System Isn't One-Size-Fits-All",
       "hook": "Lessons from design system teams across San Francisco on building systems that last.",
       "author": "Jillian Nichols & Josh Mateo",
@@ -166,9 +166,9 @@
       "heroLogo": "/media/logos/spotify.svg",
       "heroLogoW": 512,
       "heroLogoH": 123,
-      "label": "Spotify Central Design",
-      "cardTitle": "Central Design: building a case for infrastructure that creates scalable cohesion between brand and product.",
-      "href": "/work/spotify.html",
+      "label": "Spotify Encore",
+      "cardTitle": "Encore: building a case for infrastructure that creates scalable cohesion between brand and product.",
+      "href": "/work/spotify-encore.html",
       "cardImage": "/media/home/spotify-02.webp",
       "cardImageWidth": 2368,
       "cardImageHeight": 1332,
@@ -193,7 +193,7 @@
       "heroLogoH": 22,
       "label": "Square Online Store",
       "cardTitle": "Online Store: extending a merchant's capabilities beyond brick & mortar.",
-      "href": "/work/square.html",
+      "href": "/work/square-online-store.html",
       "cardImage": "/media/home/square.webp",
       "cardImageWidth": 2368,
       "cardImageHeight": 1332,
@@ -218,7 +218,7 @@
       "heroLogoH": 30,
       "label": "Amplify Market",
       "cardTitle": "Market: empowering a shared learning platform for teachers.",
-      "href": "/work/amplify.html",
+      "href": "/work/amplify-market.html",
       "cardImage": "/media/home/amplify.webp",
       "cardImageWidth": 2368,
       "cardImageHeight": 1332,
@@ -253,19 +253,21 @@
       "sitemapPriority": "0.8"
     },
     "spotify": {
-      "output": "work/spotify.html",
-      "url": "/work/spotify.html",
-      "title": "Spotify Central Design | Josh Mateo",
-      "ogTitle": "Spotify Central Design | Josh Mateo",
+      "output": "work/spotify-encore.html",
+      "url": "/work/spotify-encore.html",
+      "legacyFrom": "work/spotify.html",
+      "title": "Spotify Encore | Josh Mateo",
+      "ogTitle": "Spotify Encore | Josh Mateo",
       "ogDescription": "Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.",
       "ogImage": "/media/spotify-central-design.png",
       "ogImageWidth": 1200,
       "ogImageHeight": 627,
-      "ogImageAlt": "Spotify Central Design case study preview by Josh Mateo"
+      "ogImageAlt": "Spotify Encore case study preview by Josh Mateo"
     },
     "square": {
-      "output": "work/square.html",
-      "url": "/work/square.html",
+      "output": "work/square-online-store.html",
+      "url": "/work/square-online-store.html",
+      "legacyFrom": "work/square.html",
       "title": "Square Online Store | Josh Mateo",
       "ogTitle": "Square Online Store | Josh Mateo",
       "ogDescription": "Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.",
@@ -275,8 +277,9 @@
       "ogImageAlt": "Square Online Store case study preview by Josh Mateo"
     },
     "amplify": {
-      "output": "work/amplify.html",
-      "url": "/work/amplify.html",
+      "output": "work/amplify-market.html",
+      "url": "/work/amplify-market.html",
+      "legacyFrom": "work/amplify.html",
       "title": "Amplify Market | Josh Mateo",
       "ogTitle": "Amplify Market | Josh Mateo",
       "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
@@ -295,7 +298,7 @@
       "ogImage": "/media/writing/blending-brand-and-product/02-hawkins-config.jpg",
       "ogImageWidth": 1600,
       "ogImageHeight": 900,
-      "ogImageAlt": "Elements from Netflix's Hawkins Design System featured in the Blending Brand and Product essay by Josh Mateo",
+      "ogImageAlt": "Elements from Netflix's Hawkins Design System featured in the Blending Brand and Product article by Josh Mateo",
       "sitemapPriority": "0.8"
     },
     "the-paradox-of-design-systems": {

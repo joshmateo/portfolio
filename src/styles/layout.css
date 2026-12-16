@@ -3904,6 +3904,9 @@ html.is-arch-open footer {
   --cs-accent: var(--accent-plum);
   --cs-accent-text: var(--accent-plum);
   --cs-accent-ink: var(--bg);
+  --cs-brand-accent: var(--accent-plum);
+  --cs-brand-accent-text: var(--accent-plum);
+  --cs-brand-accent-ink: var(--bg);
   --cs-glass-blur: 2.5px;
   --cs-glass-alpha: 48%;
   position: fixed;
@@ -3921,27 +3924,41 @@ html.is-arch-open footer {
 }
 
 .cs-modal[data-cs-brand="netflix"] {
-  --cs-accent: var(--brand-netflix);
-  --cs-accent-text: var(--brand-netflix-text);
-  --cs-accent-ink: var(--brand-netflix-ink);
+  --cs-brand-accent: var(--brand-netflix);
+  --cs-brand-accent-text: var(--brand-netflix-text);
+  --cs-brand-accent-ink: var(--brand-netflix-ink);
 }
 
 .cs-modal[data-cs-brand="spotify"] {
-  --cs-accent: var(--brand-spotify);
-  --cs-accent-text: var(--brand-spotify-text);
-  --cs-accent-ink: var(--brand-spotify-ink);
+  --cs-brand-accent: var(--brand-spotify);
+  --cs-brand-accent-text: var(--brand-spotify-text);
+  --cs-brand-accent-ink: var(--brand-spotify-ink);
 }
 
 .cs-modal[data-cs-brand="square"] {
-  --cs-accent: var(--brand-square);
-  --cs-accent-text: var(--brand-square-text);
-  --cs-accent-ink: var(--brand-square-ink);
+  --cs-brand-accent: var(--brand-square);
+  --cs-brand-accent-text: var(--brand-square-text);
+  --cs-brand-accent-ink: var(--brand-square-ink);
 }
 
 .cs-modal[data-cs-brand="amplify"] {
-  --cs-accent: var(--brand-amplify);
-  --cs-accent-text: var(--brand-amplify-text);
-  --cs-accent-ink: var(--brand-amplify-ink);
+  --cs-brand-accent: var(--brand-amplify);
+  --cs-brand-accent-text: var(--brand-amplify-text);
+  --cs-brand-accent-ink: var(--brand-amplify-ink);
+}
+
+/* Scope Expression brand overrides strictly to affected stack layers (03 -> 04 -> 06 + upstream conduits) and the 03 Expression preview */
+.cs-modal .cs-svg .cs-layer[data-cs-layer="3"],
+.cs-modal .cs-svg .cs-layer[data-cs-layer="4"],
+.cs-modal .cs-svg .cs-layer[data-cs-layer="6"],
+.cs-modal .cs-svg #cs-conduit-3-4,
+.cs-modal .cs-svg #cs-conduit-4-5,
+.cs-modal .cs-svg #cs-conduit-5-6,
+.cs-modal #cs-brand-tabs,
+.cs-modal #cs-brand-specimen {
+  --cs-accent: var(--cs-brand-accent);
+  --cs-accent-text: var(--cs-brand-accent-text);
+  --cs-accent-ink: var(--cs-brand-accent-ink);
 }
 
 .cs-modal-backdrop {
@@ -3989,7 +4006,7 @@ html.is-arch-open footer {
   font-size: 0.66rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--cs-accent-text);
+  color: var(--ink-muted);
 }
 
 /* Illustration Stage Controls Dock + Top-Right Icon Close Button */
@@ -4856,7 +4873,7 @@ html.is-arch-open footer {
   font-size: 0.66rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--cs-accent-text);
+  color: var(--ink-muted);
 }
 
 .cs-chap-title {
@@ -5088,12 +5105,23 @@ html.is-arch-open footer {
   gap: 14px;
 }
 
+.cs-slider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .cs-slider-label strong {
+  display: inline-block;
+  min-width: 7ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
-  margin-left: 4px;
 }
 
 .cs-range {
+  flex: 0 0 148px;
   width: 148px;
   accent-color: var(--cs-accent);
   cursor: pointer;
@@ -5729,11 +5757,38 @@ html.is-arch-open footer {
   background: var(--bg);
 }
 
+/* GPU-Only View Switch Transitions (0% Idle CPU Cost) */
+.cs-inner-morphing {
+  animation: csInnerFade 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes csInnerFade {
+  from { opacity: 0.28; }
+  to { opacity: 1; }
+}
+
+.is-vp-morphing {
+  animation: csSpecimenMorph 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes csSpecimenMorph {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cs-conduit-halo,
   .cs-conduit-beam,
   .cs-contour-anim,
-  .cs-float-card {
+  .cs-float-card,
+  .cs-inner-morphing,
+  .is-vp-morphing {
     animation: none !important;
   }
 }
@@ -5756,7 +5811,17 @@ html.is-arch-open footer {
   }
 }
 
+.cs-mobile-summary {
+  display: none;
+}
+
 @media (max-width: 680px) {
+  .cs-copy-desktop {
+    display: none;
+  }
+  .cs-mobile-summary {
+    display: block;
+  }
   .cs-stage-controls {
     padding: 2px 12px 14px;
   }

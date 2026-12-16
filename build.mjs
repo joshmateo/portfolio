@@ -628,7 +628,7 @@ function createRegistry(siteData, cssHash, jsHash) {
       <a class="next-card" href="${escapeHtml(pages[nextArt.slug]?.url || `/writing/${nextArt.slug}.html`)}" data-brand="writing">
         <div class="next-card-copy">
           <div class="next-card-top">
-            <span class="next-brand-text">${escapeHtml(nextArt.publication || nextArt.category || 'Essay')}</span>
+            <span class="next-brand-text">${escapeHtml(nextArt.publication || nextArt.category || 'Article')}</span>
             <h2 class="next-card-years">Next Article</h2>
           </div>
           <div class="next-card-main">
@@ -719,7 +719,7 @@ function createRegistry(siteData, cssHash, jsHash) {
       const navCrumbHtml = proj
         ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span>${navCrumbLogoHtml}</div>`
         : article
-          ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(article.publication || article.category || 'Essay')}</span></div>`
+          ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(article.publication || article.category || 'Article')}</span></div>`
           : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
@@ -886,7 +886,7 @@ function createRegistry(siteData, cssHash, jsHash) {
           heroHtml: `    <header class="article-hero">
       <div class="frame grid-12 article-hero-grid">
         <div class="article-hero-head">
-          <p class="article-eyebrow">${numPrefix}${escapeHtml(art.category || 'Essay')}</p>
+          <p class="article-eyebrow">${numPrefix}${escapeHtml(art.category || 'Article')}</p>
           <h1 class="article-title">${escapeHtml(art.title)}</h1>${dekHtml}
         </div>
       </div>
@@ -1975,7 +1975,7 @@ ${headerAndMain}
           <iframe src="${escapeHtml(attrs.src)}" width="100%" height="152" loading="lazy" allow="encrypted-media" title="${escapeHtml(attrs.title || 'Companion Spotify playlist')}"></iframe>
         </div>
         <div class="article-playlist-aside">
-          <p class="article-playlist-note">Curated for this essay on Spotify.</p>
+          <p class="article-playlist-note">Curated for this article on Spotify.</p>
         </div>
       </div>
     </div>`;
@@ -2658,7 +2658,7 @@ const MOBILE_TRAILING_TAIL_RE = /,\s+(?:art directing|whether|including|usually 
 const MOBILE_LEADERSHIP_RE = /\b(?:system|systems|lead|leader|leadership|architecture|infrastructure|platform|organization|standards|guidelines|strategy|scale|structural|encore|hawkins|formalize|conviction|craft)\b/gi;
 const MOBILE_ORPHAN_OPENER_RE = /^(?:That|This|It)\s+(?:proved|meant|became|created|pushed|was|were)\b/i;
 const MOBILE_DANGLING_END_RE = /\b(?:and|or|but|so|the|a|an|to|of|for|with|in|on|at|by|from|into|across|about)\s*[.!?]$/i;
-const MOBILE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became)\b/i;
+const MOBILE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became|shares|pulls|gives|keeps|makes|make|stays|stay|adapts|shifts|moves|stops|brings|holds|carries|works|work|runs|sets|flows|checks|leaves)\b/i;
 
 function stripSafeTrailingTail(sentence) {
   let s = sentence.replace(/\s+/g, ' ').trim();
@@ -2755,6 +2755,25 @@ function injectMobileEnhancements(html, pageKey) {
         return `${openTag}\n              <div class="poster-mobile-stage" aria-hidden="true">${svg}<span class="poster-mobile-fig">${plateLabel}</span></div>`;
       }
     );
+
+    // Deterministically condense & grammar-lint Architecture modal copy for mobile viewports
+    const csLintErrors = [];
+    let csCopyIdx = 0;
+    out = out.replace(
+      /<p class="(cs-lead|cs-chap-copy)">([\s\S]*?)<\/p>/g,
+      (full, cls, inner) => {
+        csCopyIdx += 1;
+        const plain = decodeBasicEntities(inner.replace(/<[^>]+>/g, ''));
+        const result = condenseNarrativeParagraphs([plain]);
+        if (result.issues.length > 0) {
+          csLintErrors.push(`Architecture copy #${csCopyIdx} mobile summary failed grammar lint (${result.issues.join(', ')}): "${result.text}"`);
+        }
+        return `<p class="${cls} cs-copy-desktop">${inner}</p>\n              <p class="${cls} cs-mobile-summary">${escapeHtml(result.text)}</p>`;
+      }
+    );
+    if (csLintErrors.length > 0) {
+      throw new Error(`Mobile copy grammar lint failed:\n- ${csLintErrors.join('\n- ')}`);
+    }
   }
 
   if (pageKey === 'about') {
@@ -2883,6 +2902,28 @@ function main() {
     }
     pendingWrites.push([meta.output, compiledHtml]);
     compiledPages[key] = compiledHtml;
+
+    if (meta.legacyFrom && meta.legacyFrom !== meta.output) {
+      const targetUrl = meta.url;
+      const canonicalUrl = `${siteData.site.domain}${targetUrl}`;
+      const redirectHtml = `<!DOCTYPE html>
+<!-- GENERATED BY build.mjs - DO NOT EDIT DIRECTLY -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <meta http-equiv="refresh" content="0; url=${escapeHtml(targetUrl)}">
+  <script>window.location.replace(${JSON.stringify(targetUrl)} + window.location.search + window.location.hash);</script>
+  <title>Redirecting to ${escapeHtml(meta.title)}</title>
+</head>
+<body>
+  <p>Redirecting to <a href="${escapeHtml(targetUrl)}">${escapeHtml(meta.title)}</a>…</p>
+</body>
+</html>
+`;
+      pendingWrites.push([meta.legacyFrom, redirectHtml]);
+    }
   }
 
   if (allPageErrors.length > 0) {
