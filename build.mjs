@@ -1220,13 +1220,25 @@ ${headerAndMain}
     quote(attrs, slot) {
       const secClasses = ['editorial-quote-band', attrs.class || ''].filter(Boolean).join(' ');
       const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
+      const kicker = escapeHtml(attrs.kicker || 'Key Principle');
       return `<section class="${secClasses}">
-      <div class="frame grid-12">
-        <blockquote class="editorial-quote">
-          <span class="article-quote-mark article-quote-mark--open" aria-hidden="true">“</span>
-          <span class="article-quote-text">${cleaned}</span>
-          <span class="article-quote-mark article-quote-mark--close" aria-hidden="true">”</span>
-        </blockquote>
+      <div class="frame">
+        <div class="quote-plate">
+          <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
+          <div class="quote-plate-rail">
+            <p class="quote-plate-kicker">${kicker}</p>
+            <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">
+              <path class="quote-plate-stroke" d="M12 52 H46 V86 H12 Z M12 52 C12 24 26 10 46 6"/>
+              <path class="quote-plate-stroke" d="M62 52 H96 V86 H62 Z M62 52 C62 24 76 10 96 6"/>
+              <circle class="quote-plate-dot" cx="46" cy="6" r="2.5"/>
+              <circle class="quote-plate-dot" cx="96" cy="6" r="2.5"/>
+            </svg>
+          </div>
+          <blockquote class="quote-plate-body">${cleaned}</blockquote>
+        </div>
       </div>
     </section>`;
     },
@@ -1567,18 +1579,21 @@ ${headerAndMain}
     'career-quote'(attrs, slot) {
       const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
       return `<div class="about-spine-quote-band">
-            <div class="about-spine-quote-inner">
-              <div class="about-spine-quote-rail">
-                <span class="about-spine-pause-dot" aria-hidden="true"></span>
-                <p class="about-spine-quote-kicker">${escapeHtml(attrs.kicker || 'Reflection')}</p>
+            <div class="quote-plate quote-plate--career">
+              <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
+              <div class="quote-plate-rail">
+                <p class="quote-plate-kicker">${escapeHtml(attrs.kicker || 'Reflection')}</p>
+                <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">
+                  <path class="quote-plate-stroke" d="M12 52 H46 V86 H12 Z M12 52 C12 24 26 10 46 6"/>
+                  <path class="quote-plate-stroke" d="M62 52 H96 V86 H62 Z M62 52 C62 24 76 10 96 6"/>
+                  <circle class="quote-plate-dot" cx="46" cy="6" r="2.5"/>
+                  <circle class="quote-plate-dot" cx="96" cy="6" r="2.5"/>
+                </svg>
               </div>
-              <div class="about-spine-quote-col">
-                <blockquote class="about-spine-quote">
-                  <span class="article-quote-mark article-quote-mark--open" aria-hidden="true">“</span>
-                  <span class="article-quote-text">${cleaned}</span>
-                  <span class="article-quote-mark article-quote-mark--close" aria-hidden="true">”</span>
-                </blockquote>
-              </div>
+              <blockquote class="quote-plate-body">${cleaned}</blockquote>
             </div>
           </div>`;
     },

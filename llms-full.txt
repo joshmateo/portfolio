@@ -144,7 +144,7 @@ Pioneered Netflix's code-as-source-of-truth token architecture across Consumer p
 
 Reflection · On Scaling Craft
 
-> “ Systems stabilize the craft. Platforms accelerate the magic, giving teams the shared foundation they need to move fast and build things with real heart. ”
+> Systems stabilize the craft. Platforms accelerate the magic, giving teams the shared foundation they need to move fast and build things with real heart.
 
 2016–2019
 
@@ -172,7 +172,7 @@ Read Square case study →
 
 Reflection · On Repetition
 
-> “ Every visual decision you repeat across a hundred surfaces becomes an architectural one. ”
+> Every visual decision you repeat across a hundred surfaces becomes an architectural one.
 
 2013–2015
 
@@ -236,7 +236,9 @@ Closer to home, a good weekend means spinning records too loudly, getting lost i
 
 Whenever we get the chance, we love heading toward the coast for open water, long walks, and unhurried days with zero schedule.
 
-> “ When words feel clumsy, I reach for a sketchbook. Drawing things out is usually the fastest way for me to make sense of an idea. ”
+Key Principle
+
+> When words feel clumsy, I reach for a sketchbook. Drawing things out is usually the fastest way for me to make sense of an idea.
 
 02.3 Pen, Ink & Impermanence
 
@@ -310,7 +312,9 @@ In order to pay for Spotify, users had to go through the website, making the Pre
 
 *FIG. 03 Audit diagram of Spotify's existing web conversion flow across Homepage, Premium landing page, Login, Payment, Payment Success, and Account Overview*
 
-> “ So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand? ”
+Key Principle
+
+> So, how could the product team create a scalable web system that would allow our users to make consistent connections to our brand?
 
 *FIG. 04 Whiteboard sketch from the design workshop titled Team Heros of Headers outlining layout, styling, and image optimization principles*
 
@@ -740,7 +744,9 @@ Using AJAX loading to bring structured form editing directly into the storefront
 
 *FIG. 07D Live storefront preview updating immediately after saving item changes*
 
-> “ Was there a simpler way to construct checkout and allow customers to flow through with ease? ”
+Key Principle
+
+> Was there a simpler way to construct checkout and allow customers to flow through with ease?
 
 03.4 Checkout & Order Management
 
