@@ -1074,21 +1074,22 @@
   opacity: 0;
   transform: scale(0.7);
 }
-@keyframes tExpP1   { 0%{stroke-dashoffset:120;opacity:0.35} 22%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
-@keyframes tExpX1   { 0%,18%{opacity:0} 26%,100%{opacity:1} }
-@keyframes tExpP3   { 0%,24%{stroke-dashoffset:120;opacity:0.35} 48%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
-@keyframes tExpX3   { 0%,44%{opacity:0} 52%,100%{opacity:1} }
-@keyframes tExpP2   { 0%,48%{stroke-dashoffset:120;opacity:0.35} 72%,100%{stroke-dashoffset:0;opacity:1} }
-@keyframes tExpWin  { 0%,56%{transform:translateY(0) scale(1)} 78%,100%{transform:translateY(-8px) scale(1.12)} }
-@keyframes tExpRing { 0%,64%{opacity:0;transform:scale(0.6)} 82%{opacity:1;transform:scale(1.15)} 100%{opacity:0.5;transform:scale(1.25)} }
+@keyframes tExpP1   { 0%{stroke-dashoffset:120;opacity:0} 26%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
+@keyframes tExpX1   { 0%,22%{opacity:0} 32%,100%{opacity:1} }
+@keyframes tExpP3   { 0%,28%{stroke-dashoffset:120;opacity:0} 54%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
+@keyframes tExpX3   { 0%,50%{opacity:0} 60%,100%{opacity:1} }
+@keyframes tExpP2   { 0%,54%{stroke-dashoffset:120;opacity:0} 82%,100%{stroke-dashoffset:0;opacity:1} }
+@keyframes tExpWin  { 0%,60%{transform:translateY(0) scale(1)} 90%,100%{transform:translateY(-8px) scale(1.12)} }
+@keyframes tExpRing { 0%,68%{opacity:0;transform:scale(0.65)} 100%{opacity:0.85;transform:scale(1.15)} }
 
-.approach-row:hover .t-exp-p1 { animation: tExpP1 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-.approach-row:hover .t-exp-x1 { animation: tExpX1 2.2s ease infinite; }
-.approach-row:hover .t-exp-p3 { animation: tExpP3 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-.approach-row:hover .t-exp-x3 { animation: tExpX3 2.2s ease infinite; }
-.approach-row:hover .t-exp-p2 { animation: tExpP2 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; stroke: var(--tenet-accent); }
-.approach-row:hover .t-exp-win { animation: tExpWin 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-.approach-row:hover .t-exp-ring { animation: tExpRing 2.2s ease infinite; }
+/* Play once on hover and hold cleanly in the final breakthrough state (never loop infinitely on hover) */
+.approach-row:hover .t-exp-p1 { animation: tExpP1 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
+.approach-row:hover .t-exp-x1 { animation: tExpX1 1.45s ease 1 forwards; }
+.approach-row:hover .t-exp-p3 { animation: tExpP3 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
+.approach-row:hover .t-exp-x3 { animation: tExpX3 1.45s ease 1 forwards; }
+.approach-row:hover .t-exp-p2 { animation: tExpP2 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; stroke: var(--tenet-accent); }
+.approach-row:hover .t-exp-win { animation: tExpWin 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
+.approach-row:hover .t-exp-ring { animation: tExpRing 1.45s ease 1 forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .approach-row:hover .t-exp-p1,

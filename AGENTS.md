@@ -36,28 +36,38 @@ Always reuse or extend `<ui-*>` components in `build.mjs` instead of copying raw
 
 ---
 
-## 3. Enforced UI, Layout & Accessibility Rules
+## 3. Creative Direction, Motion & Visual Craft Rules
+1. **Swiss Broadsheet Restraint:** 12-column architectural grid (`max-width: 1920px`), `3/9` rail-and-spine rhythm, `60–66ch` reading measure, hairline borders (`var(--line)`), and calibrated light frosted glass (`blur(2.5px) saturate(1.3)` at `48%` fill) so background procedural linework stays crisp underneath rather than turning into flat mud.
+2. **Typography & Focal Accents:** Pair `IBM Plex Sans` (structure/body), `IBM Plex Serif` italic (conceptual/emotional emphasis), and `IBM Plex Mono` (indices, metadata, controls). Italic callouts sit calm and neutral (`var(--ink)`) at rest and tint to accent only on hover/focus.
+3. **Standard Eyebrows:** Section and chapter eyebrows use `var(--ink-muted)` — never brand accent color unless inside a brand-scoped specimen.
+4. **Scoped Brand Expression:** Portfolio chrome stays neutral Ink/Paper + Personal Plum (`--accent-plum`). Brand colors (Netflix `#e50914`, Spotify `#1db954`, Square `#0064f0`, Amplify `#f37321`) enter strictly inside their own case study pages, hover plates, and the `#architecture` impacted stack layers (`03 -> 04 -> 06` + upstream conduits + Chapter 03 preview) — never global modal chrome.
+5. **Rest Flat, Extrude on Hover (`01 / Approach` Illustrations):** Geometric editorial illustrations MUST sit completely flat, connected, and quiet at rest (no resting 3D bevels, no disconnected `stroke-dashoffset` line stubs, no idle CPU loops). On hover, focal geometry reveals 3D shaded extrusion (`.t-side-l`, `.t-side-r`, `.t-focal-solid`) in its tenet accent (`--accent-rose`, `--accent-brass`, `--accent-slate`).
+6. **Play-Once Hover Choreography (No Infinite Hover Loops):** Editorial illustration hover animations (`.approach-row:hover`, `.publication-card:hover`) MUST play once and settle cleanly in their final state (`transition` or `animation: ... 1 forwards`) — NEVER loop `infinite` on hover. Enforced by `build.mjs` Gate 5. Every animation must honor `@media (prefers-reduced-motion: reduce)`.
+7. **Subtle, Earned Easter Eggs:** Interactive entry points (`architecture` `i`-tittle 3-plane morph on Home, wireframe skull on About) blend naturally into the typography at rest with no badges, underlines, or loud UI chrome; delight is discovered on hover/click.
+8. **Synchronized Theme Transitions:** Ink ↔ Paper toggles cross-fade all surfaces, ink, borders, and SVG paths in unison over `280ms cubic-bezier(0.22, 1, 0.36, 1)` via `.theme-transitioning`, explicitly excluding inherited inline wrappers (`.hero-arch-link`, `.serif-em`, `.arch-i`, `.arch-i-stem`, `em`) from nested transitions so headings and inline accents move in lockstep.
+
+---
+
+## 4. Enforced Engineering, Layout & Accessibility Rules
 1. **Token Purity:** Never write raw hex or `rgb()`/`rgba()` literals in `src/styles/*.css` — use `var(--...)` and `color-mix(in srgb, ...)`. Enforced by `build.mjs` Gate 1.
 2. **WCAG 2.2 AA Contrast:** All 23 pairs per theme (16 text tokens, 1 focus ring `>= 3:1`, 6 brand fills `>= 4.5:1`) must pass in both Ink and Paper. Enforced by Gate 2.
-3. **Standard Eyebrows:** Section and chapter eyebrows use `var(--ink-muted)` (never brand accent color unless inside a brand-scoped specimen).
-4. **Scoped Brand Expression:** In `#architecture`, brand accent overrides (`--cs-brand-accent`) apply strictly to impacted stack layers (`03 -> 04 -> 06` and upstream conduits) and the Chapter 03 preview — never to global modal chrome.
-5. **No Mid-Word Line Breaks:** Any inline word split by inner `<span>`/`<i>` tags (e.g., `arch<span class="arch-i">i</span>tecture`) MUST have `white-space: nowrap` in CSS. Enforced by `build.mjs` Gate 5.
-6. **Mobile Horizontal Carousel Contract (`data-carousel="rail"`):**
+3. **No Mid-Word Line Breaks:** Any inline word split by inner `<span>`/`<i>` tags (e.g., `arch<span class="arch-i">i</span>tecture`) MUST have `white-space: nowrap` in CSS. Enforced by `build.mjs` Gate 5.
+4. **Mobile Horizontal Carousel Contract (`data-carousel="rail"`):**
    - Every mobile horizontal snap rail (`<= 680px`, excluding `.mobile-single-media`) MUST declare `data-carousel="rail"`. Enforced by `build.mjs` Gate 5.
    - `scripts/site.js` (`initMobileCarousels`) attaches accessible Prev/Next chevron icon buttons (`‹` / `›`) with `aria-label`, `disabled` boundary states, and keyboard focus rings.
    - **Spatial Coupling:** Controls MUST sit immediately above the scrollable strip (`.carousel-eyebrow-row` with `01 / N` counter), EXCEPT when a section header sits directly above with zero intervening copy (`data-carousel-dock="<selector>"`, e.g., `02 / Selected Work`).
    - Controls MUST auto-hide (`hidden`) whenever the rail does not horizontally overflow (desktop).
-7. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
-8. **Copy & Voice Standards:**
+5. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
+6. **Copy & Voice Standards:**
+   - Write in Josh's warm, plain-English voice — grounded in craft and people, never compiler or whitepaper jargon.
    - Use **Article** (never "Essay") in all user-facing copy and metadata.
    - Zero em-dashes (`—`) in site UI copy (exempts verbatim SHA-256 locked syndicated articles). Enforced by Gate 5.
    - Mobile copy summaries on `about.html`, case studies, and `#architecture` must pass the deterministic grammar linter in `build.mjs`.
-9. **Case Study URLs & Redirects:** Canonical slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`. Any renamed route keeps a `legacyFrom` entry in `site.json` so `build.mjs` emits a `noindex` canonical redirect stub.
+7. **Case Study URLs & Redirects:** Canonical slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`. Any renamed route keeps a `legacyFrom` entry in `site.json` so `build.mjs` emits a `noindex` canonical redirect stub.
 
 ---
 
-## 4. Workflow, Sync & Deployment Safety
-- **Connect the Dots (Zero Drift):** Whenever you add or change routes, `<ui-*>` components, build-time guardrails, tokens, or interactive behaviors, proactively update every connected documentation and showcase surface in the same change: `README.md`, `.github/masthead-*.svg`, `#architecture` (`src/pages/index.html` / `scripts/site.js`), `AGENTS.md`, and `.agents/rules/design-system.md`.
-- **Synchronized Theme Transitions:** Ink ↔ Paper toggles use `.theme-transitioning` (`280ms cubic-bezier(0.22, 1, 0.36, 1)`) while excluding inherited inline text wrappers (`.hero-arch-link`, `.serif-em`, `.arch-i`, `.arch-i-stem`, `em`) from nested transitions so headings and inline accents cross-fade in lockstep.
+## 5. Workflow, Sync & Deployment Safety
+- **Connect the Dots (Zero Drift):** Whenever you add or change routes, `<ui-*>` components, build-time guardrails, tokens, creative rules, or interactive behaviors, proactively update every connected documentation and showcase surface in the same change: `README.md`, `.github/masthead-*.svg`, `#architecture` (`src/pages/index.html` / `scripts/site.js`), `AGENTS.md`, and `.agents/rules/design-system.md`.
 - Always run `node build.mjs` after edits and confirm all gates pass.
 - Keep work on a local feature branch (e.g., `feat/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.

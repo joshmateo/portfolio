@@ -2638,6 +2638,16 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCs
     }
   }
 
+  // Guardrail: editorial illustration hover animations (.approach-row:hover, .publication-card:hover)
+  // must play once and settle (never use `infinite` looping on hover).
+  if (compiledCss && fileName === 'index.html') {
+    for (const m of compiledCss.matchAll(/([^{}]*(?:approach-row|publication-card):hover[^{}]*)\{([^{}]*)\}/gi)) {
+      if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
+        errors.push(`styles/main.css: editorial hover rule "${m[1].trim()}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     throw new Error(`Build validation failed:\n- ${errors.join('\n- ')}`);
   }
