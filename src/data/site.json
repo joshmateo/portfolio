@@ -230,6 +230,7 @@
     "index": {
       "output": "index.html",
       "url": "/",
+      "legacyFrom": ["system.html"],
       "title": "Josh Mateo | Product Design Leader at Netflix",
       "description": "Design Intelligence & architecture leader at Netflix. Josh's team is defining cross-platform standards, semantics, and product evidence across TV, mobile, and web.",
       "ogTitle": "Josh Mateo | Product Design Leader at Netflix",
@@ -243,6 +244,7 @@
     "about": {
       "output": "about.html",
       "url": "/about.html",
+      "legacyFrom": ["personal-illustration.html"],
       "title": "About | Josh Mateo, Product Design Leader at Netflix",
       "ogTitle": "About | Josh Mateo, Product Design Leader at Netflix",
       "ogDescription": "Product Design Leader who built Netflix's Hawkins and Spotify's Encore from the ground up, leading with trust, transparency, and curiosity.",
@@ -255,7 +257,7 @@
     "spotify": {
       "output": "work/spotify-encore.html",
       "url": "/work/spotify-encore.html",
-      "legacyFrom": "work/spotify.html",
+      "legacyFrom": ["work/spotify.html", "spotify.html", "spotify-web.html"],
       "title": "Spotify Encore | Josh Mateo",
       "ogTitle": "Spotify Encore | Josh Mateo",
       "ogDescription": "Building a case for infrastructure that creates scalable cohesion between brand and product at Spotify.",
@@ -267,7 +269,7 @@
     "square": {
       "output": "work/square-online-store.html",
       "url": "/work/square-online-store.html",
-      "legacyFrom": "work/square.html",
+      "legacyFrom": ["work/square.html", "square.html", "square-online-store.html"],
       "title": "Square Online Store | Josh Mateo",
       "ogTitle": "Square Online Store | Josh Mateo",
       "ogDescription": "Extending a Square merchant's capabilities beyond brick & mortar with a customizable eCommerce and template ecosystem.",
@@ -279,7 +281,7 @@
     "amplify": {
       "output": "work/amplify-market.html",
       "url": "/work/amplify-market.html",
-      "legacyFrom": "work/amplify.html",
+      "legacyFrom": ["work/amplify.html", "amplify.html", "amplify-market.html"],
       "title": "Amplify Market | Josh Mateo",
       "ogTitle": "Amplify Market | Josh Mateo",
       "ogDescription": "Empowering a shared learning platform and content delivery system for teachers.",
@@ -291,6 +293,7 @@
     "blending-brand-and-product": {
       "output": "writing/blending-brand-and-product.html",
       "url": "/writing/blending-brand-and-product.html",
+      "legacyFrom": ["blending-brand-and-product.html"],
       "title": "Blending Brand and Product | Josh Mateo",
       "description": "Josh Mateo discusses how a unified design system can unite product and brand experiences, from Netflix's Hawkins to Spotify's Encore, by giving elements a purpose, building together, and connecting to code.",
       "ogTitle": "Blending Brand and Product | Josh Mateo",
@@ -304,6 +307,7 @@
     "the-paradox-of-design-systems": {
       "output": "writing/the-paradox-of-design-systems.html",
       "url": "/writing/the-paradox-of-design-systems.html",
+      "legacyFrom": ["the-paradox-of-design-systems.html"],
       "title": "The Paradox of Design Systems | Josh Mateo",
       "description": "Discover how Spotify encouraged designers to shift from users to core contributors and co-authors of a shared design system. Originally published on spotify.design.",
       "ogTitle": "The Paradox of Design Systems | Josh Mateo",
@@ -317,6 +321,7 @@
     "a-design-system-isnt-one-size-fits-all": {
       "output": "writing/a-design-system-isnt-one-size-fits-all.html",
       "url": "/writing/a-design-system-isnt-one-size-fits-all.html",
+      "legacyFrom": ["a-design-system-isnt-one-size-fits-all.html"],
       "title": "A Design System Isn't One-Size-Fits-All | Josh Mateo",
       "description": "Lessons learned meeting design systems teams across San Francisco to gauge where the industry is heading and share learnings back with the community. Originally published on spotify.design.",
       "ogTitle": "A Design System Isn't One-Size-Fits-All | Josh Mateo",
