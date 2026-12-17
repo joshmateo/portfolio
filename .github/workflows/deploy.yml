@@ -27,15 +27,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Compile tokens, pages, and AI indexes
+      - name: Compile tokens, pages, and AI indexes into dist/
         run: node build.mjs
-
-      - name: Stage public site artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          mkdir -p _site
-          cp *.html CNAME robots.txt sitemap.xml llms.txt llms-full.txt _site/
-          cp -R styles scripts media work writing _site/
 
       - name: Setup Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -45,7 +38,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
   deploy:
     name: Deploy to GitHub Pages

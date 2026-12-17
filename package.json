@@ -12,7 +12,7 @@
   "author": "Josh Mateo <https://joshmateo.com>",
   "scripts": {
     "build": "node build.mjs",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000 --directory dist"
   },
   "engines": {
     "node": ">=20"

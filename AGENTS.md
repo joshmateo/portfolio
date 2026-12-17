@@ -1,6 +1,6 @@
 # Portfolio Design System & Engineering Rules (`joshmateo.com`)
 
-This repository is the source of truth for **joshmateo.com**. Never edit compiled root HTML files (`index.html`, `about.html`, `work/*.html`, `writing/*.html`), `styles/main.css`, `sitemap.xml`, `llms.txt`, or `llms-full.txt` directly — edit source files under `src/` and `scripts/site.js`, then run `node build.mjs`.
+This repository is the source of truth for **joshmateo.com**. Never edit compiled files inside `dist/` (gitignored build output) directly — edit source files under `src/`, `scripts/site.js`, and `build.mjs`, then run `node build.mjs` (which compiles all HTML pages, legacy redirects, `styles/main.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`, plus copies `CNAME`, `scripts/`, and `media/` into `dist/`).
 
 ---
 

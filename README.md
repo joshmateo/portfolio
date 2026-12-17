@@ -30,7 +30,7 @@ Colors, themes, surfaces, and mobile copy edits all build from two source files 
     <td width="34%" valign="top">
       <sub><samp>STAGE 02 · BUILD SCRIPT</samp></sub><br>
       <strong>Automated Build Pipeline</strong><br>
-      <sub><a href="build.mjs"><code>build.mjs</code></a> compiles pages, trims mobile copy, versions CSS/JS, and runs 6 quality checks before writing files.</sub>
+      <sub><a href="build.mjs"><code>build.mjs</code></a> compiles pages into <code>dist/</code>, trims mobile copy, versions CSS/JS, and runs 6 quality checks before writing files.</sub>
     </td>
     <td width="33%" valign="top">
       <sub><samp>STAGE 03 · PEOPLE &amp; AGENTS</samp></sub><br>
@@ -144,8 +144,8 @@ Standards only hold up when they are enforced. Every local build (`npm run build
 <sub><samp>04 / WORKFLOW</samp></sub>
 
 ```bash
-npm run build   # builds pages, styles, sitemap, and llms.txt + runs all 6 checks
-npm run serve   # local preview at http://localhost:8000
+npm run build   # compiles pages, styles, redirects, sitemap, and llms.txt into dist/ + runs all 6 checks
+npm run serve   # previews dist/ locally at http://localhost:8000
 ```
 
 Pushing to `main` runs all 6 checks via GitHub Actions and deploys automatically to **[joshmateo.com](https://joshmateo.com)**.

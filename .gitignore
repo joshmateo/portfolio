@@ -20,7 +20,8 @@ npm-debug.log*
 .vscode/
 .idea/
 
-# CI staging directory
+# Build & CI output directories
+dist/
 _site/
 
 # Local experiments & scratch pages

@@ -6,10 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, 'src');
+const DIST = path.join(ROOT, 'dist');
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const write = (rel, content) => {
-  const outPath = path.join(ROOT, rel);
+  const outPath = path.join(DIST, rel);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, content, 'utf8');
 };
@@ -2571,6 +2572,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCs
   for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?(?:#([^"]*))?"/g)) {
     const target = m[1];
     if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/scripts/')) {
+      if (target === '/styles/main.css') continue; // compiled in-memory and written to dist/styles/main.css
       const diskPath = path.join(ROOT, target.slice(1));
       if (!fs.existsSync(diskPath)) {
         errors.push(`${fileName}: missing file on disk for ${target}`);
@@ -3109,12 +3111,22 @@ function main() {
   pendingWrites.push(['llms.txt', buildLlmsTxt(siteData)]);
   pendingWrites.push(['llms-full.txt', buildLlmsFullTxt(siteData, compiledPages)]);
 
+  fs.rmSync(DIST, { recursive: true, force: true });
+  fs.mkdirSync(DIST, { recursive: true });
+
+  for (const staticAsset of ['CNAME', 'scripts', 'media']) {
+    const srcPath = path.join(ROOT, staticAsset);
+    if (fs.existsSync(srcPath)) {
+      fs.cpSync(srcPath, path.join(DIST, staticAsset), { recursive: true });
+    }
+  }
+
   for (const [relPath, content] of pendingWrites) {
     write(relPath, content);
   }
 
   console.log(
-    `Built styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`
+    `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, ${seenLegacyPaths.size} legacy redirects, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`
   );
 }
 
