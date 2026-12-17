@@ -30,7 +30,7 @@ Colors, themes, surfaces, and mobile copy edits all build from two source files 
     <td width="34%" valign="top">
       <sub><samp>STAGE 02 · BUILD SCRIPT</samp></sub><br>
       <strong>Automated Build Pipeline</strong><br>
-      <sub><a href="build.mjs"><code>build.mjs</code></a> compiles pages into <code>dist/</code>, trims mobile copy, versions CSS/JS, and runs 6 quality checks before writing files.</sub>
+      <sub><a href="build.mjs"><code>build.mjs</code></a> + <a href="compiler"><code>compiler/</code></a> compile pages into <code>dist/</code>, trim mobile copy, version CSS/JS, and run 6 quality checks before writing files.</sub>
     </td>
     <td width="33%" valign="top">
       <sub><samp>STAGE 03 · PEOPLE &amp; AGENTS</samp></sub><br>
@@ -116,14 +116,14 @@ Standards only hold up when they are enforced. Every local build (`npm run build
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <sub><samp>05 · </samp><a href="scripts/site.js"><code>scripts/site.js</code></a></sub><br>
+      <sub><samp>05 · </samp><a href="src/scripts/site.js"><code>src/scripts/site.js</code></a></sub><br>
       <strong>Interactions</strong><br>
       <sub>Vanilla JS for synchronized dark/light theme transitions, accessible mobile carousels, procedural linework canvases, and the architecture modal.</sub>
     </td>
     <td width="50%" valign="top">
-      <sub><samp>06 · </samp><a href="build.mjs"><code>build.mjs</code></a></sub><br>
-      <strong>Build Script</strong><br>
-      <sub>Node.js script that compiles pages, trims mobile copy, runs all 6 quality checks, and writes <code>llms.txt</code>.</sub>
+      <sub><samp>06 · </samp><a href="build.mjs"><code>build.mjs</code></a> &amp; <a href="compiler"><code>compiler/</code></a></sub><br>
+      <strong>Build Pipeline</strong><br>
+      <sub>Modular Node.js compiler (<code>tokens</code>, <code>components</code>, <code>condenser</code>, <code>gates</code>, <code>seo</code>) that compiles pages into <code>dist/</code> and writes <code>llms.txt</code>.</sub>
     </td>
   </tr>
 </table>

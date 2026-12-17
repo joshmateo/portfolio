@@ -1,0 +1,312 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
+
+function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCss = '') {
+  const errors = [];
+
+  // Single h1 per page
+  const headers = [...html.matchAll(/<header\b[^>]*>[\s\S]*?<\/header>/g)].map((m) => m[0]).join('\n');
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
+  if ((html.match(/<h1\b/g) || []).length !== 1) {
+    errors.push(`${fileName}: must have exactly one <h1> per page`);
+  }
+
+  // Heading hierarchy check (no skips)
+  const headingLevels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  for (let i = 1; i < headingLevels.length; i++) {
+    if (headingLevels[i] > headingLevels[i - 1] + 1) {
+      errors.push(`${fileName}: heading level skip h${headingLevels[i - 1]} -> h${headingLevels[i]}`);
+    }
+  }
+
+  // Check target="_blank" links
+  for (const m of html.matchAll(/<a\b([^>]*target="_blank"[^>]*)>/g)) {
+    if (!m[1].includes('rel="noopener noreferrer"')) {
+      errors.push(`${fileName}: target="_blank" missing rel="noopener noreferrer"`);
+    }
+  }
+
+  // Collect all id attributes on this page for same-page #fragment verification
+  const pageIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+
+  // Check local assets, internal routes (including ?query and #fragment), and same-page #fragments
+  for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?(?:#([^"]*))?"/g)) {
+    const target = m[1];
+    if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/scripts/')) {
+      if (target === '/styles/main.css') continue; // compiled in-memory and written to dist/styles/main.css
+      const diskPath = target.startsWith('/scripts/')
+        ? path.join(SRC, target.slice(1))
+        : path.join(PUBLIC, target.slice(1));
+      if (!fs.existsSync(diskPath)) {
+        errors.push(`${fileName}: missing file on disk for ${target}`);
+      }
+    } else if (target.endsWith('.html') || target === '/') {
+      if (!validRoutes.has(target)) {
+        errors.push(`${fileName}: broken internal route ${target}`);
+      }
+    }
+  }
+
+  for (const m of html.matchAll(/\bhref="#([^"]+)"/g)) {
+    if (!pageIds.has(m[1])) {
+      errors.push(`${fileName}: broken same-page anchor #${m[1]}`);
+    }
+  }
+
+  // Check og:image file exists
+  const ogImg = html.match(/property="og:image"\s+content="https:\/\/[^/]+(\/[^"]+)"/)?.[1];
+  if (ogImg && !fs.existsSync(path.join(PUBLIC, ogImg.slice(1)))) {
+    errors.push(`${fileName}: missing og:image file on disk: ${ogImg}`);
+  }
+
+  // Check all <img> tags
+  for (const m of headers.matchAll(/<img\b([^>]*)>/g)) {
+    if (!m[1].includes('fetchpriority="high"') || !m[1].includes('decoding="async"')) {
+      errors.push(`${fileName}: header <img> missing fetchpriority="high" decoding="async"`);
+    }
+  }
+  for (const m of main.matchAll(/<img\b([^>]*)>/g)) {
+    if ((!m[1].includes('loading="lazy"') && !m[1].includes('fetchpriority="high"')) || !m[1].includes('decoding="async"')) {
+      errors.push(`${fileName}: main <img> missing loading="lazy" (or fetchpriority="high") + decoding="async"`);
+    }
+  }
+  for (const m of html.matchAll(/<img\b([^>]*)>/g)) {
+    const attrs = m[1];
+    const alt = attrs.match(/alt="([^"]*)"/)?.[1];
+    if (!alt || !alt.trim()) errors.push(`${fileName}: empty alt on ${attrs}`);
+    if (!/width="\d+"/.test(attrs) || !/height="\d+"/.test(attrs)) {
+      errors.push(`${fileName}: missing width/height on ${attrs}`);
+    }
+  }
+
+  if (cssHash && !html.includes(`/styles/main.css?v=${cssHash}`)) {
+    errors.push(`${fileName}: missing compiled stylesheet import /styles/main.css?v=${cssHash}`);
+  }
+  if (jsHash && !html.includes(`/scripts/site.js?v=${jsHash}`)) {
+    errors.push(`${fileName}: missing site script import /scripts/site.js?v=${jsHash}`);
+  }
+
+  // Guardrail: any inline element (<a>, <em>, <span>) that splits a single word with inner <span>/<i> tags
+  // MUST have a CSS class declaring `white-space: nowrap` so narrow viewports never break the word mid-letter.
+  if (compiledCss) {
+    const nowrapClasses = new Set();
+    for (const m of compiledCss.matchAll(/([^{}]+)\{([^{}]*white-space\s*:\s*nowrap[^{}]*)\}/gi)) {
+      for (const cls of m[1].matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
+        nowrapClasses.add(cls[1]);
+      }
+    }
+    const strippedTemplate = html.replace(/<template\b[\s\S]*?<\/template>/gi, '');
+    for (const m of strippedTemplate.matchAll(/<(a|em|span)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+      const attrs = m[2];
+      const inner = m[3];
+      // Detect letters immediately flanking an inner inline element (e.g. arch<span class="arch-i">...</span>tecture)
+      if (!/[a-zA-Z]<(?:span|i)\b[\s\S]*?<\/(?:span|i)>[a-zA-Z]/.test(inner)) continue;
+      const clsAttr = attrs.match(/\bclass="([^"]+)"/)?.[1] || '';
+      const classes = clsAttr.split(/\s+/).filter(Boolean);
+      const hasInlineNowrap = /style="[^"]*white-space\s*:\s*nowrap/i.test(attrs);
+      const hasClassNowrap = classes.some((c) => nowrapClasses.has(c));
+      // Also check if an immediate parent <a> wrapping this <em> already has a nowrap class
+      const matchStart = m.index || 0;
+      const before = strippedTemplate.slice(Math.max(0, matchStart - 220), matchStart);
+      const parentA = before.match(/<a\b([^>]*)>(?![\s\S]*<\/a>)\s*$/i);
+      const parentClasses = parentA ? (parentA[1].match(/\bclass="([^"]+)"/)?.[1] || '').split(/\s+/).filter(Boolean) : [];
+      const parentHasNowrap = parentClasses.some((c) => nowrapClasses.has(c));
+      if (!hasInlineNowrap && !hasClassNowrap && !parentHasNowrap) {
+        const plainWord = inner.replace(/<[^>]+>/g, '').trim();
+        errors.push(`${fileName}: decorated word "${plainWord}" splits letters with inner <span>/<i> tags without white-space: nowrap in CSS (prevents mid-word line breaks on mobile)`);
+      }
+    }
+  }
+
+  // Guardrail: every mobile horizontal snap rail MUST declare data-carousel="rail" so accessible
+  // chevron controls & spatial coupling are guaranteed on every page (skip .mobile-single-media).
+  const carouselClassRe = /\b(?:approach-cols|poster-list|media-grid--2|media-grid--3|editorial-index-grid--4|editorial-principles-grid)\b/;
+  for (const m of html.replace(/<template\b[\s\S]*?<\/template>/gi, '').matchAll(/<(div|ol|ul)\b([^>]*)>/gi)) {
+    const attrs = m[2];
+    const cls = attrs.match(/\bclass="([^"]+)"/)?.[1] || '';
+    if (!carouselClassRe.test(cls)) continue;
+    if (/\bmobile-single-media\b/.test(cls)) continue;
+    if (!/\bdata-carousel="rail"/.test(attrs)) {
+      errors.push(`${fileName}: mobile horizontal scroll rail <${m[1]} class="${cls}"> is missing data-carousel="rail" (use <ui-media-grid>/<ui-index-grid> or declare data-carousel="rail")`);
+    }
+  }
+
+  // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
+  if (compiledCss && fileName === 'index.html') {
+    for (const m of compiledCss.matchAll(/([^{}]*(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover[^{}]*)\{([^{}]*)\}/gi)) {
+      if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
+        errors.push(`styles/main.css: editorial hover rule "${m[1].trim()}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Build validation failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. Run Build
+// ---------------------------------------------------------------------------
+function extractArticleCopyText(html) {
+  const articleMatch = html.match(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>([\s\S]*?)<\/article>/i);
+  if (!articleMatch) return '';
+  let body = articleMatch[1];
+
+  // Strip template-generated chrome (attribution note, rail numbers, figure numbers, quote marks, playlist chrome, inline diagrams) so only the author's verbatim copy is hashed
+  body = body
+    .replace(/<aside\b[^>]*class="[^"]*\barticle-hero-meta\b[^"]*"[^>]*>[\s\S]*?<\/aside>/gi, '')
+    .replace(/<p\b[^>]*class="[^"]*\barticle-note\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
+    .replace(/<p\b[^>]*class="[^"]*\barticle-section-num\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '')
+    .replace(/<span\b[^>]*class="[^"]*\beditorial-plate-fig\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<span\b[^>]*class="[^"]*\barticle-quote-mark\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '')
+    .replace(/<div\b[^>]*class="[^"]*\barticle-diagram-bar\b[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '')
+    .replace(/<div\b[^>]*class="[^"]*\barticle-playlist-band\b[^"]*"[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/gi, '')
+    .replace(/<template\b[\s\S]*?<\/template>/gi, '')
+    .replace(/<span class="arch-i"><span class="arch-i-stem">i<\/span><span class="arch-tittle"[\s\S]*?<\/span><\/span>/gi, 'i')
+    .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, ' ');
+
+  body = body
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&rsquo;/g, '’')
+    .replace(/&lsquo;/g, '‘')
+    .replace(/&ldquo;/g, '“')
+    .replace(/&rdquo;/g, '”')
+    .replace(/&hellip;/g, '…')
+    .replace(/&rarr;/g, '→')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&amp;/g, '&');
+
+  return body.replace(/\s+/g, ' ').trim();
+}
+
+function validateNoEmDashes(siteData, compiledPages) {
+  const { articles = [] } = siteData;
+  const verbatimSlugs = new Set(
+    articles.filter((a) => a.externalHref || a.originalSource).map((a) => a.slug)
+  );
+  const errors = [];
+
+  const siteJsonRaw = read('src/data/site.json');
+  if (/—|&mdash;/i.test(siteJsonRaw)) {
+    const lines = siteJsonRaw.split('\n');
+    lines.forEach((line, idx) => {
+      if (/—|&mdash;/i.test(line)) {
+        errors.push(`src/data/site.json:${idx + 1}: em-dash found ("${line.trim().slice(0, 90)}")`);
+      }
+    });
+  }
+
+  for (const [key, html] of Object.entries(compiledPages)) {
+    let checkHtml = html.replace(/<!--[\s\S]*?-->/g, '');
+    if (verbatimSlugs.has(key)) {
+      // Exempt verbatim syndicated article prose (locked by verbatimSha256)
+      checkHtml = checkHtml.replace(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>[\s\S]*?<\/article>/gi, '');
+    }
+    if (/—|&mdash;/i.test(checkHtml)) {
+      const m = checkHtml.match(/.{0,40}(?:—|&mdash;).{0,40}/i);
+      errors.push(`${key}.html: em-dash found ("${(m?.[0] || '').trim()}")`);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Em-dash lint failed (use commas, periods, colons, or en-dashes for ranges instead of em-dashes):\n- ${errors.join('\n- ')}`);
+  }
+}
+
+function validateVerbatimArticles(siteData, compiledPages) {
+  const { articles = [] } = siteData;
+  const errors = [];
+
+  for (const article of articles) {
+    if (!article.externalHref && !article.originalSource) continue;
+    const html = compiledPages[article.slug];
+    if (!html) continue;
+
+    if (article.externalHref && !html.includes(`href="${escapeHtml(article.externalHref)}"`)) {
+      errors.push(
+        `Article "${article.slug}": missing link to original publication (${article.externalHref})`
+      );
+    }
+
+    const copyText = extractArticleCopyText(html);
+    if (!copyText) {
+      errors.push(`Article "${article.slug}": empty <article class="article-body"> content`);
+      continue;
+    }
+
+    const actualHash = crypto.createHash('sha256').update(copyText, 'utf8').digest('hex');
+    if (!article.verbatimSha256) {
+      errors.push(
+        `Article "${article.slug}": missing "verbatimSha256" in src/data/site.json. Syndicated articles must be verbatim copies of their original publication and never have their language rewritten. Once verified word-for-word against the original, lock it with:\n  "verbatimSha256": "${actualHash}"`
+      );
+    } else if (article.verbatimSha256 !== actualHash) {
+      errors.push(
+        `Article "${article.slug}": verbatim copy lint failed — article prose was altered (expected ${article.verbatimSha256}, got ${actualHash}). Syndicated articles are meant to be exact copies of their original publication; never rewrite, paraphrase, or edit article language.`
+      );
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Verbatim article lint failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+function validateSocialMetadata(siteData) {
+  const { pages, site } = siteData;
+  const errors = [];
+  const seen = {
+    title: new Map(),
+    description: new Map(),
+    ogTitle: new Map(),
+    ogDescription: new Map(),
+    ogImage: new Map(),
+  };
+
+  for (const [key, meta] of Object.entries(pages)) {
+    if (!meta.ogImage || !meta.ogImageAlt || !meta.ogImageWidth || !meta.ogImageHeight) {
+      errors.push(`${key}: missing ogImage, ogImageAlt, ogImageWidth, or ogImageHeight`);
+    }
+    if (meta.noindex) continue;
+
+    const desc = meta.description || meta.ogDescription || site.defaultDescription;
+    const checks = [
+      ['title', meta.title],
+      ['description', desc],
+      ['ogTitle', meta.ogTitle],
+      ['ogDescription', meta.ogDescription],
+      ['ogImage', meta.ogImage],
+    ];
+    for (const [field, val] of checks) {
+      if (!val || !String(val).trim()) {
+        errors.push(`${key}: empty ${field}`);
+      } else if (seen[field].has(val)) {
+        errors.push(`${key}: duplicate ${field} shared with "${seen[field].get(val)}" ("${val}")`);
+      } else {
+        seen[field].set(val, key);
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Social & metadata uniqueness validation failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+export {
+  validateOutput,
+  validateNoEmDashes,
+  validateVerbatimArticles,
+  validateSocialMetadata,
+};

@@ -6,7 +6,7 @@ trigger: always_on
 
 Follow `AGENTS.md` at the repository root as the authoritative spec for `joshmateo.com`. Key non-negotiables:
 
-1. **Source-Only Repo (`dist/` Build Output):** Edit `src/`, `scripts/site.js`, and `build.mjs` — never edit or commit compiled output in `dist/`. Always run `node build.mjs` to compile into `dist/` and validate all 6 gates.
+1. **Source-Only Repo (`dist/` Build Output):** Edit `src/`, `public/`, `compiler/`, and `build.mjs` — never edit or commit compiled output in `dist/`. Always run `node build.mjs` to compile into `dist/` and validate all 6 gates.
 2. **Component-First HTML:** Use `<ui-*>` components (`<ui-layout>`, `<ui-spread>`, `<ui-media>`, `<ui-media-grid>`, `<ui-index-grid>`, `<ui-writing-card>`, `<ui-career-quote>`, `<ui-cs-token>`, `<ui-cs-gate>`, etc.) instead of duplicating raw markup across `src/pages/`.
 3. **Token Purity, Contrast & Sharp Geometry:** Zero raw hex/`rgb()` values in `src/styles/*.css`; use `var(--...)` and `color-mix(in srgb, ...)`. Keep eyebrows in `var(--ink-muted)`, corners sharp (`0–3px`), italic callouts neutral at rest, light frosted glass at `blur(2.5px) saturate(1.3)` (`48%` fill), and brand colors strictly scoped to their own case studies / `#architecture` impacted layers (`03 -> 04 -> 06`).
 4. **Creative Motion, Specimens & Illustration Rules:**
