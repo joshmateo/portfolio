@@ -2903,6 +2903,30 @@
       });
     }
 
+    // Layer 04 Craft: In-place component specimen switcher (Frosted Card / Quote Plate / Index Grid)
+    var craftModeBtns = Array.prototype.slice.call(csRoot.querySelectorAll('#cs-craft-mode-tabs [data-cs-craft-mode]'));
+    var craftSpecimenEl = document.getElementById('cs-craft-specimen');
+    var craftSpecimens = {
+      quote: '<div class="cs-quote-mini"><span class="cs-mono">&lt;ui-quote&gt; · Swiss Drafting Plate</span><p>“Systems stabilize the craft. Platforms accelerate the magic, giving teams the shared foundation to build with real heart.”</p></div>',
+      index: '<div class="cs-index-mini"><div><span class="cs-mono">01</span><strong>Sharp Geometry</strong><span>0–3px radii · 1px hairlines</span></div><div><span class="cs-mono">02</span><strong>Calibrated Glass</strong><span>2.5px blur · 48% fill</span></div><div><span class="cs-mono">03</span><strong>Snap Rails</strong><span>Accessible mobile chevrons</span></div></div>'
+    };
+    function resetCraftModeTabs() {
+      craftModeBtns.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cs-craft-mode') === 'glass');
+      });
+    }
+    craftModeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-cs-craft-mode');
+        craftModeBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        if (mode === 'glass') {
+          renderCraftPanel(csState.vpMode);
+        } else if (craftSpecimenEl && craftSpecimens[mode]) {
+          craftSpecimenEl.innerHTML = craftSpecimens[mode];
+        }
+      });
+    });
+
     // Live Controls: Layer 01 Layout Split
     csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (rBtn) {
       rBtn.addEventListener('click', function () {
@@ -3088,6 +3112,7 @@
       csRoot.querySelectorAll('[data-cs-vp]').forEach(function (b) {
         b.classList.toggle('is-active', b.getAttribute('data-cs-vp') === vp);
       });
+      resetCraftModeTabs();
       renderFullCausalStack(changed, changed);
       fireCsUpstream(1);
     }
