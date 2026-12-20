@@ -47,6 +47,13 @@
   max-width: 44ch;
 }
 
+@media (max-width: 768px) {
+  .t-subheading {
+    max-width: none;
+    text-wrap: wrap;
+  }
+}
+
 .arrow-list {
   list-style: none;
   margin: 16px 0 24px;
