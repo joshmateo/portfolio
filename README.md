@@ -116,7 +116,7 @@ Standards only hold up when they are enforced. Every local build (`npm run build
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <sub><samp>05 · </samp><a href="src/scripts/site.js"><code>src/scripts/site.js</code></a></sub><br>
+      <sub><samp>05 · </samp><a href="src/scripts/core.js"><code>src/scripts/</code></a></sub><br>
       <strong>Interactions</strong><br>
       <sub>Vanilla JS for synchronized dark/light theme transitions, accessible mobile carousels, procedural linework canvases, and the architecture modal.</sub>
     </td>

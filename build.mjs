@@ -26,6 +26,61 @@ function walkHtml(dir, base = dir) {
   return out;
 }
 
+function walkFiles(dir, base = dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.DS_Store') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full, base));
+    else out.push({ rel: path.relative(base, full).split(path.sep).join('/'), full, size: fs.statSync(full).size });
+  }
+  return out;
+}
+
+function checkByteBudgets(compiledCss, jsBundles) {
+  const CSS_BUDGET_BYTES = 180 * 1024;
+  const CORE_JS_BUDGET_BYTES = 45 * 1024;
+  const MEDIA_BUDGET_BYTES = 600 * 1024;
+  const cssBytes = Buffer.byteLength(compiledCss, 'utf8');
+  const coreJsBytes = jsBundles.core?.bytes || 0;
+  const fmtKb = (b) => `${(b / 1024).toFixed(1)} KB`;
+
+  if (cssBytes > CSS_BUDGET_BYTES) {
+    throw new Error(
+      `CSS byte budget exceeded: dist/styles/main.css is ${fmtKb(cssBytes)} (limit ${fmtKb(CSS_BUDGET_BYTES)})`
+    );
+  }
+  if (coreJsBytes > CORE_JS_BUDGET_BYTES) {
+    throw new Error(
+      `Core JS byte budget exceeded: dist/scripts/core.js is ${fmtKb(coreJsBytes)} (limit ${fmtKb(CORE_JS_BUDGET_BYTES)})`
+    );
+  }
+
+  const mediaFiles = walkFiles(path.join(PUBLIC, 'media'));
+  const overBudgetMedia = mediaFiles
+    .filter((f) => f.size > MEDIA_BUDGET_BYTES)
+    .sort((a, b) => b.size - a.size);
+
+  return {
+    cssBytes,
+    jsBundles,
+    cssLimit: CSS_BUDGET_BYTES,
+    coreJsLimit: CORE_JS_BUDGET_BYTES,
+    mediaLimit: MEDIA_BUDGET_BYTES,
+    mediaCount: mediaFiles.length,
+    overBudgetMedia,
+    fmtKb,
+  };
+}
+
+function routeBundleForPage(key, projectSlugs) {
+  if (key === 'index') return 'home';
+  if (key === 'about') return 'about';
+  if (projectSlugs.has(key)) return 'case';
+  return null;
+}
+
 function main() {
   const tokens = JSON.parse(read('src/tokens.json'));
   const siteData = JSON.parse(read('src/data/site.json'));
@@ -33,10 +88,18 @@ function main() {
 
   const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
 
-  const jsContent = read('src/scripts/site.js');
-  const jsHash = crypto.createHash('sha256').update(jsContent).digest('hex').slice(0, 8);
+  const jsBundles = {};
+  for (const name of ['core', 'home', 'about', 'case']) {
+    const content = read(`src/scripts/${name}.js`);
+    jsBundles[name] = {
+      bytes: Buffer.byteLength(content, 'utf8'),
+      hash: crypto.createHash('sha256').update(content).digest('hex').slice(0, 8),
+    };
+  }
+  const jsHashes = Object.fromEntries(Object.entries(jsBundles).map(([k, v]) => [k, v.hash]));
+  const projectSlugs = new Set((siteData.projects || []).map((p) => p.slug));
 
-  const registry = createRegistry(siteData, cssHash, jsHash);
+  const registry = createRegistry(siteData, cssHash, jsHashes);
   const validRoutes = new Set(Object.values(siteData.pages).map((p) => p.url));
   for (const p of Object.values(siteData.pages)) {
     validRoutes.add(`/${p.output}`);
@@ -76,8 +139,11 @@ function main() {
       ''
     );
     const compiledHtml = injectMobileEnhancements(strippedHtml, key);
+    const routeBundle = routeBundleForPage(key, projectSlugs);
+    const expectedScripts = [`/scripts/core.js?v=${jsHashes.core}`];
+    if (routeBundle) expectedScripts.push(`/scripts/${routeBundle}.js?v=${jsHashes[routeBundle]}`);
     try {
-      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, jsHash, compiledCss);
+      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, expectedScripts, compiledCss);
     } catch (err) {
       allPageErrors.push(err.message);
     }
@@ -145,34 +211,69 @@ function main() {
   pendingWrites.push(['llms.txt', buildLlmsTxt(siteData)]);
   pendingWrites.push(['llms-full.txt', buildLlmsFullTxt(siteData, compiledPages)]);
 
-  fs.rmSync(DIST, { recursive: true, force: true });
-  fs.mkdirSync(DIST, { recursive: true });
+  const budgets = checkByteBudgets(compiledCss, jsBundles);
 
-  // Copy static passthrough files from public/ (CNAME, media/) and runtime scripts from src/scripts/
-  const skipDotfiles = (src) => path.basename(src) !== '.DS_Store';
-  if (fs.existsSync(PUBLIC)) {
-    for (const entry of fs.readdirSync(PUBLIC)) {
-      if (entry === '.DS_Store') continue;
-      fs.cpSync(path.join(PUBLIC, entry), path.join(DIST, entry), {
+  // Stage complete build into a sibling temp directory, then swap atomically into dist/
+  const distNext = `${DIST}-next`;
+  const distPrev = `${DIST}-prev`;
+  fs.rmSync(distNext, { recursive: true, force: true });
+  fs.mkdirSync(distNext, { recursive: true });
+
+  try {
+    // Copy static passthrough files from public/ (CNAME, media/) and runtime scripts from src/scripts/
+    const skipDotfiles = (src) => path.basename(src) !== '.DS_Store';
+    if (fs.existsSync(PUBLIC)) {
+      for (const entry of fs.readdirSync(PUBLIC)) {
+        if (entry === '.DS_Store') continue;
+        fs.cpSync(path.join(PUBLIC, entry), path.join(distNext, entry), {
+          recursive: true,
+          filter: skipDotfiles,
+        });
+      }
+    }
+    const scriptsSrc = path.join(SRC, 'scripts');
+    if (fs.existsSync(scriptsSrc)) {
+      fs.cpSync(scriptsSrc, path.join(distNext, 'scripts'), {
         recursive: true,
         filter: skipDotfiles,
       });
     }
-  }
-  const scriptsSrc = path.join(SRC, 'scripts');
-  if (fs.existsSync(scriptsSrc)) {
-    fs.cpSync(scriptsSrc, path.join(DIST, 'scripts'), {
-      recursive: true,
-      filter: skipDotfiles,
-    });
+
+    for (const [relPath, content] of pendingWrites) {
+      write(relPath, content, distNext);
+    }
+  } catch (err) {
+    fs.rmSync(distNext, { recursive: true, force: true });
+    throw err;
   }
 
-  for (const [relPath, content] of pendingWrites) {
-    write(relPath, content);
+  fs.rmSync(distPrev, { recursive: true, force: true });
+  const hadDist = fs.existsSync(DIST);
+  if (hadDist) fs.renameSync(DIST, distPrev);
+  try {
+    fs.renameSync(distNext, DIST);
+  } catch (err) {
+    if (hadDist && !fs.existsSync(DIST) && fs.existsSync(distPrev)) {
+      fs.renameSync(distPrev, DIST);
+    }
+    throw err;
   }
+  fs.rmSync(distPrev, { recursive: true, force: true });
 
   console.log(
     `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, ${seenLegacyPaths.size} legacy redirects, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`
+  );
+  const largestMedia = budgets.overBudgetMedia[0];
+  const mediaNote = budgets.overBudgetMedia.length > 0
+    ? `${budgets.overBudgetMedia.length}/${budgets.mediaCount} public/media files > ${budgets.fmtKb(budgets.mediaLimit)} (largest: ${largestMedia.rel} at ${budgets.fmtKb(largestMedia.size)})`
+    : `all ${budgets.mediaCount} public/media files <= ${budgets.fmtKb(budgets.mediaLimit)}`;
+  const jsSummary = ['core', 'home', 'about', 'case']
+    .map((n) => (n === 'core'
+      ? `core.js: ${budgets.fmtKb(budgets.jsBundles.core.bytes)} / ${budgets.fmtKb(budgets.coreJsLimit)}`
+      : `${n}.js: ${budgets.fmtKb(budgets.jsBundles[n].bytes)}`))
+    .join(', ');
+  console.log(
+    `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}, ${jsSummary}, media: ${mediaNote}.`
   );
 }
 

@@ -686,6 +686,22 @@
   }
 }
 
+@media (max-width: 480px) {
+  .hero-h1--stepped {
+    font-size: clamp(1.95rem, 9.6vw, 2.85rem);
+  }
+  .hero-step--2,
+  .hero-step--3 {
+    grid-column: 2 / -1;
+  }
+  .hero-h1--about-stepped {
+    font-size: clamp(1.45rem, 7.4vw, 2.25rem);
+  }
+  .hero-h1--about-stepped .hero-step--2 {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spec-guides,
   .spec-line,
@@ -776,61 +792,97 @@
 .hero-wire-icon .hw-sparkle--2 { fill: var(--accent-brass); }
 .hero-wire-icon .hw-sparkle--3 { fill: var(--accent-slate); }
 
-/* Flashy Death Hover: crossbones rattle, skull tilts, jaw chatters, eyes blaze with starbursts, crown sparkles twinkle */
-.hero-skull-btn:hover .hw-bone--a,
+/* Flashy Death Hover (pointer-only) + Keyboard Focus: crossbones rattle, skull tilts, jaw chatters, eyes blaze with starbursts, crown sparkles twinkle */
 .hero-skull-btn:focus-visible .hw-bone--a {
   stroke: var(--ink);
   transform: rotate(5deg) scale(1.04);
 }
 
-.hero-skull-btn:hover .hw-bone--b,
 .hero-skull-btn:focus-visible .hw-bone--b {
   stroke: var(--ink);
   transform: rotate(-5deg) scale(1.04);
 }
 
-.hero-skull-btn:hover .hw-cranium,
 .hero-skull-btn:focus-visible .hw-cranium {
   transform: rotate(-7deg) translateY(-2px);
 }
 
-.hero-skull-btn:hover .hw-jaw,
 .hero-skull-btn:focus-visible .hw-jaw {
   transform: translateY(3px) rotate(4deg);
   animation: skullChatter 0.42s ease-in-out infinite alternate;
 }
 
-.hero-skull-btn:hover .hw-skull-eye,
 .hero-skull-btn:focus-visible .hw-skull-eye {
   opacity: 0.14;
 }
 
-.hero-skull-btn:hover .hw-sparkle,
 .hero-skull-btn:focus-visible .hw-sparkle {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }
 
-.hero-skull-btn:hover .hw-sparkle--1,
 .hero-skull-btn:focus-visible .hw-sparkle--1 {
   animation: sparkleTwinkle 1.1s ease-in-out infinite;
 }
 
-.hero-skull-btn:hover .hw-sparkle--2,
 .hero-skull-btn:focus-visible .hw-sparkle--2 {
   animation: sparkleTwinkle 1.1s ease-in-out 0.25s infinite;
 }
 
-.hero-skull-btn:hover .hw-sparkle--3,
 .hero-skull-btn:focus-visible .hw-sparkle--3 {
   animation: sparkleTwinkle 1.1s ease-in-out 0.5s infinite;
 }
 
-.hero-skull-btn:hover .hw-sparkle--eye-l,
-.hero-skull-btn:hover .hw-sparkle--eye-r,
 .hero-skull-btn:focus-visible .hw-sparkle--eye-l,
 .hero-skull-btn:focus-visible .hw-sparkle--eye-r {
   animation: eyeSpin 2.4s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-skull-btn:hover .hw-bone--a {
+    stroke: var(--ink);
+    transform: rotate(5deg) scale(1.04);
+  }
+
+  .hero-skull-btn:hover .hw-bone--b {
+    stroke: var(--ink);
+    transform: rotate(-5deg) scale(1.04);
+  }
+
+  .hero-skull-btn:hover .hw-cranium {
+    transform: rotate(-7deg) translateY(-2px);
+  }
+
+  .hero-skull-btn:hover .hw-jaw {
+    transform: translateY(3px) rotate(4deg);
+    animation: skullChatter 0.42s ease-in-out infinite alternate;
+  }
+
+  .hero-skull-btn:hover .hw-skull-eye {
+    opacity: 0.14;
+  }
+
+  .hero-skull-btn:hover .hw-sparkle {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .hero-skull-btn:hover .hw-sparkle--1 {
+    animation: sparkleTwinkle 1.1s ease-in-out infinite;
+  }
+
+  .hero-skull-btn:hover .hw-sparkle--2 {
+    animation: sparkleTwinkle 1.1s ease-in-out 0.25s infinite;
+  }
+
+  .hero-skull-btn:hover .hw-sparkle--3 {
+    animation: sparkleTwinkle 1.1s ease-in-out 0.5s infinite;
+  }
+
+  .hero-skull-btn:hover .hw-sparkle--eye-l,
+  .hero-skull-btn:hover .hw-sparkle--eye-r {
+    animation: eyeSpin 2.4s linear infinite;
+  }
 }
 
 /* Click Easter Egg: Flashy Death jaw unhinges wide & shakes while barfing chromatic sparkles */
@@ -1205,8 +1257,10 @@
   transition: border-color 0.3s ease;
 }
 
-.approach-row:hover .approach-illustration {
-  border-color: color-mix(in srgb, var(--tenet-accent) 52%, var(--line));
+@media (hover: hover) and (pointer: fine) {
+  .approach-row:hover .approach-illustration {
+    border-color: color-mix(in srgb, var(--tenet-accent) 52%, var(--line));
+  }
 }
 
 .approach-glyph {
@@ -1250,23 +1304,26 @@
   fill: var(--draft-bg);
 }
 
-.approach-row:hover .t-focal-solid {
-  fill: var(--tenet-accent);
-}
 /* 01.2 Transparency (Axes): 6 outer isometric cubes breathe outward with subtle per-cube rotation around the flat center hexagon->circle morph */
 .approach-glyph .t-axis-cube {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.approach-row:hover .t-ax-pz { transform: translate(0, -7.5px) rotate(9deg); }
-.approach-row:hover .t-ax-nz { transform: translate(0, 7.5px) rotate(-9deg); }
-.approach-row:hover .t-ax-px { transform: translate(6.5px, 3.8px) rotate(11deg); }
-.approach-row:hover .t-ax-nx { transform: translate(-6.5px, -3.8px) rotate(-11deg); }
-.approach-row:hover .t-ax-py { transform: translate(-6.5px, 3.8px) rotate(-10deg); }
-.approach-row:hover .t-ax-ny { transform: translate(6.5px, -3.8px) rotate(10deg); }
-.approach-row:hover .t-axes-guides .t-hair {
-  stroke: var(--draft-focal);
+
+@media (hover: hover) and (pointer: fine) {
+  .approach-row:hover .t-focal-solid {
+    fill: var(--tenet-accent);
+  }
+  .approach-row:hover .t-ax-pz { transform: translate(0, -7.5px) rotate(9deg); }
+  .approach-row:hover .t-ax-nz { transform: translate(0, 7.5px) rotate(-9deg); }
+  .approach-row:hover .t-ax-px { transform: translate(6.5px, 3.8px) rotate(11deg); }
+  .approach-row:hover .t-ax-nx { transform: translate(-6.5px, -3.8px) rotate(-11deg); }
+  .approach-row:hover .t-ax-py { transform: translate(-6.5px, 3.8px) rotate(-10deg); }
+  .approach-row:hover .t-ax-ny { transform: translate(6.5px, -3.8px) rotate(10deg); }
+  .approach-row:hover .t-axes-guides .t-hair {
+    stroke: var(--draft-focal);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1291,8 +1348,10 @@
   transition: color 0.24s ease;
 }
 
-.approach-row:hover .kw-callout {
-  color: var(--tenet-accent);
+@media (hover: hover) and (pointer: fine) {
+  .approach-row:hover .kw-callout {
+    color: var(--tenet-accent);
+  }
 }
 
 .approach-copy {
@@ -1656,9 +1715,14 @@ h2.section-num {
   transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
-a.publication-card:hover,
 a.publication-card:focus-visible {
   border-color: var(--card-accent, var(--line-strong));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover {
+    border-color: var(--card-accent, var(--line-strong));
+  }
 }
 
 .publication-card--static {
@@ -1693,9 +1757,14 @@ a.publication-card:focus-visible {
   transition: background-color 0.24s ease;
 }
 
-a.publication-card:hover .publication-card-dot,
 a.publication-card:focus-visible .publication-card-dot {
   background: var(--card-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover .publication-card-dot {
+    background: var(--card-accent);
+  }
 }
 
 .publication-card-graphic {
@@ -1711,9 +1780,14 @@ a.publication-card:focus-visible .publication-card-dot {
   transition: border-color 0.3s ease;
 }
 
-a.publication-card:hover .publication-card-graphic,
 a.publication-card:focus-visible .publication-card-graphic {
   border-color: color-mix(in srgb, var(--card-accent) 52%, var(--line));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover .publication-card-graphic {
+    border-color: color-mix(in srgb, var(--card-accent) 52%, var(--line));
+  }
 }
 
 .publication-card-graphic svg {
@@ -1756,12 +1830,10 @@ a.publication-card:focus-visible .publication-card-graphic {
   fill: var(--draft-bg);
 }
 
-a.publication-card:hover .p-focal,
 a.publication-card:focus-visible .p-focal {
   stroke: var(--card-accent);
 }
 
-a.publication-card:hover .p-focal-solid,
 a.publication-card:focus-visible .p-focal-solid {
   fill: var(--card-accent);
 }
@@ -1772,43 +1844,48 @@ a.publication-card:focus-visible .p-focal-solid {
   opacity: 0;
 }
 
-a.publication-card:hover .p-break-bar,
 a.publication-card:focus-visible .p-break-bar {
   transform: translateY(-16px) rotate(-14deg);
 }
 
-a.publication-card:hover .p-break-arc,
 a.publication-card:focus-visible .p-break-arc {
   opacity: 1;
 }
 
-a.publication-card:hover .p-mono-ghost,
 a.publication-card:focus-visible .p-mono-ghost {
   opacity: 0.6;
 }
 
 /* 03.2 Blending Brand & Product: optical lens synthesis — rays illuminate into sharp focus */
-a.publication-card:hover .p-blend-brand .p-hair,
 a.publication-card:focus-visible .p-blend-brand .p-hair,
-a.publication-card:hover .p-blend-product .p-hair,
 a.publication-card:focus-visible .p-blend-product .p-hair {
   stroke: var(--draft-focal);
 }
 
-a.publication-card:hover .p-blend-lens,
 a.publication-card:focus-visible .p-blend-lens {
   transform: scale(1.03);
 }
 
 /* 03.3 The Paradox of Design Systems: circle & square converge toward the straight/wave seam */
-a.publication-card:hover .p-paradox-circle,
 a.publication-card:focus-visible .p-paradox-circle {
   transform: translateX(14px);
 }
 
-a.publication-card:hover .p-paradox-square,
 a.publication-card:focus-visible .p-paradox-square {
   transform: translateX(-14px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover .p-focal { stroke: var(--card-accent); }
+  a.publication-card:hover .p-focal-solid { fill: var(--card-accent); }
+  a.publication-card:hover .p-break-bar { transform: translateY(-16px) rotate(-14deg); }
+  a.publication-card:hover .p-break-arc { opacity: 1; }
+  a.publication-card:hover .p-mono-ghost { opacity: 0.6; }
+  a.publication-card:hover .p-blend-brand .p-hair,
+  a.publication-card:hover .p-blend-product .p-hair { stroke: var(--draft-focal); }
+  a.publication-card:hover .p-blend-lens { transform: scale(1.03); }
+  a.publication-card:hover .p-paradox-circle { transform: translateX(14px); }
+  a.publication-card:hover .p-paradox-square { transform: translateX(-14px); }
 }
 
 /* Next Article Bay: theme-aware overrides for shared .publication-glyph inside .next-card-bay */
@@ -1880,20 +1957,23 @@ a.publication-card:focus-visible .p-paradox-square {
   stroke-opacity: 1;
 }
 
-a.publication-card:hover .p-paradox-seam,
 a.publication-card:focus-visible .p-paradox-seam {
   stroke: var(--card-accent);
 }
 
 /* 03.4 Not One-Size-Fits-All: isometric square prism glides from round hole to matching square cutout */
-a.publication-card:hover .p-fit-peg,
 a.publication-card:focus-visible .p-fit-peg {
   transform: translate(68px, -30px);
 }
 
-a.publication-card:hover .p-fit-target,
 a.publication-card:focus-visible .p-fit-target {
   stroke: var(--card-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover .p-paradox-seam { stroke: var(--card-accent); }
+  a.publication-card:hover .p-fit-peg { transform: translate(68px, -30px); }
+  a.publication-card:hover .p-fit-target { stroke: var(--card-accent); }
 }
 
 .publication-card-body {
@@ -1942,10 +2022,16 @@ a.publication-card:focus-visible .p-fit-target {
   transition: color 0.16s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-a.publication-card:hover .publication-card-action,
 a.publication-card:focus-visible .publication-card-action {
   color: var(--card-accent);
   background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.publication-card:hover .publication-card-action {
+    color: var(--card-accent);
+    background-size: 100% 1px;
+  }
 }
 
 .publication-card-foot--static {

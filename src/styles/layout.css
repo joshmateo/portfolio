@@ -2404,8 +2404,10 @@ main > section:has(+ .next-section) {
   transition: color 0.3s ease;
 }
 
-.about-spine-item:hover .about-role-years {
-  color: var(--role-accent-text);
+@media (hover: hover) and (pointer: fine) {
+  .about-spine-item:hover .about-role-years {
+    color: var(--role-accent-text);
+  }
 }
 
 .about-role-title {
@@ -2464,14 +2466,16 @@ main > section:has(+ .next-section) {
   fill-opacity: 0.65;
 }
 
-.about-spine-item:hover .about-glyph .g-accent { stroke: var(--role-accent); stroke-opacity: 0.95; }
-.about-spine-item:hover .about-glyph .g-fill { fill: var(--role-accent); fill-opacity: 0.24; }
-.about-spine-item:hover .about-glyph .g-dot { fill: var(--role-accent); fill-opacity: 1; }
-.about-spine-item:hover .g-spin { transform: rotate(45deg); }
-.about-spine-item:hover .g-spin-neg { transform: rotate(-30deg); }
-.about-spine-item:hover .g-lift { transform: translate(5px, -5px) rotate(6deg); }
-.about-spine-item:hover .g-pulse { transform: scale(1.16); }
-.about-spine-item:hover .g-shift { transform: translateX(6px); }
+@media (hover: hover) and (pointer: fine) {
+  .about-spine-item:hover .about-glyph .g-accent { stroke: var(--role-accent); stroke-opacity: 0.95; }
+  .about-spine-item:hover .about-glyph .g-fill { fill: var(--role-accent); fill-opacity: 0.24; }
+  .about-spine-item:hover .about-glyph .g-dot { fill: var(--role-accent); fill-opacity: 1; }
+  .about-spine-item:hover .g-spin { transform: rotate(45deg); }
+  .about-spine-item:hover .g-spin-neg { transform: rotate(-30deg); }
+  .about-spine-item:hover .g-lift { transform: translate(5px, -5px) rotate(6deg); }
+  .about-spine-item:hover .g-pulse { transform: scale(1.16); }
+  .about-spine-item:hover .g-shift { transform: translateX(6px); }
+}
 
 .about-role-headline {
   margin: 0;
@@ -2491,8 +2495,10 @@ main > section:has(+ .next-section) {
   transition: color 0.35s ease;
 }
 
-.about-spine-item:hover .about-role-headline em {
-  color: var(--role-accent-text);
+@media (hover: hover) and (pointer: fine) {
+  .about-spine-item:hover .about-role-headline em {
+    color: var(--role-accent-text);
+  }
 }
 
 .about-role-tracks {

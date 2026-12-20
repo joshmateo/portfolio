@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
 
-function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCss = '') {
+function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '') {
   const errors = [];
 
   // Single h1 per page
@@ -31,10 +31,21 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCs
   // Collect all id attributes on this page for same-page #fragment verification
   const pageIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 
+  // Reject relative src/href paths (must be root-relative, fragment, or allowed URL scheme)
+  const htmlNoScripts = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  for (const m of htmlNoScripts.matchAll(/\b(?:src|href)="([^"]+)"/gi)) {
+    const rawUrl = m[1].trim();
+    if (!/^(?:\/|#|https?:\/\/|mailto:|tel:|data:)/i.test(rawUrl)) {
+      errors.push(`${fileName}: relative asset/link path "${rawUrl}" (use root-relative "/..." or full URL)`);
+    }
+  }
+
   // Check local assets, internal routes (including ?query and #fragment), and same-page #fragments
   for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?(?:#([^"]*))?"/g)) {
     const target = m[1];
-    if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/scripts/')) {
+    if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/fonts/') || target.startsWith('/scripts/')) {
       if (target === '/styles/main.css') continue; // compiled in-memory and written to dist/styles/main.css
       const diskPath = target.startsWith('/scripts/')
         ? path.join(SRC, target.slice(1))
@@ -84,8 +95,15 @@ function validateOutput(html, fileName, validRoutes, cssHash, jsHash, compiledCs
   if (cssHash && !html.includes(`/styles/main.css?v=${cssHash}`)) {
     errors.push(`${fileName}: missing compiled stylesheet import /styles/main.css?v=${cssHash}`);
   }
-  if (jsHash && !html.includes(`/scripts/site.js?v=${jsHash}`)) {
-    errors.push(`${fileName}: missing site script import /scripts/site.js?v=${jsHash}`);
+  const scriptList = Array.isArray(requiredScripts)
+    ? requiredScripts
+    : requiredScripts
+      ? [`/scripts/core.js?v=${requiredScripts}`]
+      : [];
+  for (const scriptPath of scriptList) {
+    if (!html.includes(scriptPath)) {
+      errors.push(`${fileName}: missing script import ${scriptPath}`);
+    }
   }
 
   // Guardrail: any inline element (<a>, <em>, <span>) that splits a single word with inner <span>/<i> tags
@@ -306,6 +324,7 @@ function validateSocialMetadata(siteData) {
 
 export {
   validateOutput,
+  extractArticleCopyText,
   validateNoEmDashes,
   validateVerbatimArticles,
   validateSocialMetadata,

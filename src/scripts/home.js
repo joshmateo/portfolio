@@ -1,190 +1,9 @@
 (function () {
-  var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var reduced = reducedMotionQuery.matches;
-  var isPaperTheme = false;
-  var phase = 0;
+  var JM = window.__JM;
+  if (!JM) return;
 
-  function angDiff(a, b) {
-    var d = (a - b + Math.PI) % (Math.PI * 2);
-    if (d < 0) d += Math.PI * 2;
-    return d - Math.PI;
-  }
-
-  function lerpFactor(rate, dtFrames) {
-    return 1 - Math.pow(1 - rate, dtFrames);
-  }
-
-  // Branch-pruned rational Padé Gaussian approximation of Math.exp(-d*d) (zero transcendental FPU calls)
-  function fastGauss(d) {
-    var x2 = d * d;
-    if (x2 >= 9) return 0;
-    var x4 = x2 * x2;
-    return 1 / (1 + x2 + 0.5 * x4 + 0.1667 * x2 * x4 + 0.0417 * x4 * x4);
-  }
-
-  // Right-size DPR & backing-store pixels (1.5x / 2.0MP desktop, 1.25x / 0.85MP mobile); skip reallocation when unchanged
-  function fitCanvas(canvas, w, h, maxPixels) {
-    var isCompact = window.innerWidth < 768;
-    var limit = maxPixels || (isCompact ? 850000 : 2000000);
-    var maxDpr = isCompact ? 1.25 : 1.5;
-    var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    if (w * h * dpr * dpr > limit) {
-      dpr = Math.max(1, Math.sqrt(limit / (w * h)));
-    }
-    var targetW = Math.round(w * dpr);
-    var targetH = Math.round(h * dpr);
-    if (canvas.width !== targetW) canvas.width = targetW;
-    if (canvas.height !== targetH) canvas.height = targetH;
-    return dpr;
-  }
-
-  // Cached multi-harmonic trig tables per point count so inner vertex loops do zero sin/cos calls
-  var trigCache = {};
-  function getTrigTable(n) {
-    if (trigCache[n]) return trigCache[n];
-    var theta = new Float32Array(n);
-    var cos = new Float32Array(n);
-    var sin = new Float32Array(n);
-    var cos2 = new Float32Array(n);
-    var sin2 = new Float32Array(n);
-    var cos3 = new Float32Array(n);
-    var sin3 = new Float32Array(n);
-    var cos4 = new Float32Array(n);
-    var sin4 = new Float32Array(n);
-    var cos5 = new Float32Array(n);
-    var sin5 = new Float32Array(n);
-    var step = (Math.PI * 2) / n;
-    for (var i = 0; i < n; i++) {
-      var a = i * step;
-      theta[i] = a;
-      cos[i] = Math.cos(a);
-      sin[i] = Math.sin(a);
-      cos2[i] = Math.cos(a * 2);
-      sin2[i] = Math.sin(a * 2);
-      cos3[i] = Math.cos(a * 3);
-      sin3[i] = Math.sin(a * 3);
-      cos4[i] = Math.cos(a * 4);
-      sin4[i] = Math.sin(a * 4);
-      cos5[i] = Math.cos(a * 5);
-      sin5[i] = Math.sin(a * 5);
-    }
-    trigCache[n] = {
-      theta: theta, cos: cos, sin: sin,
-      cos2: cos2, sin2: sin2, cos3: cos3, sin3: sin3,
-      cos4: cos4, sin4: sin4, cos5: cos5, sin5: sin5
-    };
-    return trigCache[n];
-  }
-
-  // Reusable scratch buffers to avoid per-frame GC allocations
   var sculptBufX = new Float32Array(120);
   var sculptBufY = new Float32Array(120);
-  var ftBufX = new Float32Array(104);
-  var ftBufY = new Float32Array(104);
-  var caseBufX = new Float32Array(120);
-  var caseBufY = new Float32Array(120);
-  var vinylBufX = new Float32Array(48);
-  var vinylBufY = new Float32Array(48);
-
-  // 1. Theme toggle (persisted across all pages, tabs & reloads)
-  var btn = document.getElementById('theme-toggle');
-  var repaintAllCanvases = function () {
-    if (typeof drawSculpture === 'function') drawSculpture(phase);
-    if (typeof drawFooterSculpture === 'function') drawFooterSculpture(phase);
-    if (typeof drawCaseHero === 'function') drawCaseHero(phase);
-    if (typeof drawAboutHeroExtrude === 'function') drawAboutHeroExtrude(phase);
-    if (typeof drawHoverPlate === 'function') drawHoverPlate(phase);
-  };
-  var themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  var onArchThemeSync = null;
-  var themeTransitionTimer = null;
-  var applyTheme = function (theme, animate) {
-    var root = document.documentElement;
-    if (animate !== false) {
-      root.classList.add('theme-transitioning');
-      if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
-      themeTransitionTimer = setTimeout(function () {
-        root.classList.remove('theme-transitioning');
-        themeTransitionTimer = null;
-      }, 320);
-    }
-    isPaperTheme = theme === 'paper';
-    if (isPaperTheme) {
-      root.setAttribute('data-theme', 'paper');
-      if (btn) btn.setAttribute('aria-pressed', 'true');
-      if (themeColorMeta) themeColorMeta.setAttribute('content', '#eae8e1');
-    } else {
-      root.removeAttribute('data-theme');
-      if (btn) btn.setAttribute('aria-pressed', 'false');
-      if (themeColorMeta) themeColorMeta.setAttribute('content', '#0c0d0f');
-    }
-    if (typeof onArchThemeSync === 'function') {
-      onArchThemeSync(isPaperTheme ? 'paper' : 'ink');
-    }
-  };
-  var lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var isValidSavedTheme = function (val) {
-    return val === 'paper' || val === 'ink' || val === 'obsidian';
-  };
-  var resolveTheme = function (saved) {
-    if (isValidSavedTheme(saved)) return saved;
-    return (lightQuery && lightQuery.matches) ? 'paper' : 'ink';
-  };
-  var savedTheme = null;
-  try { savedTheme = localStorage.getItem('jm-theme'); } catch (e) {}
-  applyTheme(resolveTheme(savedTheme), false);
-  if (btn) {
-    btn.addEventListener('click', function () {
-      var next = isPaperTheme ? 'ink' : 'paper';
-      try { localStorage.setItem('jm-theme', next); } catch (e) {}
-      applyTheme(next);
-      repaintAllCanvases();
-    });
-  }
-  if (lightQuery && lightQuery.addEventListener) {
-    lightQuery.addEventListener('change', function () {
-      var current = null;
-      try { current = localStorage.getItem('jm-theme'); } catch (e) {}
-      if (!isValidSavedTheme(current)) {
-        applyTheme(resolveTheme(null));
-        repaintAllCanvases();
-      }
-    });
-  }
-  window.addEventListener('storage', function (e) {
-    if (e.key === 'jm-theme') {
-      applyTheme(resolveTheme(e.newValue));
-      repaintAllCanvases();
-    }
-  });
-
-  // 2. Dynamic tenure calculation (auto-updates from career start year)
-  var tenureEls = document.querySelectorAll('[data-tenure-start]');
-  if (tenureEls.length) {
-    var nowYear = new Date().getFullYear();
-    tenureEls.forEach(function (el) {
-      var start = parseInt(el.getAttribute('data-tenure-start'), 10);
-      if (start && nowYear >= start) {
-        el.textContent = (nowYear - start) + '+ Years';
-      }
-    });
-  }
-
-  // 3. Activate contained nav blur + bottom divider after scrolling
-  var navBlurStack = document.querySelector('.nav-blur-stack');
-  var mastheadEl = document.querySelector('.masthead');
-  if (navBlurStack || mastheadEl) {
-    var lastScrolled = null;
-    var syncNavBlur = function () {
-      var scrolled = window.scrollY > 12;
-      if (scrolled === lastScrolled) return;
-      lastScrolled = scrolled;
-      if (navBlurStack) navBlurStack.classList.toggle('is-scrolled', scrolled);
-      if (mastheadEl) mastheadEl.classList.toggle('is-scrolled', scrolled);
-    };
-    syncNavBlur();
-    window.addEventListener('scroll', syncNavBlur, { passive: true });
-  }
 
   // 3b. Homepage section scroll-spy: underline Work / Writing only when scrolled into each section
   var workSectionEl = document.getElementById('work');
@@ -225,55 +44,6 @@
     syncHomeNavSpy();
     window.addEventListener('scroll', scheduleHomeNavSpy, { passive: true });
     window.addEventListener('resize', scheduleHomeNavSpy, { passive: true });
-  }
-
-  // 4. Click-to-scroll lock for tall media specimens so page scrolling is never hijacked
-  var scrollPlates = document.querySelectorAll('.editorial-scroll-plate');
-  if (scrollPlates.length) {
-    var deactivatePlate = function (plate) {
-      if (!plate.classList.contains('is-interactive')) return;
-      plate.classList.remove('is-interactive');
-      var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Click to scroll ↓';
-    };
-    var activatePlate = function (plate) {
-      scrollPlates.forEach(function (other) {
-        if (other !== plate) deactivatePlate(other);
-      });
-      plate.classList.add('is-interactive');
-      var cue = plate.querySelector('.editorial-scroll-cue');
-      if (cue) cue.textContent = 'Scroll active ↓';
-    };
-    scrollPlates.forEach(function (plate) {
-      var vp = plate.querySelector('.editorial-scroll-viewport');
-      plate.addEventListener('click', function () {
-        if (!plate.classList.contains('is-interactive')) {
-          activatePlate(plate);
-        }
-      });
-      plate.addEventListener('pointerleave', function (e) {
-        if (e.pointerType === 'mouse') deactivatePlate(plate);
-      });
-      if (vp) {
-        vp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            if (plate.classList.contains('is-interactive')) deactivatePlate(plate);
-            else activatePlate(plate);
-          } else if (e.key === 'Escape') {
-            deactivatePlate(plate);
-          }
-        });
-        vp.addEventListener('blur', function () {
-          deactivatePlate(plate);
-        });
-      }
-    });
-    document.addEventListener('click', function (e) {
-      scrollPlates.forEach(function (plate) {
-        if (!plate.contains(e.target)) deactivatePlate(plate);
-      });
-    });
   }
 
   // 5. Hero: 3D receding extruded topographic sculpture + borderless Swiss modular hover splice
@@ -360,11 +130,11 @@
   function setWordRest(instant) {
     clearWordTimers();
     if (heroSpecState) heroSpecState.textContent = 'CALM · ORGANIC';
-    if (instant || reduced || !glyphSpans.length) {
+    if (instant || JM.isReduced() || !glyphSpans.length) {
       for (var i = 0; i < glyphSpans.length; i++) {
         clearCellClasses(i);
       }
-      if (reduced && heroStage) {
+      if (JM.isReduced() && heroStage) {
         heroStage.classList.remove('is-arch-active');
         lastArchActive = false;
       }
@@ -391,7 +161,7 @@
   function startHoverDecode() {
     clearWordTimers();
     if (heroSpecState) heroSpecState.textContent = 'SPECIMEN · GRID';
-    if (reduced) {
+    if (JM.isReduced()) {
       if (heroStage) {
         heroStage.classList.add('is-arch-active');
         lastArchActive = true;
@@ -417,7 +187,7 @@
   }
 
   function runRestPeek() {
-    if (reduced || isArchHovered || isPlateHovered || isPageScrolling || !glyphSpans.length) return;
+    if (JM.isReduced() || isArchHovered || isPlateHovered || isPageScrolling || !glyphSpans.length) return;
     clearWordTimers();
 
     // Pick 2-3 random glyphs for subtle Cell Flash at rest (Split 60%, 400ms hold, 100ms stagger)
@@ -662,31 +432,18 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
         resizeSculpture();
-        drawSculpture(phase);
+        drawSculpture(JM.getPhase());
       });
     }
   }
 
-  function fadeCanvasBottom(ctx, w, h, dpr) {
-    var y0 = h * 0.78;
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'destination-out';
-    var grad = ctx.createLinearGradient(0, y0, 0, h);
-    grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    grad.addColorStop(0.64, 'rgba(0, 0, 0, 0.72)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 1)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, y0, w, h - y0);
-    ctx.restore();
-  }
 
   function drawSculpture(p) {
     if (!sculptCtx || !scW || !scH) return;
-    var needsSplice = !reduced && heroSpliceTiles.length > 0 && (heroSplice > 0.0005 || (heroRestPulse > 0.001 && heroRestPulseIdx.length > 0));
+    var needsSplice = !JM.isReduced() && heroSpliceTiles.length > 0 && (heroSplice > 0.0005 || (heroRestPulse > 0.001 && heroRestPulseIdx.length > 0));
     var ctx = needsSplice ? ensureSculptBuf() : sculptCtx;
     if (!ctx) return;
-    var isPaper = isPaperTheme;
+    var isPaper = JM.isPaper();
 
     ctx.save();
     ctx.setTransform(scDpr, 0, 0, scDpr, 0, 0);
@@ -695,7 +452,7 @@
     var isCompact = scW < 768;
     var slices = isCompact ? 36 : 52;
     var ptsCount = isCompact ? 68 : 88;
-    var trig = getTrigTable(ptsCount);
+    var trig = JM.getTrigTable(ptsCount);
     var baseRadius = Math.max(scW * 0.48, scH * 0.68);
     var magR = Math.min(scW, scH) * 0.3;
     var invMagR = 1 / magR;
@@ -741,19 +498,19 @@
 
       for (var i = 0; i < ptsCount; i++) {
         var theta = trig.theta[i];
-        var d1 = angDiff(theta, cove1) * 2.2727;
-        var d2 = angDiff(theta, cove2) * 2.6316;
-        var d3 = angDiff(theta, cove3) * 2.5;
-        var d4 = angDiff(theta, cove4) * 2.381;
-        var dr = angDiff(theta, ridge) * 2.0833;
+        var d1 = JM.angDiff(theta, cove1) * 2.2727;
+        var d2 = JM.angDiff(theta, cove2) * 2.6316;
+        var d3 = JM.angDiff(theta, cove3) * 2.5;
+        var d4 = JM.angDiff(theta, cove4) * 2.381;
+        var dr = JM.angDiff(theta, ridge) * 2.0833;
 
         var rMod =
           1.0
-          - 0.34 * fastGauss(d1)
-          - 0.24 * fastGauss(d2)
-          - 0.2 * fastGauss(d3)
-          - 0.22 * fastGauss(d4)
-          + 0.15 * fastGauss(dr)
+          - 0.34 * JM.fastGauss(d1)
+          - 0.24 * JM.fastGauss(d2)
+          - 0.2 * JM.fastGauss(d3)
+          - 0.22 * JM.fastGauss(d4)
+          + 0.15 * JM.fastGauss(dr)
           + 0.042 * (trig.sin3[i] * cosP3 + trig.cos3[i] * sinP3)
           + 0.022 * (trig.cos5[i] * cosP5 + trig.sin5[i] * sinP5);
 
@@ -767,7 +524,7 @@
           var dx = px - smoothPtrX;
           var dy = py - smoothPtrY;
           if (dx > -ptrCull && dx < ptrCull && dy > -ptrCull && dy < ptrCull) {
-            var w = fastGauss(Math.sqrt((dx * dx + dy * dy) * invMagR2));
+            var w = JM.fastGauss(Math.sqrt((dx * dx + dy * dy) * invMagR2));
             var swell = w * depthPtr;
             px += dx * invMagR * swell;
             py += dy * invMagR * swell;
@@ -807,7 +564,7 @@
     ctx.restore();
 
     if (!needsSplice) {
-      fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
+      JM.fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
       return;
     }
 
@@ -879,384 +636,63 @@
       }
     }
     sculptCtx.restore();
-    fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
+    JM.fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
   }
   drawSculpture(0);
 
-  // 6. Footer full-width extruded contour texture centered inside the vinyl colophon
-  var ftCanvas = document.getElementById('footer-sculpture');
-  var ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
-  var vinylEl = document.querySelector('.vinyl-bleed');
-  var vinylDisc = document.querySelector('.vinyl-disc');
-  var vinylOuterPath = document.getElementById('vinyl-outer-track');
-  var vinylMidPath = document.getElementById('vinyl-mid-track');
-  var vinylOuterTextPath = vinylDisc ? vinylDisc.querySelector('.vinyl-text-outer textPath') : null;
-  var vinylMidTextPath = vinylDisc ? vinylDisc.querySelector('.vinyl-text-mid textPath') : null;
-  var vinylHovered = false;
-  var vinylSpin = 0;
-  var vinylLastPhase = 0;
-  var vinylSize = 0;
-  if (vinylDisc) {
-    vinylDisc.addEventListener('pointerenter', function () { vinylHovered = true; });
-    vinylDisc.addEventListener('pointerleave', function () { vinylHovered = false; });
-  }
-  var ftW = 0, ftH = 0, ftDpr = 1;
-  var ftCenterX = 0, ftCenterY = 0;
-  function resizeFooterSculpture() {
-    if (!ftCanvas) return;
-    var r = ftCanvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    ftW = r.width;
-    ftH = r.height;
-    ftDpr = fitCanvas(ftCanvas, ftW, ftH);
-    ftCenterX = ftW * 0.5;
-    ftCenterY = ftH * 0.92;
-    vinylSize = 0;
-    if (vinylEl) {
-      var vr = vinylEl.getBoundingClientRect();
-      if (vr.width > 0 && vr.height > 0) {
-        vinylSize = vr.width;
-        ftCenterX = (vr.left - r.left) + vr.width * 0.5;
-        ftCenterY = (vr.top - r.top) + vr.height * 0.5;
+  if (heroStage && sculptCanvas) {
+    heroStage.addEventListener('pointermove', function (e) {
+      if (JM.isReduced()) return;
+      var rect = sculptCanvas.getBoundingClientRect();
+      targetPtrX = e.clientX - rect.left;
+      targetPtrY = e.clientY - rect.top;
+      if (ptrActive < 0.01) {
+        smoothPtrX = targetPtrX;
+        smoothPtrY = targetPtrY;
       }
-    }
-  }
-  if (ftCanvas) {
-    resizeFooterSculpture();
+      ptrTargetActive = 1;
+    }, { passive: true });
+    heroStage.addEventListener('pointerleave', function () {
+      ptrTargetActive = 0;
+    }, { passive: true });
   }
 
-  var vinylLastDomPhase = -999;
-  function updateVinylContourTrack(pathEl, textPathEl, p, baseR, targetSvgR, spinOffset) {
-    if (!pathEl || !vinylSize || !baseR) return;
-    var svgPerPx = 240 / vinylSize;
-    var targetPx = targetSvgR / svgPerPx;
-    var scale = targetPx / baseR;
-    var d = (1.24 / scale - 1) / 10.5;
-    if (d < 0.12) d = 0.12;
-    if (d > 0.96) d = 0.96;
-
-    var localT = p * 0.22 - d * 1.55;
-    var tilt = -0.1 + d * 0.34 + Math.sin(p * 0.14) * 0.025;
-    var cosT = Math.cos(tilt);
-    var sinT = Math.sin(tilt);
-    var ax = 1.38 * (1 - d * 0.22);
-    var ay = 0.82 + d * 0.22;
-    var a1 = -1.1 + Math.sin(localT * 0.4) * 0.08;
-    var a2 = 1.45 + Math.cos(localT * 0.36) * 0.08;
-
-    var segs = 48;
-    var xs = vinylBufX;
-    var ys = vinylBufY;
-    var perim = 0;
-    var scaleSvgX = baseR * scale * ax * svgPerPx;
-    var scaleSvgY = baseR * scale * ay * svgPerPx;
-    for (var i = 0; i < segs; i++) {
-      var theta = spinOffset + (i / segs) * Math.PI * 2;
-      var rMod = 1.0
-        - 0.20 * fastGauss(angDiff(theta, a1) / 0.58)
-        - 0.15 * fastGauss(angDiff(theta, a2) / 0.54)
-        + 0.08 * Math.cos(theta * 2 + localT * 0.35)
-        + 0.035 * Math.sin(theta * 3 - localT * 0.28);
-      var lx = Math.cos(theta) * scaleSvgX * rMod;
-      var ly = Math.sin(theta) * scaleSvgY * rMod;
-      xs[i] = 120 + lx * cosT - ly * sinT;
-      ys[i] = 120 + lx * sinT + ly * cosT;
-      if (i > 0) {
-        var dxp = xs[i] - xs[i - 1];
-        var dyp = ys[i] - ys[i - 1];
-        perim += Math.sqrt(dxp * dxp + dyp * dyp);
-      }
-    }
-    var dx0 = xs[0] - xs[segs - 1];
-    var dy0 = ys[0] - ys[segs - 1];
-    perim += Math.sqrt(dx0 * dx0 + dy0 * dy0);
-
-    var sx = ((xs[segs - 1] + xs[0]) * 0.5).toFixed(2);
-    var sy = ((ys[segs - 1] + ys[0]) * 0.5).toFixed(2);
-    var dStr = 'M ' + sx + ' ' + sy;
-    for (var j = 0; j < segs; j++) {
-      var nj = (j + 1) % segs;
-      var mx = ((xs[j] + xs[nj]) * 0.5).toFixed(2);
-      var my = ((ys[j] + ys[nj]) * 0.5).toFixed(2);
-      dStr += ' Q ' + xs[j].toFixed(2) + ' ' + ys[j].toFixed(2) + ' ' + mx + ' ' + my;
-    }
-    dStr += ' Z';
-    pathEl.setAttribute('d', dStr);
-    if (textPathEl && perim > 0) {
-      textPathEl.setAttribute('textLength', (perim * 0.96).toFixed(1));
-    }
-  }
-
-  function drawFooterSculpture(p) {
-    if (!ftCtx || !ftW || !ftH) return;
-    var ctx = ftCtx;
-    var isPaper = isPaperTheme;
-    ctx.save();
-    ctx.setTransform(ftDpr, 0, 0, ftDpr, 0, 0);
-    ctx.clearRect(0, 0, ftW, ftH);
-
-    var isCompact = ftW < 768;
-    var slices = isCompact ? 28 : 38;
-    var ptsCount = isCompact ? 64 : 80;
-    var ftTrig = getTrigTable(ptsCount);
-    var baseR = Math.max(ftW * 0.46, 540);
-    var frontX = ftCenterX;
-    var frontY = ftCenterY;
-    var ptsX = ftBufX;
-    var ptsY = ftBufY;
-
-    // Only update SVG <textPath> geometry when desktop vinyl is visible and throttled (~15fps)
-    var dp = p - vinylLastPhase;
-    vinylLastPhase = p;
-    if (window.innerWidth > 1120 && vinylSize > 0) {
-      if (!reduced && !vinylHovered && dp > 0 && dp < 1) {
-        vinylSpin = (vinylSpin + dp * 0.085) % (Math.PI * 2);
-      }
-      if (Math.abs(p - vinylLastDomPhase) >= 0.018 || p === 0) {
-        vinylLastDomPhase = p;
-        updateVinylContourTrack(vinylOuterPath, vinylOuterTextPath, p, baseR, 98, vinylSpin);
-        updateVinylContourTrack(vinylMidPath, vinylMidTextPath, p, baseR, 74, vinylSpin);
-      }
-    }
-
-    for (var s = 0; s < slices; s++) {
-      var d = s / (slices - 1);
-      var scale = 1.24 / (1 + d * 10.5);
-      var localT = p * 0.22 - d * 1.55;
-      var tilt = -0.1 + d * 0.34 + Math.sin(p * 0.14) * 0.025;
-      var cosT = Math.cos(tilt);
-      var sinT = Math.sin(tilt);
-
-      var ax = 1.38 * (1 - d * 0.22);
-      var ay = 0.82 + d * 0.22;
-
-      var a1 = -1.1 + Math.sin(localT * 0.4) * 0.08;
-      var a2 = 1.45 + Math.cos(localT * 0.36) * 0.08;
-      var cosF2 = Math.cos(localT * 0.35);
-      var sinF2 = Math.sin(localT * 0.35);
-      var cosF3 = Math.cos(localT * 0.28);
-      var sinF3 = Math.sin(localT * 0.28);
-      var scaleX = baseR * scale * ax;
-      var scaleY = baseR * scale * ay;
-      for (var i = 0; i < ptsCount; i++) {
-        var theta = ftTrig.theta[i];
-        var ad1 = angDiff(theta, a1) * 1.7241;
-        var ad2 = angDiff(theta, a2) * 1.8519;
-        var rMod = 1.0
-          - 0.20 * fastGauss(ad1)
-          - 0.15 * fastGauss(ad2)
-          + 0.08 * (ftTrig.cos2[i] * cosF2 - ftTrig.sin2[i] * sinF2)
-          + 0.035 * (ftTrig.sin3[i] * cosF3 - ftTrig.cos3[i] * sinF3);
-        var lx = ftTrig.cos[i] * scaleX * rMod;
-        var ly = ftTrig.sin[i] * scaleY * rMod;
-        ptsX[i] = frontX + lx * cosT - ly * sinT;
-        ptsY[i] = frontY + lx * sinT + ly * cosT;
-      }
-
-      ctx.beginPath();
-      ctx.moveTo((ptsX[ptsCount - 1] + ptsX[0]) * 0.5, (ptsY[ptsCount - 1] + ptsY[0]) * 0.5);
-      for (var j = 0; j < ptsCount; j++) {
-        var nx = (j + 1) % ptsCount;
-        ctx.quadraticCurveTo(ptsX[j], ptsY[j], (ptsX[j] + ptsX[nx]) * 0.5, (ptsY[j] + ptsY[nx]) * 0.5);
-      }
-      ctx.closePath();
-
-      // Silky Hero-matched falloff: dissolves smoothly to 0.000 toward the center of the vinyl
-      var outerFade = Math.sin(Math.min(1, d * 2.2) * Math.PI * 0.5);
-      var innerFade = Math.pow(1 - d, 1.65);
-      var depthBell = outerFade * innerFade;
-      var alpha = isPaper ? (0.44 * depthBell) : (0.55 * depthBell);
-      var sr = isPaper ? Math.round(78 + 55 * d) : Math.round(182 + 14 * d);
-      var sg = isPaper ? Math.round(48 - 15 * d) : Math.round(126 - 49 * d);
-      var sb = isPaper ? Math.round(62 + 20 * d) : Math.round(152 - 17 * d);
-      ctx.strokeStyle = 'rgba(' + sr + ', ' + sg + ', ' + sb + ', ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.14 - d * 0.36;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  drawFooterSculpture(0);
-
-  // 7. Dynamic case study hero line illustration (#case-hero-canvas)
-  var caseStage = document.getElementById('case-stage');
-  var caseCanvas = document.getElementById('case-hero-canvas');
-  var caseCtx = caseCanvas ? caseCanvas.getContext('2d') : null;
-  var caseSlug = caseCanvas ? (caseCanvas.getAttribute('data-case') || 'spotify') : '';
-  var chW = 0, chH = 0, chDpr = 1;
-  var chPtrX = 0, chPtrY = 0, chSmoothX = 0, chSmoothY = 0, chPtrActive = 0, chPtrTarget = 0;
-
-  var casePalettes = {
-    'netflix-hawkins': { dark: [229, 9, 20], light: [192, 16, 26] },
-    'spotify': { dark: [29, 185, 84], light: [18, 138, 61] },
-    'square': { dark: [0, 106, 255], light: [0, 82, 204] },
-    'amplify': { dark: [243, 115, 33], light: [198, 86, 16] }
-  };
-
-  function resizeCaseHero() {
-    if (!caseCanvas) return;
-    var r = caseCanvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    chW = r.width;
-    chH = r.height;
-    chDpr = fitCanvas(caseCanvas, chW, chH);
-  }
-  if (caseCanvas) {
-    resizeCaseHero();
-    if (caseStage) {
-      caseStage.addEventListener('pointermove', function (e) {
-        if (reduced) return;
-        var r = caseCanvas.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        chPtrX = e.clientX - r.left;
-        chPtrY = e.clientY - r.top;
-        if (chPtrActive < 0.01) {
-          chSmoothX = chPtrX;
-          chSmoothY = chPtrY;
+  if (sculptCanvas) {
+    JM.registerCanvas({
+      el: sculptCanvas,
+      draw: drawSculpture,
+      resize: resizeSculpture,
+      tick: function (p, dt, dtFrames) {
+        ptrActive += (ptrTargetActive - ptrActive) * JM.lerpFactor(0.05, dtFrames);
+        var k8 = JM.lerpFactor(0.08, dtFrames);
+        smoothPtrX += (targetPtrX - smoothPtrX) * k8;
+        smoothPtrY += (targetPtrY - smoothPtrY) * k8;
+        var dtSec = dt * 0.001;
+        var spliceTarget = (isArchHovered || isPlateHovered) ? 1 : 0;
+        if (spliceTarget > heroSplice) {
+          heroSplice = Math.min(1, heroSplice + dtSec / 0.52);
+        } else if (spliceTarget < heroSplice) {
+          heroSplice = Math.max(0, heroSplice - dtSec / 0.60);
         }
-        chPtrTarget = 1;
-      }, { passive: true });
-      caseStage.addEventListener('pointerleave', function () {
-        chPtrTarget = 0;
-      }, { passive: true });
-    }
-  }
-
-  var caseSeeds = {
-    'netflix-hawkins': { rot0: 0.62, twist: -2.08, fA: 0.41, fB: 0.35, s1: 0.9, s2: 2.3, s3: 4.1 },
-    'spotify': { rot0: 1.18, twist: 2.15, fA: 0.42, fB: 0.37, s1: 0.4, s2: 1.7, s3: 3.1 },
-    'square': { rot0: 2.72, twist: -1.95, fA: 0.36, fB: 0.44, s1: 1.3, s2: 2.9, s3: 4.4 },
-    'amplify': { rot0: 4.05, twist: 2.38, fA: 0.46, fB: 0.34, s1: 2.1, s2: 0.8, s3: 5.1 }
-  };
-
-  function renderExtrudedContour(ctx, w, h, dpr, slug, p, activePtr, smoothX, smoothY, slices, ptsCount, alphaBoost, radiusScale) {
-    if (!ctx || !w || !h) return;
-    var isPaper = isPaperTheme;
-    var pal = casePalettes[slug] || casePalettes['spotify'];
-    var seed = caseSeeds[slug] || caseSeeds['spotify'];
-    var acc = isPaper ? pal.light : pal.dark;
-    var neu = isPaper ? [46, 40, 30] : [186, 156, 118];
-    var aBoost = alphaBoost || 1;
-    var rScale = radiusScale || 1;
-
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    var baseRadius = Math.max(w * 0.64, h * 0.6) * rScale;
-    var magR = Math.min(w, h) * 0.36;
-    var magR2 = magR * magR;
-
-    var frontX = w * 0.49;
-    var frontY = h * 0.5;
-    var rearX = w * 0.53;
-    var rearY = h * 0.47;
-
-    var ptsX = caseBufX;
-    var ptsY = caseBufY;
-    var cTrig = getTrigTable(ptsCount);
-    var invMagR = 1 / magR;
-    var invMagR2 = 1 / magR2;
-    var ptrCull = magR * 2.8;
-    var hasPtr = activePtr > 0.004;
-
-    for (var s = 0; s < slices; s++) {
-      var d = s / (slices - 1);
-      var scale = 1.34 / (1 + d * 4.1);
-      var perspPos = 1 - (1 / (1 + d * 2.1));
-      var cx = frontX + (rearX - frontX) * perspPos;
-      var cy = frontY + (rearY - frontY) * perspPos;
-
-      var localT = p * 0.65 - d * 1.65;
-      var stepDir = seed.twist >= 0 ? 1 : -1;
-      var smoothStep = (s / 8) - Math.sin((s / 8) * Math.PI * 2) * 0.12;
-      var tilt = seed.rot0 + smoothStep * 0.048 * stepDir + Math.sin(p * 0.2 + seed.s1) * 0.03;
-      var cosT = Math.cos(tilt);
-      var sinT = Math.sin(tilt);
-
-      var cove1 = -0.92 + seed.s1 + Math.sin(localT * seed.fA) * 0.14;
-      var cove2 = 0.64 + seed.s2 + Math.cos(localT * seed.fB) * 0.16;
-      var cove3 = 2.18 + seed.s3 + Math.sin(localT * 0.44 + 1.1) * 0.13;
-      var cove4 = -2.35 + seed.s1 * 0.7 + Math.cos(localT * 0.33 + 0.6) * 0.14;
-      var ridge = 0.28 + seed.s2 * 0.5 + Math.cos(localT * 0.31) * 0.12;
-
-      var cPhi3 = localT * 0.55 + seed.s1;
-      var cosC3 = Math.cos(cPhi3);
-      var sinC3 = Math.sin(cPhi3);
-      var cPhi5 = -localT * 0.42 + seed.s2;
-      var cosC5 = Math.cos(cPhi5);
-      var sinC5 = Math.sin(cPhi5);
-      var baseRx = baseRadius * scale * 1.1;
-      var baseRy = baseRadius * scale * 0.94;
-      var depthPtr = 44 * activePtr * (1 - d * 0.55);
-
-      for (var i = 0; i < ptsCount; i++) {
-        var theta = cTrig.theta[i];
-        var d1 = angDiff(theta, cove1) * 2.1739;
-        var d2 = angDiff(theta, cove2) * 2.7778;
-        var d3 = angDiff(theta, cove3) * 2.381;
-        var d4 = angDiff(theta, cove4) * 2.5641;
-        var dr = angDiff(theta, ridge) * 2.0;
-
-        var rMod =
-          1.0
-          - 0.32 * fastGauss(d1)
-          - 0.26 * fastGauss(d2)
-          - 0.21 * fastGauss(d3)
-          - 0.19 * fastGauss(d4)
-          + 0.16 * fastGauss(dr)
-          + 0.052 * (cTrig.sin3[i] * cosC3 + cTrig.cos3[i] * sinC3)
-          + 0.028 * (cTrig.cos5[i] * cosC5 - cTrig.sin5[i] * sinC5);
-
-        var lx = cTrig.cos[i] * baseRx * rMod;
-        var ly = cTrig.sin[i] * baseRy * rMod;
-
-        var px = cx + lx * cosT - ly * sinT;
-        var py = cy + lx * sinT + ly * cosT;
-
-        if (hasPtr) {
-          var dx = px - smoothX;
-          var dy = py - smoothY;
-          if (dx > -ptrCull && dx < ptrCull && dy > -ptrCull && dy < ptrCull) {
-            var wgt = fastGauss(Math.sqrt((dx * dx + dy * dy) * invMagR2));
-            var swell = wgt * depthPtr;
-            px += dx * invMagR * swell;
-            py += dy * invMagR * swell;
+        var nextArchActive = spliceTarget === 1;
+        if (heroStage && nextArchActive !== lastArchActive) {
+          lastArchActive = nextArchActive;
+          heroStage.classList.toggle("is-arch-active", nextArchActive);
+        }
+        if (heroRestPulse > 0) {
+          heroRestPulse = Math.max(0, heroRestPulse - dtSec * 0.85);
+        }
+        if (!isArchHovered && !isPlateHovered && glyphSpans.length) {
+          restPeekCooldown -= dtSec;
+          if (restPeekCooldown <= 0) {
+            runRestPeek();
+            restPeekCooldown = 3.0;
           }
         }
-
-        ptsX[i] = px;
-        ptsY[i] = py;
+        drawSculpture(p);
       }
-
-      ctx.beginPath();
-      ctx.moveTo((ptsX[ptsCount - 1] + ptsX[0]) * 0.5, (ptsY[ptsCount - 1] + ptsY[0]) * 0.5);
-      for (var j = 0; j < ptsCount; j++) {
-        var nx = (j + 1) % ptsCount;
-        ctx.quadraticCurveTo(ptsX[j], ptsY[j], (ptsX[j] + ptsX[nx]) * 0.5, (ptsY[j] + ptsY[nx]) * 0.5);
-      }
-      ctx.closePath();
-
-      var outerRamp = Math.sin(Math.min(1, d * 3.0) * Math.PI * 0.5);
-      var abyssFade = Math.pow(1 - d, 2.55);
-      var chromaMix = 0.52 + 0.48 * d;
-      var sr = Math.round(neu[0] * (1 - chromaMix) + acc[0] * chromaMix);
-      var sg = Math.round(neu[1] * (1 - chromaMix) + acc[1] * chromaMix);
-      var sb = Math.round(neu[2] * (1 - chromaMix) + acc[2] * chromaMix);
-      var alpha = Math.min(0.88, (isPaper ? 0.46 : 0.56) * aBoost * outerRamp * abyssFade);
-
-      ctx.strokeStyle = 'rgba(' + sr + ',' + sg + ',' + sb + ',' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.98 - d * 0.38;
-      ctx.stroke();
-    }
-
-    ctx.restore();
+    });
   }
-
-  function drawCaseHero(p) {
-    var isCompact = chW < 768;
-    renderExtrudedContour(caseCtx, chW, chH, chDpr, caseSlug, p, chPtrActive, chSmoothX, chSmoothY, isCompact ? 38 : 54, isCompact ? 68 : 88);
-  }
-  drawCaseHero(0);
 
   // 8. Floating preview plate for Selected Work
   var posterList = document.getElementById('poster-list');
@@ -1277,13 +713,13 @@
     if (!r.width || !r.height) return;
     plW = r.width;
     plH = r.height;
-    plDpr = fitCanvas(plateCanvas, plW, plH);
+    plDpr = JM.fitCanvas(plateCanvas, plW, plH);
   }
 
   function drawHoverPlate(p) {
     if (!plateCtx || !plateVisible) return;
     if (!plateCanvas.width || !plateCanvas.height) resizeHoverPlate();
-    renderExtrudedContour(plateCtx, plW, plH, plDpr, activePlateCase, p, 0, 0, 0, 36, 72, 1.48, 0.86);
+    JM.renderExtrudedContour(plateCtx, plW, plH, plDpr, activePlateCase, p, 0, 0, 0, 36, 72, 1.48, 0.86);
   }
 
   if (posterList && hoverPlate && hoverLabel) {
@@ -1308,7 +744,7 @@
           ? e.clientY - plateH * 0.5
           : (function () { var rect = row.getBoundingClientRect(); return rect.top + rect.height * 0.5 - plateH * 0.5; })();
         plateTY = Math.max(76, Math.min(vh - plateH - 28, rawY));
-        if (reduced && plateVisible) {
+        if (JM.isReduced() && plateVisible) {
           plateX = plateTX;
           plateY = plateTY;
           hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
@@ -1340,8 +776,8 @@
         plateVisible = true;
         hoverPlate.classList.add('is-visible');
         hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
-        drawHoverPlate(phase);
-        if (typeof ensureLoop === 'function') ensureLoop();
+        drawHoverPlate(JM.getPhase());
+        JM.ensureLoop();
       };
       row.addEventListener('pointerenter', enter);
       row.addEventListener('focus', function () {
@@ -1368,415 +804,23 @@
     });
   }
 
-  // 9. Unified animation loop (pauses when offscreen or tab hidden)
-  // About Hero — Extruded 3D Swiss Geometric-to-Circle Sculpture (abyss fade + playful hover bloom)
-  var abCanvas = document.getElementById('about-hero-extrude');
-  var abStage = document.getElementById('about-hero-stage');
-  var abSkull = document.getElementById('hero-skull-btn');
-  var abCtx = abCanvas ? abCanvas.getContext('2d') : null;
-  var abBuf = null;
-  var abBufCtx = null;
-  var abW = 0, abH = 0, abDpr = 1;
-  var abHover = 0, abHoverTarget = 0;
-  var abPtrX = 0, abPtrY = 0, abSmoothX = 0, abSmoothY = 0;
-  var abGlitchHovered = false;
-  var abSplice = 0;
-  var abRestPulse = 0;
-  var abRestPulseIdx = [];
-  var abRestCooldown = 2.2;
-  var abSpliceTiles = [];
-  var abPeekTimer = 0;
-
-  function ensureAbBuf() {
-    if (!abCanvas) return null;
-    if (!abBuf) {
-      abBuf = document.createElement('canvas');
-      abBufCtx = abBuf.getContext('2d');
-    }
-    if (abBuf.width !== abCanvas.width) abBuf.width = abCanvas.width;
-    if (abBuf.height !== abCanvas.height) abBuf.height = abCanvas.height;
-    return abBufCtx;
-  }
-
-  function buildAbSpliceTiles() {
-    abSpliceTiles = [];
-    if (!abW || !abH) return;
-    var cellW = 62;
-    var cellH = 42;
-    var cols = Math.ceil(abW / cellW);
-    var rows = Math.ceil(abH / cellH);
-    var occupied = [];
-    for (var r = 0; r < rows; r++) {
-      occupied[r] = [];
-      for (var c = 0; c < cols; c++) occupied[r][c] = false;
-    }
-    var seed = 41729;
-    function rnd() {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    }
-    var centerX = abW * 0.48;
-    var centerY = abH * 0.50;
-    var maxDist = Math.hypot(abW * 0.54, abH * 0.54) || 1;
-    for (var r2 = 0; r2 < rows; r2++) {
-      for (var c2 = 0; c2 < cols; c2++) {
-        if (occupied[r2][c2]) continue;
-        var spanH = 1;
-        if (rnd() < 0.52) spanH = Math.min(4, 2 + Math.floor(rnd() * 3));
-        if (r2 + spanH > rows) spanH = rows - r2;
-        var ok = true;
-        for (var dr = 0; dr < spanH; dr++) {
-          if (occupied[r2 + dr][c2]) { ok = false; break; }
+  if (plateCanvas && hoverPlate) {
+    JM.registerCanvas({
+      el: null,
+      isActive: function () { return !!(plateVisible && hoverPlate); },
+      draw: drawHoverPlate,
+      resize: resizeHoverPlate,
+      tick: function (p, dt, dtFrames) {
+        var k14 = JM.lerpFactor(0.14, dtFrames);
+        if (Math.abs(plateTX - plateX) >= 0.1 || Math.abs(plateTY - plateY) >= 0.1) {
+          plateX += (plateTX - plateX) * k14;
+          plateY += (plateTY - plateY) * k14;
+          hoverPlate.style.transform = "translate3d(" + plateX.toFixed(1) + "px," + plateY.toFixed(1) + "px,0)";
         }
-        if (!ok) spanH = 1;
-        for (var dr2 = 0; dr2 < spanH; dr2++) occupied[r2 + dr2][c2] = true;
-        var tx = c2 * cellW;
-        var ty = r2 * cellH;
-        var tw = Math.min(cellW, abW - tx);
-        var th = Math.min(spanH * cellH, abH - ty);
-        if (tw < 8 || th < 8) continue;
-        var normDist = Math.min(1, Math.hypot((tx + tw * 0.5) - centerX, (ty + th * 0.5) - centerY) / maxDist);
-        var keepProb = 0.92 * Math.exp(-3.1 * normDist * normDist) + 0.10;
-        if (rnd() > keepProb) continue;
-        var sign = (rnd() < 0.5 ? -1 : 1);
-        abSpliceTiles.push({
-          x: tx, y: ty, w: tw, h: th,
-          offX: sign * (0.45 + rnd() * 0.55),
-          offY: (rnd() - 0.5) * 0.35,
-          delay: Math.min(0.42, normDist * 0.28 + rnd() * 0.14)
-        });
+        drawHoverPlate(p);
       }
-    }
+    });
   }
-
-  function clearAbSkullPeek() {
-    if (abPeekTimer) {
-      window.clearTimeout(abPeekTimer);
-      abPeekTimer = 0;
-    }
-    if (abSkull) abSkull.classList.remove('is-skull-peek');
-  }
-
-  function runAbRestPeek() {
-    if (reduced || abGlitchHovered || !abSkull || abSkull.classList.contains('is-barfing')) return;
-    clearAbSkullPeek();
-    // Pulse 2-4 background prism tiles directly behind the skull in lockstep with the skull flicker
-    if (abSpliceTiles.length && abCanvas) {
-      var scRect = abCanvas.getBoundingClientRect();
-      var sRect = abSkull.getBoundingClientRect();
-      var sx = ((sRect.left + sRect.right) * 0.5) - scRect.left;
-      var sy = ((sRect.top + sRect.bottom) * 0.5) - scRect.top;
-      var candidates = [];
-      for (var ti = 0; ti < abSpliceTiles.length; ti++) {
-        var bt = abSpliceTiles[ti];
-        var tx = bt.x + bt.w * 0.5;
-        var ty = bt.y + bt.h * 0.5;
-        var dist = Math.hypot(tx - sx, ty - sy);
-        if (dist <= 165) {
-          candidates.push({ idx: ti, dist: dist });
-        }
-      }
-      candidates.sort(function (a, b) { return a.dist - b.dist; });
-      var pickCount = Math.min(candidates.length, 2 + Math.floor(Math.random() * 3));
-      var matched = [];
-      for (var ci = 0; ci < pickCount; ci++) matched.push(candidates[ci].idx);
-      abRestPulseIdx = matched;
-      abRestPulse = matched.length ? 1.0 : 0;
-    }
-    void abSkull.offsetWidth;
-    abSkull.classList.add('is-skull-peek');
-    abPeekTimer = window.setTimeout(function () {
-      if (abSkull) abSkull.classList.remove('is-skull-peek');
-      abPeekTimer = 0;
-    }, 400);
-  }
-
-  if (abSkull) {
-    // Build 3 horizontal clip-path slice layers of the skull SVG for crisp scanline rest-flicker
-    var baseSkullSvg = abSkull.querySelector('.hero-wire-icon--skull');
-    if (baseSkullSvg && !abSkull.querySelector('.hero-skull-slice')) {
-      for (var si = 1; si <= 3; si++) {
-        var sliceSvg = baseSkullSvg.cloneNode(true);
-        sliceSvg.classList.add('hero-skull-slice', 'hero-skull-slice--' + si);
-        sliceSvg.setAttribute('aria-hidden', 'true');
-        var sparkles = sliceSvg.querySelectorAll('.hw-sparkle');
-        for (var sp = 0; sp < sparkles.length; sp++) {
-          if (sparkles[sp].parentNode) sparkles[sp].parentNode.removeChild(sparkles[sp]);
-        }
-        abSkull.appendChild(sliceSvg);
-      }
-    }
-    var onAbSkullEnter = function () {
-      abGlitchHovered = true;
-      clearAbSkullPeek();
-    };
-    var onAbSkullLeave = function () {
-      abGlitchHovered = false;
-    };
-    abSkull.addEventListener('pointerenter', onAbSkullEnter);
-    abSkull.addEventListener('pointerleave', onAbSkullLeave);
-    abSkull.addEventListener('focus', onAbSkullEnter);
-    abSkull.addEventListener('blur', onAbSkullLeave);
-  }
-
-  function resizeAboutHero() {
-    if (!abCanvas) return;
-    var r = abCanvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    abW = r.width;
-    abH = r.height;
-    abDpr = fitCanvas(abCanvas, abW, abH);
-    if (abBuf) {
-      if (abBuf.width !== abCanvas.width) abBuf.width = abCanvas.width;
-      if (abBuf.height !== abCanvas.height) abBuf.height = abCanvas.height;
-    }
-    abRestPulse = 0;
-    abRestPulseIdx = [];
-    buildAbSpliceTiles();
-  }
-  if (abCanvas) {
-    resizeAboutHero();
-    if (abStage) {
-      abStage.addEventListener('pointermove', function (e) {
-        if (reduced) return;
-        var r = abCanvas.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        abPtrX = e.clientX - r.left;
-        abPtrY = e.clientY - r.top;
-        if (abHover < 0.01) {
-          abSmoothX = abPtrX;
-          abSmoothY = abPtrY;
-        }
-        abHoverTarget = 1;
-      }, { passive: true });
-      abStage.addEventListener('pointerleave', function () {
-        abHoverTarget = 0;
-      }, { passive: true });
-    }
-  }
-
-  var abBufX = new Float64Array(120);
-  var abBufY = new Float64Array(120);
-
-  function drawAboutHeroExtrude(p) {
-    if (!abCtx || !abW || !abH) return;
-    var needsAbSplice = !reduced && abSpliceTiles.length > 0 && (abSplice > 0.0005 || (abRestPulse > 0.001 && abRestPulseIdx.length > 0));
-    var ctx = needsAbSplice ? ensureAbBuf() : abCtx;
-    if (!ctx) return;
-    var isPaper = isPaperTheme;
-
-    ctx.save();
-    ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
-    ctx.clearRect(0, 0, abW, abH);
-
-    var isCompact = abW < 768;
-    var slices = isCompact ? 36 : 52;
-    var ptsCount = isCompact ? 68 : 88;
-    var baseRadius = Math.max(abW * 0.50, abH * 0.72);
-    var magR = Math.min(abW, abH) * 0.3;
-    var invMagR = 1 / magR;
-    var invMagR2 = 1 / (magR * magR);
-    var ptrCull = magR * 2.8;
-    var hasPtr = abHover > 0.003;
-
-    var frontX = abW * 0.34;
-    var frontY = abH * 0.52;
-    var rearX = abW * 0.40;
-    var rearY = abH * 0.48;
-
-    var ptsX = abBufX;
-    var ptsY = abBufY;
-    var trig = getTrigTable(ptsCount);
-
-    for (var s = 0; s < slices; s++) {
-      var d = s / (slices - 1);
-      var scale = 1.36 / (1 + d * 2.75);
-      var perspPos = 1 - (1 / (1 + d * 1.9));
-      var cx = frontX + (rearX - frontX) * perspPos;
-      var cy = frontY + (rearY - frontY) * perspPos;
-
-      var localT = p - d * 1.85;
-      var tilt = 0.52 - d * 1.02 + Math.sin(p * 0.28) * 0.045;
-      var cosT = Math.cos(tilt);
-      var sinT = Math.sin(tilt);
-
-      var cove1 = -1.45 + Math.sin(localT * 0.40) * 0.11;
-      var cove2 = 0.35 + Math.cos(localT * 0.36) * 0.11;
-      var cove3 = 2.42 + Math.sin(localT * 0.44 + 0.7) * 0.10;
-      var crest1 = -0.52 + Math.cos(localT * 0.34) * 0.09;
-      var crest2 = 1.48 + Math.sin(localT * 0.32 + 0.4) * 0.09;
-
-      var aPhi2 = localT * 0.55;
-      var cosA2 = Math.cos(aPhi2);
-      var sinA2 = Math.sin(aPhi2);
-      var aPhi4 = localT * 0.48;
-      var cosA4 = Math.cos(aPhi4);
-      var sinA4 = Math.sin(aPhi4);
-      var baseRx = baseRadius * scale * 0.94;
-      var baseRy = baseRadius * scale * 1.22;
-      var depthPtr = 56 * abHover * (1 - d * 0.45);
-
-      for (var i = 0; i < ptsCount; i++) {
-        var theta = trig.theta[i];
-        var d1 = angDiff(theta, cove1) * 2.1739;
-        var d2 = angDiff(theta, cove2) * 2.381;
-        var d3 = angDiff(theta, cove3) * 2.0833;
-        var r1 = angDiff(theta, crest1) * 2.2727;
-        var r2 = angDiff(theta, crest2) * 2.1739;
-
-        var rMod =
-          1.0
-          - 0.34 * fastGauss(d1)
-          - 0.28 * fastGauss(d2)
-          - 0.24 * fastGauss(d3)
-          + 0.20 * fastGauss(r1)
-          + 0.16 * fastGauss(r2)
-          + 0.038 * (trig.sin2[i] * cosA2 - trig.cos2[i] * sinA2)
-          + 0.024 * (trig.cos4[i] * cosA4 - trig.sin4[i] * sinA4);
-
-        var lx = trig.cos[i] * baseRx * rMod;
-        var ly = trig.sin[i] * baseRy * rMod;
-
-        var px = cx + lx * cosT - ly * sinT;
-        var py = cy + lx * sinT + ly * cosT;
-
-        if (hasPtr) {
-          var dx = px - abSmoothX;
-          var dy = py - abSmoothY;
-          if (dx > -ptrCull && dx < ptrCull && dy > -ptrCull && dy < ptrCull) {
-            var w = fastGauss(Math.sqrt((dx * dx + dy * dy) * invMagR2));
-            var swell = w * depthPtr;
-            px += dx * invMagR * swell;
-            py += dy * invMagR * swell;
-          }
-        }
-
-        ptsX[i] = px;
-        ptsY[i] = py;
-      }
-
-      ctx.beginPath();
-      ctx.moveTo((ptsX[ptsCount - 1] + ptsX[0]) * 0.5, (ptsY[ptsCount - 1] + ptsY[0]) * 0.5);
-      for (var j = 0; j < ptsCount; j++) {
-        var nj = (j + 1) % ptsCount;
-        ctx.quadraticCurveTo(ptsX[j], ptsY[j], (ptsX[j] + ptsX[nj]) * 0.5, (ptsY[j] + ptsY[nj]) * 0.5);
-      }
-      ctx.closePath();
-
-      var doFill = (s % 3 === 0) || (s === slices - 1);
-      var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
-      if (isPaper) {
-        if (doFill) ctx.fillStyle = 'rgba(234, 232, 225, 0.21)';
-        var pAlpha = 0.05 + 0.31 * depthBell;
-        var pr = Math.round(58 + 75 * d);
-        var pg = Math.round(42 - 9 * d);
-        var pb = Math.round(50 + 32 * d);
-        ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
-      } else {
-        if (doFill) ctx.fillStyle = 'rgba(12, 13, 15, 0.23)';
-        var dAlpha = 0.045 + 0.36 * depthBell;
-        var rCol = Math.round(202 - 6 * d);
-        var gCol = Math.round(142 - 65 * d);
-        var bCol = Math.round(168 - 33 * d);
-        ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
-      }
-
-      ctx.lineWidth = 0.94 - d * 0.26;
-      if (doFill) ctx.fill();
-      ctx.stroke();
-    }
-
-    // Matching core atmospheric glow at the vanishing focal center
-    var coreGlow = ctx.createRadialGradient(rearX, rearY, baseRadius * 0.04, rearX, rearY, baseRadius * 0.52);
-    if (isPaper) {
-      coreGlow.addColorStop(0, 'rgba(234, 232, 225, 0.82)');
-      coreGlow.addColorStop(0.55, 'rgba(234, 232, 225, 0.26)');
-      coreGlow.addColorStop(1, 'rgba(234, 232, 225, 0)');
-    } else {
-      coreGlow.addColorStop(0, 'rgba(12, 13, 15, 0.86)');
-      coreGlow.addColorStop(0.55, 'rgba(12, 13, 15, 0.3)');
-      coreGlow.addColorStop(1, 'rgba(12, 13, 15, 0)');
-    }
-    ctx.fillStyle = coreGlow;
-    ctx.fillRect(0, 0, abW, abH);
-    ctx.restore();
-
-    if (!needsAbSplice) {
-      fadeCanvasBottom(abCtx, abW, abH, abDpr);
-      return;
-    }
-
-    // Blit calm About sculpture + apply borderless fluted prism glitch synced to skull
-    abCtx.save();
-    abCtx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
-    abCtx.clearRect(0, 0, abW, abH);
-    abCtx.drawImage(abBuf, 0, 0, abBuf.width, abBuf.height, 0, 0, abW, abH);
-
-    var abMaxShift = 62 * 0.85 * 0.90;
-    if (abSplice > 0.0005) {
-      for (var ti = 0; ti < abSpliceTiles.length; ti++) {
-        var t = abSpliceTiles[ti];
-        var denom = Math.max(0.2, 1 - t.delay);
-        var localH = Math.max(0, Math.min(1, (abSplice - t.delay) / denom));
-        if (localH <= 0.001) continue;
-        var eased = localH * localH * (3 - 2 * localH);
-        var shift = abMaxShift * eased;
-        var sx = Math.max(0, Math.min(abW - t.w, t.x + t.offX * shift));
-        var sy = Math.max(0, Math.min(abH - t.h, t.y + t.offY * shift));
-        var srcW = Math.min(abBuf.width, Math.max(1, Math.floor(t.w * abDpr)));
-        var srcH = Math.min(abBuf.height, Math.max(1, Math.floor(t.h * abDpr)));
-        var srcX = Math.max(0, Math.min(abBuf.width - srcW, Math.floor(sx * abDpr)));
-        var srcY = Math.max(0, Math.min(abBuf.height - srcH, Math.floor(sy * abDpr)));
-        abCtx.save();
-        abCtx.beginPath();
-        abCtx.rect(t.x, t.y, t.w, t.h);
-        abCtx.clip();
-        abCtx.clearRect(t.x, t.y, t.w, t.h);
-        abCtx.drawImage(abBuf, srcX, srcY, srcW, srcH, t.x, t.y, t.w, t.h);
-        abCtx.restore();
-      }
-    } else if (abRestPulse > 0.001 && abRestPulseIdx.length) {
-      var pulseEnv = 0.5 - 0.5 * Math.cos(abRestPulse * Math.PI * 2);
-      var restShift = abMaxShift * 0.85 * pulseEnv;
-      for (var ri = 0; ri < abRestPulseIdx.length; ri++) {
-        var rt = abSpliceTiles[abRestPulseIdx[ri]];
-        if (!rt) continue;
-        var rsx = Math.max(0, Math.min(abW - rt.w, rt.x + rt.offX * restShift));
-        var rsy = Math.max(0, Math.min(abH - rt.h, rt.y + rt.offY * restShift));
-        var rSrcW = Math.min(abBuf.width, Math.max(1, Math.floor(rt.w * abDpr)));
-        var rSrcH = Math.min(abBuf.height, Math.max(1, Math.floor(rt.h * abDpr)));
-        var rSrcX = Math.max(0, Math.min(abBuf.width - rSrcW, Math.floor(rsx * abDpr)));
-        var rSrcY = Math.max(0, Math.min(abBuf.height - rSrcH, Math.floor(rsy * abDpr)));
-        abCtx.save();
-        abCtx.beginPath();
-        abCtx.rect(rt.x, rt.y, rt.w, rt.h);
-        abCtx.clip();
-        abCtx.clearRect(rt.x, rt.y, rt.w, rt.h);
-        abCtx.drawImage(abBuf, rSrcX, rSrcY, rSrcW, rSrcH, rt.x, rt.y, rt.w, rt.h);
-        abCtx.restore();
-      }
-    }
-    abCtx.restore();
-    fadeCanvasBottom(abCtx, abW, abH, abDpr);
-  }
-  if (abCtx) drawAboutHeroExtrude(0);
-
-  // Debounced resize handler (90ms) so live drag-resize never thrashes GPU Metal backing textures
-  var resizeTimer = 0;
-  window.addEventListener('resize', function () {
-    if (resizeTimer) window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(function () {
-      resizeTimer = 0;
-      window.requestAnimationFrame(function () {
-        resizeSculpture();
-        resizeFooterSculpture();
-        resizeCaseHero();
-        resizeAboutHero();
-        resizeHoverPlate();
-        repaintAllCanvases();
-      });
-    }, 90);
-  }, { passive: true });
 
   // Delayed homepage scroll toast (slides in from bottom after 2s at y = 0; slides out as soon as scroll begins)
   var scrollToast = document.getElementById('scroll-toast');
@@ -1811,7 +855,7 @@
         target.focus({ preventScroll: true });
         if (history.replaceState) history.replaceState(null, '', '#approach');
       };
-      if (reduced) {
+      if (JM.isReduced()) {
         window.scrollTo(0, targetY);
         settle();
         return;
@@ -1840,321 +884,6 @@
       window.requestAnimationFrame(step);
     });
   }
-
-  // Track viewport visibility, window focus & modal pause while keeping ambient contour flow continuous
-  var vis = { sculpt: !!sculptCanvas, footer: !!ftCanvas, caseHero: !!caseCanvas, about: !!abCanvas };
-  var rafId = 0;
-  var lastFrameTime = 0;
-  var windowFocused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
-  var archModalOpen = false;
-
-  function hasActiveCanvas() {
-    if (archModalOpen || !windowFocused) return false;
-    return !!((sculptCtx && vis.sculpt) || (ftCtx && vis.footer) || (caseCtx && vis.caseHero) || (abCtx && vis.about) || (plateVisible && hoverPlate));
-  }
-
-  function ensureLoop() {
-    if (reduced || document.hidden || rafId || !hasActiveCanvas()) return;
-    lastFrameTime = 0;
-    rafId = window.requestAnimationFrame(tick);
-  }
-
-  function wakeCanvasLoop() {
-    if (!windowFocused) windowFocused = true;
-    if (!rafId) ensureLoop();
-  }
-
-  ['pointermove', 'pointerdown', 'wheel', 'scroll', 'touchstart', 'keydown'].forEach(function (evName) {
-    window.addEventListener(evName, wakeCanvasLoop, { passive: true });
-  });
-
-  window.addEventListener('blur', function () {
-    windowFocused = false;
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      lastFrameTime = 0;
-    }
-  });
-
-  window.addEventListener('focus', function () {
-    windowFocused = true;
-    wakeCanvasLoop();
-  });
-
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        var el = entries[i].target;
-        var on = entries[i].isIntersecting;
-        if (el === sculptCanvas) vis.sculpt = on;
-        else if (el === ftCanvas) vis.footer = on;
-        else if (el === caseCanvas) vis.caseHero = on;
-        else if (el === abCanvas) vis.about = on;
-      }
-      ensureLoop();
-    }, { rootMargin: '120px 0px' });
-    if (sculptCanvas) io.observe(sculptCanvas);
-    if (ftCanvas) io.observe(ftCanvas);
-    if (caseCanvas) io.observe(caseCanvas);
-    if (abCanvas) io.observe(abCanvas);
-  }
-
-  if (heroStage && sculptCanvas) {
-    heroStage.addEventListener('pointermove', function (e) {
-      if (reduced) return;
-      var rect = sculptCanvas.getBoundingClientRect();
-      targetPtrX = e.clientX - rect.left;
-      targetPtrY = e.clientY - rect.top;
-      if (ptrActive < 0.01) {
-        smoothPtrX = targetPtrX;
-        smoothPtrY = targetPtrY;
-      }
-      ptrTargetActive = 1;
-    }, { passive: true });
-    heroStage.addEventListener('pointerleave', function () {
-      ptrTargetActive = 0;
-    }, { passive: true });
-  }
-
-  var tick = function (now) {
-    rafId = 0;
-    if (reduced || document.hidden || !hasActiveCanvas()) {
-      lastFrameTime = 0;
-      return;
-    }
-
-    // Smooth 60fps cap across displays (halves 120Hz ProMotion power draw while keeping wave motion completely fluid)
-    if (lastFrameTime && (now - lastFrameTime) < 15.5) {
-      rafId = window.requestAnimationFrame(tick);
-      return;
-    }
-
-    var dt = lastFrameTime ? Math.min(66, Math.max(0, now - lastFrameTime)) : 16.667;
-    lastFrameTime = now;
-    var dtFrames = dt / 16.667;
-
-    phase += 0.0055 * dtFrames;
-    ptrActive += (ptrTargetActive - ptrActive) * lerpFactor(0.05, dtFrames);
-    chPtrActive += (chPtrTarget - chPtrActive) * lerpFactor(0.06, dtFrames);
-    var k8 = lerpFactor(0.08, dtFrames);
-    smoothPtrX += (targetPtrX - smoothPtrX) * k8;
-    smoothPtrY += (targetPtrY - smoothPtrY) * k8;
-    chSmoothX += (chPtrX - chSmoothX) * k8;
-    chSmoothY += (chPtrY - chSmoothY) * k8;
-    abHover += (abHoverTarget - abHover) * lerpFactor(0.05, dtFrames);
-    abSmoothX += (abPtrX - abSmoothX) * k8;
-    abSmoothY += (abPtrY - abSmoothY) * k8;
-
-    if (sculptCtx && vis.sculpt) {
-      var dtSec = dt * 0.001;
-      var spliceTarget = (isArchHovered || isPlateHovered) ? 1 : 0;
-      // Smooth linear progress fed into per-tile smoothstep S-curve (~520ms enter, ~600ms exit)
-      if (spliceTarget > heroSplice) {
-        heroSplice = Math.min(1, heroSplice + dtSec / 0.52);
-      } else if (spliceTarget < heroSplice) {
-        heroSplice = Math.max(0, heroSplice - dtSec / 0.60);
-      }
-      var nextArchActive = spliceTarget === 1;
-      if (heroStage && nextArchActive !== lastArchActive) {
-        lastArchActive = nextArchActive;
-        heroStage.classList.toggle('is-arch-active', nextArchActive);
-      }
-      if (heroRestPulse > 0) {
-        heroRestPulse = Math.max(0, heroRestPulse - dtSec * 0.85);
-      }
-      if (!isArchHovered && !isPlateHovered && glyphSpans.length) {
-        restPeekCooldown -= dtSec;
-        if (restPeekCooldown <= 0) {
-          runRestPeek();
-          restPeekCooldown = 3.0;
-        }
-      }
-      drawSculpture(phase);
-    }
-    if (ftCtx && vis.footer) drawFooterSculpture(phase);
-    if (caseCtx && vis.caseHero) drawCaseHero(phase);
-    if (abCtx && vis.about) {
-      var abDtSec = dt * 0.001;
-      var abTarget = abGlitchHovered ? 1 : 0;
-      if (abTarget > abSplice) abSplice = Math.min(1, abSplice + abDtSec / 0.52);
-      else if (abTarget < abSplice) abSplice = Math.max(0, abSplice - abDtSec / 0.60);
-      if (abRestPulse > 0) abRestPulse = Math.max(0, abRestPulse - abDtSec * 0.85);
-      if (!abGlitchHovered && abSkull) {
-        abRestCooldown -= abDtSec;
-        if (abRestCooldown <= 0) {
-          runAbRestPeek();
-          abRestCooldown = 3.0;
-        }
-      }
-      drawAboutHeroExtrude(phase);
-    }
-
-    if (plateVisible && hoverPlate) {
-      var k14 = lerpFactor(0.14, dtFrames);
-      if (Math.abs(plateTX - plateX) >= 0.1 || Math.abs(plateTY - plateY) >= 0.1) {
-        plateX += (plateTX - plateX) * k14;
-        plateY += (plateTY - plateY) * k14;
-        hoverPlate.style.transform = 'translate3d(' + plateX.toFixed(1) + 'px,' + plateY.toFixed(1) + 'px,0)';
-      }
-      drawHoverPlate(phase);
-    }
-    rafId = window.requestAnimationFrame(tick);
-  };
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden && rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      lastFrameTime = 0;
-    } else if (!document.hidden) {
-      ensureLoop();
-    }
-  });
-
-  if (reducedMotionQuery.addEventListener) {
-    reducedMotionQuery.addEventListener('change', function (e) {
-      reduced = e.matches;
-      if (reduced && rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-        lastFrameTime = 0;
-        repaintAllCanvases();
-      } else if (!reduced) {
-        ensureLoop();
-      }
-    });
-  }
-
-  // 5. About hero skull easter egg (flashy chromatic sparkle barf on click)
-  var skullBtn = document.getElementById('hero-skull-btn');
-  var skullBurst = document.getElementById('hero-skull-burst');
-  if (skullBtn && skullBurst) {
-    var barfColors = [
-      'var(--accent-rose)',
-      'var(--accent-plum)',
-      'var(--accent-brass)',
-      'var(--accent-slate)',
-      'var(--brand-spotify)'
-    ];
-    var barfShapes = [
-      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 Q13 11 23 12 Q13 13 12 23 Q11 13 1 12 Q11 11 12 1 Z"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 22,12 12,22 2,12"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>'
-    ];
-    var barfTimer = 0;
-    skullBtn.addEventListener('click', function () {
-      skullBtn.classList.remove('is-barfing');
-      void skullBtn.offsetWidth;
-      skullBtn.classList.add('is-barfing');
-      window.clearTimeout(barfTimer);
-      barfTimer = window.setTimeout(function () {
-        skullBtn.classList.remove('is-barfing');
-      }, 1150);
-
-      if (reduced) return;
-      for (var i = 0; i < 20; i++) {
-        var bit = document.createElement('span');
-        bit.className = 'skull-barf-bit';
-        var spread = (Math.random() - 0.5) * 190;
-        var drop = 115 + Math.random() * 145;
-        var size = 9 + Math.random() * 14;
-        var dur = 0.78 + Math.random() * 0.52;
-        var delay = Math.random() * 0.22;
-        bit.style.setProperty('--bit-size', size.toFixed(1) + 'px');
-        bit.style.setProperty('--bit-color', barfColors[i % barfColors.length]);
-        bit.style.setProperty('--bit-dur', dur.toFixed(2) + 's');
-        bit.style.setProperty('--bit-delay', delay.toFixed(2) + 's');
-        bit.style.setProperty('--bx1', (spread * 0.35).toFixed(1) + 'px');
-        bit.style.setProperty('--by1', (16 + Math.random() * 24).toFixed(1) + 'px');
-        bit.style.setProperty('--bx2', spread.toFixed(1) + 'px');
-        bit.style.setProperty('--by2', drop.toFixed(1) + 'px');
-        bit.style.setProperty('--brot1', ((Math.random() - 0.5) * 140).toFixed(0) + 'deg');
-        bit.style.setProperty('--brot2', ((Math.random() - 0.5) * 420).toFixed(0) + 'deg');
-        bit.innerHTML = barfShapes[i % barfShapes.length];
-        skullBurst.appendChild(bit);
-        (function (el, ttl) {
-          window.setTimeout(function () {
-            if (el.parentNode) el.parentNode.removeChild(el);
-          }, ttl);
-        })(bit, Math.round((dur + delay + 0.1) * 1000));
-      }
-    });
-  }
-
-  // 6. Interactive Square WYSIWYG / In-Page Editor Concept Switcher
-  var sqEditors = document.querySelectorAll('[data-sq-editor]');
-  sqEditors.forEach(function (root) {
-    var tabs = root.querySelectorAll('[data-ed-tab]');
-    var panels = root.querySelectorAll('[data-ed-panel]');
-
-    function selectTab(id) {
-      tabs.forEach(function (t) {
-        var on = t.getAttribute('data-ed-tab') === id;
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      panels.forEach(function (p) {
-        var on = p.getAttribute('data-ed-panel') === id;
-        p.classList.toggle('is-active', on);
-        if (on) p.removeAttribute('hidden');
-        else p.setAttribute('hidden', '');
-      });
-    }
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        selectTab(tab.getAttribute('data-ed-tab'));
-      });
-    });
-
-    root.querySelectorAll('[data-ed-toggle]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var panel = btn.closest('[data-ed-panel]');
-        if (!panel) return;
-        var open = panel.classList.toggle('is-open');
-        var id = panel.getAttribute('data-ed-panel');
-        if (id === '2' || id === '3') {
-          btn.textContent = open ? '×' : '+';
-        }
-      });
-    });
-
-    root.querySelectorAll('[data-ed-panel]').forEach(function (panel) {
-      var cards = Array.prototype.slice.call(panel.querySelectorAll('[data-ed-card]'));
-      var progress = panel.querySelector('.sq-ed-tray-progress');
-      function highlightCard(idx) {
-        if (!cards.length) return;
-        var safe = ((idx % cards.length) + cards.length) % cards.length;
-        cards.forEach(function (c, i) { c.classList.toggle('is-selected', i === safe); });
-        if (progress) {
-          progress.style.transform = 'translateX(' + (safe * 100) + '%)';
-        }
-      }
-      cards.forEach(function (c, i) {
-        c.addEventListener('click', function () { highlightCard(i); });
-      });
-      panel.querySelectorAll('[data-ed-carousel]').forEach(function (dirBtn) {
-        dirBtn.addEventListener('click', function () {
-          var cur = cards.findIndex(function (c) { return c.classList.contains('is-selected'); });
-          var delta = dirBtn.getAttribute('data-ed-carousel') === 'next' ? 1 : -1;
-          highlightCard((cur < 0 ? 0 : cur) + delta);
-        });
-      });
-
-      var thumbs = Array.prototype.slice.call(panel.querySelectorAll('[data-ed-thumb]'));
-      var ghost = panel.querySelector('.sq-ed-drag-ghost');
-      thumbs.forEach(function (th, i) {
-        th.addEventListener('click', function () {
-          thumbs.forEach(function (t, j) { t.classList.toggle('is-selected', j === i); });
-          if (ghost) {
-            ghost.style.transform = 'translateY(' + ((i - 1) * 52) + 'px)';
-          }
-        });
-      });
-    });
-  });
 
   // 7. Homepage Easter Egg: Lazy-Mounted Architectural Inspection Chamber (0 DOM/CPU cost until opened)
   var csRoot = document.getElementById('architecture');
@@ -2941,7 +1670,7 @@
         if (g6) g6.appendChild(dFloat);
       }
 
-      if (pulseFade && !reduced) {
+      if (pulseFade && !JM.isReduced()) {
         [g1, g4, g6].forEach(function (grp) {
           if (!grp) return;
           grp.classList.remove('cs-inner-morphing');
@@ -3255,7 +1984,7 @@
     }
 
     function pulseRightSpecimens() {
-      if (reduced) return;
+      if (JM.isReduced()) return;
       ['cs-grid-vis', 'cs-craft-specimen', 'cs-out-preview'].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -3342,7 +2071,7 @@
       if (l6ChapNum) l6ChapNum.textContent = isLlms ? '02 / Surfaces' : '06 / Surfaces';
       if (vpChanged && isLlms) {
         if (csState.activeLayer < 5) setCsActiveLayer(5);
-        if (chaptersScroll) chaptersScroll.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        if (chaptersScroll) chaptersScroll.scrollTo({ top: 0, behavior: JM.isReduced() ? 'auto' : 'smooth' });
       }
 
       csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (b) {
@@ -3409,7 +2138,7 @@
         vpTweenRaf = 0;
       }
 
-      if (!animate || reduced || !csState.isOpen) {
+      if (!animate || JM.isReduced() || !csState.isOpen) {
         curPose = targetPose;
         applyStackGeometry(curPose);
         return;
@@ -3516,12 +2245,7 @@
     function openArchChamber() {
       if (csState.isOpen) return;
       csState.isOpen = true;
-      archModalOpen = true;
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-        lastFrameTime = 0;
-      }
+      JM.setModalPaused(true);
       if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
       if (explodeTimer) { window.clearTimeout(explodeTimer); explodeTimer = null; }
 
@@ -3533,7 +2257,7 @@
       if (heroElevationPlate) heroElevationPlate.setAttribute('aria-expanded', 'true');
       setCsActiveLayer(1);
 
-      if (csSvg && !reduced) {
+      if (csSvg && !JM.isReduced()) {
         csSvg.classList.add('is-collapsed');
       } else if (csSvg) {
         csSvg.classList.remove('is-collapsed');
@@ -3552,7 +2276,7 @@
         window.requestAnimationFrame(function () {
           if (!csState.isOpen) return;
           csRoot.classList.add('is-visible');
-          if (!reduced && csSvg) {
+          if (!JM.isReduced() && csSvg) {
             explodeTimer = window.setTimeout(function () {
               if (!csState.isOpen) return;
               csSvg.classList.remove('is-collapsed');
@@ -3579,7 +2303,7 @@
       if (archDoor) archDoor.setAttribute('aria-expanded', 'false');
       if (heroElevationPlate) heroElevationPlate.setAttribute('aria-expanded', 'false');
 
-      if (csSvg && !reduced) {
+      if (csSvg && !JM.isReduced()) {
         csSvg.classList.add('is-collapsed');
       }
       csRoot.classList.remove('is-visible');
@@ -3592,11 +2316,11 @@
       closeTimer = window.setTimeout(function () {
         csRoot.classList.remove('is-open');
         csRoot.hidden = true;
-        archModalOpen = false;
-        wakeCanvasLoop();
+        JM.setModalPaused(false);
+        JM.wake();
         var returnEl = lastArchTrigger || archDoor;
         if (returnEl) returnEl.focus({ preventScroll: true });
-      }, reduced ? 20 : 380);
+      }, JM.isReduced() ? 20 : 380);
     }
 
     csRoot.querySelectorAll('[data-cs-close]').forEach(function (el) {
@@ -3626,7 +2350,7 @@
         var id = el.getAttribute('data-cs-layer');
         setCsActiveLayer(id);
         var chap = document.getElementById('layer-' + id);
-        if (chap) chap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        if (chap) chap.scrollIntoView({ behavior: JM.isReduced() ? 'auto' : 'smooth', block: 'start' });
       });
     });
 
@@ -3723,15 +2447,15 @@
       pBtn.addEventListener('click', function () {
         var pol = pBtn.getAttribute('data-cs-pol');
         try { localStorage.setItem('jm-theme', pol); } catch (_) {}
-        applyTheme(pol);
-        repaintAllCanvases();
+        JM.applyTheme(pol);
+        JM.repaintAll();
         fireCsUpstream(2);
       });
     });
 
-    onArchThemeSync = function (pol) {
+    JM.onThemeChange(function (pol) {
       syncCsPolarityUI(pol, false);
-    };
+    });
 
     csRoot.querySelectorAll('[data-cs-copy]').forEach(function (chip) {
       chip.addEventListener('click', function () {
@@ -3920,126 +2644,6 @@
     }
   }
 
-  // Accessible Prev/Next chevron controls driven by the design system's [data-carousel="rail"] contract
-  (function initMobileCarousels() {
-    var rails = document.querySelectorAll('[data-carousel="rail"]');
-    if (!rails.length) return;
-
-    var chevLeft = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5"/></svg>';
-    var chevRight = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>';
-
-    function pad2(n) { return n < 10 ? '0' + n : String(n); }
-
-    rails.forEach(function (rail) {
-      var children = Array.prototype.filter.call(rail.children, function (el) {
-        return el.nodeType === 1 && !el.hidden;
-      });
-      if (children.length < 2) return;
-
-      var nav = document.createElement('div');
-      nav.className = 'carousel-nav';
-      nav.hidden = true;
-
-      var prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.className = 'carousel-btn carousel-btn--prev';
-      prevBtn.setAttribute('aria-label', 'Previous item');
-      prevBtn.innerHTML = chevLeft;
-
-      var nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.className = 'carousel-btn carousel-btn--next';
-      nextBtn.setAttribute('aria-label', 'Next item');
-      nextBtn.innerHTML = chevRight;
-
-      nav.appendChild(prevBtn);
-      nav.appendChild(nextBtn);
-
-      var counterEl = null;
-      var standaloneRow = null;
-
-      // Only dock into an explicit immediately-adjacent header (data-carousel-dock) with zero intervening copy.
-      // Otherwise couple a compact counter + chevron bar directly above the scrollable strip.
-      var dockSel = rail.getAttribute('data-carousel-dock');
-      var dockTarget = dockSel && rail.parentElement ? rail.parentElement.querySelector(dockSel) : null;
-      if (dockTarget) {
-        dockTarget.classList.add('has-carousel-nav');
-        dockTarget.appendChild(nav);
-      } else {
-        standaloneRow = document.createElement('div');
-        standaloneRow.className = 'carousel-eyebrow-row';
-        standaloneRow.hidden = true;
-        counterEl = document.createElement('span');
-        counterEl.className = 'carousel-counter';
-        counterEl.textContent = '01 / ' + pad2(children.length);
-        standaloneRow.appendChild(counterEl);
-        standaloneRow.appendChild(nav);
-        rail.parentNode.insertBefore(standaloneRow, rail);
-      }
-
-      if (!nav.parentNode) return;
-
-      function getVisibleItems() {
-        return Array.prototype.filter.call(rail.children, function (el) {
-          return el.nodeType === 1 && el.offsetWidth > 0;
-        });
-      }
-
-      function getStride(items) {
-        if (items.length >= 2) {
-          var delta = items[1].offsetLeft - items[0].offsetLeft;
-          if (delta > 20) return delta;
-        }
-        return Math.max(200, Math.round(rail.clientWidth * 0.84));
-      }
-
-      function syncState() {
-        var isScrollable = rail.scrollWidth > rail.clientWidth + 6;
-        nav.hidden = !isScrollable;
-        if (standaloneRow) standaloneRow.hidden = !isScrollable;
-        if (!isScrollable) return;
-
-        var maxScroll = rail.scrollWidth - rail.clientWidth;
-        prevBtn.disabled = rail.scrollLeft <= 2;
-        nextBtn.disabled = rail.scrollLeft >= maxScroll - 2;
-
-        if (counterEl) {
-          var items = getVisibleItems();
-          var stride = getStride(items);
-          var idx = Math.min(items.length, Math.max(1, Math.round(rail.scrollLeft / stride) + 1));
-          counterEl.textContent = pad2(idx) + ' / ' + pad2(items.length);
-        }
-      }
-
-      function step(dir) {
-        var items = getVisibleItems();
-        var stride = getStride(items);
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        rail.scrollBy({ left: dir * stride, behavior: reduced ? 'auto' : 'smooth' });
-      }
-
-      prevBtn.addEventListener('click', function () { step(-1); });
-      nextBtn.addEventListener('click', function () { step(1); });
-
-      var rafPending = false;
-      rail.addEventListener('scroll', function () {
-        if (rafPending) return;
-        rafPending = true;
-        window.requestAnimationFrame(function () {
-          rafPending = false;
-          syncState();
-        });
-      }, { passive: true });
-
-      if (window.ResizeObserver) {
-        new ResizeObserver(syncState).observe(rail);
-      } else {
-        window.addEventListener('resize', syncState, { passive: true });
-      }
-      syncState();
-    });
-  })();
-
   /* ========================================================================
      01 / APPROACH TRIO — HOVER-ONLY CIRCLE-MORPH & EXTRUDED RIPPLE ENGINE
      (ZERO IDLE CPU: 100% STATIC AT REST, HONORS PREFERS-REDUCED-MOTION)
@@ -4057,7 +2661,7 @@
     }
 
     function prefersReduced() {
-      return reduced;
+      return JM.isReduced();
     }
 
     // 01.1 TRUST — 5x5 Extruding Ripple -> Flat Resolve + Hover Square -> Circle Morph
@@ -4442,5 +3046,5 @@
     }
   })();
 
-  ensureLoop();
+  JM.ensureLoop();
 })();

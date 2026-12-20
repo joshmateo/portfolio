@@ -22,8 +22,11 @@ npm-debug.log*
 
 # Build & CI output directories
 dist/
+dist-next/
+dist-prev/
 _site/
 
 # Local experiments & scratch pages
 *-lab.html
 experiment/
+scratch/

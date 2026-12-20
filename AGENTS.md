@@ -9,7 +9,7 @@ This repository is the source of truth for **joshmateo.com**. Never edit compile
 - **Site Metadata:** `src/data/site.json` (routes, case studies, writing metadata, Open Graph cards, `verbatimSha256` article locks, `legacyFrom` redirect maps).
 - **Styles:** `src/styles/*.css` compiled into strict `@layer tokens, base, layout, components, utilities;` inside `styles/main.css?v=<hash>`.
 - **Page Templates:** `src/pages/**/*.html` using build-time `<ui-*>` components in `compiler/components.mjs`.
-- **Runtime:** `src/scripts/site.js` (zero-dependency vanilla JS, copied to `dist/scripts/site.js`).
+- **Runtime:** `src/scripts/` (`core.js` shared everywhere + route-scoped `home.js`, `about.js`, `case.js`, copied to `dist/scripts/`).
 - **Static Assets:** `public/` (`CNAME`, `public/media/`, copied verbatim to `dist/`).
 - **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `components.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
 
@@ -59,7 +59,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 3. **No Mid-Word Line Breaks:** Any inline word split by inner `<span>`/`<i>` tags (e.g., `arch<span class="arch-i">i</span>tecture`) MUST have `white-space: nowrap` in CSS. Enforced by `build.mjs` Gate 5.
 4. **Mobile Horizontal Carousel Contract (`data-carousel="rail"`):**
    - Every mobile horizontal snap rail (`<= 680px`, excluding `.mobile-single-media`) MUST declare `data-carousel="rail"`. Enforced by `build.mjs` Gate 5.
-   - `src/scripts/site.js` (`initMobileCarousels`) attaches accessible Prev/Next chevron icon buttons (`‹` / `›`) with `aria-label`, `disabled` boundary states, and keyboard focus rings.
+   - `src/scripts/core.js` (`initMobileCarousels`) attaches accessible Prev/Next chevron icon buttons (`‹` / `›`) with `aria-label`, `disabled` boundary states, and keyboard focus rings.
    - **Spatial Coupling:** Controls MUST sit immediately above the scrollable strip (`.carousel-eyebrow-row` with `01 / N` counter), EXCEPT when a section header sits directly above with zero intervening copy (`data-carousel-dock="<selector>"`, e.g., `02 / Selected Work`).
    - Controls MUST auto-hide (`hidden`) whenever the rail does not horizontally overflow (desktop).
 5. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
@@ -73,6 +73,6 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 ---
 
 ## 5. Workflow, Sync & Deployment Safety
-- **Connect the Dots (Zero Drift):** Whenever you add or change routes, `<ui-*>` components, build-time guardrails, tokens, creative rules, or interactive behaviors, proactively update every connected documentation and showcase surface in the same change: `README.md`, `.github/masthead-*.svg`, `#architecture` (`src/pages/index.html` / `src/scripts/site.js`), `AGENTS.md`, and `.agents/rules/design-system.md`.
+- **Connect the Dots (Zero Drift):** Whenever you add or change routes, `<ui-*>` components, build-time guardrails, tokens, creative rules, or interactive behaviors, proactively update every connected documentation and showcase surface in the same change: `README.md`, `.github/masthead-*.svg`, `#architecture` (`src/pages/index.html` / `src/scripts/home.js`), `AGENTS.md`, and `.agents/rules/design-system.md`.
 - Always run `node build.mjs` after edits and confirm all gates pass.
 - Keep work on a local feature branch (e.g., `feat/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.

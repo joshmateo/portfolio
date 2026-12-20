@@ -9,8 +9,8 @@ export const DIST = path.join(ROOT, 'dist');
 
 export const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-export const write = (rel, content) => {
-  const outPath = path.join(DIST, rel);
+export const write = (rel, content, rootDir = DIST) => {
+  const outPath = path.join(rootDir, rel);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, content, 'utf8');
 };
