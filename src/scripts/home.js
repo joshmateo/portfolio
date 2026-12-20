@@ -2694,6 +2694,24 @@
       return JM.isReduced();
     }
 
+    function bindTouchTap(el, onTap) {
+      var sx = 0, sy = 0, tracking = false;
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'touch') return;
+        sx = e.clientX;
+        sy = e.clientY;
+        tracking = true;
+      }, { passive: true });
+      el.addEventListener('pointerup', function (e) {
+        if (!tracking || e.pointerType !== 'touch') return;
+        tracking = false;
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) < 12) onTap();
+      }, { passive: true });
+      el.addEventListener('pointercancel', function () {
+        tracking = false;
+      }, { passive: true });
+    }
+
     // 01.1 TRUST — 5x5 Extruding Ripple -> Flat Resolve + Hover Square -> Circle Morph
     var trustSvg = document.getElementById('approach-glyph-trust');
     var trustCard = trustSvg && trustSvg.closest('.approach-row');
@@ -2729,7 +2747,7 @@
         }
       }
 
-      var tRaf = 0, tLastNow = 0, tHitTime = -1e9, tHitPending = false, tHovered = false, tCircle = 0;
+      var tRaf = 0, tLastNow = 0, tHitTime = -1e9, tHitPending = false, tHovered = false, tTapActive = false, tTapTimer = 0, tCircle = 0;
       var T_ACTIVE = 1.95;
 
       function resetTrustTile(tile) {
@@ -2745,7 +2763,7 @@
         }
         var dtFrame = Math.max(0, Math.min(0.05, (now - tLastNow) / 1000));
         tLastNow = now;
-        var targetMorph = tHovered ? 1 : 0;
+        var targetMorph = (tHovered || tTapActive) ? 1 : 0;
         tCircle += (targetMorph - tCircle) * Math.min(1, dtFrame * 11);
         if (Math.abs(targetMorph - tCircle) < 0.002) tCircle = targetMorph;
         var rad = Math.max(0, hs * tCircle);
@@ -2809,7 +2827,7 @@
 
       function startTrust() {
         if (prefersReduced()) {
-          tCircle = tHovered ? 1 : 0;
+          tCircle = (tHovered || tTapActive) ? 1 : 0;
           trustCoreRect.setAttribute('rx', (hs * tCircle).toFixed(2));
           trustCoreRect.setAttribute('ry', (hs * tCircle).toFixed(2));
           return;
@@ -2819,9 +2837,33 @@
         tRaf = window.requestAnimationFrame(stepTrust);
       }
 
-      trustCard.addEventListener('mouseenter', function () { tHovered = true; tHitPending = true; startTrust(); });
-      trustCard.addEventListener('mouseleave', function () { tHovered = false; startTrust(); });
-      trustCard.addEventListener('click', function () { tHitPending = true; startTrust(); });
+      trustCard.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        window.clearTimeout(tTapTimer);
+        tTapActive = false;
+        tHovered = true;
+        tHitPending = true;
+        trustCard.classList.add('is-active');
+        startTrust();
+      });
+      trustCard.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        tHovered = false;
+        trustCard.classList.remove('is-active');
+        startTrust();
+      });
+      bindTouchTap(trustCard, function () {
+        window.clearTimeout(tTapTimer);
+        tTapActive = true;
+        tHitPending = true;
+        trustCard.classList.add('is-active');
+        startTrust();
+        tTapTimer = window.setTimeout(function () {
+          tTapActive = false;
+          if (!tHovered) trustCard.classList.remove('is-active');
+          startTrust();
+        }, 1450);
+      });
     }
 
     // 01.2 TRANSPARENCY — Flat Center Hexagon <-> Circle Vertex Morph + 6 Outer Isometric Cubes (desktop hover & mobile tap)
@@ -2930,7 +2972,7 @@
         transCard.classList.remove('is-active');
         setTransTarget(0);
       });
-      transCard.addEventListener('click', function () {
+      bindTouchTap(transCard, function () {
         if (!transHovered) pulseTransparency();
       });
     }
@@ -3195,12 +3237,7 @@
         curioCard.classList.remove('is-active');
         startCurio();
       });
-      curioCard.addEventListener('click', function () {
-        if (cHovered) {
-          cHitPending = true;
-          startCurio();
-          return;
-        }
+      bindTouchTap(curioCard, function () {
         window.clearTimeout(cTapTimer);
         cTapActive = true;
         cHitPending = true;
