@@ -653,6 +653,8 @@
       if (sculptBuf.width !== targetW) sculptBuf.width = targetW;
       if (sculptBuf.height !== targetH) sculptBuf.height = targetH;
     }
+    heroRestPulse = 0;
+    heroRestPulseIdx = [];
     buildSpliceTiles();
   }
   if (sculptCanvas) {
@@ -663,6 +665,20 @@
         drawSculpture(phase);
       });
     }
+  }
+
+  function fadeCanvasBottom(ctx, w, h, dpr) {
+    var y0 = h * 0.78;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    var grad = ctx.createLinearGradient(0, y0, 0, h);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    grad.addColorStop(0.64, 'rgba(0, 0, 0, 0.72)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, y0, w, h - y0);
+    ctx.restore();
   }
 
   function drawSculpture(p) {
@@ -790,7 +806,10 @@
     }
     ctx.restore();
 
-    if (!needsSplice) return;
+    if (!needsSplice) {
+      fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
+      return;
+    }
 
     // Blit calm organic 3D sculpture to display canvas, then apply borderless fluted prism splice
     sculptCtx.save();
@@ -799,7 +818,6 @@
     sculptCtx.drawImage(sculptBuf, 0, 0, sculptBuf.width, sculptBuf.height, 0, 0, scW, scH);
 
     if (heroSpliceTiles.length) {
-      var bgFill = isPaper ? '#eae8e1' : '#0c0d0f';
       var maxShift = 62 * 0.85 * 0.90;
 
       if (heroSplice > 0.0005) {
@@ -824,8 +842,7 @@
           sculptCtx.beginPath();
           sculptCtx.rect(t.x, t.y, t.w, t.h);
           sculptCtx.clip();
-          sculptCtx.fillStyle = bgFill;
-          sculptCtx.fillRect(t.x, t.y, t.w, t.h);
+          sculptCtx.clearRect(t.x, t.y, t.w, t.h);
           sculptCtx.drawImage(
             sculptBuf,
             srcX, srcY, srcW, srcH,
@@ -851,8 +868,7 @@
           sculptCtx.beginPath();
           sculptCtx.rect(rt.x, rt.y, rt.w, rt.h);
           sculptCtx.clip();
-          sculptCtx.fillStyle = bgFill;
-          sculptCtx.fillRect(rt.x, rt.y, rt.w, rt.h);
+          sculptCtx.clearRect(rt.x, rt.y, rt.w, rt.h);
           sculptCtx.drawImage(
             sculptBuf,
             rSrcX, rSrcY, rSrcW, rSrcH,
@@ -863,6 +879,7 @@
       }
     }
     sculptCtx.restore();
+    fadeCanvasBottom(sculptCtx, scW, scH, scDpr);
   }
   drawSculpture(0);
 
@@ -1355,10 +1372,152 @@
   // About Hero — Extruded 3D Swiss Geometric-to-Circle Sculpture (abyss fade + playful hover bloom)
   var abCanvas = document.getElementById('about-hero-extrude');
   var abStage = document.getElementById('about-hero-stage');
+  var abSkull = document.getElementById('hero-skull-btn');
   var abCtx = abCanvas ? abCanvas.getContext('2d') : null;
+  var abBuf = null;
+  var abBufCtx = null;
   var abW = 0, abH = 0, abDpr = 1;
   var abHover = 0, abHoverTarget = 0;
   var abPtrX = 0, abPtrY = 0, abSmoothX = 0, abSmoothY = 0;
+  var abGlitchHovered = false;
+  var abSplice = 0;
+  var abRestPulse = 0;
+  var abRestPulseIdx = [];
+  var abRestCooldown = 2.2;
+  var abSpliceTiles = [];
+  var abPeekTimer = 0;
+
+  function ensureAbBuf() {
+    if (!abCanvas) return null;
+    if (!abBuf) {
+      abBuf = document.createElement('canvas');
+      abBufCtx = abBuf.getContext('2d');
+    }
+    if (abBuf.width !== abCanvas.width) abBuf.width = abCanvas.width;
+    if (abBuf.height !== abCanvas.height) abBuf.height = abCanvas.height;
+    return abBufCtx;
+  }
+
+  function buildAbSpliceTiles() {
+    abSpliceTiles = [];
+    if (!abW || !abH) return;
+    var cellW = 62;
+    var cellH = 42;
+    var cols = Math.ceil(abW / cellW);
+    var rows = Math.ceil(abH / cellH);
+    var occupied = [];
+    for (var r = 0; r < rows; r++) {
+      occupied[r] = [];
+      for (var c = 0; c < cols; c++) occupied[r][c] = false;
+    }
+    var seed = 41729;
+    function rnd() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    var centerX = abW * 0.48;
+    var centerY = abH * 0.50;
+    var maxDist = Math.hypot(abW * 0.54, abH * 0.54) || 1;
+    for (var r2 = 0; r2 < rows; r2++) {
+      for (var c2 = 0; c2 < cols; c2++) {
+        if (occupied[r2][c2]) continue;
+        var spanH = 1;
+        if (rnd() < 0.52) spanH = Math.min(4, 2 + Math.floor(rnd() * 3));
+        if (r2 + spanH > rows) spanH = rows - r2;
+        var ok = true;
+        for (var dr = 0; dr < spanH; dr++) {
+          if (occupied[r2 + dr][c2]) { ok = false; break; }
+        }
+        if (!ok) spanH = 1;
+        for (var dr2 = 0; dr2 < spanH; dr2++) occupied[r2 + dr2][c2] = true;
+        var tx = c2 * cellW;
+        var ty = r2 * cellH;
+        var tw = Math.min(cellW, abW - tx);
+        var th = Math.min(spanH * cellH, abH - ty);
+        if (tw < 8 || th < 8) continue;
+        var normDist = Math.min(1, Math.hypot((tx + tw * 0.5) - centerX, (ty + th * 0.5) - centerY) / maxDist);
+        var keepProb = 0.92 * Math.exp(-3.1 * normDist * normDist) + 0.10;
+        if (rnd() > keepProb) continue;
+        var sign = (rnd() < 0.5 ? -1 : 1);
+        abSpliceTiles.push({
+          x: tx, y: ty, w: tw, h: th,
+          offX: sign * (0.45 + rnd() * 0.55),
+          offY: (rnd() - 0.5) * 0.35,
+          delay: Math.min(0.42, normDist * 0.28 + rnd() * 0.14)
+        });
+      }
+    }
+  }
+
+  function clearAbSkullPeek() {
+    if (abPeekTimer) {
+      window.clearTimeout(abPeekTimer);
+      abPeekTimer = 0;
+    }
+    if (abSkull) abSkull.classList.remove('is-skull-peek');
+  }
+
+  function runAbRestPeek() {
+    if (reduced || abGlitchHovered || !abSkull || abSkull.classList.contains('is-barfing')) return;
+    clearAbSkullPeek();
+    // Pulse 2-4 background prism tiles directly behind the skull in lockstep with the skull flicker
+    if (abSpliceTiles.length && abCanvas) {
+      var scRect = abCanvas.getBoundingClientRect();
+      var sRect = abSkull.getBoundingClientRect();
+      var sx = ((sRect.left + sRect.right) * 0.5) - scRect.left;
+      var sy = ((sRect.top + sRect.bottom) * 0.5) - scRect.top;
+      var candidates = [];
+      for (var ti = 0; ti < abSpliceTiles.length; ti++) {
+        var bt = abSpliceTiles[ti];
+        var tx = bt.x + bt.w * 0.5;
+        var ty = bt.y + bt.h * 0.5;
+        var dist = Math.hypot(tx - sx, ty - sy);
+        if (dist <= 165) {
+          candidates.push({ idx: ti, dist: dist });
+        }
+      }
+      candidates.sort(function (a, b) { return a.dist - b.dist; });
+      var pickCount = Math.min(candidates.length, 2 + Math.floor(Math.random() * 3));
+      var matched = [];
+      for (var ci = 0; ci < pickCount; ci++) matched.push(candidates[ci].idx);
+      abRestPulseIdx = matched;
+      abRestPulse = matched.length ? 1.0 : 0;
+    }
+    void abSkull.offsetWidth;
+    abSkull.classList.add('is-skull-peek');
+    abPeekTimer = window.setTimeout(function () {
+      if (abSkull) abSkull.classList.remove('is-skull-peek');
+      abPeekTimer = 0;
+    }, 400);
+  }
+
+  if (abSkull) {
+    // Build 3 horizontal clip-path slice layers of the skull SVG for crisp scanline rest-flicker
+    var baseSkullSvg = abSkull.querySelector('.hero-wire-icon--skull');
+    if (baseSkullSvg && !abSkull.querySelector('.hero-skull-slice')) {
+      for (var si = 1; si <= 3; si++) {
+        var sliceSvg = baseSkullSvg.cloneNode(true);
+        sliceSvg.classList.add('hero-skull-slice', 'hero-skull-slice--' + si);
+        sliceSvg.setAttribute('aria-hidden', 'true');
+        var sparkles = sliceSvg.querySelectorAll('.hw-sparkle');
+        for (var sp = 0; sp < sparkles.length; sp++) {
+          if (sparkles[sp].parentNode) sparkles[sp].parentNode.removeChild(sparkles[sp]);
+        }
+        abSkull.appendChild(sliceSvg);
+      }
+    }
+    var onAbSkullEnter = function () {
+      abGlitchHovered = true;
+      clearAbSkullPeek();
+    };
+    var onAbSkullLeave = function () {
+      abGlitchHovered = false;
+    };
+    abSkull.addEventListener('pointerenter', onAbSkullEnter);
+    abSkull.addEventListener('pointerleave', onAbSkullLeave);
+    abSkull.addEventListener('focus', onAbSkullEnter);
+    abSkull.addEventListener('blur', onAbSkullLeave);
+  }
 
   function resizeAboutHero() {
     if (!abCanvas) return;
@@ -1367,6 +1526,13 @@
     abW = r.width;
     abH = r.height;
     abDpr = fitCanvas(abCanvas, abW, abH);
+    if (abBuf) {
+      if (abBuf.width !== abCanvas.width) abBuf.width = abCanvas.width;
+      if (abBuf.height !== abCanvas.height) abBuf.height = abCanvas.height;
+    }
+    abRestPulse = 0;
+    abRestPulseIdx = [];
+    buildAbSpliceTiles();
   }
   if (abCanvas) {
     resizeAboutHero();
@@ -1394,7 +1560,9 @@
 
   function drawAboutHeroExtrude(p) {
     if (!abCtx || !abW || !abH) return;
-    var ctx = abCtx;
+    var needsAbSplice = !reduced && abSpliceTiles.length > 0 && (abSplice > 0.0005 || (abRestPulse > 0.001 && abRestPulseIdx.length > 0));
+    var ctx = needsAbSplice ? ensureAbBuf() : abCtx;
+    if (!ctx) return;
     var isPaper = isPaperTheme;
 
     ctx.save();
@@ -1532,36 +1700,95 @@
     ctx.fillStyle = coreGlow;
     ctx.fillRect(0, 0, abW, abH);
     ctx.restore();
+
+    if (!needsAbSplice) {
+      fadeCanvasBottom(abCtx, abW, abH, abDpr);
+      return;
+    }
+
+    // Blit calm About sculpture + apply borderless fluted prism glitch synced to skull
+    abCtx.save();
+    abCtx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
+    abCtx.clearRect(0, 0, abW, abH);
+    abCtx.drawImage(abBuf, 0, 0, abBuf.width, abBuf.height, 0, 0, abW, abH);
+
+    var abMaxShift = 62 * 0.85 * 0.90;
+    if (abSplice > 0.0005) {
+      for (var ti = 0; ti < abSpliceTiles.length; ti++) {
+        var t = abSpliceTiles[ti];
+        var denom = Math.max(0.2, 1 - t.delay);
+        var localH = Math.max(0, Math.min(1, (abSplice - t.delay) / denom));
+        if (localH <= 0.001) continue;
+        var eased = localH * localH * (3 - 2 * localH);
+        var shift = abMaxShift * eased;
+        var sx = Math.max(0, Math.min(abW - t.w, t.x + t.offX * shift));
+        var sy = Math.max(0, Math.min(abH - t.h, t.y + t.offY * shift));
+        var srcW = Math.min(abBuf.width, Math.max(1, Math.floor(t.w * abDpr)));
+        var srcH = Math.min(abBuf.height, Math.max(1, Math.floor(t.h * abDpr)));
+        var srcX = Math.max(0, Math.min(abBuf.width - srcW, Math.floor(sx * abDpr)));
+        var srcY = Math.max(0, Math.min(abBuf.height - srcH, Math.floor(sy * abDpr)));
+        abCtx.save();
+        abCtx.beginPath();
+        abCtx.rect(t.x, t.y, t.w, t.h);
+        abCtx.clip();
+        abCtx.clearRect(t.x, t.y, t.w, t.h);
+        abCtx.drawImage(abBuf, srcX, srcY, srcW, srcH, t.x, t.y, t.w, t.h);
+        abCtx.restore();
+      }
+    } else if (abRestPulse > 0.001 && abRestPulseIdx.length) {
+      var pulseEnv = 0.5 - 0.5 * Math.cos(abRestPulse * Math.PI * 2);
+      var restShift = abMaxShift * 0.85 * pulseEnv;
+      for (var ri = 0; ri < abRestPulseIdx.length; ri++) {
+        var rt = abSpliceTiles[abRestPulseIdx[ri]];
+        if (!rt) continue;
+        var rsx = Math.max(0, Math.min(abW - rt.w, rt.x + rt.offX * restShift));
+        var rsy = Math.max(0, Math.min(abH - rt.h, rt.y + rt.offY * restShift));
+        var rSrcW = Math.min(abBuf.width, Math.max(1, Math.floor(rt.w * abDpr)));
+        var rSrcH = Math.min(abBuf.height, Math.max(1, Math.floor(rt.h * abDpr)));
+        var rSrcX = Math.max(0, Math.min(abBuf.width - rSrcW, Math.floor(rsx * abDpr)));
+        var rSrcY = Math.max(0, Math.min(abBuf.height - rSrcH, Math.floor(rsy * abDpr)));
+        abCtx.save();
+        abCtx.beginPath();
+        abCtx.rect(rt.x, rt.y, rt.w, rt.h);
+        abCtx.clip();
+        abCtx.clearRect(rt.x, rt.y, rt.w, rt.h);
+        abCtx.drawImage(abBuf, rSrcX, rSrcY, rSrcW, rSrcH, rt.x, rt.y, rt.w, rt.h);
+        abCtx.restore();
+      }
+    }
+    abCtx.restore();
+    fadeCanvasBottom(abCtx, abW, abH, abDpr);
   }
   if (abCtx) drawAboutHeroExtrude(0);
 
-  // Single rAF-coalesced resize handler for all active canvases
-  var resizeQueued = false;
+  // Debounced resize handler (90ms) so live drag-resize never thrashes GPU Metal backing textures
+  var resizeTimer = 0;
   window.addEventListener('resize', function () {
-    if (resizeQueued) return;
-    resizeQueued = true;
-    window.requestAnimationFrame(function () {
-      resizeQueued = false;
-      resizeSculpture();
-      resizeFooterSculpture();
-      resizeCaseHero();
-      resizeAboutHero();
-      resizeHoverPlate();
-      repaintAllCanvases();
-    });
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      resizeTimer = 0;
+      window.requestAnimationFrame(function () {
+        resizeSculpture();
+        resizeFooterSculpture();
+        resizeCaseHero();
+        resizeAboutHero();
+        resizeHoverPlate();
+        repaintAllCanvases();
+      });
+    }, 90);
   }, { passive: true });
 
-  // Delayed homepage scroll toast (shows after 900ms if still at top; interruptible smooth scroll on click)
+  // Delayed homepage scroll toast (slides in from bottom after 2s at y = 0; slides out as soon as scroll begins)
   var scrollToast = document.getElementById('scroll-toast');
   if (scrollToast) {
     var toastDismissed = false;
     var toastTimer = window.setTimeout(function () {
-      if (!toastDismissed && window.scrollY < 48) {
+      if (!toastDismissed && window.scrollY <= 4) {
         scrollToast.classList.add('is-visible');
       }
-    }, 900);
+    }, 2000);
     var onToastScroll = function () {
-      if (window.scrollY >= 48) dismissToast();
+      if (window.scrollY > 4) dismissToast();
     };
     var dismissToast = function () {
       if (toastDismissed) return;
@@ -1747,7 +1974,21 @@
     }
     if (ftCtx && vis.footer) drawFooterSculpture(phase);
     if (caseCtx && vis.caseHero) drawCaseHero(phase);
-    if (abCtx && vis.about) drawAboutHeroExtrude(phase);
+    if (abCtx && vis.about) {
+      var abDtSec = dt * 0.001;
+      var abTarget = abGlitchHovered ? 1 : 0;
+      if (abTarget > abSplice) abSplice = Math.min(1, abSplice + abDtSec / 0.52);
+      else if (abTarget < abSplice) abSplice = Math.max(0, abSplice - abDtSec / 0.60);
+      if (abRestPulse > 0) abRestPulse = Math.max(0, abRestPulse - abDtSec * 0.85);
+      if (!abGlitchHovered && abSkull) {
+        abRestCooldown -= abDtSec;
+        if (abRestCooldown <= 0) {
+          runAbRestPeek();
+          abRestCooldown = 3.0;
+        }
+      }
+      drawAboutHeroExtrude(phase);
+    }
 
     if (plateVisible && hoverPlate) {
       var k14 = lerpFactor(0.14, dtFrames);
@@ -2009,8 +2250,10 @@
 
     function getTrippedIds() {
       var list = [];
-      for (var i = 1; i <= 6; i++) {
-        if (csState.trippedGates[i]) list.push(i);
+      var activeIds = csState.vpMode === 'llms' ? [3, 6] : [1, 2, 3, 4, 5, 6];
+      for (var i = 0; i < activeIds.length; i++) {
+        var id = activeIds[i];
+        if (csState.trippedGates[id]) list.push(id);
       }
       return list;
     }
@@ -2268,7 +2511,7 @@
 
       if (csState.vpMode === 'llms') {
         preview.innerHTML = lockHtml +
-          '<pre># Josh Mateo\n&gt; Senior Manager, Product Design at Netflix.\n\n## Selected Work\n- [Spotify Encore](/work/spotify-encore.html): Cohesion between brand and product\n- [Square Online Store](/work/square-online-store.html): Multi-vertical commerce platform\n- [Amplify Market](/work/amplify-market.html): Shared learning platform for teachers\n\n## Writing\n- [Blending Brand and Product](/writing/blending-brand-and-product.html)</pre>';
+          '<pre># Josh Mateo\n&gt; Shaping the architecture for quality · Product Design Leader at Netflix (Design Intelligence).\n- Career Arc: Netflix · Spotify · Square · Amplify · The Barbarian Group\n\n## Leadership Approach\n- Skip the rulebooks: foundations create freedom, not bureaucracy\n- Work through the mud together: lead side by side on hard problems\n- Build for how it feels: scale only matters if people love what ships\n\n## Case Studies\n- [Spotify Encore](/work/spotify-encore.html): Brand &amp; product cohesion\n- [Square Online Store](/work/square-online-store.html): Multi-vertical commerce\n- [Amplify Market](/work/amplify-market.html): Shared learning platform\n\n## Writing\n- [Blending Brand and Product](/writing/blending-brand-and-product.html)</pre>';
         return;
       }
 
@@ -3023,9 +3266,84 @@
     }
 
     // Morph all 6 isometric strata + 3-channel conduits + right-pane panels across Desktop, Mobile, Essay, and llms.txt
+    var llmsOrigCopy = null;
+    function syncLlmsChapterCopy(isLlms) {
+      var l5Title = csRoot.querySelector('#layer-5 .cs-chap-title');
+      var l5Desk = csRoot.querySelector('#layer-5 .cs-copy-desktop');
+      var l5Mob = csRoot.querySelector('#layer-5 .cs-mobile-summary');
+      var l6Title = csRoot.querySelector('#layer-6 .cs-chap-title');
+      var l6Desk = csRoot.querySelector('#layer-6 .cs-copy-desktop');
+      var l6Mob = csRoot.querySelector('#layer-6 .cs-mobile-summary');
+      var g3Label = csRoot.querySelector('[data-cs-gate="3"] .cs-mono');
+      var g6Label = csRoot.querySelector('[data-cs-gate="6"] .cs-mono');
+      if (!llmsOrigCopy) {
+        llmsOrigCopy = {
+          l5Title: l5Title ? l5Title.innerHTML : '',
+          l5Desk: l5Desk ? l5Desk.innerHTML : '',
+          l5Mob: l5Mob ? l5Mob.innerHTML : '',
+          l6Title: l6Title ? l6Title.innerHTML : '',
+          l6Desk: l6Desk ? l6Desk.innerHTML : '',
+          l6Mob: l6Mob ? l6Mob.innerHTML : '',
+          g3: g3Label ? g3Label.textContent : '03 · Article Integrity',
+          g6: g6Label ? g6Label.textContent : '06 · AI Summary'
+        };
+      }
+      if (isLlms) {
+        if (l5Title) l5Title.innerHTML = 'Keep <em class="serif-em">agent context</em> accurate automatically.';
+        var llmsL5Body = 'AI tools only represent your work well when the source stays in sync. Every build automatically verifies article integrity and regenerates the plain-text summary so models never read stale context. Turn off a check below to see how a tripped rule pauses a release.';
+        if (l5Desk) l5Desk.textContent = llmsL5Body;
+        if (l5Mob) l5Mob.textContent = 'Every build verifies article integrity and regenerates the plain-text summary so AI tools never read stale context.';
+        if (l6Title) l6Title.innerHTML = 'Same source, compiled for <em class="serif-em">AI agents</em>.';
+        var llmsL6Body = 'When layout, styling, and content stay cleanly separated, the visual stack can drop away entirely. The same source compiles straight into clean, structured Markdown at /llms.txt and /llms-full.txt for any AI tool or workflow.';
+        if (l6Desk) l6Desk.textContent = llmsL6Body;
+        if (l6Mob) l6Mob.textContent = 'The visual stack drops away and the same source compiles straight into structured Markdown at /llms.txt and /llms-full.txt.';
+        if (g3Label) g3Label.textContent = '01 · Article Integrity';
+        if (g6Label) g6Label.textContent = '02 · AI Summary';
+      } else {
+        if (l5Title) l5Title.innerHTML = llmsOrigCopy.l5Title;
+        if (l5Desk) l5Desk.innerHTML = llmsOrigCopy.l5Desk;
+        if (l5Mob) l5Mob.innerHTML = llmsOrigCopy.l5Mob;
+        if (l6Title) l6Title.innerHTML = llmsOrigCopy.l6Title;
+        if (l6Desk) l6Desk.innerHTML = llmsOrigCopy.l6Desk;
+        if (l6Mob) l6Mob.innerHTML = llmsOrigCopy.l6Mob;
+        if (g3Label) g3Label.textContent = llmsOrigCopy.g3;
+        if (g6Label) g6Label.textContent = llmsOrigCopy.g6;
+      }
+      var logEl = document.getElementById('cs-gate-log');
+      var resetBtn = document.getElementById('cs-gate-reset');
+      var activeTripped = getTrippedIds();
+      var blockedNow = activeTripped.length > 0;
+      if (csSvg) csSvg.classList.toggle('is-blocked', blockedNow);
+      if (resetBtn) resetBtn.hidden = !blockedNow;
+      if (logEl) {
+        logEl.classList.toggle('is-fail', blockedNow);
+        if (!blockedNow) {
+          logEl.textContent = isLlms ? 'Both checks passing · ready to ship.' : 'All 6 checks passing · ready to ship.';
+        } else {
+          logEl.textContent = gateSpecs[activeTripped[0]];
+        }
+      }
+    }
+
     function renderFullCausalStack(animate, vpChanged) {
       var vp = csState.vpMode;
+      var isLlms = vp === 'llms';
       var featuredGates = TARGET_FEATURED_GATES[vp] || [1, 2];
+
+      csRoot.classList.toggle('is-llms-mode', isLlms);
+      syncLlmsChapterCopy(isLlms);
+      var l5SvgLabel = csSvg ? csSvg.querySelector('.cs-layer[data-cs-layer="5"] .cs-leader text') : null;
+      var l6SvgLabel = csSvg ? csSvg.querySelector('.cs-layer[data-cs-layer="6"] .cs-leader text') : null;
+      var l5ChapNum = csRoot.querySelector('#layer-5 .cs-chap-num');
+      var l6ChapNum = csRoot.querySelector('#layer-6 .cs-chap-num');
+      if (l5SvgLabel) l5SvgLabel.textContent = isLlms ? '01 · Guardrails' : '05 · Guardrails';
+      if (l6SvgLabel) l6SvgLabel.textContent = isLlms ? '02 · Surfaces' : '06 · Surfaces';
+      if (l5ChapNum) l5ChapNum.textContent = isLlms ? '01 / Guardrails' : '05 / Guardrails';
+      if (l6ChapNum) l6ChapNum.textContent = isLlms ? '02 / Surfaces' : '06 / Surfaces';
+      if (vpChanged && isLlms) {
+        if (csState.activeLayer < 5) setCsActiveLayer(5);
+        if (chaptersScroll) chaptersScroll.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      }
 
       csRoot.querySelectorAll('#cs-rail-tabs [data-cs-rail]').forEach(function (b) {
         b.classList.toggle('is-active', vp === 'desktop' && Number(b.getAttribute('data-cs-rail')) === csState.railCols);
@@ -3519,7 +3837,9 @@
       if (logEl) {
         logEl.classList.toggle('is-fail', isBlocked);
         if (!isBlocked) {
-          logEl.textContent = 'All 6 checks passing · ready to ship.';
+          logEl.textContent = csState.vpMode === 'llms'
+            ? 'Both checks passing · ready to ship.'
+            : 'All 6 checks passing · ready to ship.';
         } else {
           var focusId = (lastToggledId && csState.trippedGates[lastToggledId]) ? lastToggledId : tripped[0];
           logEl.textContent = gateSpecs[focusId];

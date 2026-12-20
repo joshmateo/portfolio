@@ -1737,14 +1737,12 @@ ${headerAndMain}
     },
 
     'article-quote'(attrs, slot) {
+      const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
       const citeHtml = attrs.cite ? `\n          <footer class="article-quote-cite">${escapeHtml(attrs.cite)}</footer>` : '';
+      const bodyTag = attrs.cite ? 'blockquote' : 'p';
       return `<div class="article-quote-band">
       <div class="frame grid-12">
-        <blockquote class="article-quote">
-          <span class="article-quote-mark article-quote-mark--open" aria-hidden="true">“</span>
-          <span class="article-quote-text">${slot.trim()}</span>
-          <span class="article-quote-mark article-quote-mark--close" aria-hidden="true">”</span>${citeHtml}
-        </blockquote>
+        <${bodyTag} class="article-callout">${cleaned}${citeHtml}</${bodyTag}>
       </div>
     </div>`;
     },
