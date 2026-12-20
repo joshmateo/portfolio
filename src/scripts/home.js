@@ -835,8 +835,9 @@
   var scrollToast = document.getElementById('scroll-toast');
   if (scrollToast) {
     var toastDismissed = false;
+    var archModalEl = document.getElementById('architecture');
     var toastTimer = window.setTimeout(function () {
-      if (!toastDismissed && window.scrollY <= 4) {
+      if (!toastDismissed && window.scrollY <= 4 && (!archModalEl || archModalEl.hidden)) {
         scrollToast.classList.add('is-visible');
       }
     }, 2000);
