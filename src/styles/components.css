@@ -591,7 +591,6 @@
 .spec-glyph-serif {
   display: inline-block;
   line-height: inherit;
-  transition: opacity 200ms ease;
 }
 
 .spec-serif-ch.is-peek .spec-glyph-serif {
@@ -614,7 +613,7 @@
   padding: 1px 2px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 160ms ease;
 }
 
 .spec-serif-ch.is-hover-cell .rad-idx {
@@ -634,13 +633,13 @@
   letter-spacing: 0;
   transform: scaleX(0.82);
   transform-origin: center bottom;
+  clip-path: inset(0 0 40% 0);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity 90ms ease;
 }
 
 .spec-serif-ch.is-peek .rad-mono {
-  clip-path: inset(0 0 40% 0);
   opacity: 1;
 }
 

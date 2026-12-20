@@ -91,8 +91,12 @@
 
   // Progressive enhancement: proportional per-glyph Specimen Cell-Flash aligned to italic Serif + CAP/X/BASE guides
   var glyphSpans = [];
+  var glyphCenterX = [];
+  var archWordTop = 0;
+  var archWordBot = 0;
+  var archFontsReady = !(document.fonts && document.fonts.ready);
   var wordTimers = [];
-  var restPeekCooldown = 1.4;
+  var restPeekCooldown = 2.2;
   if (heroArchDoor) {
     var archEm = heroArchDoor.querySelector('.serif-em');
     if (archEm) {
@@ -202,26 +206,19 @@
     }
     var indices = pool.slice(0, count).sort(function (a, b) { return a - b; });
 
-    // Read layout rects BEFORE mutating classList to avoid forced synchronous layout inside rAF
-    if (heroSpliceTiles.length && heroArchDoor && sculptCanvas) {
-      var scRect = sculptCanvas.getBoundingClientRect();
-      var archRect = heroArchDoor.getBoundingClientRect();
-      var padY = 84;
-      var wordTop = (archRect.top - scRect.top) - padY;
-      var wordBot = (archRect.bottom - scRect.top) + padY;
+    // Use cached glyph & word geometry (populated in resizeSculpture) so rAF never triggers forced synchronous layout
+    if (heroSpliceTiles.length && glyphCenterX.length) {
       var matched = [];
       var seen = {};
       for (var gi = 0; gi < indices.length; gi++) {
-        var gEl = glyphSpans[indices[gi]];
-        if (!gEl) continue;
-        var gr = gEl.getBoundingClientRect();
-        var gx = ((gr.left + gr.right) * 0.5) - scRect.left;
+        var gx = glyphCenterX[indices[gi]];
+        if (gx === undefined) continue;
         for (var ti = 0; ti < heroSpliceTiles.length; ti++) {
           if (seen[ti]) continue;
           var bt = heroSpliceTiles[ti];
           var tx = bt.x + bt.w * 0.5;
           var ty = bt.y + bt.h * 0.5;
-          if (Math.abs(tx - gx) <= bt.w * 0.85 && ty >= wordTop && ty <= wordBot) {
+          if (Math.abs(tx - gx) <= bt.w * 0.85 && ty >= archWordTop && ty <= archWordBot) {
             seen[ti] = true;
             matched.push(ti);
           }
@@ -426,11 +423,23 @@
     heroRestPulse = 0;
     heroRestPulseIdx = [];
     buildSpliceTiles();
+    if (heroArchDoor && sculptCanvas && glyphSpans.length) {
+      var scRect = sculptCanvas.getBoundingClientRect();
+      var archRect = heroArchDoor.getBoundingClientRect();
+      archWordTop = (archRect.top - scRect.top) - 84;
+      archWordBot = (archRect.bottom - scRect.top) + 84;
+      glyphCenterX = glyphSpans.map(function (gEl) {
+        var gr = gEl.getBoundingClientRect();
+        return ((gr.left + gr.right) * 0.5) - scRect.left;
+      });
+    }
   }
   if (sculptCanvas) {
     resizeSculpture();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
+        archFontsReady = true;
+        restPeekCooldown = Math.max(restPeekCooldown, 1.8);
         resizeSculpture();
         drawSculpture(JM.getPhase());
       });
@@ -682,11 +691,11 @@
         if (heroRestPulse > 0) {
           heroRestPulse = Math.max(0, heroRestPulse - dtSec * 0.85);
         }
-        if (!isArchHovered && !isPlateHovered && glyphSpans.length) {
+        if (archFontsReady && !isArchHovered && !isPlateHovered && glyphSpans.length) {
           restPeekCooldown -= dtSec;
           if (restPeekCooldown <= 0) {
             runRestPeek();
-            restPeekCooldown = 3.0;
+            restPeekCooldown = 3.2;
           }
         }
         drawSculpture(p);
