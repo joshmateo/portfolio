@@ -159,7 +159,7 @@
     if (!r.width || !r.height) return;
     abW = r.width;
     abH = r.height;
-    abTargetRadius = Math.max(abW * 0.72, abH * 0.64, 620);
+    abTargetRadius = Math.max(abW * 0.50, abH * 0.66, 480);
     if (!abGeoReady || JM.isReduced()) {
       abSmoothRadius = abTargetRadius;
       abGeoReady = true;
@@ -190,7 +190,7 @@
     var slices = Math.round(36 + 16 * wt);
     var ptsCount = Math.round(72 + 24 * wt);
     var aTrig = JM.getTrigTable(ptsCount);
-    var baseRadius = abSmoothRadius || Math.max(abW * 0.72, abH * 0.64, 620);
+    var baseRadius = abSmoothRadius || Math.max(abW * 0.50, abH * 0.66, 480);
 
     var frontX = abW * 0.50;
     var frontY = abH * 0.49;
@@ -208,7 +208,7 @@
 
     for (var s = 0; s < slices; s++) {
       var d = s / (slices - 1);
-      var scale = 1.24 / (1 + d * 4.35);
+      var scale = 1.28 / (1 + d * 3.0);
       var perspPos = 1 - (1 / (1 + d * 2.15));
       var cx = frontX + (rearX - frontX) * perspPos;
       var cy = frontY + (rearY - frontY) * perspPos;
@@ -288,41 +288,23 @@
       }
       ctx.closePath();
 
-      var abyssFade = Math.pow(1 - d, 1.55);
-      var depthPeak = Math.pow(Math.sin(d * Math.PI), 0.72);
-      var doFill = s % 2 === 0;
+      var depthBell = Math.sin(d * Math.PI * 0.92 + 0.1) * Math.pow(1 - d * 0.72, 0.9);
       if (isPaper) {
-        if (doFill) ctx.fillStyle = 'rgba(234, 232, 225, 0.21)';
-        var pAlpha = (0.04 + 0.25 * depthPeak) * abyssFade;
-        var pr = Math.round(78 + 55 * d);
-        var pg = Math.round(48 - 15 * d);
-        var pb = Math.round(62 + 20 * d);
+        var pAlpha = 0.06 + 0.32 * depthBell;
+        var pr = Math.round(58 + 75 * d);
+        var pg = Math.round(42 - 9 * d);
+        var pb = Math.round(50 + 32 * d);
         ctx.strokeStyle = 'rgba(' + pr + ', ' + pg + ', ' + pb + ', ' + pAlpha.toFixed(3) + ')';
       } else {
-        if (doFill) ctx.fillStyle = 'rgba(12, 13, 15, 0.23)';
-        var dAlpha = (0.055 + 0.34 * depthPeak) * abyssFade;
-        var rCol = Math.round(182 + 14 * d);
-        var gCol = Math.round(126 - 49 * d);
-        var bCol = Math.round(152 - 17 * d);
+        var dAlpha = 0.06 + 0.38 * depthBell;
+        var rCol = Math.round(202 - 6 * d);
+        var gCol = Math.round(142 - 65 * d);
+        var bCol = Math.round(168 - 33 * d);
         ctx.strokeStyle = 'rgba(' + rCol + ', ' + gCol + ', ' + bCol + ', ' + dAlpha.toFixed(3) + ')';
       }
-      if (doFill) ctx.fill();
-      ctx.lineWidth = 0.96 - d * 0.34;
+      ctx.lineWidth = 0.96 - d * 0.26;
       ctx.stroke();
     }
-
-    var coreGlow = ctx.createRadialGradient(rearX, rearY, baseRadius * 0.04, rearX, rearY, baseRadius * 0.52);
-    if (isPaper) {
-      coreGlow.addColorStop(0, 'rgba(234, 232, 225, 0.82)');
-      coreGlow.addColorStop(0.55, 'rgba(234, 232, 225, 0.26)');
-      coreGlow.addColorStop(1, 'rgba(234, 232, 225, 0)');
-    } else {
-      coreGlow.addColorStop(0, 'rgba(12, 13, 15, 0.86)');
-      coreGlow.addColorStop(0.55, 'rgba(12, 13, 15, 0.3)');
-      coreGlow.addColorStop(1, 'rgba(12, 13, 15, 0)');
-    }
-    ctx.fillStyle = coreGlow;
-    ctx.fillRect(0, 0, abW, abH);
     ctx.restore();
 
     if (!needsAbSplice) {
