@@ -22,11 +22,16 @@
     return 1 / (1 + x2 + 0.5 * x4 + 0.1667 * x2 * x4 + 0.0417 * x4 * x4);
   }
 
-  // Right-size DPR & backing-store pixels (1.5x / 2.0MP desktop, 1.25x / 0.85MP mobile); skip reallocation when unchanged
+  // Smooth 0..1 width ramp between 480px and 1024px (eliminates hard 768px ring-count / DPR pops on resize)
+  function widthRamp(w) {
+    return Math.max(0, Math.min(1, (w - 480) / 544));
+  }
+
+  // Right-size DPR & backing-store pixels smoothly across viewport widths; skip reallocation when unchanged
   function fitCanvas(canvas, w, h, maxPixels) {
-    var isCompact = window.innerWidth < 768;
-    var limit = maxPixels || (isCompact ? 850000 : 2000000);
-    var maxDpr = isCompact ? 1.25 : 1.5;
+    var t = widthRamp(window.innerWidth);
+    var limit = maxPixels || Math.round(850000 + 1150000 * t);
+    var maxDpr = 1.25 + 0.25 * t;
     var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     if (w * h * dpr * dpr > limit) {
       dpr = Math.max(1, Math.sqrt(limit / (w * h)));
@@ -365,19 +370,17 @@
     });
   }
 
-  // Debounced resize handler (90ms) so live drag-resize never thrashes GPU Metal backing textures
-  var resizeTimer = 0;
+  // rAF-coalesced live resize handler so canvases track browser width smoothly every frame without stretching or delayed snapping
+  var resizeRaf = 0;
   window.addEventListener('resize', function () {
-    if (resizeTimer) window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(function () {
-      resizeTimer = 0;
-      window.requestAnimationFrame(function () {
-        for (var i = 0; i < canvases.length; i++) {
-          if (typeof canvases[i].resize === 'function') canvases[i].resize();
-        }
-        repaintAllCanvases();
-      });
-    }, 90);
+    if (resizeRaf) return;
+    resizeRaf = window.requestAnimationFrame(function () {
+      resizeRaf = 0;
+      for (var i = 0; i < canvases.length; i++) {
+        if (typeof canvases[i].resize === 'function') canvases[i].resize();
+      }
+      repaintAllCanvases();
+    });
   }, { passive: true });
 
   // 1. Theme toggle (persisted across all pages, tabs & reloads)
@@ -448,6 +451,7 @@
     angDiff: angDiff,
     lerpFactor: lerpFactor,
     fastGauss: fastGauss,
+    widthRamp: widthRamp,
     fitCanvas: fitCanvas,
     getTrigTable: getTrigTable,
     fadeCanvasBottom: fadeCanvasBottom,
@@ -523,7 +527,9 @@
     vinylDisc.addEventListener('pointerleave', function () { vinylHovered = false; });
   }
   var ftW = 0, ftH = 0, ftDpr = 1;
-  var ftCenterX = 0, ftCenterY = 0;
+  var ftCenterX = 0, ftCenterY = 0, ftBaseR = 0;
+  var ftSmoothX = 0, ftSmoothY = 0, ftSmoothR = 0;
+  var ftInitialized = false;
   function resizeFooterSculpture() {
     if (!ftCanvas) return;
     var r = ftCanvas.getBoundingClientRect();
@@ -533,6 +539,7 @@
     ftDpr = fitCanvas(ftCanvas, ftW, ftH);
     ftCenterX = ftW * 0.5;
     ftCenterY = ftH * 0.92;
+    ftBaseR = Math.max(ftW * 0.46, 540);
     vinylSize = 0;
     if (vinylEl) {
       var vr = vinylEl.getBoundingClientRect();
@@ -541,6 +548,12 @@
         ftCenterX = (vr.left - r.left) + vr.width * 0.5;
         ftCenterY = (vr.top - r.top) + vr.height * 0.5;
       }
+    }
+    if (!ftInitialized || reduced) {
+      ftSmoothX = ftCenterX;
+      ftSmoothY = ftCenterY;
+      ftSmoothR = ftBaseR;
+      ftInitialized = true;
     }
   }
 
@@ -614,13 +627,13 @@
     ctx.setTransform(ftDpr, 0, 0, ftDpr, 0, 0);
     ctx.clearRect(0, 0, ftW, ftH);
 
-    var isCompact = ftW < 768;
-    var slices = isCompact ? 28 : 38;
-    var ptsCount = isCompact ? 64 : 80;
+    var wt = widthRamp(ftW);
+    var slices = Math.round(28 + 10 * wt);
+    var ptsCount = Math.round(64 + 16 * wt);
     var ftTrig = getTrigTable(ptsCount);
-    var baseR = Math.max(ftW * 0.46, 540);
-    var frontX = ftCenterX;
-    var frontY = ftCenterY;
+    var baseR = ftSmoothR || ftBaseR || Math.max(ftW * 0.46, 540);
+    var frontX = ftSmoothX || ftCenterX;
+    var frontY = ftSmoothY || ftCenterY;
     var ptsX = ftBufX;
     var ptsY = ftBufY;
 
@@ -699,7 +712,14 @@
     registerCanvas({
       el: ftCanvas,
       draw: drawFooterSculpture,
-      resize: resizeFooterSculpture
+      resize: resizeFooterSculpture,
+      tick: function (p, dt, dtFrames) {
+        var k = lerpFactor(0.16, dtFrames);
+        ftSmoothX += (ftCenterX - ftSmoothX) * k;
+        ftSmoothY += (ftCenterY - ftSmoothY) * k;
+        ftSmoothR += (ftBaseR - ftSmoothR) * k;
+        drawFooterSculpture(p);
+      }
     });
   }
 

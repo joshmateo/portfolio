@@ -152,12 +152,18 @@
     abSkull.addEventListener('blur', onAbSkullLeave);
   }
 
+  var abTargetRadius = 0, abSmoothRadius = 0, abGeoReady = false;
   function resizeAboutHero() {
     if (!abCanvas) return;
     var r = abCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     abW = r.width;
     abH = r.height;
+    abTargetRadius = Math.max(abW * 0.72, abH * 0.64, 620);
+    if (!abGeoReady || JM.isReduced()) {
+      abSmoothRadius = abTargetRadius;
+      abGeoReady = true;
+    }
     abDpr = JM.fitCanvas(abCanvas, abW, abH);
     if (abBuf) {
       if (abBuf.width !== abCanvas.width) abBuf.width = abCanvas.width;
@@ -180,11 +186,11 @@
     ctx.setTransform(abDpr, 0, 0, abDpr, 0, 0);
     ctx.clearRect(0, 0, abW, abH);
 
-    var isCompact = abW < 768;
-    var slices = isCompact ? 36 : 52;
-    var ptsCount = isCompact ? 72 : 96;
+    var wt = JM.widthRamp(abW);
+    var slices = Math.round(36 + 16 * wt);
+    var ptsCount = Math.round(72 + 24 * wt);
     var aTrig = JM.getTrigTable(ptsCount);
-    var baseRadius = Math.max(abW * 0.72, abH * 0.64, 620);
+    var baseRadius = abSmoothRadius || Math.max(abW * 0.72, abH * 0.64, 620);
 
     var frontX = abW * 0.50;
     var frontY = abH * 0.49;
@@ -407,6 +413,7 @@
         var k8 = JM.lerpFactor(0.08, dtFrames);
         abSmoothX += (abPtrX - abSmoothX) * k8;
         abSmoothY += (abPtrY - abSmoothY) * k8;
+        abSmoothRadius += (abTargetRadius - abSmoothRadius) * JM.lerpFactor(0.16, dtFrames);
         var abDtSec = dt * 0.001;
         var abTarget = abGlitchHovered ? 1 : 0;
         if (abTarget > abSplice) abSplice = Math.min(1, abSplice + abDtSec / 0.52);

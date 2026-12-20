@@ -57,6 +57,7 @@
   var caseCtx = caseCanvas ? caseCanvas.getContext('2d') : null;
   var caseSlug = caseCanvas ? (caseCanvas.getAttribute('data-case') || 'spotify') : '';
   var chW = 0, chH = 0, chDpr = 1;
+  var chTargetBaseR = 0, chSmoothBaseR = 0, chGeoReady = false;
   var chPtrX = 0, chPtrY = 0, chSmoothX = 0, chSmoothY = 0, chPtrActive = 0, chPtrTarget = 0;
 
   function resizeCaseHero() {
@@ -65,13 +66,21 @@
     if (!r.width || !r.height) return;
     chW = r.width;
     chH = r.height;
+    chTargetBaseR = Math.max(chW * 0.64, chH * 0.6);
+    if (!chGeoReady || JM.isReduced()) {
+      chSmoothBaseR = chTargetBaseR;
+      chGeoReady = true;
+    }
     chDpr = JM.fitCanvas(caseCanvas, chW, chH);
   }
 
   function drawCaseHero(p) {
     if (!caseCtx || !chW || !chH) return;
-    var isCompact = chW < 768;
-    JM.renderExtrudedContour(caseCtx, chW, chH, chDpr, caseSlug, p, chPtrActive, chSmoothX, chSmoothY, isCompact ? 38 : 54, isCompact ? 68 : 88);
+    var wt = JM.widthRamp(chW);
+    var slices = Math.round(38 + 16 * wt);
+    var ptsCount = Math.round(68 + 20 * wt);
+    var rScale = (chTargetBaseR > 0 && chSmoothBaseR > 0) ? (chSmoothBaseR / chTargetBaseR) : 1;
+    JM.renderExtrudedContour(caseCtx, chW, chH, chDpr, caseSlug, p, chPtrActive, chSmoothX, chSmoothY, slices, ptsCount, 1, rScale);
   }
 
   if (caseCanvas) {
@@ -103,6 +112,7 @@
         var k8 = JM.lerpFactor(0.08, dtFrames);
         chSmoothX += (chPtrX - chSmoothX) * k8;
         chSmoothY += (chPtrY - chSmoothY) * k8;
+        chSmoothBaseR += (chTargetBaseR - chSmoothBaseR) * JM.lerpFactor(0.16, dtFrames);
         drawCaseHero(p);
       }
     });
