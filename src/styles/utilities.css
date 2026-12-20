@@ -130,11 +130,13 @@
   transition-delay: 0ms !important;
 }
 
-/* Prevent nested color-inheritance lag on inline text wrappers (e.g. hero "architecture" + "i" stem) */
+/* Prevent nested color-inheritance lag on inline text wrappers (e.g. hero "architecture" word & specimen layers) */
 .theme-transitioning .hero-arch-link,
 .theme-transitioning .hero-arch-link .serif-em,
-.theme-transitioning .arch-i,
-.theme-transitioning .arch-i-stem,
+.theme-transitioning .spec-serif-layer,
+.theme-transitioning .spec-serif-ch,
+.theme-transitioning .spec-glyph-serif,
+.theme-transitioning .rad-mono,
 .theme-transitioning h1 em,
 .theme-transitioning h2 em,
 .theme-transitioning h3 em,

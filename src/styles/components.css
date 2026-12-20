@@ -15,6 +15,7 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
+  will-change: opacity;
   transition: opacity 0.22s ease;
 }
 
@@ -299,18 +300,88 @@
   text-wrap: pretty;
 }
 
-/* Home Hero Easter-Egg Doorway: circular tittle on "i" morphs into 3 stacked isometric planes */
+/* ==========================================================================
+   HOME HERO — UNCLIPPED STEPPED SWISS POSTER (8-TRACK MATRIX + 9-COL PRISM)
+   ========================================================================== */
+
+.hero-broadsheet--home {
+  overflow: visible;
+  min-height: min(100svh, 1020px);
+}
+
+/* Full-viewport sculpture (inset: 0 spans 100% of .hero-broadsheet; uses a lightweight bottom fade overlay instead of mask-image + contain:paint so Chromium never tears 256px GPU tiles on resize) */
+.hero-broadsheet--home .hero-sculpture-wrap {
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.hero-broadsheet--home .hero-sculpture-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg) 72%, transparent) 64%, var(--bg) 100%);
+}
+
+.hero-stepped-shell {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: calc(min(100svh, 1020px) - var(--nav-h));
+  display: flex;
+  align-items: center;
+}
+
+/* 12-column grid-locked Swiss stepped display headline — Col 2 -> Col 5 -> Col 4 (Work) counter-step */
+.hero-h1--stepped {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-block: 32px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 0.02em;
+  font-size: clamp(2.4rem, 7.5vw, 9.0rem);
+  font-weight: 400;
+  line-height: 0.87;
+  letter-spacing: -0.050em;
+  color: var(--ink);
+}
+
+.hero-step {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-step--1 { grid-column: 2 / -1; }
+.hero-step--2 { grid-column: 5 / -1; }
+.hero-step--3 { grid-column: 4 / -1; }
+
+/* Home Hero Doorway: Baseline-Locked Typographic Specimen (Rest Rand 2-3 Cell Flash -> Hover Full-Word Specimen Cell Flash) */
 .hero-arch-link {
   position: relative;
-  display: inline;
+  display: inline-block;
   white-space: nowrap;
+  vertical-align: baseline;
+  line-height: inherit;
   color: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
 .hero-arch-link .serif-em {
-  transition: color 0.28s ease;
+  position: relative;
+  display: inline-block;
+  line-height: inherit;
+  transition: color 220ms ease;
 }
 
 .hero-arch-link:focus-visible {
@@ -320,91 +391,206 @@
 
 .hero-arch-link:hover .serif-em,
 .hero-arch-link:focus-visible .serif-em,
-.hero-arch-link[aria-expanded="true"] .serif-em {
+.hero-arch-link[aria-expanded="true"] .serif-em,
+.hero-broadsheet--home.is-arch-active .hero-arch-link .serif-em {
   color: var(--accent-plum);
 }
 
-.arch-i {
-  position: relative;
-  display: inline-block;
-  line-height: 1;
-}
-
-.arch-i-stem {
-  display: inline-block;
-  line-height: 1;
-  clip-path: polygon(-30% 34.8%, 130% 34.8%, 130% 118%, -30% 118%);
-}
-
-.arch-tittle {
+/* Specimen Metric Guides (CAP / X / BASE) with opaque surface knockouts */
+.spec-guides {
   position: absolute;
-  left: 61.5%;
-  top: 25.2%;
-  width: 0;
-  height: 0;
+  left: -0.1em;
+  right: -0.1em;
+  top: 0;
+  bottom: 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.at-plane {
+.hero-broadsheet--home.is-arch-active .spec-guides {
+  opacity: 1;
+}
+
+.spec-line {
   position: absolute;
   left: 0;
-  top: 0;
-  display: block;
-  box-sizing: border-box;
-  width: 0.26em;
-  height: 0.26em;
-  border-radius: 50%;
-  border: max(1.3px, 0.025em) solid transparent;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent-plum) 42%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-broadsheet--home.is-arch-active .spec-line {
+  transform: scaleX(1);
+}
+
+.spec-line--cap {
+  top: 0.055em;
+  background: color-mix(in srgb, var(--ink-muted) 36%, transparent);
+  transition-delay: 20ms;
+}
+
+.spec-line--x {
+  top: 0.255em;
+  border-top: 1px dashed color-mix(in srgb, var(--accent-plum) 46%, transparent);
+  background: transparent;
+  transition-delay: 60ms;
+}
+
+.spec-line--base {
+  top: 0.785em;
+  transition-delay: 0ms;
+}
+
+.spec-line-tag {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
   background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+
+/* Proportional per-glyph specimen cells aligned directly to each italic Serif letter & CAP/BASE lines */
+.spec-serif-layer {
+  display: inline-block;
+  line-height: inherit;
+}
+
+.spec-serif-ch {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  line-height: inherit;
+}
+
+.spec-serif-ch::before {
+  content: "";
+  position: absolute;
+  top: 0.055em;
+  bottom: 0.085em;
+  left: 0;
+  right: -1px;
+  border: 1px solid color-mix(in srgb, var(--accent-plum) 34%, transparent);
+  background: color-mix(in srgb, var(--accent-plum) 5%, transparent);
   opacity: 0;
-  transform: translate(-50%, -50%) translateY(0) scale(0.45) scaleY(1) rotate(45deg);
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.28s ease,
-    border-color 0.28s ease,
-    opacity 0.24s ease;
+  pointer-events: none;
+  transition: opacity 200ms ease;
 }
 
-.at-plane--top {
+.spec-serif-ch:last-child::before {
+  right: -0.06em;
+}
+
+.spec-serif-ch.is-peek-cell::before {
   opacity: 1;
-  background: color-mix(in srgb, var(--accent-plum) 78%, var(--ink));
 }
 
-.hero-arch-link:hover .at-plane,
-.hero-arch-link:focus-visible .at-plane,
-.hero-arch-link[aria-expanded="true"] .at-plane {
-  opacity: 1;
-  border-radius: 1.5px;
+.spec-glyph-serif {
+  display: inline-block;
+  line-height: inherit;
+  transition: opacity 200ms ease;
 }
 
-.hero-arch-link:hover .at-plane--bot,
-.hero-arch-link:focus-visible .at-plane--bot,
-.hero-arch-link[aria-expanded="true"] .at-plane--bot {
+.spec-serif-ch.is-peek .spec-glyph-serif {
+  clip-path: inset(60% 0 0 0);
+}
+
+.rad-idx {
+  position: absolute;
+  top: -0.105em;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
   background: var(--bg);
-  border-color: color-mix(in srgb, var(--accent-plum) 72%, var(--ink-muted));
-  transform: translate(-50%, -50%) translateY(0.015em) scale(1) scaleY(0.46) rotate(45deg);
+  padding: 1px 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
 }
 
-.hero-arch-link:hover .at-plane--mid,
-.hero-arch-link:focus-visible .at-plane--mid,
-.hero-arch-link[aria-expanded="true"] .at-plane--mid {
-  background: color-mix(in srgb, var(--accent-plum) 15%, var(--bg));
-  border-color: var(--accent-plum);
-  transform: translate(-50%, -50%) translateY(-0.068em) scale(1) scaleY(0.46) rotate(45deg);
+.spec-serif-ch.is-hover-cell .rad-idx {
+  opacity: 1;
 }
 
-.hero-arch-link:hover .at-plane--top,
-.hero-arch-link:focus-visible .at-plane--top,
-.hero-arch-link[aria-expanded="true"] .at-plane--top {
-  background: color-mix(in srgb, var(--accent-plum) 32%, var(--bg));
-  border-color: var(--accent-plum);
-  transform: translate(-50%, -50%) translateY(-0.151em) scale(1) scaleY(0.46) rotate(45deg);
+.rad-mono {
+  position: absolute;
+  inset: 0;
+  display: block;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.90em;
+  line-height: inherit;
+  letter-spacing: 0;
+  transform: scaleX(0.82);
+  transform-origin: center bottom;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.spec-serif-ch.is-peek .rad-mono {
+  clip-path: inset(0 0 40% 0);
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+  .hero-h1--stepped {
+    font-size: clamp(3.4rem, 8.6vw, 6.8rem);
+    line-height: 0.89;
+    row-gap: 0.04em;
+  }
+  .hero-step--1 { grid-column: 1 / -1; }
+  .hero-step--2 { grid-column: 4 / -1; }
+  .hero-step--3 { grid-column: 3 / -1; }
+}
+
+@media (max-width: 768px) {
+  .hero-stepped-shell {
+    min-height: calc(min(100svh, 760px) - var(--nav-h));
+  }
+  .hero-h1--stepped {
+    font-size: clamp(2.25rem, 10.2vw, 3.6rem);
+    line-height: 0.90;
+    row-gap: 0.05em;
+  }
+  .hero-step {
+    white-space: nowrap;
+  }
+  .hero-step--1 { grid-column: 1 / -1; }
+  .hero-step--2 { grid-column: 4 / -1; }
+  .hero-step--3 { grid-column: 3 / -1; }
+  .spec-line-tag {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .at-plane {
-    transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  .spec-guides,
+  .spec-line,
+  .spec-serif-ch,
+  .rad-mono {
+    transition: opacity 140ms ease, color 140ms ease;
   }
 }
 
@@ -749,7 +935,8 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, 14px);
+  transform: translate3d(-50%, 14px, 0);
+  will-change: opacity, transform;
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -757,7 +944,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translate3d(-50%, 0, 0);
   transition-delay: 0s;
 }
 
@@ -938,7 +1125,7 @@
   transform-box: fill-box;
   transform-origin: center;
   vector-effect: non-scaling-stroke;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, fill 0.3s ease, opacity 0.35s ease;
+  transition: stroke 0.3s ease, fill 0.3s ease;
 }
 
 .approach-glyph .t-struct {
@@ -953,12 +1140,6 @@
   stroke-width: 1;
 }
 
-.approach-glyph .t-focal {
-  stroke: var(--draft-focal);
-  stroke-width: 1.15;
-  stroke-linejoin: round;
-}
-
 .approach-glyph .t-focal-solid {
   fill: var(--draft-focal);
   stroke: none;
@@ -968,149 +1149,36 @@
   fill: var(--draft-bg);
 }
 
-.approach-row:hover .t-focal {
-  stroke: var(--tenet-accent);
-}
-
 .approach-row:hover .t-focal-solid {
   fill: var(--tenet-accent);
 }
-
-/* 01.1–01.3 Extruded side shading (revealed on hover so resting diagrams stay crisp & flat) */
-.approach-glyph .t-side-l {
-  fill: color-mix(in srgb, var(--tenet-accent) 62%, var(--draft-bg));
-  transition: fill 0.45s ease, opacity 0.42s ease;
-}
-.approach-glyph .t-side-r {
-  fill: color-mix(in srgb, var(--tenet-accent) 34%, var(--draft-bg));
-  transition: fill 0.45s ease, opacity 0.42s ease;
-}
-.approach-glyph .t-ax-c-extrude,
-.approach-glyph .t-exp-win .t-side-l,
-.approach-glyph .t-exp-win .t-side-r {
-  opacity: 0;
-  transition: opacity 0.42s ease;
-}
-.approach-row:hover .t-ax-c-extrude,
-.approach-row:hover .t-exp-win .t-side-l,
-.approach-row:hover .t-exp-win .t-side-r {
-  opacity: 1;
-}
-.approach-glyph .t-iso-tile {
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.45s ease;
-}
-.approach-glyph .t-iso-center {
+/* 01.2 Transparency (Axes): 6 outer isometric cubes breathe outward with subtle per-cube rotation around the flat center hexagon->circle morph */
+.approach-glyph .t-axis-cube {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.approach-glyph .t-iso-diamond,
-.approach-glyph .t-iso-circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
-}
-.approach-glyph .t-iso-circle {
-  opacity: 0;
-  transform: scale(0.76) rotate(-14deg);
-}
-.approach-glyph .t-iso-plumb {
-  opacity: 0;
-  transition: opacity 0.45s ease 0.08s;
-}
-.approach-row:hover .t-iso-center {
-  transform: translateY(-34px);
-}
-.approach-row:hover .t-iso-diamond {
-  opacity: 0;
-  transform: scale(0.78) rotate(14deg);
-}
-.approach-row:hover .t-iso-circle {
-  opacity: 1;
-  transform: scale(1.04) rotate(0deg);
-}
-.approach-row:hover .t-iso-plumb {
-  opacity: 1;
-}
-.approach-row:hover .t-iso-n  { transform: translate(0, -6px); }
-.approach-row:hover .t-iso-s  { transform: translate(0, 6px); }
-.approach-row:hover .t-iso-e  { transform: translate(8px, 0); }
-.approach-row:hover .t-iso-w  { transform: translate(-8px, 0); }
-.approach-row:hover .t-iso-ne { transform: translate(5px, -4px); }
-.approach-row:hover .t-iso-nw { transform: translate(-5px, -4px); }
-.approach-row:hover .t-iso-se { transform: translate(5px, 4px); }
-.approach-row:hover .t-iso-sw { transform: translate(-5px, 4px); }
-
-/* 01.2 Transparency (Axes): outer peer cubes breathe gently outward along their 3 isometric axes around the extruded core */
-.approach-row:hover .t-ax-pz { transform: translateY(-6.5px); }
-.approach-row:hover .t-ax-nz { transform: translateY(6.5px); }
-.approach-row:hover .t-ax-px { transform: translate(5.5px, 3.2px); }
-.approach-row:hover .t-ax-nx { transform: translate(-5.5px, -3.2px); }
-.approach-row:hover .t-ax-py { transform: translate(-5.5px, 3.2px); }
-.approach-row:hover .t-ax-ny { transform: translate(5.5px, -3.2px); }
+.approach-row:hover .t-ax-pz { transform: translate(0, -7.5px) rotate(9deg); }
+.approach-row:hover .t-ax-nz { transform: translate(0, 7.5px) rotate(-9deg); }
+.approach-row:hover .t-ax-px { transform: translate(6.5px, 3.8px) rotate(11deg); }
+.approach-row:hover .t-ax-nx { transform: translate(-6.5px, -3.8px) rotate(-11deg); }
+.approach-row:hover .t-ax-py { transform: translate(-6.5px, 3.8px) rotate(-10deg); }
+.approach-row:hover .t-ax-ny { transform: translate(6.5px, -3.8px) rotate(10deg); }
 .approach-row:hover .t-axes-guides .t-hair {
   stroke: var(--draft-focal);
 }
 
-/* 01.3 Curiosity (Trial & Error): complete branching tree at rest; traces & tests branches on hover */
-.approach-glyph .t-exp-p1,
-.approach-glyph .t-exp-p2,
-.approach-glyph .t-exp-p3 {
-  stroke-dasharray: 120;
-  stroke-dashoffset: 120;
-  opacity: 0;
-}
-.approach-glyph .t-exp-x1,
-.approach-glyph .t-exp-x3 {
-  opacity: 0;
-}
-.approach-glyph .t-exp-win {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.approach-glyph .t-exp-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  transform: scale(0.7);
-}
-@keyframes tExpP1   { 0%{stroke-dashoffset:120;opacity:0} 26%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
-@keyframes tExpX1   { 0%,22%{opacity:0} 32%,100%{opacity:1} }
-@keyframes tExpP3   { 0%,28%{stroke-dashoffset:120;opacity:0} 54%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:0.45} }
-@keyframes tExpX3   { 0%,50%{opacity:0} 60%,100%{opacity:1} }
-@keyframes tExpP2   { 0%,54%{stroke-dashoffset:120;opacity:0} 82%,100%{stroke-dashoffset:0;opacity:1} }
-@keyframes tExpWin  { 0%,60%{transform:translateY(0) scale(1)} 90%,100%{transform:translateY(-8px) scale(1.12)} }
-@keyframes tExpRing { 0%,68%{opacity:0;transform:scale(0.65)} 100%{opacity:0.85;transform:scale(1.15)} }
-
-/* Play once on hover and hold cleanly in the final breakthrough state (never loop infinitely on hover) */
-.approach-row:hover .t-exp-p1 { animation: tExpP1 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
-.approach-row:hover .t-exp-x1 { animation: tExpX1 1.45s ease 1 forwards; }
-.approach-row:hover .t-exp-p3 { animation: tExpP3 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
-.approach-row:hover .t-exp-x3 { animation: tExpX3 1.45s ease 1 forwards; }
-.approach-row:hover .t-exp-p2 { animation: tExpP2 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; stroke: var(--tenet-accent); }
-.approach-row:hover .t-exp-win { animation: tExpWin 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
-.approach-row:hover .t-exp-ring { animation: tExpRing 1.45s ease 1 forwards; }
-
 @media (prefers-reduced-motion: reduce) {
-  .approach-row:hover .t-exp-p1,
-  .approach-row:hover .t-exp-x1,
-  .approach-row:hover .t-exp-p3,
-  .approach-row:hover .t-exp-x3,
-  .approach-row:hover .t-exp-p2,
-  .approach-row:hover .t-exp-win,
-  .approach-row:hover .t-exp-ring {
-    animation: none;
+  .approach-glyph .t-axis-cube {
+    transition: none;
   }
-  .approach-row:hover .t-exp-p1,
-  .approach-row:hover .t-exp-p2,
-  .approach-row:hover .t-exp-p3 {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  .approach-row:hover .t-exp-x1,
-  .approach-row:hover .t-exp-x3,
-  .approach-row:hover .t-exp-ring {
-    opacity: 1;
+  .approach-row:hover .t-ax-pz,
+  .approach-row:hover .t-ax-nz,
+  .approach-row:hover .t-ax-px,
+  .approach-row:hover .t-ax-nx,
+  .approach-row:hover .t-ax-py,
+  .approach-row:hover .t-ax-ny {
+    transform: none;
   }
 }
 
@@ -1197,9 +1265,12 @@
 .poster-row[data-brand="square"]  { --row-accent: var(--brand-square); --row-ink: var(--brand-square-ink); }
 .poster-row[data-brand="amplify"] { --row-accent: var(--brand-amplify); --row-ink: var(--brand-amplify-ink); }
 
-.approach-row[data-tenet="0"] { --tenet-accent: var(--accent-rose); --tenet-ink: var(--accent-rose-ink); }
-.approach-row[data-tenet="1"] { --tenet-accent: var(--accent-plum); --tenet-ink: var(--ink-on-dark); }
-.approach-row[data-tenet="2"] { --tenet-accent: var(--accent-slate); --tenet-ink: var(--accent-slate-ink); }
+.approach-row[data-tenet="0"],
+.approach-row[data-tenet="1"],
+.approach-row[data-tenet="2"] {
+  --tenet-accent: var(--accent-plum);
+  --tenet-ink: var(--ink-on-dark);
+}
 
 h2.section-num {
   margin: 0;

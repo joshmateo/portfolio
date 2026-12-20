@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 304" width="880" height="304" role="img" aria-labelledby="title desc">
   <title id="title">joshmateo.com · Design System &amp; Static Compiler</title>
-  <desc id="desc">Crafting the architecture behind the craft, encoding taste into how teams scale their best work. Zero-framework portfolio and design system powering joshmateo.com.</desc>
+  <desc id="desc">Shaping the architecture for quality. Zero-framework portfolio and design system powering joshmateo.com.</desc>
 
   <style>
     .bg { fill: #0c0d0f; }
@@ -130,9 +130,8 @@
     <text class="eyebrow" x="770" y="38" text-anchor="middle">FIG. 01</text>
 
     <!-- Editorial Broadsheet Headline -->
-    <text class="headline" x="28" y="95">Crafting the <tspan class="serif-em">architecture</tspan> behind</text>
-    <text class="headline" x="28" y="134">the craft, encoding <tspan class="serif-em">taste</tspan> into how</text>
-    <text class="headline" x="28" y="173">teams scale their best work.</text>
+    <text class="headline" x="28" y="108">Shaping the <tspan class="serif-em">architecture</tspan></text>
+    <text class="headline" x="28" y="152">for quality.</text>
 
     <!-- Animated Token Matrix -> Semantic Cascade Sculpture (centered at 770, 122) -->
     <g transform="translate(770, 122)">
