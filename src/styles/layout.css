@@ -3855,6 +3855,24 @@ main > section:has(+ .next-section) {
 }
 
 @media (max-width: 768px) {
+  .case-display,
+  .case-mono-statement,
+  .case-chapter-lead,
+  .case-chapter-lead-copy,
+  .editorial-lead,
+  .editorial-heading,
+  .quote-plate-body,
+  .about-intro-body .case-chapter-lead,
+  .about-spine-quote-text,
+  .about-role-headline,
+  .next-card-title,
+  .article-title,
+  .article-h2,
+  .article-callout {
+    max-width: none;
+    text-wrap: wrap;
+  }
+
   .case-monograph--about .case-mono-right {
     width: auto;
     height: clamp(320px, 50vw, 480px);

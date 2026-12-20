@@ -646,12 +646,12 @@
 
 @media (max-width: 1024px) {
   .hero-h1--stepped {
-    font-size: clamp(3.4rem, 8.6vw, 6.8rem);
+    font-size: clamp(3.5rem, 9.2vw, 6.8rem);
     line-height: 0.89;
     row-gap: 0.04em;
   }
   .hero-h1--about-stepped {
-    font-size: clamp(2.6rem, 6.8vw, 5.2rem);
+    font-size: clamp(2.8rem, 7.6vw, 5.2rem);
   }
   .hero-step--1 { grid-column: 1 / -1; }
   .hero-step--2 { grid-column: 4 / -1; }
@@ -667,19 +667,19 @@
     min-height: calc(min(74svh, 620px) - var(--nav-h));
   }
   .hero-h1--stepped {
-    font-size: clamp(2.25rem, 10.2vw, 3.6rem);
+    font-size: clamp(3.4rem, 12.2vw, 4.95rem);
     line-height: 0.90;
     row-gap: 0.05em;
   }
   .hero-h1--about-stepped {
-    font-size: clamp(1.85rem, 8.4vw, 3.0rem);
+    font-size: clamp(2.6rem, 9.8vw, 4.15rem);
   }
   .hero-step {
     white-space: nowrap;
   }
   .hero-step--1 { grid-column: 1 / -1; }
-  .hero-step--2 { grid-column: 4 / -1; }
-  .hero-step--3 { grid-column: 3 / -1; }
+  .hero-step--2 { grid-column: 2 / -1; }
+  .hero-step--3 { grid-column: 2 / -1; }
   .hero-h1--about-stepped .hero-step--2 { grid-column: 2 / -1; }
   .spec-line-tag {
     display: none;
@@ -688,14 +688,14 @@
 
 @media (max-width: 480px) {
   .hero-h1--stepped {
-    font-size: clamp(1.95rem, 9.6vw, 2.85rem);
+    font-size: clamp(2.85rem, 14.8vw, 4.45rem);
   }
   .hero-step--2,
   .hero-step--3 {
     grid-column: 2 / -1;
   }
   .hero-h1--about-stepped {
-    font-size: clamp(1.45rem, 7.4vw, 2.25rem);
+    font-size: clamp(2.2rem, 11.4vw, 3.4rem);
   }
   .hero-h1--about-stepped .hero-step--2 {
     grid-column: 1 / -1;
@@ -2367,6 +2367,13 @@ footer .grid-12 {
     font-size: 1.25rem;
     line-height: 1.38;
     margin: 0;
+    max-width: none;
+    text-wrap: wrap;
+  }
+  .approach-statement,
+  .rail-sub {
+    max-width: none;
+    text-wrap: wrap;
   }
   .work-head-wrap,
   .writing-rail {
