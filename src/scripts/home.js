@@ -2798,10 +2798,23 @@
       trustCard.addEventListener('click', function () { tHitPending = true; startTrust(); });
     }
 
-    // 01.2 TRANSPARENCY — Flat Center Hexagon <-> Circle Vertex Morph
+    // 01.2 TRANSPARENCY — Flat Center Hexagon <-> Circle Vertex Morph + 6 Outer Isometric Cubes (desktop hover & mobile tap)
     var transMorph = document.getElementById('transparency-center-morph');
     var transCard = transMorph && transMorph.closest('.approach-row');
     if (transMorph && transCard) {
+      var transSvg = document.getElementById('approach-glyph-transparency');
+      var transCubes = [
+        { sel: '.t-ax-pz', cx: 160.0,  cy: 69.85,  dx:  0,   dy: -7.5, rot:   9 },
+        { sel: '.t-ax-nz', cx: 160.0,  cy: 110.15, dx:  0,   dy:  7.5, rot:  -9 },
+        { sel: '.t-ax-px', cx: 177.45, cy: 100.05, dx:  6.5, dy:  3.8, rot:  11 },
+        { sel: '.t-ax-nx', cx: 142.55, cy: 79.95,  dx: -6.5, dy: -3.8, rot: -11 },
+        { sel: '.t-ax-py', cx: 142.55, cy: 100.05, dx: -6.5, dy:  3.8, rot: -10 },
+        { sel: '.t-ax-ny', cx: 177.45, cy: 79.95,  dx:  6.5, dy: -3.8, rot:  10 }
+      ].map(function (c) {
+        c.el = transSvg ? transSvg.querySelector(c.sel) : null;
+        return c;
+      }).filter(function (c) { return !!c.el; });
+
       var hexVerts = [[160, 74.2], [173.7, 82.1], [173.7, 97.9], [160, 105.8], [146.3, 97.9], [146.3, 82.1]];
       var M = 48;
       var hexPts = [];
@@ -2826,13 +2839,31 @@
         return d + ' Z';
       }
 
+      function applyTransCubes(eased) {
+        for (var ci = 0; ci < transCubes.length; ci++) {
+          var c = transCubes[ci];
+          if (eased <= 0.001) {
+            c.el.removeAttribute('transform');
+          } else {
+            c.el.setAttribute(
+              'transform',
+              'translate(' + (c.dx * eased).toFixed(2) + ' ' + (c.dy * eased).toFixed(2) + ') rotate(' + (c.rot * eased).toFixed(2) + ' ' + c.cx + ' ' + c.cy + ')'
+            );
+          }
+        }
+      }
+
       var mProg = 0, mTarget = 0, mRaf = 0, mLastNow = 0;
+      var transHovered = false;
+      var transPulseTimer = 0;
+
       function stepTransMorph(now) {
         var dt = Math.max(0, Math.min(0.05, (now - mLastNow) / 1000));
         mLastNow = now;
-        mProg = mTarget === 1 ? Math.min(1, mProg + dt * 2.6) : Math.max(0, mProg - dt * 2.8);
+        mProg = mTarget === 1 ? Math.min(1, mProg + dt * 2.4) : Math.max(0, mProg - dt * 2.6);
         var eased = 1 - Math.pow(1 - mProg, 3);
         transMorph.setAttribute('d', buildHexD(eased));
+        applyTransCubes(eased);
         if ((mTarget === 1 && mProg < 1) || (mTarget === 0 && mProg > 0)) mRaf = window.requestAnimationFrame(stepTransMorph);
         else mRaf = 0;
       }
@@ -2842,13 +2873,40 @@
         if (prefersReduced()) {
           mProg = val;
           transMorph.setAttribute('d', buildHexD(val));
+          applyTransCubes(0);
           return;
         }
         if (!mRaf) { mLastNow = performance.now(); mRaf = window.requestAnimationFrame(stepTransMorph); }
       }
 
-      transCard.addEventListener('mouseenter', function () { setTransTarget(1); });
-      transCard.addEventListener('mouseleave', function () { setTransTarget(0); });
+      function pulseTransparency() {
+        window.clearTimeout(transPulseTimer);
+        transCard.classList.add('is-active');
+        setTransTarget(1);
+        transPulseTimer = window.setTimeout(function () {
+          if (!transHovered) {
+            transCard.classList.remove('is-active');
+            setTransTarget(0);
+          }
+        }, 950);
+      }
+
+      transCard.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        window.clearTimeout(transPulseTimer);
+        transHovered = true;
+        transCard.classList.add('is-active');
+        setTransTarget(1);
+      });
+      transCard.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        transHovered = false;
+        transCard.classList.remove('is-active');
+        setTransTarget(0);
+      });
+      transCard.addEventListener('click', function () {
+        if (!transHovered) pulseTransparency();
+      });
     }
 
     // 01.3 CURIOSITY — Variable-Spaced Radial Rings (PI-SLICES Extruded Fin Wave) + Center Square->Circle Morph + Extruded Eruption
