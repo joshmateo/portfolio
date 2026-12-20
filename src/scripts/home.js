@@ -2271,6 +2271,10 @@
       csRoot.classList.add('is-open');
       document.documentElement.classList.add('is-arch-open');
       setPageBackgroundInert(true);
+      if (chaptersScroll) {
+        chaptersScroll.scrollTop = 0;
+        chaptersScroll.focus({ preventScroll: true });
+      }
 
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () {

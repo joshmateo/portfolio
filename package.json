@@ -13,9 +13,16 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/compiler.test.mjs",
+    "test:a11y": "playwright test tests/visual/a11y-smoke.spec.mjs",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots",
     "serve": "python3 -m http.server 8000 --directory dist"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
   }
 }

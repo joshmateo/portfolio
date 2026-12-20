@@ -25,6 +25,8 @@ dist/
 dist-next/
 dist-prev/
 _site/
+test-results/
+playwright-report/
 
 # Local experiments & scratch pages
 *-lab.html
