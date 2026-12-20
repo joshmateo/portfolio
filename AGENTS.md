@@ -74,7 +74,9 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 
 ---
 
-## 5. Workflow, Sync & Deployment Safety
-- **Connect the Dots (Zero Drift):** Whenever you add or change routes, `<ui-*>` components, build-time guardrails, tokens, creative rules, or interactive behaviors, proactively update every connected documentation and showcase surface in the same change: `README.md`, `.github/masthead-*.svg`, `#architecture` (`src/pages/index.html` / `src/scripts/home.js`), `AGENTS.md`, and `.agents/rules/design-system.md`.
-- Always run `node build.mjs` after edits and confirm all gates pass.
-- Keep work on a local feature branch (e.g., `feat/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.
+## 5. Workflow, Fast-Path Loop & Deployment Safety
+- **Connect the Dots (Zero Drift):** Applies only to architectural, component, route, guardrail, token, or rule changes (never minor CSS spacing/sizing or copy tweaks). When those structural surfaces change, update connected docs (`README.md`, `AGENTS.md`, `.agents/rules/design-system.md`, and `#architecture` when relevant) in the same PR.
+- **Fast-Path Inner Loop vs. Pre-PR Gate:**
+  - **Inner loop (minor CSS, layout, or copy edits):** Rely on `node build.mjs` (or `npm run dev` watch mode) only and confirm all 6 build gates pass. Do **not** run `npm run test:visual` or `npm run test:a11y` on every minor tweak unless explicitly requested or touching JS/compiler/architecture.
+  - **Pre-commit / Pre-PR gate:** Run `node build.mjs`, `npm test`, and `npm run test:visual` once before opening or updating a PR.
+- Keep work on a local feature branch (e.g., `feat/*`, `fix/*`, `perf/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.

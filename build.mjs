@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs';
 import { buildCss } from './compiler/tokens.mjs';
 import { renderTemplate, createRegistry } from './compiler/components.mjs';
@@ -17,6 +18,7 @@ import {
 } from './compiler/seo.mjs';
 import {
   validateOutput,
+  extractNowrapClasses,
   validateLabCss,
   validateNoEmDashes,
   validateVerbatimArticles,
@@ -192,7 +194,45 @@ function buildLabsIndexTemplate(publicLabs) {
 </ui-layout>`;
 }
 
-function main() {
+function copyFileCow(src, dest) {
+  try {
+    fs.copyFileSync(src, dest, fs.constants.COPYFILE_FICLONE);
+  } catch {
+    fs.copyFileSync(src, dest);
+  }
+}
+
+function copyTreeFast(src, dest) {
+  const stat = fs.statSync(src);
+  if (stat.isDirectory()) {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+      if (entry.name === '.DS_Store') continue;
+      copyTreeFast(path.join(src, entry.name), path.join(dest, entry.name));
+    }
+  } else {
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    copyFileCow(src, dest);
+  }
+}
+
+function ensureDevSymlink(target, linkPath) {
+  try {
+    const lst = fs.lstatSync(linkPath);
+    if (lst.isSymbolicLink() && fs.readlinkSync(linkPath) === target) return;
+    fs.rmSync(linkPath, { recursive: true, force: true });
+  } catch {
+    // linkPath does not exist yet
+  }
+  try {
+    fs.symlinkSync(target, linkPath, 'dir');
+  } catch {
+    // Fallback if symlinking is unavailable on the host filesystem
+    if (!fs.existsSync(linkPath)) copyTreeFast(target, linkPath);
+  }
+}
+
+function build({ dev = false, quiet = false } = {}) {
   const tokens = JSON.parse(read('src/tokens.json'));
   const rawSiteData = JSON.parse(read('src/data/site.json'));
 
@@ -365,6 +405,7 @@ function main() {
   validateSocialMetadata(siteData);
 
   const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
+  const nowrapClasses = extractNowrapClasses(compiledCss);
 
   const jsBundles = {};
   for (const name of ['core', 'home', 'about', 'case']) {
@@ -442,6 +483,7 @@ function main() {
     try {
       validateOutput(compiledHtml, meta.output, validRoutes, cssHash, expectedScripts, compiledCss, {
         isLab: srcInfo.isLab,
+        nowrapClasses,
       });
     } catch (err) {
       allPageErrors.push(err.message);
@@ -523,68 +565,91 @@ function main() {
 
   const budgets = checkByteBudgets(compiledCss, jsBundles);
 
-  // Stage complete build into a sibling temp directory, then swap atomically into dist/
-  const distNext = `${DIST}-next`;
-  const distPrev = `${DIST}-prev`;
-  fs.rmSync(distNext, { recursive: true, force: true });
-  fs.mkdirSync(distNext, { recursive: true });
-
-  try {
-    // Copy static passthrough files from public/ (CNAME, media/, fonts/) and runtime scripts from src/scripts/
-    const skipDotfiles = (src) => path.basename(src) !== '.DS_Store';
+  if (dev) {
+    // Fast dev inner-loop: symlink large static dirs (media/, fonts/) and write compiled files in-place
+    fs.mkdirSync(DIST, { recursive: true });
     if (fs.existsSync(PUBLIC)) {
       for (const entry of fs.readdirSync(PUBLIC)) {
         if (entry === '.DS_Store') continue;
-        fs.cpSync(path.join(PUBLIC, entry), path.join(distNext, entry), {
-          recursive: true,
-          filter: skipDotfiles,
-        });
+        const srcEntry = path.join(PUBLIC, entry);
+        const destEntry = path.join(DIST, entry);
+        if (entry === 'media' || entry === 'fonts') {
+          ensureDevSymlink(srcEntry, destEntry);
+        } else {
+          copyTreeFast(srcEntry, destEntry);
+        }
       }
     }
     const scriptsSrc = path.join(SRC, 'scripts');
     if (fs.existsSync(scriptsSrc)) {
-      fs.cpSync(scriptsSrc, path.join(distNext, 'scripts'), {
-        recursive: true,
-        filter: skipDotfiles,
-      });
+      copyTreeFast(scriptsSrc, path.join(DIST, 'scripts'));
     }
-
     for (const [relPath, content] of pendingWrites) {
-      write(relPath, content, distNext);
+      write(relPath, content, DIST);
     }
-  } catch (err) {
+  } else {
+    // Production atomic build: stage into sibling temp directory using APFS CoW, then swap into dist/
+    const distNext = `${DIST}-next`;
+    const distPrev = `${DIST}-prev`;
     fs.rmSync(distNext, { recursive: true, force: true });
-    throw err;
-  }
+    fs.mkdirSync(distNext, { recursive: true });
 
-  fs.rmSync(distPrev, { recursive: true, force: true });
-  const hadDist = fs.existsSync(DIST);
-  if (hadDist) fs.renameSync(DIST, distPrev);
-  try {
-    fs.renameSync(distNext, DIST);
-  } catch (err) {
-    if (hadDist && !fs.existsSync(DIST) && fs.existsSync(distPrev)) {
-      fs.renameSync(distPrev, DIST);
+    try {
+      if (fs.existsSync(PUBLIC)) {
+        for (const entry of fs.readdirSync(PUBLIC)) {
+          if (entry === '.DS_Store') continue;
+          copyTreeFast(path.join(PUBLIC, entry), path.join(distNext, entry));
+        }
+      }
+      const scriptsSrc = path.join(SRC, 'scripts');
+      if (fs.existsSync(scriptsSrc)) {
+        copyTreeFast(scriptsSrc, path.join(distNext, 'scripts'));
+      }
+
+      for (const [relPath, content] of pendingWrites) {
+        write(relPath, content, distNext);
+      }
+    } catch (err) {
+      fs.rmSync(distNext, { recursive: true, force: true });
+      throw err;
     }
-    throw err;
-  }
-  fs.rmSync(distPrev, { recursive: true, force: true });
 
-  console.log(
-    `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages (${discoveredArticles.length} articles, ${discoveredLabs.length} labs), ${articleMdCount} article .md files, ${seenLegacyPaths.size} legacy redirects, rss.xml, sitemap.xml, robots.txt, llms.txt, and llms-full.txt (${budgets.fmtKb(Buffer.byteLength(llmsFullTxt, 'utf8'))}).`
-  );
-  const largestMedia = budgets.overBudgetMedia[0];
-  const mediaNote = budgets.overBudgetMedia.length > 0
-    ? `${budgets.overBudgetMedia.length}/${budgets.mediaCount} public/media files > ${budgets.fmtKb(budgets.mediaLimit)} (largest: ${largestMedia.rel} at ${budgets.fmtKb(largestMedia.size)})`
-    : `all ${budgets.mediaCount} public/media files <= ${budgets.fmtKb(budgets.mediaLimit)}`;
-  const jsSummary = ['core', 'home', 'about', 'case']
-    .map((n) => (n === 'core'
-      ? `core.js: ${budgets.fmtKb(budgets.jsBundles.core.bytes)} / ${budgets.fmtKb(budgets.coreJsLimit)}`
-      : `${n}.js: ${budgets.fmtKb(budgets.jsBundles[n].bytes)}`))
-    .join(', ');
-  console.log(
-    `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}, ${jsSummary}, media: ${mediaNote}.`
-  );
+    fs.rmSync(distPrev, { recursive: true, force: true });
+    const hadDist = fs.existsSync(DIST);
+    if (hadDist) fs.renameSync(DIST, distPrev);
+    try {
+      fs.renameSync(distNext, DIST);
+    } catch (err) {
+      if (hadDist && !fs.existsSync(DIST) && fs.existsSync(distPrev)) {
+        fs.renameSync(distPrev, DIST);
+      }
+      throw err;
+    }
+    fs.rmSync(distPrev, { recursive: true, force: true });
+  }
+
+  if (!quiet) {
+    console.log(
+      `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages (${discoveredArticles.length} articles, ${discoveredLabs.length} labs), ${articleMdCount} article .md files, ${seenLegacyPaths.size} legacy redirects, rss.xml, sitemap.xml, robots.txt, llms.txt, and llms-full.txt (${budgets.fmtKb(Buffer.byteLength(llmsFullTxt, 'utf8'))}).`
+    );
+    const largestMedia = budgets.overBudgetMedia[0];
+    const mediaNote = budgets.overBudgetMedia.length > 0
+      ? `${budgets.overBudgetMedia.length}/${budgets.mediaCount} public/media files > ${budgets.fmtKb(budgets.mediaLimit)} (largest: ${largestMedia.rel} at ${budgets.fmtKb(largestMedia.size)})`
+      : `all ${budgets.mediaCount} public/media files <= ${budgets.fmtKb(budgets.mediaLimit)}`;
+    const jsSummary = ['core', 'home', 'about', 'case']
+      .map((n) => (n === 'core'
+        ? `core.js: ${budgets.fmtKb(budgets.jsBundles.core.bytes)} / ${budgets.fmtKb(budgets.coreJsLimit)}`
+        : `${n}.js: ${budgets.fmtKb(budgets.jsBundles[n].bytes)}`))
+      .join(', ');
+    console.log(
+      `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}, ${jsSummary}, media: ${mediaNote}.`
+    );
+  }
+  return { cssHash, pageCount: pageEntries.length };
 }
 
-main();
+export { build };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  build();
+}

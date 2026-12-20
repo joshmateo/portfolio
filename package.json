@@ -12,6 +12,7 @@
   "author": "Josh Mateo <https://joshmateo.com>",
   "scripts": {
     "build": "node build.mjs",
+    "dev": "node dev.mjs",
     "test": "node --test tests/compiler.test.mjs",
     "test:a11y": "playwright test tests/visual/a11y-smoke.spec.mjs",
     "test:visual": "playwright test",
