@@ -2278,7 +2278,11 @@ footer .grid-12 {
 }
 
 @media (max-width: 768px) {
-  .scroll-toast { display: none; }
+  .scroll-toast {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 18px;
+    max-width: calc(100vw - 32px);
+  }
 }
 
 /* Mobile-only build-generated elements: hidden on desktop */
