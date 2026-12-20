@@ -2935,7 +2935,7 @@
       });
     }
 
-    // 01.3 CURIOSITY — Variable-Spaced Radial Rings (PI-SLICES Extruded Fin Wave) + Center Square->Circle Morph + Extruded Eruption
+    // 01.3 CURIOSITY — Variable-Spaced Concentric Squares -> Circles Morph (PI-SLICES Extruded Fin Wave) + Center Square->Circle Morph + Extruded Eruption
     var curioSvg = document.getElementById('approach-glyph-curiosity');
     var curioCard = curioSvg && curioSvg.closest('.approach-row');
     if (curioSvg && curioCard) {
@@ -2947,15 +2947,62 @@
         { r: 58, fins: 40, boost: 1.25 }
       ];
 
+      function setRingRect(el, halfSize, morph) {
+        var r = Math.max(0.5, halfSize);
+        var cr = Math.max(0, r * morph);
+        el.setAttribute('x', (ccx - r).toFixed(2));
+        el.setAttribute('y', (ccy - r).toFixed(2));
+        el.setAttribute('width', (r * 2).toFixed(2));
+        el.setAttribute('height', (r * 2).toFixed(2));
+        el.setAttribute('rx', cr.toFixed(2));
+        el.setAttribute('ry', cr.toFixed(2));
+      }
+
+      // Exact ray intersection with a centered rounded square of half-size h and corner radius cr
+      function roundedSquareRadius(h, cr, cosA, sinA) {
+        var ax = Math.abs(cosA);
+        var ay = Math.abs(sinA);
+        var dSq = h / Math.max(ax, ay, 1e-6);
+        var px = ax * dSq;
+        var py = ay * dSq;
+        var inner = h - cr;
+        if (cr <= 0.01 || (px <= inner && py <= inner)) return dSq;
+        if (px > inner && py > inner) {
+          // Ray (ax*t, ay*t) intersecting circle centered at (inner, inner) with radius cr
+          var b = ax * inner + ay * inner;
+          var c = 2 * inner * inner - cr * cr;
+          var disc = Math.max(0, b * b - c);
+          return b + Math.sqrt(disc);
+        }
+        return dSq;
+      }
+
       var rings = ringSpecs.map(function (spec) {
         var rg = svgEl('g', {}, curioSvg);
-        var outerCap = svgEl('circle', { 'class': 't-struct', cx: ccx, cy: ccy, r: spec.r, opacity: '0' }, rg);
+        var outerCap = svgEl('rect', {
+          'class': 't-struct',
+          x: ccx - spec.r,
+          y: ccy - spec.r,
+          width: spec.r * 2,
+          height: spec.r * 2,
+          rx: 0,
+          ry: 0,
+          opacity: '0'
+        }, rg);
         var fins = [];
         for (var k = 0; k < spec.fins; k++) {
           var fa = (k / spec.fins) * Math.PI * 2;
           fins.push({ line: svgEl('line', { 'class': 't-struct', opacity: '0' }, rg), cosA: Math.cos(fa), sinA: Math.sin(fa) });
         }
-        var innerBase = svgEl('circle', { 'class': 't-struct', cx: ccx, cy: ccy, r: spec.r }, rg);
+        var innerBase = svgEl('rect', {
+          'class': 't-struct',
+          x: ccx - spec.r,
+          y: ccy - spec.r,
+          width: spec.r * 2,
+          height: spec.r * 2,
+          rx: 0,
+          ry: 0
+        }, rg);
         return { baseR: spec.r, boost: spec.boost, outerCap: outerCap, innerBase: innerBase, fins: fins };
       });
 
@@ -3003,11 +3050,11 @@
       var cCoreG = svgEl('g', { transform: 'translate(' + ccx + ' ' + ccy + ')' }, curioSvg);
       var cCoreRect = svgEl('rect', { x: -6, y: -6, width: 12, height: 12, rx: 0, ry: 0, 'class': 't-focal-solid' }, cCoreG);
 
-      var cRaf = 0, cLastNow = 0, cHitTime = -1e9, cHitPending = false, cHovered = false, cCircle = 0;
+      var cRaf = 0, cLastNow = 0, cHitTime = -1e9, cHitPending = false, cHovered = false, cTapActive = false, cTapTimer = 0, cCircle = 0;
       var C_DUR = 1.75;
 
-      function resetRingFlat(ring) {
-        ring.innerBase.setAttribute('r', ring.baseR);
+      function resetRingFlat(ring, morph) {
+        setRingRect(ring.innerBase, ring.baseR, morph);
         ring.outerCap.setAttribute('opacity', '0');
         for (var k = 0; k < ring.fins.length; k++) ring.fins[k].line.setAttribute('opacity', '0');
       }
@@ -3019,7 +3066,7 @@
         }
         var dtFrame = Math.max(0, Math.min(0.05, (now - cLastNow) / 1000));
         cLastNow = now;
-        var targetMorph = cHovered ? 1 : 0;
+        var targetMorph = (cHovered || cTapActive) ? 1 : 0;
         cCircle += (targetMorph - cCircle) * Math.min(1, dtFrame * 11);
         if (Math.abs(targetMorph - cCircle) < 0.002) cCircle = targetMorph;
         var rad = Math.max(0, 6 * cCircle);
@@ -3031,7 +3078,7 @@
 
         if (!active) {
           cCoreG.setAttribute('transform', 'translate(' + ccx + ' ' + ccy + ') scale(' + (1 + 0.14 * cCircle).toFixed(3) + ')');
-          for (var ri = 0; ri < rings.length; ri++) resetRingFlat(rings[ri]);
+          for (var ri = 0; ri < rings.length; ri++) resetRingFlat(rings[ri], cCircle);
           for (var pi = 0; pi < particles.length; pi++) particles[pi].g.setAttribute('opacity', '0');
           if (cCircle !== targetMorph) cRaf = window.requestAnimationFrame(stepCurio);
           else cRaf = 0;
@@ -3046,23 +3093,27 @@
         for (var i = 0; i < rings.length; i++) {
           var ring = rings[i];
           var rt = t - (0.04 + i * 0.085);
-          if (rt <= 0) { resetRingFlat(ring); continue; }
+          if (rt <= 0) { resetRingFlat(ring, cCircle); continue; }
           var env = Math.exp(-3.2 * rt);
           var innerR = ring.baseR + 3.2 * env * Math.sin(10.5 * rt);
-          ring.innerBase.setAttribute('r', innerR.toFixed(2));
+          setRingRect(ring.innerBase, innerR, cCircle);
 
           var band = Math.min(8.5, Math.abs(env * Math.sin(9.0 * rt)) * 10.5 * ring.boost);
           if (band > 0.4) {
             var outerR = innerR + band;
+            var innerCr = innerR * cCircle;
+            var outerCr = outerR * cCircle;
             var rop = Math.min(0.85, band / 2.6).toFixed(2);
-            ring.outerCap.setAttribute('r', outerR.toFixed(2));
+            setRingRect(ring.outerCap, outerR, cCircle);
             ring.outerCap.setAttribute('opacity', rop);
             for (var fk = 0; fk < ring.fins.length; fk++) {
               var fin = ring.fins[fk];
-              fin.line.setAttribute('x1', (ccx + fin.cosA * innerR).toFixed(1));
-              fin.line.setAttribute('y1', (ccy + fin.sinA * innerR).toFixed(1));
-              fin.line.setAttribute('x2', (ccx + fin.cosA * outerR).toFixed(1));
-              fin.line.setAttribute('y2', (ccy + fin.sinA * outerR).toFixed(1));
+              var d1 = roundedSquareRadius(innerR, innerCr, fin.cosA, fin.sinA);
+              var d2 = roundedSquareRadius(outerR, outerCr, fin.cosA, fin.sinA);
+              fin.line.setAttribute('x1', (ccx + fin.cosA * d1).toFixed(1));
+              fin.line.setAttribute('y1', (ccy + fin.sinA * d1).toFixed(1));
+              fin.line.setAttribute('x2', (ccx + fin.cosA * d2).toFixed(1));
+              fin.line.setAttribute('y2', (ccy + fin.sinA * d2).toFixed(1));
               fin.line.setAttribute('opacity', rop);
             }
           } else {
@@ -3118,9 +3169,10 @@
 
       function startCurio() {
         if (prefersReduced()) {
-          cCircle = cHovered ? 1 : 0;
+          cCircle = (cHovered || cTapActive) ? 1 : 0;
           cCoreRect.setAttribute('rx', (6 * cCircle).toFixed(2));
           cCoreRect.setAttribute('ry', (6 * cCircle).toFixed(2));
+          for (var ri = 0; ri < rings.length; ri++) resetRingFlat(rings[ri], cCircle);
           return;
         }
         if (cRaf) return;
@@ -3128,9 +3180,38 @@
         cRaf = window.requestAnimationFrame(stepCurio);
       }
 
-      curioCard.addEventListener('mouseenter', function () { cHovered = true; cHitPending = true; startCurio(); });
-      curioCard.addEventListener('mouseleave', function () { cHovered = false; startCurio(); });
-      curioCard.addEventListener('click', function () { cHitPending = true; startCurio(); });
+      curioCard.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch') return;
+        window.clearTimeout(cTapTimer);
+        cTapActive = false;
+        cHovered = true;
+        cHitPending = true;
+        curioCard.classList.add('is-active');
+        startCurio();
+      });
+      curioCard.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        cHovered = false;
+        curioCard.classList.remove('is-active');
+        startCurio();
+      });
+      curioCard.addEventListener('click', function () {
+        if (cHovered) {
+          cHitPending = true;
+          startCurio();
+          return;
+        }
+        window.clearTimeout(cTapTimer);
+        cTapActive = true;
+        cHitPending = true;
+        curioCard.classList.add('is-active');
+        startCurio();
+        cTapTimer = window.setTimeout(function () {
+          cTapActive = false;
+          if (!cHovered) curioCard.classList.remove('is-active');
+          startCurio();
+        }, 1450);
+      });
     }
   })();
 
