@@ -3,8 +3,53 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
 
-function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '') {
+function validateLabCss(rawCss, fileLabel = 'lab.css') {
   const errors = [];
+  if (!rawCss || !rawCss.trim()) return;
+
+  // Strip comments and quoted strings before syntax checks
+  const cleaned = rawCss
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '""');
+
+  let braceDepth = 0;
+  let parenDepth = 0;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '{') braceDepth++;
+    else if (ch === '}') {
+      braceDepth--;
+      if (braceDepth < 0) {
+        errors.push(`${fileLabel}: unmatched closing "}"`);
+        break;
+      }
+    } else if (ch === '(') parenDepth++;
+    else if (ch === ')') {
+      parenDepth--;
+      if (parenDepth < 0) {
+        errors.push(`${fileLabel}: unmatched closing ")"`);
+        break;
+      }
+    }
+  }
+  if (braceDepth > 0) errors.push(`${fileLabel}: ${braceDepth} unclosed "{"`);
+  if (parenDepth > 0) errors.push(`${fileLabel}: ${parenDepth} unclosed "("`);
+
+  // Labs are exempt from token-purity (literal colors allowed) and infinite-hover bans,
+  // but any CSS animation MUST still honor prefers-reduced-motion: reduce.
+  const usesAnimation = /@keyframes\b|\banimation(?:-name)?\s*:/i.test(cleaned);
+  if (usesAnimation && !/@media[^{]*prefers-reduced-motion\s*:\s*reduce/i.test(cleaned)) {
+    errors.push(`${fileLabel}: defines CSS animations without a @media (prefers-reduced-motion: reduce) override`);
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Lab CSS validation failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '', opts = {}) {
+  const errors = [];
+  const isLab = Boolean(opts.isLab);
 
   // Single h1 per page
   const headers = [...html.matchAll(/<header\b[^>]*>[\s\S]*?<\/header>/g)].map((m) => m[0]).join('\n');
@@ -53,7 +98,12 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
       if (!fs.existsSync(diskPath)) {
         errors.push(`${fileName}: missing file on disk for ${target}`);
       }
-    } else if (target.endsWith('.html') || target === '/') {
+    } else if (target.startsWith('/labs/') && /\.(?:css|js)$/i.test(target)) {
+      const diskPath = path.join(SRC, target.slice(1));
+      if (!fs.existsSync(diskPath)) {
+        errors.push(`${fileName}: missing lab asset on disk for ${target}`);
+      }
+    } else if (target.endsWith('.html') || target.endsWith('/')) {
       if (!validRoutes.has(target)) {
         errors.push(`${fileName}: broken internal route ${target}`);
       }
@@ -152,10 +202,20 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   }
 
   // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
-  if (compiledCss && fileName === 'index.html') {
+  // Scoped override: src/labs/** pages are exempt from this ban.
+  if (!isLab && compiledCss && fileName === 'index.html') {
     for (const m of compiledCss.matchAll(/([^{}]*(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover[^{}]*)\{([^{}]*)\}/gi)) {
       if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
         errors.push(`styles/main.css: editorial hover rule "${m[1].trim()}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+      }
+    }
+  }
+  if (!isLab) {
+    for (const styleBlock of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+      for (const m of styleBlock[1].matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/gi)) {
+        if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
+          errors.push(`${fileName}: hover rule "${m[1].trim()}" uses infinite animation (only src/labs/** is exempt)`);
+        }
       }
     }
   }
@@ -304,7 +364,7 @@ function validateSocialMetadata(siteData) {
       ['description', desc],
       ['ogTitle', meta.ogTitle],
       ['ogDescription', meta.ogDescription],
-      ['ogImage', meta.ogImage],
+      ...(meta.usesDefaultOgImage ? [] : [['ogImage', meta.ogImage]]),
     ];
     for (const [field, val] of checks) {
       if (!val || !String(val).trim()) {
@@ -324,6 +384,7 @@ function validateSocialMetadata(siteData) {
 
 export {
   validateOutput,
+  validateLabCss,
   extractArticleCopyText,
   validateNoEmDashes,
   validateVerbatimArticles,

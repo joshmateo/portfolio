@@ -8,6 +8,7 @@
 
 <p align="right">
   <a href="https://joshmateo.com"><kbd>joshmateo.com ↗</kbd></a>&nbsp;
+  <a href="https://joshmateo.com/rss.xml"><kbd>rss.xml ↗</kbd></a>&nbsp;
   <a href="https://joshmateo.com/llms.txt"><kbd>llms.txt ↗</kbd></a>&nbsp;
   <a href="https://joshmateo.com/llms-full.txt"><kbd>llms-full.txt ↗</kbd></a>
 </p>
@@ -18,112 +19,100 @@
 
 Source repository for **[joshmateo.com](https://joshmateo.com)**, the portfolio of **Josh Mateo** (Senior Manager, Product Design leading **Design Intelligence** at **Netflix**; previously created **Hawkins** at Netflix and **Encore** at Spotify).
 
-Colors, themes, surfaces, and mobile copy edits all build from two source files (`tokens.json` and `site.json`) with **no frameworks or npm dependencies**, layered CSS, and six automated checks that block a deploy if anything breaks.
+Colors, themes, surfaces, folder-based writing, isolated labs, and mobile copy edits all compile through a **zero-dependency Node.js static compiler** ([`build.mjs`](build.mjs) + [`compiler/`](compiler)) with layered CSS and automated quality gates that block deploys if anything breaks.
 
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
       <sub><samp>STAGE 01 · SOURCE FILES</samp></sub><br>
       <strong>Single Source of Truth</strong><br>
-      <sub><a href="src/tokens.json"><code>src/tokens.json</code></a>, <a href="src/data/site.json"><code>src/data/site.json</code></a>, <code>&lt;ui-*&gt;</code> page templates, and token-only CSS.</sub>
+      <sub><a href="src/tokens.json"><code>src/tokens.json</code></a>, <a href="src/data/site.json"><code>src/data/site.json</code></a>, <a href="src/content/writing"><code>src/content/writing/</code></a>, <a href="src/labs"><code>src/labs/</code></a>, <code>&lt;ui-*&gt;</code> templates, and token-only CSS.</sub>
     </td>
     <td width="34%" valign="top">
-      <sub><samp>STAGE 02 · BUILD SCRIPT</samp></sub><br>
-      <strong>Automated Build Pipeline</strong><br>
-      <sub><a href="build.mjs"><code>build.mjs</code></a> + <a href="compiler"><code>compiler/</code></a> compile pages into <code>dist/</code>, trim mobile copy, version CSS/JS, and run 6 quality checks before writing files.</sub>
+      <sub><samp>STAGE 02 · BUILD PIPELINE</samp></sub><br>
+      <strong>Atomic Compiler (~0.65s)</strong><br>
+      <sub><a href="build.mjs"><code>build.mjs</code></a> stages assets and HTML into <code>dist-next</code>, runs all build-time quality gates, and swaps atomically into <code>dist/</code>.</sub>
     </td>
     <td width="33%" valign="top">
       <sub><samp>STAGE 03 · PEOPLE &amp; AGENTS</samp></sub><br>
-      <strong>Dual Output</strong><br>
-      <sub>9 HTML pages, versioned <code>styles/main.css</code>, Schema.org metadata, <a href="https://joshmateo.com/llms.txt"><code>llms.txt</code></a>, and <a href="https://joshmateo.com/llms-full.txt"><code>llms-full.txt</code></a>.</sub>
+      <strong>Multi-Surface Output</strong><br>
+      <sub>Static HTML, paginated <code>/writing/</code> and <code>/labs/</code>, per-article <code>.md</code> siblings, <a href="https://joshmateo.com/rss.xml"><code>rss.xml</code></a>, Schema.org metadata, <a href="https://joshmateo.com/llms.txt"><code>llms.txt</code></a>, and bounded <a href="https://joshmateo.com/llms-full.txt"><code>llms-full.txt</code></a>.</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-<sub><samp>02 / AUTOMATED QUALITY CHECKS</samp></sub>
+<sub><samp>02 / BUILD PIPELINE &amp; PERFORMANCE</samp></sub>
 
-Standards only hold up when they are enforced. Every local build (`npm run build`) and GitHub Actions deploy ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) fails if any of these six checks break:
-
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 01 · TOKENS</samp></sub><br>
-      <strong>No Hardcoded Colors</strong><br>
-      <sub>Blocks raw hex or <code>rgb()</code> colors in <code>src/styles/*.css</code> so everything pulls from <code>tokens.json</code>.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 02 · ACCESSIBILITY</samp></sub><br>
-      <strong>WCAG 2.2 AA Contrast</strong><br>
-      <sub>Tests 23 color pairs per theme (text, focus rings <code>&gt;= 3.0:1</code>, and brand buttons <code>&gt;= 4.5:1</code>) in both Ink and Paper.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 03 · ARTICLES</samp></sub><br>
-      <strong>Published Copy Lock</strong><br>
-      <sub>Checks article text against a saved SHA-256 fingerprint in <code>site.json</code> so layout updates never alter published writing.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 04 · MOBILE</samp></sub><br>
-      <strong>Mobile Copy Trimmer</strong><br>
-      <sub>Picks clear summary sentences at build time, flags awkward openers, and hides wide desktop diagrams on phones.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 05 · LINKS &amp; UI CONTRACTS</samp></sub><br>
-      <strong>Routes, Media &amp; Layout Lint</strong><br>
-      <sub>Verifies internal links, image dimensions, unique social cards, zero em-dashes in UI copy, mid-word wrap protection, play-once hover motion, and mobile carousel controls.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <sub><samp>CHECK 06 · AI READABILITY</samp></sub><br>
-      <strong>Plain-Text Site Index</strong><br>
-      <sub>Generates <code>llms.txt</code> and <code>llms-full.txt</code> straight from the built HTML so AI tools read the exact same content as people.</sub>
-    </td>
-  </tr>
-</table>
+- **Atomic Builds ([`build.mjs`](build.mjs)):** Zero-dependency Node.js compiler (~0.65s full build) that stages all copied assets and rendered outputs into `dist-next` before swapping atomically into `dist/`, preventing partial builds or stale preview states.
+- **Route-Scoped JS Bundles:** Client JavaScript is split by route and content-hashed (`?v=<hash>`) so reading pages never download interactive canvas or editor engines:
+  - `core.js` (`29.0 KB`): Theme toggle (Ink/Paper), nav blur, shared utilities, and carousels (all routes).
+  - `home.js` (`132.9 KB`): Hero contour canvas and `#architecture` causal stack (`/` only).
+  - `about.js` (`18.3 KB`): Extruded hero canvas and skull trigger (`/about.html` only).
+  - `case.js` (`6.7 KB`): Case-study editors and media rails (`/work/*` only).
+- **Self-Hosted Typography:** Four latin `.woff2` subsets (`IBM Plex Sans` variable 400-500, `IBM Plex Serif` 400i, `IBM Plex Mono` 400/500; `74.5 KB` total) served from [`public/fonts/`](public/fonts) with `<link rel="preload">` hints and metric-matched `@font-face` fallbacks. Zero third-party font requests and zero hero layout shift.
 
 ---
 
-<sub><samp>03 / HOW IT'S ORGANIZED</samp></sub>
+<sub><samp>03 / CONTENT, SYNDICATION &amp; ISOLATED LABS</samp></sub>
+
+- **Folder-Based Writing ([`src/content/writing/<slug>/index.html`](src/content/writing)):** Single source of truth parsed by [`compiler/content.mjs`](compiler/content.mjs) using frontmatter and `verbatimSha256` copy locks. Auto-populates Home's top 4 featured cards (`<ui-featured-writing limit="4" />`) and generates paginated `/writing/index.html` (12 items per page). Non-featured articles fall back to `site.defaultWritingOg` while keeping titles and descriptions unique.
+- **Syndication &amp; AI Endpoints ([`compiler/seo.mjs`](compiler/seo.mjs)):** Emits `/rss.xml` (linked in `<head>`), `<lastmod>` in `sitemap.xml`, and per-article `/writing/<slug>.md` endpoints linked from `llms.txt` (disallowed for `Googlebot` in `robots.txt` while kept open for AI crawlers). Caps `llms-full.txt` to core pages, case studies, and the top 5 featured/recent articles.
+- **Isolated Labs ([`src/labs/<slug>/`](src/labs)):** Each experiment holds its own `index.html`, optional `lab.css` (compiled into `@layer labs` as a separate hashed stylesheet outside `main.css`), and optional `lab.js` (loaded strictly as `<script type="module">`). Both `/labs/index.html` and `/` load zero lab CSS or JS (asserted at build time). Labs are exempt from the strict token color linter and `infinite` hover-loop ban, while still enforcing balanced CSS syntax, `prefers-reduced-motion`, `alt`, `width`/`height`, `rel="noopener noreferrer"`, root-relative asset paths, and broken-link checks.
+
+---
+
+<sub><samp>04 / TESTING &amp; QUALITY GATES</samp></sub>
+
+Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) verifies the site across three layers:
+
+1. **Build-Time Quality Gates ([`build.mjs`](build.mjs), [`compiler/gates.mjs`](compiler/gates.mjs), [`compiler/tokens.mjs`](compiler/tokens.mjs)):**
+   - Token purity linting (no hardcoded colors in `src/styles/*.css`), WCAG 2.2 AA contrast verification (23 pairs per theme across Ink and Paper), CSS brace/parenthesis balance checks, internal route and root-relative asset path checks, `verbatimSha256` article copy locks, mobile copy trimmer lint, zero em-dashes in UI copy, mid-word wrap protection, play-once hover and carousel contracts, and hard byte budgets (`main.css` <= `180 KB`, `core.js` <= `45 KB`, plus media size reporting).
+2. **Compiler Unit Tests (`npm test`):**
+   - 22 zero-dependency `node --test` tests in [`tests/compiler.test.mjs`](tests/compiler.test.mjs) covering `<ui-*>` templates, token resolution, WCAG contrast math, CSS minification, verbatim article extraction, frontmatter parsing, RSS/sitemap generation, `llms-full.txt` article cap, relative path validation, and Labs gate exemptions.
+3. **Visual Regression &amp; Accessibility (`@playwright/test` + `@axe-core/playwright`):**
+   - 31 Chromium tests (~4.7s) covering **15 deterministic visual snapshots** ([`tests/visual/snapshots.spec.mjs`](tests/visual/snapshots.spec.mjs): Ink/Paper, desktop `1440x900` and mobile `375x812`, frozen clock, `reducedMotion: 'reduce'`, stubbed third-party hosts) and **16 smoke, overflow, and Axe checks** ([`tests/visual/a11y-smoke.spec.mjs`](tests/visual/a11y-smoke.spec.mjs): zero console/page errors, zero horizontal overflow at `320px`, `375px`, and `1440px`, `#architecture` keyboard focus flow, and zero critical or serious WCAG 2.2 AA violations; `npm run test:a11y` runs in CI).
+
+---
+
+<sub><samp>05 / REPOSITORY MAP</samp></sub>
 
 <table width="100%">
   <tr>
     <td width="50%" valign="top">
       <sub><samp>01 · </samp><a href="src/tokens.json"><code>src/tokens.json</code></a></sub><br>
-      <strong>Tokens</strong><br>
-      <sub>33 primitive colors and 3 fonts (<code>IBM Plex Sans</code>, <code>Serif</code>, and <code>Mono</code>) mapped to dark (<code>ink</code>) and light (<code>paper</code>) themes.</sub>
+      <strong>Design Tokens</strong><br>
+      <sub>33 primitive colors and 3 fonts (<code>IBM Plex Sans</code>, <code>Serif</code>, <code>Mono</code>) mapped to dark (<code>ink</code>) and light (<code>paper</code>) themes.</sub>
     </td>
     <td width="50%" valign="top">
       <sub><samp>02 · </samp><a href="src/styles"><code>src/styles/</code></a></sub><br>
-      <strong>Styles</strong><br>
-      <sub>Layered CSS (<code>tokens</code>, <code>base</code>, <code>layout</code>, <code>components</code>, <code>utilities</code>) compiled into one versioned <code>styles/main.css</code> file.</sub>
+      <strong>Layered Styles</strong><br>
+      <sub>Strict <code>@layer tokens, base, layout, components, utilities, labs;</code> compiled into versioned <code>styles/main.css</code>.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <sub><samp>03 · </samp><a href="src/data/site.json"><code>src/data/site.json</code></a></sub><br>
-      <strong>Content &amp; Metadata</strong><br>
-      <sub>Central config for routes, case studies, writing metadata, social cards, article locks, redirects, and Schema.org data.</sub>
+      <strong>Site Config &amp; Metadata</strong><br>
+      <sub>Core routes, case studies, external talks, default writing OG card, legacy redirect maps, and Schema.org data.</sub>
     </td>
     <td width="50%" valign="top">
-      <sub><samp>04 · </samp><a href="src/pages"><code>src/pages/</code></a></sub><br>
-      <strong>Page Templates</strong><br>
-      <sub>HTML pages built with reusable <code>&lt;ui-*&gt;</code> spread, media, quote, card, and illustration components.</sub>
+      <sub><samp>04 · </samp><a href="src/content/writing"><code>src/content/writing/</code></a> &amp; <a href="src/labs"><code>src/labs/</code></a></sub><br>
+      <strong>Writing &amp; Labs</strong><br>
+      <sub>Folder-based articles (frontmatter + verbatim lock) and isolated JS/CSS experiments auto-discovered at build time.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <sub><samp>05 · </samp><a href="src/scripts/core.js"><code>src/scripts/</code></a></sub><br>
-      <strong>Interactions</strong><br>
-      <sub>Vanilla JS for synchronized dark/light theme transitions, accessible mobile carousels, procedural linework canvases, and the architecture modal.</sub>
+      <sub><samp>05 · </samp><a href="src/pages"><code>src/pages/</code></a> &amp; <a href="src/scripts"><code>src/scripts/</code></a></sub><br>
+      <strong>Templates &amp; Route Scripts</strong><br>
+      <sub>Reusable <code>&lt;ui-*&gt;</code> page templates paired with route-scoped vanilla JS (<code>core.js</code>, <code>home.js</code>, <code>about.js</code>, <code>case.js</code>).</sub>
     </td>
     <td width="50%" valign="top">
-      <sub><samp>06 · </samp><a href="build.mjs"><code>build.mjs</code></a> &amp; <a href="compiler"><code>compiler/</code></a></sub><br>
-      <strong>Build Pipeline</strong><br>
-      <sub>Modular Node.js compiler (<code>tokens</code>, <code>components</code>, <code>condenser</code>, <code>gates</code>, <code>seo</code>) that compiles pages into <code>dist/</code> and writes <code>llms.txt</code>.</sub>
+      <sub><samp>06 · </samp><a href="build.mjs"><code>build.mjs</code></a>, <a href="compiler"><code>compiler/</code></a> &amp; <a href="tests"><code>tests/</code></a></sub><br>
+      <strong>Compiler &amp; Test Suites</strong><br>
+      <sub>Modular compiler (<code>tokens</code>, <code>content</code>, <code>components</code>, <code>condenser</code>, <code>gates</code>, <code>seo</code>) plus unit and Playwright suites.</sub>
     </td>
   </tr>
 </table>
@@ -134,21 +123,25 @@ Standards only hold up when they are enforced. Every local build (`npm run build
 
 - **Case Study Brand Colors:** Each case study swaps in its own brand accent (Netflix `#e50914`, Spotify `#1db954`, Square `#0064f0`, Amplify `#f37321`, Personal Plum `#c7568d`) with accessible dark and light theme pairs.
 - **Light Frosted Glass:** Elevated cards use a light `blur(2.5px) saturate(1.3)` tint (`48%` fill) instead of heavy blur so background linework stays crisp underneath.
-- **12-Column Grid:** Scales up to `1920px` wide, pairing a 3-column index rail with a 9-column reading spine (`60–66ch` line length).
+- **12-Column Grid:** Scales up to `1920px` wide, pairing a 3-column index rail with a 9-column reading spine (`60-66ch` line length).
 - **Codified Agent Rules:** Design system contracts, component catalogs, and guardrails are documented in [`AGENTS.md`](AGENTS.md) and [`.agents/rules/design-system.md`](.agents/rules/design-system.md) so AI collaborators follow the same standards.
 
 </details>
 
 ---
 
-<sub><samp>04 / WORKFLOW</samp></sub>
+<sub><samp>06 / COMMANDS</samp></sub>
 
-```bash
-npm run build   # compiles pages, styles, redirects, sitemap, and llms.txt into dist/ + runs all 6 checks
-npm run serve   # previews dist/ locally at http://localhost:8000
-```
+| Command | Purpose |
+|---|---|
+| `node build.mjs` | Compile `dist/`, run all build-time quality gates, and print byte budgets (alias: `npm run build`) |
+| `npm run serve` | Preview `dist/` locally at `http://localhost:8000` |
+| `npm test` | Run 22 zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
+| `npm run test:a11y` | Run 16 Playwright smoke, overflow, keyboard, and Axe checks (runs in CI) |
+| `npm run test:visual` | Run the full 31-test Playwright visual snapshot and a11y suite locally |
+| `npm run test:visual:update` | Regenerate local Playwright visual baselines |
 
-Pushing to `main` runs all 6 checks via GitHub Actions and deploys automatically to **[joshmateo.com](https://joshmateo.com)**.
+Pushing to `main` runs compiler unit tests, all build-time quality gates, and Playwright smoke/Axe checks via GitHub Actions before deploying automatically to **[joshmateo.com](https://joshmateo.com)**.
 
 ---
 

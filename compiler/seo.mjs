@@ -3,18 +3,110 @@ import { escapeHtml } from './utils.mjs';
 // ---------------------------------------------------------------------------
 // 4. Sitemap Generator & Build-Time Validation
 // ---------------------------------------------------------------------------
+function toRfc822Date(isoDate) {
+  if (!isoDate) return '';
+  const d = new Date(`${String(isoDate).slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toUTCString();
+}
+
 function buildSitemap(siteData) {
-  const { site, pages, projects } = siteData;
+  const { site, pages, projects = [], articles = [] } = siteData;
   const projectMap = Object.fromEntries(projects.map((p) => [p.slug, p]));
+  const articleMap = Object.fromEntries(articles.map((a) => [a.slug, a]));
 
   const urls = Object.entries(pages)
     .filter(([, meta]) => !meta.noindex)
     .map(([key, meta]) => {
       const priority = meta.sitemapPriority || projectMap[key]?.sitemapPriority || '0.8';
-      return `  <url>\n    <loc>${escapeHtml(`${site.domain}${meta.url}`)}</loc>\n    <priority>${priority}</priority>\n  </url>`;
+      const lastmod = meta.datePublished || articleMap[key]?.datePublished || '';
+      const lastmodLine = lastmod ? `\n    <lastmod>${escapeHtml(String(lastmod))}</lastmod>` : '';
+      return `  <url>\n    <loc>${escapeHtml(`${site.domain}${meta.url}`)}</loc>${lastmodLine}\n    <priority>${priority}</priority>\n  </url>`;
     });
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${urls.join('\n\n')}\n\n</urlset>\n`;
+}
+
+function buildRss(siteData) {
+  const { site, articles = [] } = siteData;
+  const domain = site.domain;
+  const published = articles
+    .filter((a) => !a.noindex)
+    .slice()
+    .sort((a, b) => (b.datePublished || '').localeCompare(a.datePublished || '') || a.slug.localeCompare(b.slug));
+
+  const latestDate = published.find((a) => a.datePublished)?.datePublished || `${site.fallbackYear || 2026}-01-01`;
+  const lastBuildDate = toRfc822Date(latestDate);
+
+  const itemsXml = published
+    .map((a) => {
+      const link = `${domain}${a.href || `/writing/${a.slug}.html`}`;
+      const pubDate = toRfc822Date(a.datePublished);
+      const desc = a.summary || a.hook || a.subtitle || '';
+      const categories = (Array.isArray(a.tags) ? a.tags : [])
+        .map((t) => `      <category>${escapeHtml(t)}</category>`)
+        .join('\n');
+      return [
+        '    <item>',
+        `      <title>${escapeHtml(a.title)}</title>`,
+        `      <link>${escapeHtml(link)}</link>`,
+        `      <guid isPermaLink="true">${escapeHtml(link)}</guid>`,
+        pubDate ? `      <pubDate>${escapeHtml(pubDate)}</pubDate>` : '',
+        desc ? `      <description>${escapeHtml(desc)}</description>` : '',
+        categories,
+        '    </item>',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    })
+    .join('\n');
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${escapeHtml(site.name)} · Writing</title>`,
+    `    <link>${escapeHtml(`${domain}/writing/`)}</link>`,
+    `    <atom:link href="${escapeHtml(`${domain}/rss.xml`)}" rel="self" type="application/rss+xml"/>`,
+    `    <description>${escapeHtml(site.defaultDescription)}</description>`,
+    '    <language>en-us</language>',
+    lastBuildDate ? `    <lastBuildDate>${escapeHtml(lastBuildDate)}</lastBuildDate>` : '',
+    itemsXml,
+    '  </channel>',
+    '</rss>',
+    '',
+  ]
+    .filter((line, idx, arr) => line !== '' || idx === arr.length - 1)
+    .join('\n');
+}
+
+function buildArticleMarkdown(article, compiledHtml, siteData) {
+  const domain = siteData.site.domain;
+  const canonicalUrl = `${domain}${article.href || `/writing/${article.slug}.html`}`;
+  const cleanHtml = compiledHtml
+    .replace(/<header\b[^>]*class="[^"]*\barticle-hero\b[^"]*"[^>]*>[\s\S]*?<\/header>/gi, '')
+    .replace(/<aside\b[^>]*class="[^"]*\barticle-hero-meta\b[^"]*"[^>]*>[\s\S]*?<\/aside>/gi, '');
+  const bodyMd = htmlToMarkdownText(cleanHtml);
+
+  const metaLines = [
+    `# ${article.title}`,
+    '',
+    `- **Canonical URL:** ${canonicalUrl}`,
+    `- **Author:** ${article.author || siteData.site.author}`,
+    article.datePublished ? `- **Published:** ${article.datePublished}` : '',
+    article.publication ? `- **Publication:** ${article.publication}` : '',
+    article.readTime ? `- **Reading Time:** ${article.readTime}` : '',
+    Array.isArray(article.tags) && article.tags.length > 0 ? `- **Tags:** ${article.tags.join(', ')}` : '',
+    article.externalHref ? `- **Original Source:** [${article.externalLabel || 'Original'}](${article.externalHref})` : '',
+    !article.externalHref && article.originalSource ? `- **Original Source:** ${article.originalSource}` : '',
+    '',
+    '---',
+    '',
+    bodyMd,
+    '',
+  ].filter((line, idx, arr) => line !== '' || arr[idx - 1] !== '');
+
+  return metaLines.join('\n');
 }
 
 function buildRobots(siteData) {
@@ -27,6 +119,7 @@ function buildRobots(siteData) {
     'Allow: /',
     'Disallow: /llms.txt',
     'Disallow: /llms-full.txt',
+    'Disallow: /writing/*.md',
     '',
     `Sitemap: ${siteData.site.domain}/sitemap.xml`,
     `# LLM-readable site index: ${siteData.site.domain}/llms.txt`,
@@ -107,9 +200,10 @@ function htmlToMarkdownText(html) {
 }
 
 function buildLlmsTxt(siteData) {
-  const { site, pages, projects, writing = [], footerNav = [] } = siteData;
+  const { site, pages, projects, writing = [], labs = [], footerNav = [] } = siteData;
   const domain = site.domain;
   const person = site.jsonLd || {};
+  const publicLabs = labs.filter((l) => !l.noindex);
 
   const lines = [
     `# ${site.name}`,
@@ -136,6 +230,10 @@ function buildLlmsTxt(siteData) {
   lines.push('## Pages', '');
   lines.push(`- [Home](${domain}/): ${pages.index.ogDescription}`);
   lines.push(`- [About](${domain}/about.html): ${pages.about.ogDescription}`);
+  lines.push(`- [Writing Archive](${domain}/writing/): Complete archive of articles and publications.`);
+  if (publicLabs.length > 0) {
+    lines.push(`- [Labs](${domain}/labs/): Interactive frontend and design systems experiments.`);
+  }
   lines.push(`- [Resume (PDF)](${domain}/media/JoshMateo-Resume.pdf): Full career history and experience.`);
   lines.push('');
 
@@ -150,22 +248,25 @@ function buildLlmsTxt(siteData) {
   if (writing.length > 0) {
     lines.push('## Writing & Speaking', '');
     for (const item of writing) {
+      if (item.noindex) continue;
       const url = item.href
         ? (item.href.startsWith('/') ? `${domain}${item.href}` : item.href)
         : null;
       const titlePart = url ? `[${item.title}](${url})` : item.title;
+      const mdPart = item.slug ? ` · [Markdown](${domain}/writing/${item.slug}.md)` : '';
       const extNote = item.externalHref
         ? ` (Originally on [${item.externalLabel || 'Medium'}](${item.externalHref}))`
         : item.originalSource
           ? ` (Originally on ${item.originalSource})`
           : '';
-      lines.push(`- ${titlePart} (${item.meta}): ${item.summary}${extNote}`);
+      lines.push(`- ${titlePart} (${item.meta || item.cardMeta || 'Article'}): ${item.summary}${extNote}${mdPart}`);
     }
     lines.push('');
   }
 
   lines.push('## Optional', '');
-  lines.push(`- [Full Plain-Text Portfolio (llms-full.txt)](${domain}/llms-full.txt): Complete text of all pages and case studies in a single Markdown document.`);
+  lines.push(`- [Full Plain-Text Portfolio (llms-full.txt)](${domain}/llms-full.txt): Core pages, case studies, and featured/recent articles in a single Markdown document.`);
+  lines.push(`- [RSS Feed](${domain}/rss.xml): RSS 2.0 feed of published articles.`);
   lines.push(`- [Sitemap](${domain}/sitemap.xml): XML sitemap of all public URLs.`);
   for (const link of footerNav) {
     lines.push(`- [${link.label}](${link.href})`);
@@ -176,19 +277,44 @@ function buildLlmsTxt(siteData) {
   return lines.join('\n');
 }
 
-function buildLlmsFullTxt(siteData, compiledPages) {
-  const { site, pages } = siteData;
+function buildLlmsFullTxt(siteData, compiledPages, { maxArticles = 5 } = {}) {
+  const { site, pages, projects = [], articles = [] } = siteData;
   const domain = site.domain;
+  const projectSlugs = new Set(projects.map((p) => p.slug));
+  const articleMap = new Map(articles.map((a) => [a.slug, a]));
+
+  // Select up to maxArticles featured/recent published articles so llms-full.txt stays bounded at 50+ articles
+  const publishedArticles = articles
+    .filter((a) => !a.noindex && compiledPages[a.slug])
+    .slice()
+    .sort((a, b) => {
+      const fa = a.featured ? 0 : 1;
+      const fb = b.featured ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      if (a.featured && b.featured && a.featuredOrder !== b.featuredOrder) {
+        return (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999);
+      }
+      return (b.datePublished || '').localeCompare(a.datePublished || '') || a.slug.localeCompare(b.slug);
+    });
+  const selectedArticleSlugs = new Set(publishedArticles.slice(0, maxArticles).map((a) => a.slug));
+  const omittedCount = Math.max(0, publishedArticles.length - selectedArticleSlugs.size);
+
   const sections = [
     `# ${site.name} | Complete Portfolio Text`,
     '',
     `> ${site.defaultDescription}`,
     '',
     `Canonical index: ${domain}/llms.txt`,
+    `RSS feed: ${domain}/rss.xml`,
+    'Per-article Markdown: every published article is also available at /writing/<slug>.md.',
   ];
 
   for (const [key, meta] of Object.entries(pages)) {
-    if (meta.noindex) continue;
+    if (meta.noindex || meta.excludeFromLlmsFull) continue;
+    const isCore = key === 'index' || key === 'about' || projectSlugs.has(key);
+    const isSelectedArticle = articleMap.has(key) && selectedArticleSlugs.has(key);
+    if (!isCore && !isSelectedArticle) continue;
+
     const html = compiledPages[key];
     if (!html) continue;
     const cleanHtml = html.replace(/<p class="about-role-mobile-summary">[\s\S]*?<\/p>/g, '');
@@ -204,7 +330,17 @@ function buildLlmsFullTxt(siteData, compiledPages) {
     );
   }
 
+  if (omittedCount > 0) {
+    sections.push(
+      '',
+      '---',
+      '',
+      `## Additional Writing (${omittedCount} archived articles)`,
+      `To keep this bundle compact for LLM context windows, only the top ${maxArticles} featured/recent articles are inlined above. Read the full catalog at ${domain}/llms.txt or fetch individual /writing/<slug>.md endpoints.`
+    );
+  }
+
   return sections.join('\n') + '\n';
 }
 
-export { buildSitemap, buildRobots, buildLlmsTxt, buildLlmsFullTxt };
+export { buildSitemap, buildRobots, buildRss, buildArticleMarkdown, buildLlmsTxt, buildLlmsFullTxt };

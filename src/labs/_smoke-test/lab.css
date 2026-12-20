@@ -1,0 +1,47 @@
+/* Isolated lab styles: literal colors and infinite hover loops are permitted inside src/labs/** */
+.smoke-stage {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid rgba(255, 59, 48, 0.35);
+  background: rgba(255, 59, 48, 0.06);
+}
+
+.smoke-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ff3b30;
+  flex: none;
+}
+
+.smoke-stage:hover .smoke-orb {
+  animation: smoke-pulse 1.2s ease-in-out infinite;
+}
+
+.smoke-btn {
+  padding: 10px 16px;
+  border: 1px solid #ff3b30;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.smoke-status {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+@keyframes smoke-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke-stage:hover .smoke-orb {
+    animation: none;
+  }
+}

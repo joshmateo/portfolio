@@ -2,7 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput } from '../compiler/gates.mjs';
+import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata } from '../compiler/gates.mjs';
+import { parseFrontmatter } from '../compiler/content.mjs';
+import { buildRss, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 
 describe('renderTemplate()', () => {
   const registry = {
@@ -148,5 +150,209 @@ describe('validateOutput() relative path check', () => {
       () => validateOutput(html, 'test.html', validRoutes, 'abc12345', ['/scripts/core.js?v=def67890'], ''),
       /relative asset\/link path "\.\.\/about\.html"/
     );
+  });
+});
+
+describe('parseFrontmatter()', () => {
+  it('parses scalars, booleans, numbers, YAML lists, and inline JSON arrays/objects', () => {
+    const raw = `---
+title: "Systems & Craft"
+featured: true
+featuredOrder: 2
+draft: false
+tags:
+  - Design Systems
+  - "Product Craft"
+coAuthors: [{"name":"Alex","href":"https://example.com/alex"}]
+---
+<ui-layout page="systems-and-craft"><p>Hello</p></ui-layout>
+`;
+    const { data, body } = parseFrontmatter(raw, 'test.html');
+    assert.equal(data.title, 'Systems & Craft');
+    assert.equal(data.featured, true);
+    assert.equal(data.featuredOrder, 2);
+    assert.equal(data.draft, false);
+    assert.deepEqual(data.tags, ['Design Systems', 'Product Craft']);
+    assert.deepEqual(data.coAuthors, [{ name: 'Alex', href: 'https://example.com/alex' }]);
+    assert.equal(body.trim(), '<ui-layout page="systems-and-craft"><p>Hello</p></ui-layout>');
+  });
+
+  it('returns empty data when no frontmatter block is present', () => {
+    const { data, body } = parseFrontmatter('<p>Plain HTML</p>');
+    assert.deepEqual(data, {});
+    assert.equal(body, '<p>Plain HTML</p>');
+  });
+
+  it('throws on unclosed frontmatter or malformed lines', () => {
+    assert.throws(() => parseFrontmatter('---\ntitle: "Broken"\n<p>Body</p>', 'bad.html'), /unclosed frontmatter/i);
+    assert.throws(() => parseFrontmatter('---\nnot a valid line\n---\n', 'bad.html'), /malformed frontmatter/i);
+  });
+});
+
+describe('buildRss(), buildSitemap(), and buildLlmsFullTxt()', () => {
+  const sampleSite = {
+    site: {
+      name: 'Josh Mateo',
+      domain: 'https://joshmateo.com',
+      author: 'Josh Mateo',
+      defaultDescription: 'Design Intelligence & architecture leader.',
+      fallbackYear: 2026,
+    },
+    projects: [],
+    articles: [
+      {
+        slug: 'older-post',
+        title: 'Older & Wiser',
+        summary: 'Lessons from early systems.',
+        datePublished: '2024-01-15',
+        href: '/writing/older-post.html',
+        tags: ['Design Systems', 'Craft'],
+        featured: true,
+        featuredOrder: 1,
+      },
+      {
+        slug: 'newer-post',
+        title: 'Newer Post',
+        summary: 'Scaling to 50 articles.',
+        datePublished: '2026-03-10',
+        href: '/writing/newer-post.html',
+        tags: ['Architecture'],
+        featured: false,
+      },
+      {
+        slug: 'hidden-draft',
+        title: 'Secret Draft',
+        summary: 'Should not appear in RSS.',
+        datePublished: '2026-05-01',
+        href: '/writing/hidden-draft.html',
+        noindex: true,
+      },
+    ],
+    pages: {
+      index: { url: '/', title: 'Home', sitemapPriority: '1.0' },
+      'older-post': { url: '/writing/older-post.html', title: 'Older & Wiser', datePublished: '2024-01-15' },
+      'newer-post': { url: '/writing/newer-post.html', title: 'Newer Post', datePublished: '2026-03-10' },
+      'hidden-draft': { url: '/writing/hidden-draft.html', title: 'Secret Draft', datePublished: '2026-05-01', noindex: true },
+    },
+  };
+
+  it('emits valid RSS 2.0 XML sorted newest-first, omitting noindex drafts and escaping entities', () => {
+    const rss = buildRss(sampleSite);
+    assert.ok(rss.includes('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">'));
+    assert.ok(rss.includes('<atom:link href="https://joshmateo.com/rss.xml" rel="self" type="application/rss+xml"/>'));
+    assert.ok(rss.includes('<title>Older &amp; Wiser</title>'));
+    assert.ok(rss.includes('<pubDate>Tue, 10 Mar 2026 12:00:00 GMT</pubDate>'));
+    assert.ok(!rss.includes('Secret Draft'));
+    assert.ok(rss.indexOf('Newer Post') < rss.indexOf('Older &amp; Wiser'));
+  });
+
+  it('emits <lastmod> in sitemap.xml from datePublished and skips noindex pages', () => {
+    const xml = buildSitemap(sampleSite);
+    assert.ok(xml.includes('<lastmod>2026-03-10</lastmod>'));
+    assert.ok(xml.includes('<lastmod>2024-01-15</lastmod>'));
+    assert.ok(!xml.includes('hidden-draft'));
+  });
+
+  it('caps inlined articles in llms-full.txt via maxArticles while keeping core pages', () => {
+    const compiledPages = {
+      index: '<main><h1>Home</h1><p>Welcome</p></main>',
+      'older-post': '<main><h1>Older</h1><p>Featured article body.</p></main>',
+      'newer-post': '<main><h1>Newer</h1><p>Second article body.</p></main>',
+    };
+    const full = buildLlmsFullTxt(sampleSite, compiledPages, { maxArticles: 1 });
+    assert.ok(full.includes('Featured article body.'));
+    assert.ok(!full.includes('Second article body.'));
+    assert.ok(full.includes('Additional Writing (1 archived articles)'));
+  });
+});
+
+describe('Labs gate exemptions & shared OG fallback', () => {
+  const validRoutes = new Set(['/', '/labs/', '/labs/demo/']);
+
+  it('validateLabCss() allows literal colors and infinite hover animations when prefers-reduced-motion is present', () => {
+    const goodCss = `
+      .orb { background: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.5); }
+      .orb:hover { animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .orb:hover { animation: none; } }
+    `;
+    assert.doesNotThrow(() => validateLabCss(goodCss, 'src/labs/demo/lab.css'));
+  });
+
+  it('validateLabCss() rejects animations missing prefers-reduced-motion: reduce', () => {
+    const badCss = `
+      .orb:hover { animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    `;
+    assert.throws(() => validateLabCss(badCss, 'src/labs/demo/lab.css'), /prefers-reduced-motion: reduce/);
+  });
+
+  it('validateOutput() exempts labs from infinite hover ban while still enforcing alt and noopener', () => {
+    const baseLabHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="/styles/main.css?v=abc12345">
+      <style>.demo:hover { animation: pulse 1s infinite; }</style>
+      <script src="/scripts/core.js?v=def67890" defer></script>
+    </head><body>
+      <main id="main">
+        <h1>Demo Lab</h1>
+        <a href="https://example.com" target="_blank" rel="noopener noreferrer">Ext</a>
+      </main>
+    </body></html>`;
+
+    // Non-lab rejects infinite hover inside <style>
+    assert.throws(
+      () => validateOutput(baseLabHtml, 'page.html', validRoutes, 'abc12345', ['/scripts/core.js?v=def67890'], '', { isLab: false }),
+      /infinite animation/i
+    );
+
+    // Lab permits infinite hover
+    assert.doesNotThrow(() =>
+      validateOutput(baseLabHtml, 'labs/demo/index.html', validRoutes, 'abc12345', ['/scripts/core.js?v=def67890'], '', { isLab: true })
+    );
+
+    // Lab still enforces alt & noopener checks
+    const badLabHtml = baseLabHtml.replace(
+      'rel="noopener noreferrer"',
+      ''
+    );
+    assert.throws(
+      () => validateOutput(badLabHtml, 'labs/demo/index.html', validRoutes, 'abc12345', ['/scripts/core.js?v=def67890'], '', { isLab: true }),
+      /missing rel="noopener noreferrer"/
+    );
+  });
+
+  it('validateSocialMetadata() permits shared default OG image on non-featured pages while keeping titles/descriptions unique', () => {
+    const data = {
+      site: { defaultDescription: 'Default' },
+      pages: {
+        a: {
+          title: 'Article A',
+          description: 'Desc A',
+          ogTitle: 'Article A',
+          ogDescription: 'Desc A',
+          ogImage: '/media/cover.png',
+          ogImageWidth: 1344,
+          ogImageHeight: 756,
+          ogImageAlt: 'Cover',
+          usesDefaultOgImage: true,
+        },
+        b: {
+          title: 'Article B',
+          description: 'Desc B',
+          ogTitle: 'Article B',
+          ogDescription: 'Desc B',
+          ogImage: '/media/cover.png',
+          ogImageWidth: 1344,
+          ogImageHeight: 756,
+          ogImageAlt: 'Cover',
+          usesDefaultOgImage: true,
+        },
+      },
+    };
+    assert.doesNotThrow(() => validateSocialMetadata(data));
+
+    // Duplicate title still fails
+    data.pages.b.title = 'Article A';
+    assert.throws(() => validateSocialMetadata(data), /duplicate title/);
   });
 });

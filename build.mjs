@@ -6,13 +6,24 @@ import { SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs
 import { buildCss } from './compiler/tokens.mjs';
 import { renderTemplate, createRegistry } from './compiler/components.mjs';
 import { injectMobileEnhancements } from './compiler/condenser.mjs';
-import { buildSitemap, buildRobots, buildLlmsTxt, buildLlmsFullTxt } from './compiler/seo.mjs';
+import { loadWritingArticles, loadLabs } from './compiler/content.mjs';
+import {
+  buildSitemap,
+  buildRobots,
+  buildRss,
+  buildArticleMarkdown,
+  buildLlmsTxt,
+  buildLlmsFullTxt,
+} from './compiler/seo.mjs';
 import {
   validateOutput,
+  validateLabCss,
   validateNoEmDashes,
   validateVerbatimArticles,
   validateSocialMetadata,
 } from './compiler/gates.mjs';
+
+const WRITING_PER_PAGE = 12;
 
 function walkHtml(dir, base = dir) {
   const out = [];
@@ -81,9 +92,276 @@ function routeBundleForPage(key, projectSlugs) {
   return null;
 }
 
+function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, totalItems) {
+  const startIdx = (pageNum - 1) * WRITING_PER_PAGE;
+  const cards = pageItems
+    .map((item, idx) => {
+      const num = String(startIdx + idx + 1).padStart(2, '0');
+      return `<ui-writing-card
+              num="${escapeHtml(num)}"
+              meta="${escapeHtml(item.cardMeta || item.meta || 'Article')}"
+              glyph="${escapeHtml(item.glyph || item.slug || '')}"
+              title="${escapeHtml(item.title)}"
+              hook="${escapeHtml(item.summary || item.hook || '')}"
+              href="${escapeHtml(item.href || '#')}"
+              action="${escapeHtml(item.action || 'Read the article →')}"
+              external="${item.external ? 'true' : 'false'}"
+            />`;
+    })
+    .join('\n            ');
+
+  const prevHref = pageNum === 2 ? '/writing/' : pageNum > 2 ? `/writing/page/${pageNum - 1}/` : '';
+  const nextHref = pageNum < totalPages ? `/writing/page/${pageNum + 1}/` : '';
+  const paginationHtml = totalPages > 1
+    ? `
+        <nav class="writing-pagination" aria-label="Writing archive pages" style="margin-top:40px;display:flex;gap:16px;align-items:center;">
+          ${prevHref ? `<a class="t-mono-link" href="${prevHref}">← Newer</a>` : ''}
+          <span class="t-eyebrow">Page ${pageNum} of ${totalPages}</span>
+          ${nextHref ? `<a class="t-mono-link" href="${nextHref}">Older →</a>` : ''}
+        </nav>`
+    : '';
+
+  return `<ui-layout page="${escapeHtml(pageKey)}" mode="custom" active="writing">
+  <header class="case-header">
+    <div class="frame grid-12">
+      <p class="case-header-eyebrow">Archive / Writing &amp; Speaking</p>
+      <div class="case-header-title">
+        <h1 class="case-display">Writing &amp; <em>Speaking</em></h1>
+        <p class="case-subhead">Notes on design systems, brand-to-product craft, and leading teams at scale. <a href="/rss.xml">Subscribe via RSS</a>.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="writing-section" id="writing-archive">
+    <div class="frame grid-12">
+      <div class="writing-rail">
+        <h2 class="section-num">${String(totalItems).padStart(2, '0')} / Published</h2>
+      </div>
+      <div class="writing-list-wrap">
+        <ol class="publication-grid">
+          ${cards}
+        </ol>${paginationHtml}
+      </div>
+    </div>
+  </section>
+</ui-layout>`;
+}
+
+function buildLabsIndexTemplate(publicLabs) {
+  const bodyHtml = publicLabs.length > 0
+    ? `<ol class="publication-grid">
+          ${publicLabs
+            .map((lab, idx) => `<ui-writing-card
+              num="${escapeHtml(String(idx + 1).padStart(2, '0'))}"
+              meta="${escapeHtml(lab.status + (lab.datePublished ? ` · ${lab.datePublished.slice(0, 4)}` : ''))}"
+              glyph=""
+              title="${escapeHtml(lab.title)}"
+              hook="${escapeHtml(lab.description)}"
+              href="${escapeHtml(lab.url)}"
+              action="Open experiment →"
+              external="false"
+            />`)
+            .join('\n          ')}
+        </ol>`
+    : `<div class="prose">
+          <p class="editorial-lead">Interactive experiments in motion, layout systems, and design engineering live here.</p>
+          <p class="editorial-body">Each lab runs in an isolated CSS layer and ES module boundary so experiments never leak into core pages. First public experiments coming soon.</p>
+        </div>`;
+
+  return `<ui-layout page="labs-index" mode="custom">
+  <header class="case-header">
+    <div class="frame grid-12">
+      <p class="case-header-eyebrow">Experiments / Sandbox</p>
+      <div class="case-header-title">
+        <h1 class="case-display">Interactive <em>Labs</em></h1>
+        <p class="case-subhead">Isolated JS, CSS, and motion prototypes built alongside the main portfolio architecture.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="writing-section" id="labs-archive">
+    <div class="frame grid-12">
+      <div class="writing-rail">
+        <h2 class="section-num">${String(publicLabs.length).padStart(2, '0')} / Experiments</h2>
+      </div>
+      <div class="writing-list-wrap">
+        ${bodyHtml}
+      </div>
+    </div>
+  </section>
+</ui-layout>`;
+}
+
 function main() {
   const tokens = JSON.parse(read('src/tokens.json'));
-  const siteData = JSON.parse(read('src/data/site.json'));
+  const rawSiteData = JSON.parse(read('src/data/site.json'));
+
+  // 1. Auto-discover folder-based articles (src/content/writing/<slug>/) and labs (src/labs/<slug>/)
+  const discoveredArticles = loadWritingArticles(rawSiteData);
+  const discoveredLabs = loadLabs(rawSiteData);
+  const publicLabs = discoveredLabs.filter((l) => !l.noindex);
+
+  const defaultOg = rawSiteData.site?.defaultWritingOg || {
+    ogImage: '/media/cover.png',
+    ogImageWidth: 1344,
+    ogImageHeight: 756,
+    ogImageAlt: `${rawSiteData.site?.name || 'Josh Mateo'} portfolio cover`,
+  };
+
+  // Merge external speaking/writing entries from site.json with discovered folder articles
+  const mergedWriting = [
+    ...(rawSiteData.writing || []),
+    ...discoveredArticles
+      .filter((a) => !a.articleMeta.noindex)
+      .map((a) => ({
+        slug: a.slug,
+        num: a.articleMeta.figure || '',
+        figure: a.articleMeta.figure || '',
+        title: a.articleMeta.title,
+        meta: a.articleMeta.cardMeta,
+        cardMeta: a.articleMeta.cardMeta,
+        datePublished: a.articleMeta.datePublished,
+        glyph: a.articleMeta.glyph,
+        href: a.articleMeta.href,
+        action: 'Read the article →',
+        external: false,
+        featured: a.articleMeta.featured,
+        featuredOrder: a.articleMeta.featuredOrder,
+        summary: a.articleMeta.summary,
+        hook: a.articleMeta.hook,
+        externalHref: a.articleMeta.externalHref,
+        externalLabel: a.articleMeta.externalLabel,
+        originalSource: a.articleMeta.originalSource,
+        noindex: a.articleMeta.noindex,
+      })),
+  ].sort((a, b) => {
+    const fa = a.featured ? 0 : 1;
+    const fb = b.featured ? 0 : 1;
+    if (fa !== fb) return fa - fb;
+    if (a.featured && b.featured && (a.featuredOrder ?? 999) !== (b.featuredOrder ?? 999)) {
+      return (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999);
+    }
+    const da = a.datePublished || '';
+    const db = b.datePublished || '';
+    if (da !== db) return db.localeCompare(da);
+    return (a.title || '').localeCompare(b.title || '');
+  });
+
+  // Archive ordering: newest first across all non-noindex writing & speaking items
+  const archiveWriting = mergedWriting
+    .filter((w) => !w.noindex)
+    .slice()
+    .sort((a, b) => (b.datePublished || '').localeCompare(a.datePublished || '') || (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
+
+  const totalWritingPages = Math.max(1, Math.ceil(archiveWriting.length / WRITING_PER_PAGE));
+
+  // Build merged pages registry (single source of truth)
+  const mergedPages = { ...rawSiteData.pages };
+  const pageSources = new Map();
+
+  for (const [key, meta] of Object.entries(rawSiteData.pages)) {
+    pageSources.set(key, { kind: 'static', srcRel: `src/pages/${meta.output}`, isLab: false });
+  }
+
+  for (const article of discoveredArticles) {
+    if (mergedPages[article.slug]) {
+      throw new Error(`Duplicate page key "${article.slug}" between src/data/site.json and ${article.sourcePath}`);
+    }
+    mergedPages[article.slug] = article.pageMeta;
+    pageSources.set(article.slug, {
+      kind: 'article',
+      srcRel: article.sourcePath,
+      html: article.body,
+      article,
+      isLab: false,
+    });
+  }
+
+  // Paginated /writing/ archive pages (12 items per page)
+  for (let p = 1; p <= totalWritingPages; p++) {
+    const pageKey = p === 1 ? 'writing-index' : `writing-page-${p}`;
+    const output = p === 1 ? 'writing/index.html' : `writing/page/${p}/index.html`;
+    const url = p === 1 ? '/writing/' : `/writing/page/${p}/`;
+    const slice = archiveWriting.slice((p - 1) * WRITING_PER_PAGE, p * WRITING_PER_PAGE);
+    const titleSuffix = p === 1 ? '' : ` (Page ${p})`;
+    const pageTitle = `Writing${titleSuffix} | ${rawSiteData.site.name}`;
+    const description = p === 1
+      ? `Articles and speaking by ${rawSiteData.site.name} on design systems, brand-to-product craft, and product design leadership.`
+      : `Page ${p} of articles and speaking by ${rawSiteData.site.name} on design systems and product design leadership.`;
+
+    mergedPages[pageKey] = {
+      output,
+      url,
+      title: pageTitle,
+      description,
+      ogTitle: pageTitle,
+      ogDescription: description,
+      ogImage: defaultOg.ogImage,
+      ogImageWidth: defaultOg.ogImageWidth,
+      ogImageHeight: defaultOg.ogImageHeight,
+      ogImageAlt: defaultOg.ogImageAlt,
+      usesDefaultOgImage: true,
+      excludeFromLlmsFull: true,
+      sitemapPriority: p === 1 ? '0.7' : '0.5',
+    };
+    pageSources.set(pageKey, {
+      kind: 'generated',
+      srcRel: `<generated:${output}>`,
+      html: buildWritingArchiveTemplate(pageKey, slice, p, totalWritingPages, archiveWriting.length),
+      isLab: false,
+    });
+  }
+
+  // Lightweight /labs/index.html (core.js + main.css only; zero lab JS/CSS)
+  mergedPages['labs-index'] = {
+    output: 'labs/index.html',
+    url: '/labs/',
+    title: `Labs | ${rawSiteData.site.name}`,
+    description: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
+    ogTitle: `Labs | ${rawSiteData.site.name}`,
+    ogDescription: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
+    ogImage: defaultOg.ogImage,
+    ogImageWidth: defaultOg.ogImageWidth,
+    ogImageHeight: defaultOg.ogImageHeight,
+    ogImageAlt: defaultOg.ogImageAlt,
+    usesDefaultOgImage: true,
+    excludeFromLlmsFull: true,
+    sitemapPriority: '0.7',
+    ...(publicLabs.length === 0 ? { noindex: true } : {}),
+  };
+  pageSources.set('labs-index', {
+    kind: 'generated',
+    srcRel: '<generated:labs/index.html>',
+    html: buildLabsIndexTemplate(publicLabs),
+    isLab: false,
+  });
+
+  // Register each isolated lab under lab:<slug>
+  for (const lab of discoveredLabs) {
+    const pageKey = `lab:${lab.slug}`;
+    mergedPages[pageKey] = {
+      ...lab.pageMeta,
+      labCssHref: lab.hasCss ? `/labs/${lab.slug}/lab.css?v=${lab.cssHash}` : '',
+      labJsHref: lab.hasJs ? `/labs/${lab.slug}/lab.js?v=${lab.jsHash}` : '',
+      excludeFromLlmsFull: true,
+    };
+    pageSources.set(pageKey, {
+      kind: 'lab',
+      srcRel: `src/labs/${lab.slug}/index.html`,
+      html: lab.body,
+      lab,
+      isLab: true,
+    });
+  }
+
+  const siteData = {
+    ...rawSiteData,
+    articles: discoveredArticles.map((a) => a.articleMeta),
+    writing: mergedWriting,
+    labs: discoveredLabs,
+    pages: mergedPages,
+  };
+
   validateSocialMetadata(siteData);
 
   const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
@@ -105,12 +383,12 @@ function main() {
     validRoutes.add(`/${p.output}`);
   }
 
-  // Ensure every template in src/pages/ (including work/ and writing/) is registered in site.json
-  const registeredOutputs = new Set(Object.values(siteData.pages).map((p) => p.output));
+  // Ensure every template in src/pages/ is registered in src/data/site.json
+  const registeredStaticOutputs = new Set(Object.values(rawSiteData.pages).map((p) => p.output));
   for (const rel of walkHtml(path.join(SRC, 'pages'))) {
-    if (!registeredOutputs.has(rel)) {
+    if (!registeredStaticOutputs.has(rel)) {
       throw new Error(
-        `Unregistered template src/pages/${rel} (add an entry with output "${rel}" to src/data/site.json or remove the file)`
+        `Unregistered template src/pages/${rel} (add an entry with output "${rel}" to src/data/site.json or move articles into src/content/writing/)`
       );
     }
   }
@@ -124,12 +402,12 @@ function main() {
   const seenLegacyPaths = new Set();
 
   for (const [key, meta] of pageEntries) {
-    const srcRel = `src/pages/${meta.output}`;
-    const srcHtml = read(srcRel);
+    const srcInfo = pageSources.get(key);
+    const srcHtml = srcInfo.kind === 'static' ? read(srcInfo.srcRel) : srcInfo.html;
     const declaredPage = srcHtml.match(/<ui-layout\b[^>]*\bpage="([^"]+)"/)?.[1];
     if (declaredPage !== key) {
       allPageErrors.push(
-        `${srcRel}: <ui-layout page="${declaredPage}"> does not match page key "${key}"`
+        `${srcInfo.srcRel}: <ui-layout page="${declaredPage}"> does not match page key "${key}"`
       );
     }
     const rendered = renderTemplate(srcHtml, registry);
@@ -142,8 +420,29 @@ function main() {
     const routeBundle = routeBundleForPage(key, projectSlugs);
     const expectedScripts = [`/scripts/core.js?v=${jsHashes.core}`];
     if (routeBundle) expectedScripts.push(`/scripts/${routeBundle}.js?v=${jsHashes[routeBundle]}`);
+    if (meta.labJsHref) expectedScripts.push(meta.labJsHref);
+
+    // Guarantee zero lab JS/CSS bleed onto /labs/index.html or Home
+    if ((key === 'index' || key === 'labs-index') && /\/labs\/[^"']+\/lab\.(?:css|js)/i.test(compiledHtml)) {
+      allPageErrors.push(`${meta.output}: lab JS/CSS leaked onto non-lab page`);
+    }
+
+    if (srcInfo.isLab && srcInfo.lab?.hasCss) {
+      try {
+        validateLabCss(srcInfo.lab.rawCss, `src/labs/${srcInfo.lab.slug}/lab.css`);
+      } catch (err) {
+        allPageErrors.push(err.message);
+      }
+      pendingWrites.push([`labs/${srcInfo.lab.slug}/lab.css`, srcInfo.lab.scopedCss]);
+    }
+    if (srcInfo.isLab && srcInfo.lab?.hasJs) {
+      pendingWrites.push([`labs/${srcInfo.lab.slug}/lab.js`, srcInfo.lab.rawJs]);
+    }
+
     try {
-      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, expectedScripts, compiledCss);
+      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, expectedScripts, compiledCss, {
+        isLab: srcInfo.isLab,
+      });
     } catch (err) {
       allPageErrors.push(err.message);
     }
@@ -159,13 +458,13 @@ function main() {
     for (const legacyPath of legacyPaths) {
       if (activeOutputs.has(legacyPath)) {
         allPageErrors.push(
-          `SEO redirect conflict in site.json: legacyFrom "${legacyPath}" collides with an active page output.`
+          `SEO redirect conflict: legacyFrom "${legacyPath}" collides with an active page output.`
         );
         continue;
       }
       if (seenLegacyPaths.has(legacyPath)) {
         allPageErrors.push(
-          `SEO redirect conflict in site.json: duplicate legacyFrom "${legacyPath}".`
+          `SEO redirect conflict: duplicate legacyFrom "${legacyPath}".`
         );
         continue;
       }
@@ -174,7 +473,6 @@ function main() {
       const targetUrl = meta.url;
       const canonicalUrl = `${siteData.site.domain}${targetUrl}`;
       // Static-host permanent redirect: canonical + instant meta refresh + JS replace, WITHOUT noindex
-      // (Google warns against mixing noindex with rel="canonical" or redirects).
       const redirectHtml = `<!DOCTYPE html>
 <!-- GENERATED BY build.mjs - DO NOT EDIT DIRECTLY -->
 <html lang="en">
@@ -206,10 +504,22 @@ function main() {
   validateVerbatimArticles(siteData, compiledPages);
   validateNoEmDashes(siteData, compiledPages);
 
+  // Per-article Markdown siblings (/writing/<slug>.md)
+  let articleMdCount = 0;
+  for (const article of discoveredArticles) {
+    if (article.articleMeta.noindex) continue;
+    const md = buildArticleMarkdown(article.articleMeta, compiledPages[article.slug], siteData);
+    pendingWrites.push([`writing/${article.slug}.md`, md]);
+    articleMdCount++;
+  }
+
+  const rssXml = buildRss(siteData);
+  const llmsFullTxt = buildLlmsFullTxt(siteData, compiledPages);
+  pendingWrites.push(['rss.xml', rssXml]);
   pendingWrites.push(['sitemap.xml', buildSitemap(siteData)]);
   pendingWrites.push(['robots.txt', buildRobots(siteData)]);
   pendingWrites.push(['llms.txt', buildLlmsTxt(siteData)]);
-  pendingWrites.push(['llms-full.txt', buildLlmsFullTxt(siteData, compiledPages)]);
+  pendingWrites.push(['llms-full.txt', llmsFullTxt]);
 
   const budgets = checkByteBudgets(compiledCss, jsBundles);
 
@@ -220,7 +530,7 @@ function main() {
   fs.mkdirSync(distNext, { recursive: true });
 
   try {
-    // Copy static passthrough files from public/ (CNAME, media/) and runtime scripts from src/scripts/
+    // Copy static passthrough files from public/ (CNAME, media/, fonts/) and runtime scripts from src/scripts/
     const skipDotfiles = (src) => path.basename(src) !== '.DS_Store';
     if (fs.existsSync(PUBLIC)) {
       for (const entry of fs.readdirSync(PUBLIC)) {
@@ -261,7 +571,7 @@ function main() {
   fs.rmSync(distPrev, { recursive: true, force: true });
 
   console.log(
-    `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages, ${seenLegacyPaths.size} legacy redirects, sitemap.xml, robots.txt, llms.txt, and llms-full.txt.`
+    `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages (${discoveredArticles.length} articles, ${discoveredLabs.length} labs), ${articleMdCount} article .md files, ${seenLegacyPaths.size} legacy redirects, rss.xml, sitemap.xml, robots.txt, llms.txt, and llms-full.txt (${budgets.fmtKb(Buffer.byteLength(llmsFullTxt, 'utf8'))}).`
   );
   const largestMedia = budgets.overBudgetMedia[0];
   const mediaNote = budgets.overBudgetMedia.length > 0

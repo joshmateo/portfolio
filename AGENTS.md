@@ -1,17 +1,19 @@
 # Portfolio Design System & Engineering Rules (`joshmateo.com`)
 
-This repository is the source of truth for **joshmateo.com**. Never edit compiled files inside `dist/` (gitignored build output) directly — edit source files under `src/`, `public/`, `compiler/`, and `build.mjs`, then run `node build.mjs` (which compiles all HTML pages, legacy redirects, `styles/main.css`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`, plus copies `public/` (`CNAME`, `media/`) and `src/scripts/` into `dist/`).
+This repository is the source of truth for **joshmateo.com**. Never edit compiled files inside `dist/` (gitignored build output) directly — edit source files under `src/`, `public/`, `compiler/`, and `build.mjs`, then run `node build.mjs` (which compiles all HTML pages, folder-based articles and labs, paginated `/writing/` and `/labs/` indexes, legacy redirects, `styles/main.css`, `rss.xml`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, and per-article `/writing/<slug>.md`, plus copies `public/` (`CNAME`, `media/`, `fonts/`) and `src/scripts/` into `dist/`).
 
 ---
 
 ## 1. Authoritative Source Files
 - **Tokens:** `src/tokens.json` (33 primitive colors, 3 font stacks, Ink/Paper polarity themes, 23 WCAG 2.2 AA contrast pairs per theme).
-- **Site Metadata:** `src/data/site.json` (routes, case studies, writing metadata, Open Graph cards, `verbatimSha256` article locks, `legacyFrom` redirect maps).
-- **Styles:** `src/styles/*.css` compiled into strict `@layer tokens, base, layout, components, utilities;` inside `styles/main.css?v=<hash>`.
+- **Site Metadata:** `src/data/site.json` (core routes, case studies, external talks, default writing OG card, `legacyFrom` redirect maps).
+- **Folder-Based Writing:** `src/content/writing/<slug>/index.html` (single source of truth via frontmatter — metadata, `verbatimSha256` lock, tags, featured order — compiled to `/writing/<slug>.html`, `/writing/<slug>.md`, `/rss.xml`, and paginated `/writing/`).
+- **Isolated Labs:** `src/labs/<slug>/` (`index.html` with frontmatter + optional `lab.css` wrapped in `@layer labs` + optional route-scoped ES module `lab.js`, compiled to `/labs/<slug>/` with lightweight `/labs/index.html` loading `main.css` + `core.js` only).
+- **Styles:** `src/styles/*.css` compiled into strict `@layer tokens, base, layout, components, utilities, labs;` inside `styles/main.css?v=<hash>`.
 - **Page Templates:** `src/pages/**/*.html` using build-time `<ui-*>` components in `compiler/components.mjs`.
 - **Runtime:** `src/scripts/` (`core.js` shared everywhere + route-scoped `home.js`, `about.js`, `case.js`, copied to `dist/scripts/`).
-- **Static Assets:** `public/` (`CNAME`, `public/media/`, copied verbatim to `dist/`).
-- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `components.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
+- **Static Assets:** `public/` (`CNAME`, `public/media/`, `public/fonts/`, copied verbatim to `dist/`).
+- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `content.mjs`, `components.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
 
 ---
 
@@ -31,7 +33,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 - `<ui-square-editor>` / `<ui-square-flow>` — interactive case study specimens.
 
 ### Home, Writing & Architecture Modal
-- `<ui-writing-card num="..." meta="..." glyph="..." title="..." hook="..." href="..." action="..." external="true|false" />` — publication & keynote cards.
+- `<ui-writing-card num="..." meta="..." glyph="..." title="..." hook="..." href="..." action="..." external="true|false" />` & `<ui-featured-writing limit="4" />` — publication & keynote cards.
 - `<ui-writing-glyph name="..." />` — geometric writing emblems.
 - `<ui-article-section>` / `<ui-article-figure>` / `<ui-article-quote>` / `<ui-article-playlist>` / `<ui-article-diagram>` — syndicated article layouts (prose is SHA-256 locked).
 - `<ui-cs-token token="--..." well="..." label="..." />` & `<ui-cs-gate num="..." label="..." />` — `#architecture` modal token chips and guardrail switches.
@@ -54,7 +56,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 ---
 
 ## 4. Enforced Engineering, Layout & Accessibility Rules
-1. **Token Purity:** Never write raw hex or `rgb()`/`rgba()` literals in `src/styles/*.css` — use `var(--...)` and `color-mix(in srgb, ...)`. Enforced by `build.mjs` Gate 1.
+1. **Token Purity & Labs Isolation:** Never write raw hex or `rgb()`/`rgba()` literals in `src/styles/*.css` — use `var(--...)` and `color-mix(in srgb, ...)`. Enforced by `build.mjs` Gate 1. Experiments in `src/labs/<slug>/lab.css` are scoped inside `@layer labs` and exempt from literal-color and `infinite` hover-loop bans while still enforcing `alt`, `noopener`, broken-link, and `@media (prefers-reduced-motion: reduce)` checks.
 2. **WCAG 2.2 AA Contrast:** All 23 pairs per theme (16 text tokens, 1 focus ring `>= 3:1`, 6 brand fills `>= 4.5:1`) must pass in both Ink and Paper. Enforced by Gate 2.
 3. **No Mid-Word Line Breaks:** Any inline word split by inner `<span>`/`<i>` tags (e.g., `arch<span class="arch-i">i</span>tecture`) MUST have `white-space: nowrap` in CSS. Enforced by `build.mjs` Gate 5.
 4. **Mobile Horizontal Carousel Contract (`data-carousel="rail"`):**
