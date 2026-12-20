@@ -47,6 +47,41 @@ function validateLabCss(rawCss, fileLabel = 'lab.css') {
   }
 }
 
+function extractNowrapClasses(compiledCss) {
+  const nowrapClasses = new Set();
+  if (!compiledCss) return nowrapClasses;
+  const lower = compiledCss.toLowerCase();
+  let pos = 0;
+
+  while ((pos = lower.indexOf('white-space', pos)) !== -1) {
+    let i = pos + 11;
+    while (i < lower.length && (lower[i] === ' ' || lower[i] === '\t' || lower[i] === '\n')) i++;
+    if (lower[i] === ':') {
+      i++;
+      while (i < lower.length && (lower[i] === ' ' || lower[i] === '\t' || lower[i] === '\n')) i++;
+      if (lower.startsWith('nowrap', i)) {
+        // Walk back to enclosing '{' (without crossing '}')
+        let openBrace = pos - 1;
+        while (openBrace >= 0 && compiledCss[openBrace] !== '{' && compiledCss[openBrace] !== '}') {
+          openBrace--;
+        }
+        if (openBrace >= 0 && compiledCss[openBrace] === '{') {
+          let selStart = openBrace - 1;
+          while (selStart >= 0 && compiledCss[selStart] !== '}' && compiledCss[selStart] !== '{' && compiledCss[selStart] !== ';') {
+            selStart--;
+          }
+          const selector = compiledCss.slice(selStart + 1, openBrace);
+          for (const cls of selector.matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
+            nowrapClasses.add(cls[1]);
+          }
+        }
+      }
+    }
+    pos += 11;
+  }
+  return nowrapClasses;
+}
+
 function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '', opts = {}) {
   const errors = [];
   const isLab = Boolean(opts.isLab);
@@ -158,13 +193,8 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
 
   // Guardrail: any inline element (<a>, <em>, <span>) that splits a single word with inner <span>/<i> tags
   // MUST have a CSS class declaring `white-space: nowrap` so narrow viewports never break the word mid-letter.
-  if (compiledCss) {
-    const nowrapClasses = new Set();
-    for (const m of compiledCss.matchAll(/([^{}]+)\{([^{}]*white-space\s*:\s*nowrap[^{}]*)\}/gi)) {
-      for (const cls of m[1].matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
-        nowrapClasses.add(cls[1]);
-      }
-    }
+  const nowrapClasses = opts.nowrapClasses || (compiledCss ? extractNowrapClasses(compiledCss) : null);
+  if (nowrapClasses) {
     const strippedTemplate = html.replace(/<template\b[\s\S]*?<\/template>/gi, '');
     for (const m of strippedTemplate.matchAll(/<(a|em|span)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
       const attrs = m[2];
@@ -204,10 +234,23 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
   // Scoped override: src/labs/** pages are exempt from this ban.
   if (!isLab && compiledCss && fileName === 'index.html') {
-    for (const m of compiledCss.matchAll(/([^{}]*(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover[^{}]*)\{([^{}]*)\}/gi)) {
-      if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
-        errors.push(`styles/main.css: editorial hover rule "${m[1].trim()}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+    const hoverTargetRe = /(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover/i;
+    const lowerCss = compiledCss.toLowerCase();
+    let idx = 0;
+    while ((idx = lowerCss.indexOf('infinite', idx)) !== -1) {
+      let openBrace = idx - 1;
+      while (openBrace >= 0 && compiledCss[openBrace] !== '{' && compiledCss[openBrace] !== '}') openBrace--;
+      let closeBrace = compiledCss.indexOf('}', idx);
+      if (openBrace >= 0 && compiledCss[openBrace] === '{' && closeBrace !== -1) {
+        let selStart = openBrace - 1;
+        while (selStart >= 0 && compiledCss[selStart] !== '}' && compiledCss[selStart] !== '{' && compiledCss[selStart] !== ';') selStart--;
+        const selector = compiledCss.slice(selStart + 1, openBrace).trim();
+        const body = compiledCss.slice(openBrace + 1, closeBrace);
+        if (hoverTargetRe.test(selector) && /\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(body)) {
+          errors.push(`styles/main.css: editorial hover rule "${selector}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+        }
       }
+      idx += 8;
     }
   }
   if (!isLab) {
@@ -384,6 +427,7 @@ function validateSocialMetadata(siteData) {
 
 export {
   validateOutput,
+  extractNowrapClasses,
   validateLabCss,
   extractArticleCopyText,
   validateNoEmDashes,

@@ -46,7 +46,7 @@ export async function preparePage(page, { theme = 'ink', viewport = VIEWPORTS.de
  * Navigate to a local route and wait for network, self-hosted fonts, and initial paint to settle.
  */
 export async function gotoStable(page, urlPath, { clockFrozen = true } = {}) {
-  await page.goto(urlPath, { waitUntil: 'networkidle' });
+  await page.goto(urlPath, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   if (clockFrozen) {
     // Advance just 60ms so rAF initial renders and ResizeObserver callbacks settle
