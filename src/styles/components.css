@@ -1308,6 +1308,10 @@
 }
 
 /* 01.2 Transparency (Axes): 6 outer isometric cubes breathe outward with subtle per-cube rotation (SVG transform driven in home.js) around the flat center hexagon->circle morph */
+.approach-glyph .t-axis-cube {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
 .approach-row.is-active .t-focal-solid {
   fill: var(--tenet-accent);
 }
