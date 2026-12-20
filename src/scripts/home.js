@@ -78,6 +78,9 @@
   }
   var scW = 0, scH = 0, scDpr = 1;
   var h1CenterX = 0.56, h1CenterY = 0.46;
+  var smoothH1CenterX = 0.56, smoothH1CenterY = 0.46;
+  var targetBaseRadius = 0, smoothBaseRadius = 0;
+  var scGeoReady = false;
   var targetPtrX = 0, targetPtrY = 0, smoothPtrX = 0, smoothPtrY = 0;
   var ptrActive = 0, ptrTargetActive = 0;
   var heroMouseClientX = -9999, heroMouseClientY = -9999;
@@ -399,6 +402,13 @@
     var sizeChanged = Math.abs(rect.width - scW) > 1 || Math.abs(rect.height - scH) > 1;
     scW = rect.width;
     scH = rect.height;
+    targetBaseRadius = Math.max(scW * 0.48, scH * 0.68);
+    if (!scGeoReady || JM.isReduced()) {
+      smoothH1CenterX = h1CenterX;
+      smoothH1CenterY = h1CenterY;
+      smoothBaseRadius = targetBaseRadius;
+      scGeoReady = true;
+    }
     if (heroH1) {
       var hr = heroH1.getBoundingClientRect();
       h1CenterX = ((hr.left - rect.left) + hr.width * 0.5) / rect.width;
@@ -458,21 +468,23 @@
     ctx.setTransform(scDpr, 0, 0, scDpr, 0, 0);
     ctx.clearRect(0, 0, scW, scH);
 
-    var isCompact = scW < 768;
-    var slices = isCompact ? 36 : 52;
-    var ptsCount = isCompact ? 68 : 88;
+    var wt = JM.widthRamp(scW);
+    var slices = Math.round(36 + 16 * wt);
+    var ptsCount = Math.round(68 + 20 * wt);
     var trig = JM.getTrigTable(ptsCount);
-    var baseRadius = Math.max(scW * 0.48, scH * 0.68);
+    var baseRadius = smoothBaseRadius || Math.max(scW * 0.48, scH * 0.68);
     var magR = Math.min(scW, scH) * 0.3;
     var invMagR = 1 / magR;
     var invMagR2 = 1 / (magR * magR);
     var ptrCull = magR * 2.8;
     var hasPtr = ptrActive > 0.003;
 
-    var frontX = scW * h1CenterX;
-    var frontY = scH * h1CenterY;
-    var rearX = scW * (h1CenterX + 0.06);
-    var rearY = scH * (h1CenterY - 0.03);
+    var curCenterX = scGeoReady ? smoothH1CenterX : h1CenterX;
+    var curCenterY = scGeoReady ? smoothH1CenterY : h1CenterY;
+    var frontX = scW * curCenterX;
+    var frontY = scH * curCenterY;
+    var rearX = scW * (curCenterX + 0.06);
+    var rearY = scH * (curCenterY - 0.03);
 
     var ptsX = sculptBufX;
     var ptsY = sculptBufY;
@@ -676,6 +688,10 @@
         var k8 = JM.lerpFactor(0.08, dtFrames);
         smoothPtrX += (targetPtrX - smoothPtrX) * k8;
         smoothPtrY += (targetPtrY - smoothPtrY) * k8;
+        var kGeo = JM.lerpFactor(0.16, dtFrames);
+        smoothH1CenterX += (h1CenterX - smoothH1CenterX) * kGeo;
+        smoothH1CenterY += (h1CenterY - smoothH1CenterY) * kGeo;
+        smoothBaseRadius += (targetBaseRadius - smoothBaseRadius) * kGeo;
         var dtSec = dt * 0.001;
         var spliceTarget = (isArchHovered || isPlateHovered) ? 1 : 0;
         if (spliceTarget > heroSplice) {
