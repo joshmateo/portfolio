@@ -395,7 +395,7 @@
     });
   }
 
-  function resizeSculpture() {
+  function resizeSculpture(snap) {
     if (!sculptCanvas) return;
     var rect = sculptCanvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -403,16 +403,16 @@
     scW = rect.width;
     scH = rect.height;
     targetBaseRadius = Math.max(scW * 0.48, scH * 0.68);
-    if (!scGeoReady || JM.isReduced()) {
-      smoothH1CenterX = h1CenterX;
-      smoothH1CenterY = h1CenterY;
-      smoothBaseRadius = targetBaseRadius;
-      scGeoReady = true;
-    }
     if (heroH1) {
       var hr = heroH1.getBoundingClientRect();
       h1CenterX = ((hr.left - rect.left) + hr.width * 0.5) / rect.width;
       h1CenterY = ((hr.top - rect.top) + hr.height * 0.5) / rect.height;
+    }
+    if (!scGeoReady || snap || JM.isReduced()) {
+      smoothH1CenterX = h1CenterX;
+      smoothH1CenterY = h1CenterY;
+      smoothBaseRadius = targetBaseRadius;
+      scGeoReady = true;
     }
     if (!sizeChanged && sculptCanvas.width > 0) return;
     // Crisp Retina DPR up to 2x with a 4.2MP cap so ultrawide monitors stay sharp without choking scroll compositing
@@ -445,12 +445,12 @@
     }
   }
   if (sculptCanvas) {
-    resizeSculpture();
+    resizeSculpture(true);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
         archFontsReady = true;
         restPeekCooldown = Math.max(restPeekCooldown, 1.8);
-        resizeSculpture();
+        resizeSculpture(true);
         drawSculpture(JM.getPhase());
       });
     }
