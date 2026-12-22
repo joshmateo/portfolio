@@ -58,7 +58,7 @@ function ensureViewTransitionStyles() {
 
     /* Pin masthead completely still so primary nav never blinks during swaps */
     ::view-transition-group(lab-masthead) {
-      animation: none;
+      animation-duration: 0s;
       z-index: 40;
     }
     ::view-transition-old(lab-masthead),
@@ -138,7 +138,6 @@ function ensureViewTransitionStyles() {
     /* Below the pinned top header, outgoing rail dissolves cleanly and incoming rail rebuilds downward */
     ::view-transition-group(lab-rail-archive),
     ::view-transition-group(lab-rail-detail) {
-      animation: none;
       z-index: 18;
     }
     ::view-transition-old(lab-rail-archive),
@@ -270,11 +269,12 @@ function tagElement(el, name) {
   el.setAttribute('data-vt-tagged', name);
 }
 
-function tagChromeForTransition() {
+function tagChromeForTransition({ includeStageChrome = true } = {}) {
   const masthead = document.querySelector('header.masthead');
   if (masthead) tagElement(masthead, 'lab-masthead');
   const crumb = document.querySelector('.masthead .mast-case-crumb');
   if (crumb) tagElement(crumb, 'lab-crumb');
+  if (!includeStageChrome) return;
   const topbar = document.querySelector('.gs-top-bay, .gl-top-bay');
   if (topbar) tagElement(topbar, 'lab-topbar');
   const railHead = document.querySelector('.dm-row-top, .gs-top-rail-head, .gl-top-rail-head');
@@ -413,12 +413,15 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
     if (mySeq !== navSeq) return;
 
     const useViewTransition = !reduced && typeof document.startViewTransition === 'function';
+    const scrolledPastStage = !enteringDetail && window.scrollY >= 16;
+    const detailToDetail = Boolean(fromSlug && toSlug);
+    const keepOutgoingStage = !scrolledPastStage && !(detailToDetail && window.scrollY >= 16);
     if (useViewTransition) {
       clearTransitionNames();
-      tagChromeForTransition();
-      if (enteringDetail && typeof window.__labsGetPanelSnapshot === 'function') {
+      tagChromeForTransition({ includeStageChrome: keepOutgoingStage });
+      if (enteringDetail && !fromSlug && typeof window.__labsGetPanelSnapshot === 'function') {
         oldProxy = createPanelProxy(window.__labsGetPanelSnapshot(dest.pathname));
-      } else {
+      } else if (keepOutgoingStage) {
         tagElement(document.querySelector('[data-canvas-wrap]'), 'lab-stage');
       }
     }
@@ -461,11 +464,13 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
 
       if (useViewTransition) {
         clearTransitionNames();
-        tagChromeForTransition();
-        if (enteringDetail) {
-          tagElement(document.querySelector('[data-canvas-wrap]'), 'lab-stage');
-        } else if (typeof window.__labsGetPanelSnapshot === 'function') {
-          newProxy = createPanelProxy(window.__labsGetPanelSnapshot(`/labs/${fromSlug}/`));
+        tagChromeForTransition({ includeStageChrome: keepOutgoingStage });
+        if (keepOutgoingStage) {
+          if (enteringDetail) {
+            tagElement(document.querySelector('[data-canvas-wrap]'), 'lab-stage');
+          } else if (typeof window.__labsGetPanelSnapshot === 'function') {
+            newProxy = createPanelProxy(window.__labsGetPanelSnapshot(`/labs/${fromSlug}/`));
+          }
         }
       }
     };
