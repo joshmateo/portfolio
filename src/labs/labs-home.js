@@ -945,19 +945,14 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       ctx.closePath();
 
       const isCap = s === 0 || s === slices - 1;
-      const isFocal = s === Math.floor(slices * 0.5);
       const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12);
       const op = isCap ? 0.96 : Math.max(0.24, Math.min(0.95, 0.26 + 0.68 * depthBell));
       if (isMono) {
-        ctx.strokeStyle = isFocal
-          ? monoFocal
-          : (isDark ? `rgba(215, 224, 230, ${op * 0.85})` : `rgba(34, 42, 48, ${op * 0.78})`);
+        ctx.strokeStyle = isDark ? `rgba(215, 224, 230, ${op * 0.85})` : `rgba(34, 42, 48, ${op * 0.78})`;
       } else {
-        ctx.strokeStyle = isFocal
-          ? (isDark ? '#2fd0a6' : '#096e54')
-          : (isDark ? `rgba(143, 245, 217, ${op})` : `rgba(12, 110, 86, ${op * 0.92})`);
+        ctx.strokeStyle = isDark ? `rgba(143, 245, 217, ${op})` : `rgba(12, 110, 86, ${op * 0.92})`;
       }
-      ctx.lineWidth = isCap ? 1.65 : (isFocal ? 1.5 : 1.05);
+      ctx.lineWidth = isCap ? 1.65 : 1.05;
       ctx.stroke();
     }
   } else if (study.art === 'skull') {
