@@ -76,6 +76,8 @@ body:has(.dm-stage) footer .vinyl-bleed {
   display: block;
   cursor: pointer;
   text-decoration: none;
+  touch-action: none;
+  -webkit-user-drag: none;
 }
 
 .dm-center-hit[hidden],

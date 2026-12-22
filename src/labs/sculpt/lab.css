@@ -1022,8 +1022,30 @@ html:has(.gs-shell) {
   }
 
   .gs-stage-bay {
-    padding: 16px;
+    position: sticky;
+    top: var(--nav-h, 64px);
+    z-index: 12;
+    padding: 12px 0 10px;
+    background: var(--bg);
     border-bottom: 1px solid var(--grid-line);
+  }
+
+  .gs-canvas-wrap {
+    width: 100%;
+    max-width: 100%;
+    max-height: 44dvh;
+    margin-inline: auto;
+  }
+
+  .gs-canvas-wrap.is-tall {
+    width: auto;
+    height: min(44dvh, 440px);
+    align-self: center;
+  }
+
+  .gs-canvas-wrap.is-expanded {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
   }
 
   .gs-gallery-grid {
@@ -1051,7 +1073,12 @@ html:has(.gs-shell) {
   }
 
   .gs-canvas-wrap {
-    aspect-ratio: 1 / 1;
+    max-height: 38dvh;
+  }
+
+  .gs-telemetry-bar {
+    padding-top: 8px;
+    gap: 6px 10px;
   }
 }
 
