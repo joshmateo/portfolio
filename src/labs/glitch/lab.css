@@ -974,7 +974,12 @@ html:has(.gl-shell) {
   }
 
   .gl-top-bay {
-    border-bottom: 1px solid var(--grid-line);
+    border-bottom: 0;
+    padding-bottom: 10px;
+  }
+
+  .gl-top-rail-head {
+    border-bottom: 0;
   }
 
   .gl-stage-bay {

@@ -795,6 +795,10 @@ body:has(.dm-stage) footer .vinyl-bleed {
   .dm-cursor-tag {
     display: none;
   }
+
+  body:has(.dm-stage) > footer {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

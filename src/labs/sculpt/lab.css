@@ -1013,7 +1013,12 @@ html:has(.gs-shell) {
   }
 
   .gs-top-bay {
-    border-bottom: 1px solid var(--grid-line);
+    border-bottom: 0;
+    padding-bottom: 10px;
+  }
+
+  .gs-top-rail-head {
+    border-bottom: 0;
   }
 
   .gs-stage-bay {
