@@ -44,6 +44,7 @@
   "nav": [
     { "id": "work", "label": "Work", "href": "/" },
     { "id": "about", "label": "About", "href": "/about.html" },
+    { "id": "labs", "label": "Labs", "href": "/labs/" },
     { "id": "resume", "label": "Resume", "href": "/media/JoshMateo-Resume.pdf", "external": true }
   ],
   "footerNav": [

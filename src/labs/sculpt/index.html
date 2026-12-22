@@ -1,0 +1,361 @@
+---
+title: "Sculpt"
+description: "Life isn't truly flat. Inspired by the Japanese water patterns in traditional kimono textiles and the sleeves on my legs, this piece gives suspended contour lines real depth."
+datePublished: "2026-12-21"
+draft: false
+order: 1
+status: "Interactive Tool"
+tags: ["Sculpt","3D Contours","Glass","SVG"]
+---
+<ui-layout page="lab:sculpt" mode="custom" active="labs">
+  <section class="gs-shell" aria-label="Sculpt Workbench">
+    <div class="gs-top-band">
+      <div class="frame gs-top-band-inner">
+        <div class="gs-top-bay" role="toolbar" aria-label="Sculpt motion controls">
+          <div class="gs-top-switches">
+            <a class="gs-back-switch" href="/labs/">
+              <span class="gs-back-arrow" aria-hidden="true">←</span>
+              <span>Archive</span>
+            </a>
+
+            <div class="gs-switch-box" role="group" aria-label="Flow playback controls">
+              <span class="gs-switch-kicker">FLOW</span>
+              <div class="gs-switch-opts">
+                <button type="button" class="gs-btn is-active" data-flow-toggle="play" aria-pressed="true">▶ Play</button>
+                <button type="button" class="gs-btn" data-flow-toggle="pause" aria-pressed="false">❚❚ Pause</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs-segmented gs-stage-size-group" role="group" aria-label="Stage aspect ratio">
+            <button type="button" class="gs-btn is-active" data-stage-size="4-3">4:3</button>
+            <button type="button" class="gs-btn" data-stage-size="16-9">16:9</button>
+            <button type="button" class="gs-btn" data-stage-size="tall">Tall</button>
+            <button type="button" class="gs-btn" data-stage-size="wide">Expand</button>
+          </div>
+        </div>
+
+        <div class="gs-top-rail-head">
+          <div class="gs-rail-cell gs-big-num" data-gs-big-num>01</div>
+          <div class="gs-rail-head-meta">
+            <h1 class="gs-panel-h1">SCULPT</h1>
+            <span class="gs-top-domain">TOPOGRAPHY</span>
+          </div>
+          <div class="gs-top-status">
+            <span class="gs-status-line">
+              <span class="gs-status-dot" data-flow-dot aria-hidden="true"></span>
+              <span data-flow-status>ACTIVE</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gs-grid-band">
+      <div class="frame gs-main-grid" data-main-grid>
+        <div class="gs-stage-bay">
+          <div class="gs-stage-frame">
+            <span class="gs-cross gs-cross--tl" aria-hidden="true"></span>
+            <span class="gs-cross gs-cross--tr" aria-hidden="true"></span>
+            <span class="gs-cross gs-cross--bl" aria-hidden="true"></span>
+            <span class="gs-cross gs-cross--br" aria-hidden="true"></span>
+
+            <div class="gs-canvas-wrap" data-canvas-wrap>
+              <canvas class="gs-canvas" data-gs-canvas width="960" height="720" aria-label="Interactive 3D float-glass and multi-shape vector canvas"></canvas>
+              <div class="gs-canvas-hint" data-canvas-hint>Raise Shape Depth above 0.0 to extrude into 3D glass</div>
+            </div>
+
+            <div class="gs-telemetry-bar">
+              <div class="gs-telemetry-items">
+                <span class="gs-stat"><span>SHAPES</span><strong data-stat-shapes>1 × 34</strong></span>
+                <span class="gs-stat"><span>OPS</span><strong data-stat-elements>0</strong></span>
+                <span class="gs-stat"><span>INK</span><strong data-stat-ink>0.0%</strong></span>
+                <span class="gs-stat"><span>SEED</span><strong data-stat-seed>1042</strong></span>
+              </div>
+              <div class="gs-toolbar-actions">
+                <button type="button" class="gs-btn" data-action="randomize">Randomize</button>
+                <button type="button" class="gs-btn" data-action="reset">Reset</button>
+                <button type="button" class="gs-btn" data-action="export-png">PNG ↓</button>
+                <button type="button" class="gs-btn gs-btn-accent" data-action="export-svg">Export SVG ↗</button>
+              </div>
+            </div>
+
+            <div class="gs-save-bar" data-author-save hidden>
+              <span class="gs-save-label">AUTHOR · SAVE TO REPO</span>
+              <input
+                type="text"
+                class="gs-save-input"
+                data-save-name
+                maxlength="40"
+                placeholder="Name this sculpture..."
+                aria-label="Custom sculpture name"
+              >
+              <button type="button" class="gs-btn gs-btn-accent" data-action="save-specimen">+ Save Sculpture</button>
+              <span class="gs-save-feedback" data-save-feedback role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="gs-dossier-rail" aria-label="Sculpt parameters">
+          <div class="gs-dos-row">
+            <div class="gs-rail-cell">
+              <span>PRESET</span>
+              <span>PLATE</span>
+            </div>
+            <div class="gs-dos-body gs-dos-stack">
+              <div>
+                <span class="gs-micro-label">PRESETS (SCULPT · LAYERED · CARVED)</span>
+                <div class="gs-preset-grid" data-preset-mount role="group" aria-label="Sculpt presets"></div>
+              </div>
+              <div class="gs-sub-divider">
+                <span class="gs-micro-label">PLATE POLARITY</span>
+                <div class="gs-palette-grid" role="group" aria-label="Plate color polarity">
+                  <button type="button" class="gs-btn is-active" data-palette="float">Float Glass</button>
+                  <button type="button" class="gs-btn" data-palette="ink">Ink</button>
+                  <button type="button" class="gs-btn" data-palette="paper">Paper</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs-dos-row">
+            <div class="gs-rail-cell">
+              <span>GLASS</span>
+              <span>DEPTH</span>
+            </div>
+            <div class="gs-dos-body gs-dos-stack">
+              <div>
+                <span class="gs-micro-label">GLASS ARCHITECTURE</span>
+                <div class="gs-segmented gs-segmented-two" role="group" aria-label="Glass containment architecture">
+                  <button type="button" class="gs-btn is-active" data-glass-mode="carved">Carved Monolith Slab</button>
+                  <button type="button" class="gs-btn" data-glass-mode="layered">Layered Contour Sheet</button>
+                </div>
+              </div>
+
+              <div class="gs-slider-stack">
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-shapeCount">Shape Count (Stack Layers)</label>
+                    <div class="gs-stepper-group">
+                      <button type="button" class="gs-step-btn" data-step-param="shapeCount" data-step-delta="-1" aria-label="Decrease shape layers">−</button>
+                      <span class="gs-slider-readout" data-readout="shapeCount">34.0</span>
+                      <button type="button" class="gs-step-btn" data-step-param="shapeCount" data-step-delta="1" aria-label="Increase shape layers">+</button>
+                    </div>
+                  </div>
+                  <input id="gs-shapeCount" class="gs-range" type="range" min="1" max="64" step="1" value="34" data-param="shapeCount">
+                </div>
+
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-shapeDepth">Shape Depth (0 = Pure Linework)</label>
+                    <span class="gs-slider-readout" data-readout="shapeDepth">0.8</span>
+                  </div>
+                  <input id="gs-shapeDepth" class="gs-range" type="range" min="0" max="1.6" step="0.02" value="0.84" data-param="shapeDepth">
+                </div>
+
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-panelDepth">Panel Depth</label>
+                      <span class="gs-slider-readout" data-readout="panelDepth">0.8</span>
+                    </div>
+                    <input id="gs-panelDepth" class="gs-range" type="range" min="0" max="2.5" step="0.02" value="0.75" data-param="panelDepth">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-stackSpread">Stack Spread</label>
+                      <span class="gs-slider-readout" data-readout="stackSpread">0.8</span>
+                    </div>
+                    <input id="gs-stackSpread" class="gs-range" type="range" min="0.04" max="2.0" step="0.02" value="0.80" data-param="stackSpread">
+                  </div>
+                </div>
+
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-carveDepth">Carve Depth</label>
+                      <span class="gs-slider-readout" data-readout="carveDepth">0.8</span>
+                    </div>
+                    <input id="gs-carveDepth" class="gs-range" type="range" min="0" max="2.0" step="0.02" value="0.82" data-param="carveDepth">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-carveFlare">Chamber Flare</label>
+                      <span class="gs-slider-readout" data-readout="carveFlare">0.3</span>
+                    </div>
+                    <input id="gs-carveFlare" class="gs-range" type="range" min="-0.8" max="1.2" step="0.02" value="0.28" data-param="carveFlare">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs-dos-row">
+            <div class="gs-rail-cell">
+              <span>SHAPES</span>
+              <span data-shape-count-badge>1/6</span>
+            </div>
+            <div class="gs-dos-body gs-dos-stack">
+              <div class="gs-shapes-toolbar">
+                <div class="gs-shape-tabs" data-shape-tabs role="tablist" aria-label="Active shapes"></div>
+                <div class="gs-shape-actions">
+                  <button type="button" class="gs-btn" data-action="add-shape" title="Add another shape to the 3D stack">+ Add</button>
+                  <button type="button" class="gs-btn" data-action="remove-shape" data-remove-shape-btn title="Remove selected shape">×</button>
+                </div>
+              </div>
+
+              <div class="gs-arrange-row">
+                <span class="gs-micro-label gs-micro-inline">ARRANGE</span>
+                <div class="gs-segmented" role="group" aria-label="Multi-shape arrangement">
+                  <button type="button" class="gs-btn" data-arrange="orbit">Orbit</button>
+                  <button type="button" class="gs-btn" data-arrange="row">Row</button>
+                  <button type="button" class="gs-btn" data-arrange="concentric">Nested</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="gs-micro-label">SELECTED SHAPE PRIMITIVE</span>
+                <div class="gs-primitive-grid" role="group" aria-label="Selected shape primitive">
+                  <button type="button" class="gs-btn is-active" data-shape-type="organic">Organic</button>
+                  <button type="button" class="gs-btn" data-shape-type="circle">Circle</button>
+                  <button type="button" class="gs-btn" data-shape-type="square">Square</button>
+                  <button type="button" class="gs-btn" data-shape-type="triangle">Triangle</button>
+                  <button type="button" class="gs-btn" data-shape-type="hexagon">Hexagon</button>
+                  <button type="button" class="gs-btn" data-shape-type="diamond">Diamond</button>
+                  <button type="button" class="gs-btn" data-shape-type="ring">Bi-Lobe</button>
+                  <button type="button" class="gs-btn" data-shape-type="star">Star</button>
+                </div>
+              </div>
+
+              <div class="gs-slider-stack">
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-shape-size">Shape Size</label>
+                      <span class="gs-slider-readout" data-shape-readout="size">1.0</span>
+                    </div>
+                    <input id="gs-shape-size" class="gs-range" type="range" min="0.2" max="1.8" step="0.02" value="1.0" data-shape-param="size">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-shape-spin">Shape Spin</label>
+                      <span class="gs-slider-readout" data-shape-readout="spin">0.0°</span>
+                    </div>
+                    <input id="gs-shape-spin" class="gs-range" type="range" min="-180" max="180" step="1" value="0" data-shape-param="spin">
+                  </div>
+                </div>
+
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-shape-x">Offset X</label>
+                      <span class="gs-slider-readout" data-shape-readout="x">0.0</span>
+                    </div>
+                    <input id="gs-shape-x" class="gs-range" type="range" min="-0.75" max="0.75" step="0.02" value="0" data-shape-param="x">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-shape-y">Offset Y</label>
+                      <span class="gs-slider-readout" data-shape-readout="y">0.0</span>
+                    </div>
+                    <input id="gs-shape-y" class="gs-range" type="range" min="-0.75" max="0.75" step="0.02" value="0" data-shape-param="y">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs-dos-row">
+            <div class="gs-rail-cell">
+              <span>SPACE</span>
+              <span>3-AXIS</span>
+            </div>
+            <div class="gs-dos-body">
+              <span class="gs-micro-label">SCALE, TWIRL &amp; CURVATURE</span>
+              <div class="gs-slider-stack">
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-scale">Global Scale</label>
+                    <span class="gs-slider-readout" data-readout="scale">0.9</span>
+                  </div>
+                  <input id="gs-scale" class="gs-range" type="range" min="0.25" max="2.2" step="0.02" value="0.92" data-param="scale">
+                </div>
+
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-scaleX">Scale X</label>
+                      <span class="gs-slider-readout" data-readout="scaleX">1.0</span>
+                    </div>
+                    <input id="gs-scaleX" class="gs-range" type="range" min="0.35" max="2.2" step="0.02" value="1" data-param="scaleX">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-scaleY">Scale Y</label>
+                      <span class="gs-slider-readout" data-readout="scaleY">1.0</span>
+                    </div>
+                    <input id="gs-scaleY" class="gs-range" type="range" min="0.35" max="2.2" step="0.02" value="1" data-param="scaleY">
+                  </div>
+                </div>
+
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-rotX">Twirl X (Pitch)</label>
+                    <span class="gs-slider-readout" data-readout="rotX">0.0°</span>
+                  </div>
+                  <input id="gs-rotX" class="gs-range" type="range" min="-180" max="180" step="1" value="12" data-param="rotX">
+                </div>
+
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-rotY">Twirl Y (Yaw)</label>
+                    <span class="gs-slider-readout" data-readout="rotY">0.0°</span>
+                  </div>
+                  <input id="gs-rotY" class="gs-range" type="range" min="-180" max="180" step="1" value="28" data-param="rotY">
+                </div>
+
+                <div class="gs-slider-row">
+                  <div class="gs-slider-head">
+                    <label class="gs-slider-label" for="gs-rotZ">Twirl Z (Helix)</label>
+                    <span class="gs-slider-readout" data-readout="rotZ">24.0°</span>
+                  </div>
+                  <input id="gs-rotZ" class="gs-range" type="range" min="-180" max="180" step="1" value="24" data-param="rotZ">
+                </div>
+
+                <div class="gs-slider-pair">
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-noise">Organic Drift</label>
+                      <span class="gs-slider-readout" data-readout="noise">0.3</span>
+                    </div>
+                    <input id="gs-noise" class="gs-range" type="range" min="0" max="1.2" step="0.02" value="0.34" data-param="noise">
+                  </div>
+                  <div class="gs-slider-row">
+                    <div class="gs-slider-head">
+                      <label class="gs-slider-label" for="gs-flowSpeed">Flow Speed</label>
+                      <span class="gs-slider-readout" data-readout="flowSpeed">0.7</span>
+                    </div>
+                    <input id="gs-flowSpeed" class="gs-range" type="range" min="0.05" max="2.5" step="0.05" value="0.70" data-param="flowSpeed">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <section class="gs-gallery-band" data-gallery-band hidden aria-label="Saved sculptures">
+      <div class="frame gs-gallery-frame">
+        <div class="gs-gallery-head">
+          <div class="gs-gallery-head-left">
+            <span class="gs-rail-tag-inline">Z.02 · SAVED SCULPTURES</span>
+            <h2 class="gs-gallery-title">Saved Sculptures</h2>
+          </div>
+          <p class="gs-gallery-sub">Click any saved sculpture to load its parameters into the live workbench or export clean SVG linework.</p>
+        </div>
+        <div class="gs-gallery-grid" data-gallery-mount></div>
+      </div>
+    </section>
+  </section>
+</ui-layout>

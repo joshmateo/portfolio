@@ -7,7 +7,7 @@ import { SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs
 import { buildCss } from './compiler/tokens.mjs';
 import { renderTemplate, createRegistry } from './compiler/components.mjs';
 import { injectMobileEnhancements } from './compiler/condenser.mjs';
-import { loadWritingArticles, loadLabs } from './compiler/content.mjs';
+import { parseFrontmatter, loadWritingArticles, loadLabs } from './compiler/content.mjs';
 import {
   buildSitemap,
   buildRobots,
@@ -149,45 +149,179 @@ function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, to
 </ui-layout>`;
 }
 
+function renderLabSpecimenSvg() {
+  return `<svg class="labs-plate-svg" viewBox="0 0 420 260" fill="none" aria-hidden="true">
+    <circle cx="210" cy="130" r="88" class="labs-svg-muted" />
+    <circle cx="210" cy="130" r="56" class="labs-svg-ink" stroke-dasharray="3 3" />
+    <rect x="174" y="94" width="72" height="72" class="labs-svg-ink" />
+    <line x1="90" y1="130" x2="330" y2="130" class="labs-svg-muted" stroke-dasharray="2 4" />
+    <line x1="210" y1="24" x2="210" y2="236" class="labs-svg-muted" stroke-dasharray="2 4" />
+    <circle cx="210" cy="130" r="7" class="labs-svg-accent-fill" />
+  </svg>`;
+}
+
 function buildLabsIndexTemplate(publicLabs) {
-  const bodyHtml = publicLabs.length > 0
-    ? `<ol class="publication-grid">
-          ${publicLabs
-            .map((lab, idx) => `<ui-writing-card
-              num="${escapeHtml(String(idx + 1).padStart(2, '0'))}"
-              meta="${escapeHtml(lab.status + (lab.datePublished ? ` · ${lab.datePublished.slice(0, 4)}` : ''))}"
-              glyph=""
-              title="${escapeHtml(lab.title)}"
-              hook="${escapeHtml(lab.description)}"
-              href="${escapeHtml(lab.url)}"
-              action="Open experiment →"
-              external="false"
-            />`)
-            .join('\n          ')}
-        </ol>`
-    : `<div class="prose">
-          <p class="editorial-lead">Interactive experiments in motion, layout systems, and design engineering live here.</p>
-          <p class="editorial-body">Each lab runs in an isolated CSS layer and ES module boundary so experiments never leak into core pages. First public experiments coming soon.</p>
+  const totalCount = publicLabs.length;
+  const totalPad = String(totalCount).padStart(2, '0');
+
+  const platesHtml = totalCount > 0
+    ? publicLabs
+        .map((lab, idx) => {
+          const num = String(idx + 1).padStart(2, '0');
+          const cssKb = lab.hasCss ? `${(Buffer.byteLength(lab.rawCss, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
+          const jsKb = lab.hasJs ? `${(Buffer.byteLength(lab.rawJs, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
+          const tagsHtml = (lab.tags || [])
+            .slice(0, 4)
+            .map((t) => `<span class="labs-tag">${escapeHtml(t)}</span>`)
+            .join('');
+          return `<article class="labs-plate">
+          <div class="labs-plate-bar">
+            <span class="labs-plate-num">SPECIMEN ${num} / ${totalPad}</span>
+            <div class="labs-plate-tags">${tagsHtml}</div>
+            <span class="labs-plate-status">${escapeHtml(lab.status || 'Interactive Lab')}${lab.datePublished ? ` · ${escapeHtml(lab.datePublished.slice(0, 4))}` : ''}</span>
+          </div>
+          <div class="labs-plate-grid">
+            <a class="labs-plate-visual" href="${escapeHtml(lab.url)}" aria-label="Open ${escapeHtml(lab.title)}">
+              <span class="labs-reg labs-reg-tl" aria-hidden="true">+</span>
+              <span class="labs-reg labs-reg-tr" aria-hidden="true">+</span>
+              <span class="labs-reg labs-reg-bl" aria-hidden="true">+</span>
+              <span class="labs-reg labs-reg-br" aria-hidden="true">+</span>
+              ${renderLabSpecimenSvg(lab.slug)}
+              <span class="labs-plate-coord" aria-hidden="true">PLATE ${num} · 1U = 12 PX</span>
+            </a>
+            <div class="labs-plate-info">
+              <h3 class="labs-plate-title"><a href="${escapeHtml(lab.url)}">${escapeHtml(lab.title)}</a></h3>
+              <p class="labs-plate-desc">${escapeHtml(lab.description)}</p>
+              <dl class="labs-spec-mini">
+                <div class="labs-spec-mini-row"><dt>Route</dt><dd><code>${escapeHtml(lab.url)}</code></dd></div>
+                <div class="labs-spec-mini-row"><dt>Isolation</dt><dd>@layer labs · ES module</dd></div>
+                <div class="labs-spec-mini-row"><dt>Payload</dt><dd>${cssKb} CSS · ${jsKb} JS</dd></div>
+                <div class="labs-spec-mini-row"><dt>State</dt><dd>${escapeHtml(lab.status || 'Live')}</dd></div>
+              </dl>
+              <div class="labs-plate-foot">
+                <a class="labs-launch-btn" href="${escapeHtml(lab.url)}">Launch Specimen <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+        </article>`;
+        })
+        .join('\n        ')
+    : `<div class="labs-empty-plate">
+          <p class="editorial-lead">Interactive experiments in optical geometry, layout systems, and design engineering live here.</p>
+          <p class="editorial-body">Each specimen runs in an isolated CSS layer and ES module boundary so experiments never bleed into the main portfolio.</p>
         </div>`;
 
+  const ledgerRows = publicLabs
+    .map((lab, idx) => {
+      const num = String(idx + 1).padStart(2, '0');
+      const cssKb = lab.hasCss ? `${(Buffer.byteLength(lab.rawCss, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
+      const jsKb = lab.hasJs ? `${(Buffer.byteLength(lab.rawJs, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
+      return `<tr>
+              <td>${num}</td>
+              <td><a href="${escapeHtml(lab.url)}">${escapeHtml(lab.title)}</a></td>
+              <td>${escapeHtml(lab.status || 'Interactive Lab')}</td>
+              <td class="labs-num-col">${cssKb}</td>
+              <td class="labs-num-col">${jsKb}</td>
+              <td class="labs-route-col"><code>${escapeHtml(lab.url)}</code></td>
+            </tr>`;
+    })
+    .join('\n            ');
+
   return `<ui-layout page="labs-index" mode="custom">
-  <header class="case-header">
-    <div class="frame grid-12">
-      <p class="case-header-eyebrow">Experiments / Sandbox</p>
-      <div class="case-header-title">
-        <h1 class="case-display">Interactive <em>Labs</em></h1>
-        <p class="case-subhead">Isolated JS, CSS, and motion prototypes built alongside the main portfolio architecture.</p>
+  <header class="case-header labs-hero">
+    <div class="frame">
+      <div class="labs-rule-strip">
+        <span>00 / LABS · SPECIMEN CATALOGUE</span>
+        <span>BOUNDARY · @LAYER LABS</span>
+        <span>UNIT GRID · 1U = 12 PX</span>
+      </div>
+      <div class="labs-hero-grid">
+        <div class="labs-hero-lead">
+          <h1 class="case-display labs-display">Design <em>Labs</em></h1>
+          <p class="case-subhead labs-subhead">A working playground for generative geometry, optical glass studies, and design-engineering tools. Every plate is built from scratch in an isolated sandbox with zero leakage into the main portfolio.</p>
+        </div>
+        <dl class="labs-hero-specs" aria-label="Laboratory specifications">
+          <div class="labs-hero-spec-row"><dt>Published</dt><dd>${totalPad} Active</dd></div>
+          <div class="labs-hero-spec-row"><dt>Workbench</dt><dd>Draft Slots Queued</dd></div>
+          <div class="labs-hero-spec-row"><dt>Architecture</dt><dd>Zero-Dep Static + ES Modules</dd></div>
+          <div class="labs-hero-spec-row"><dt>Guardrails</dt><dd>WCAG 2.2 AA · Prefers-Reduced-Motion</dd></div>
+        </dl>
       </div>
     </div>
   </header>
 
-  <section class="writing-section" id="labs-archive">
-    <div class="frame grid-12">
-      <div class="writing-rail">
-        <h2 class="section-num">${String(publicLabs.length).padStart(2, '0')} / Experiments</h2>
+  <section class="labs-plates-section" id="labs-archive" aria-label="Published Lab Specimens">
+    <div class="frame">
+      <div class="labs-section-bar">
+        <h2 class="section-num">01 / Specimen Plates</h2>
+        <span class="labs-section-meta">${totalPad} PUBLISHED · CLICK ANY PLATE TO OPEN</span>
       </div>
-      <div class="writing-list-wrap">
-        ${bodyHtml}
+      <div class="labs-plates-stack">
+        ${platesHtml}
+      </div>
+    </div>
+  </section>
+
+  <section class="labs-workbench-slots" aria-label="Upcoming Lab Slots">
+    <div class="frame">
+      <div class="labs-section-bar">
+        <h2 class="section-num">02 / In The Workbench</h2>
+        <span class="labs-section-meta">LOCAL DRAFTS · UNPUBLISHED</span>
+      </div>
+      <div class="labs-slots-grid">
+        <div class="labs-slot-card">
+          <div class="labs-slot-head">
+            <span>SLOT 02</span>
+            <span class="labs-slot-pill">DRAFT</span>
+          </div>
+          <h3 class="labs-slot-title">Carved Float Glass &amp; Contours</h3>
+          <p class="labs-slot-desc">3D extruded float-glass monoliths, twirling Superformula contour sheets, zero-blur WebGL2 mercury SDFs, and optical slicing layers.</p>
+          <span class="labs-slot-foot">Canvas2D · WebGL2 · SVG Export</span>
+        </div>
+        <div class="labs-slot-card">
+          <div class="labs-slot-head">
+            <span>SLOT 03</span>
+            <span class="labs-slot-pill">SCAFFOLD</span>
+          </div>
+          <h3 class="labs-slot-title">Optical Counting &amp; Motion Studies</h3>
+          <p class="labs-slot-desc">Clock-driven mathematical plates exploring modular chords, Euclidean rhythms, and deterministic 1 Hz state transitions.</p>
+          <span class="labs-slot-foot">1 Hz Clock · Inline SVG · 1U Grid</span>
+        </div>
+        <div class="labs-slot-card">
+          <div class="labs-slot-head">
+            <span>SLOT 04</span>
+            <span class="labs-slot-pill">OPEN</span>
+          </div>
+          <h3 class="labs-slot-title">Next Experiment</h3>
+          <p class="labs-slot-desc">Reserved slot for upcoming typography, shader, or interactive design-systems prototypes built inside the isolated lab boundary.</p>
+          <span class="labs-slot-foot">src/labs/_template/</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="labs-colophon-section" aria-label="Laboratory Telemetry Ledger">
+    <div class="frame">
+      <div class="labs-section-bar">
+        <h2 class="section-num">03 / Telemetry &amp; Colophon</h2>
+        <span class="labs-section-meta">BUILD-TIME INVENTORY</span>
+      </div>
+      <div class="labs-ledger-wrap">
+        <table class="labs-ledger">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Specimen</th>
+              <th>Status</th>
+              <th class="labs-num-col">CSS</th>
+              <th class="labs-num-col">JS</th>
+              <th class="labs-route-col">Route</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ledgerRows || '<tr><td colspan="6">No public specimens published yet.</td></tr>'}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -352,29 +486,91 @@ function build({ dev = false, quiet = false } = {}) {
     });
   }
 
-  // Lightweight /labs/index.html (core.js + main.css only; zero lab JS/CSS)
-  mergedPages['labs-index'] = {
-    output: 'labs/index.html',
-    url: '/labs/',
-    title: `Labs | ${rawSiteData.site.name}`,
-    description: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
-    ogTitle: `Labs | ${rawSiteData.site.name}`,
-    ogDescription: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
-    ogImage: defaultOg.ogImage,
-    ogImageWidth: defaultOg.ogImageWidth,
-    ogImageHeight: defaultOg.ogImageHeight,
-    ogImageAlt: defaultOg.ogImageAlt,
-    usesDefaultOgImage: true,
-    excludeFromLlmsFull: true,
-    sitemapPriority: '0.7',
-    ...(publicLabs.length === 0 ? { noindex: true } : {}),
-  };
-  pageSources.set('labs-index', {
-    kind: 'generated',
-    srcRel: '<generated:labs/index.html>',
-    html: buildLabsIndexTemplate(publicLabs),
-    isLab: false,
-  });
+  // /labs/index.html: use custom src/labs/index.html (+ isolated labs-home.css/js) if present,
+  // otherwise fall back to the lightweight generated Labs catalogue.
+  const customLabsHtmlPath = path.join(SRC, 'labs', 'index.html');
+  const customLabsCssPath = path.join(SRC, 'labs', 'labs-home.css');
+  const customLabsJsPath = path.join(SRC, 'labs', 'labs-home.js');
+  const labsRouterPath = path.join(SRC, 'labs', 'labs-router.js');
+  const hasLabsRouter = fs.existsSync(labsRouterPath);
+  const rawLabsRouter = hasLabsRouter ? fs.readFileSync(labsRouterPath, 'utf8') : '';
+  const labsRouterHash = hasLabsRouter
+    ? crypto.createHash('sha256').update(rawLabsRouter).digest('hex').slice(0, 8)
+    : '';
+  const labsRouterHref = hasLabsRouter ? `/labs/labs-router.js?v=${labsRouterHash}` : '';
+
+  if (fs.existsSync(customLabsHtmlPath)) {
+    const rawCustomLabs = fs.readFileSync(customLabsHtmlPath, 'utf8');
+    const { data: labsFm, body: labsBody } = parseFrontmatter(rawCustomLabs, 'src/labs/index.html');
+    const hasHomeCss = fs.existsSync(customLabsCssPath);
+    const hasHomeJs = fs.existsSync(customLabsJsPath);
+    const rawHomeCss = hasHomeCss ? fs.readFileSync(customLabsCssPath, 'utf8') : '';
+    const rawHomeJs = hasHomeJs ? fs.readFileSync(customLabsJsPath, 'utf8') : '';
+    const scopedHomeCss = hasHomeCss
+      ? `/* GENERATED BY build.mjs (isolated labs landing stylesheet) */\n@layer labs {\n${rawHomeCss.trim()}\n}\n`
+      : '';
+    const homeCssHash = hasHomeCss ? crypto.createHash('sha256').update(scopedHomeCss).digest('hex').slice(0, 8) : '';
+    const homeJsHash = hasHomeJs ? crypto.createHash('sha256').update(rawHomeJs).digest('hex').slice(0, 8) : '';
+    const labsNoindex = Boolean(labsFm.noindex) || Boolean(labsFm.draft) || publicLabs.length === 0;
+    const labsTitle = labsFm.pageTitle || `${labsFm.title || 'Labs'} | ${rawSiteData.site.name}`;
+    const labsDesc = labsFm.description || `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`;
+
+    mergedPages['labs-index'] = {
+      output: 'labs/index.html',
+      url: '/labs/',
+      title: labsTitle,
+      description: labsDesc,
+      ogTitle: labsFm.ogTitle || labsTitle,
+      ogDescription: labsFm.ogDescription || labsDesc,
+      ogImage: labsFm.ogImage || defaultOg.ogImage,
+      ogImageWidth: labsFm.ogImageWidth || defaultOg.ogImageWidth,
+      ogImageHeight: labsFm.ogImageHeight || defaultOg.ogImageHeight,
+      ogImageAlt: labsFm.ogImageAlt || defaultOg.ogImageAlt,
+      usesDefaultOgImage: !labsFm.ogImage,
+      excludeFromLlmsFull: true,
+      sitemapPriority: '0.7',
+      labCssHref: hasHomeCss ? `/labs/labs-home.css?v=${homeCssHash}` : '',
+      labJsHref: hasHomeJs ? `/labs/labs-home.js?v=${homeJsHash}` : '',
+      labRouterHref: labsRouterHref,
+      ...(labsNoindex ? { noindex: true } : {}),
+    };
+    pageSources.set('labs-index', {
+      kind: 'labs-home',
+      srcRel: 'src/labs/index.html',
+      html: labsBody.trim(),
+      isLab: true,
+      labsHome: {
+        hasCss: hasHomeCss,
+        hasJs: hasHomeJs,
+        rawCss: rawHomeCss,
+        scopedCss: scopedHomeCss,
+        rawJs: rawHomeJs,
+      },
+    });
+  } else {
+    mergedPages['labs-index'] = {
+      output: 'labs/index.html',
+      url: '/labs/',
+      title: `Labs | ${rawSiteData.site.name}`,
+      description: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
+      ogTitle: `Labs | ${rawSiteData.site.name}`,
+      ogDescription: `Interactive frontend, motion, and design system experiments by ${rawSiteData.site.name}.`,
+      ogImage: defaultOg.ogImage,
+      ogImageWidth: defaultOg.ogImageWidth,
+      ogImageHeight: defaultOg.ogImageHeight,
+      ogImageAlt: defaultOg.ogImageAlt,
+      usesDefaultOgImage: true,
+      excludeFromLlmsFull: true,
+      sitemapPriority: '0.7',
+      ...(publicLabs.length === 0 ? { noindex: true } : {}),
+    };
+    pageSources.set('labs-index', {
+      kind: 'generated',
+      srcRel: '<generated:labs/index.html>',
+      html: buildLabsIndexTemplate(publicLabs),
+      isLab: false,
+    });
+  }
 
   // Register each isolated lab under lab:<slug>
   for (const lab of discoveredLabs) {
@@ -383,6 +579,7 @@ function build({ dev = false, quiet = false } = {}) {
       ...lab.pageMeta,
       labCssHref: lab.hasCss ? `/labs/${lab.slug}/lab.css?v=${lab.cssHash}` : '',
       labJsHref: lab.hasJs ? `/labs/${lab.slug}/lab.js?v=${lab.jsHash}` : '',
+      labRouterHref: labsRouterHref,
       excludeFromLlmsFull: true,
     };
     pageSources.set(pageKey, {
@@ -461,6 +658,7 @@ function build({ dev = false, quiet = false } = {}) {
     const routeBundle = routeBundleForPage(key, projectSlugs);
     const expectedScripts = [`/scripts/core.js?v=${jsHashes.core}`];
     if (routeBundle) expectedScripts.push(`/scripts/${routeBundle}.js?v=${jsHashes[routeBundle]}`);
+    if (meta.labRouterHref) expectedScripts.push(meta.labRouterHref);
     if (meta.labJsHref) expectedScripts.push(meta.labJsHref);
 
     // Guarantee zero lab JS/CSS bleed onto /labs/index.html or Home
@@ -478,6 +676,17 @@ function build({ dev = false, quiet = false } = {}) {
     }
     if (srcInfo.isLab && srcInfo.lab?.hasJs) {
       pendingWrites.push([`labs/${srcInfo.lab.slug}/lab.js`, srcInfo.lab.rawJs]);
+    }
+    if (srcInfo.kind === 'labs-home' && srcInfo.labsHome?.hasCss) {
+      try {
+        validateLabCss(srcInfo.labsHome.rawCss, 'src/labs/labs-home.css');
+      } catch (err) {
+        allPageErrors.push(err.message);
+      }
+      pendingWrites.push(['labs/labs-home.css', srcInfo.labsHome.scopedCss]);
+    }
+    if (srcInfo.kind === 'labs-home' && srcInfo.labsHome?.hasJs) {
+      pendingWrites.push(['labs/labs-home.js', srcInfo.labsHome.rawJs]);
     }
 
     try {
@@ -563,6 +772,19 @@ function build({ dev = false, quiet = false } = {}) {
   pendingWrites.push(['llms.txt', buildLlmsTxt(siteData)]);
   pendingWrites.push(['llms-full.txt', llmsFullTxt]);
 
+  // Emit shared labs AJAX transition router when present
+  if (hasLabsRouter) {
+    pendingWrites.push(['labs/labs-router.js', rawLabsRouter]);
+  }
+
+  // Emit per-lab author-curated specimens.json files when present
+  for (const lab of discoveredLabs) {
+    const specPath = path.join(SRC, 'labs', lab.slug, 'specimens.json');
+    if (fs.existsSync(specPath)) {
+      pendingWrites.push([`labs/${lab.slug}/specimens.json`, fs.readFileSync(specPath, 'utf8')]);
+    }
+  }
+
   const budgets = checkByteBudgets(compiledCss, jsBundles);
 
   if (dev) {
@@ -584,6 +806,13 @@ function build({ dev = false, quiet = false } = {}) {
     if (fs.existsSync(scriptsSrc)) {
       copyTreeFast(scriptsSrc, path.join(DIST, 'scripts'));
     }
+    for (const lab of discoveredLabs) {
+      if (!lab.lib) continue;
+      const libSrc = path.join(SRC, 'lib', lab.lib);
+      if (fs.existsSync(libSrc)) {
+        copyTreeFast(libSrc, path.join(DIST, 'labs', lab.slug, 'engine'));
+      }
+    }
     for (const [relPath, content] of pendingWrites) {
       write(relPath, content, DIST);
     }
@@ -604,6 +833,13 @@ function build({ dev = false, quiet = false } = {}) {
       const scriptsSrc = path.join(SRC, 'scripts');
       if (fs.existsSync(scriptsSrc)) {
         copyTreeFast(scriptsSrc, path.join(distNext, 'scripts'));
+      }
+      for (const lab of discoveredLabs) {
+        if (!lab.lib) continue;
+        const libSrc = path.join(SRC, 'lib', lab.lib);
+        if (fs.existsSync(libSrc)) {
+          copyTreeFast(libSrc, path.join(distNext, 'labs', lab.slug, 'engine'));
+        }
       }
 
       for (const [relPath, content] of pendingWrites) {

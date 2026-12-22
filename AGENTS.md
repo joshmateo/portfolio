@@ -64,7 +64,8 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
    - `src/scripts/core.js` (`initMobileCarousels`) attaches accessible Prev/Next chevron icon buttons (`‹` / `›`) with `aria-label`, `disabled` boundary states, and keyboard focus rings.
    - **Spatial Coupling:** Controls MUST sit immediately above the scrollable strip (`.carousel-eyebrow-row` with `01 / N` counter), EXCEPT when a section header sits directly above with zero intervening copy (`data-carousel-dock="<selector>"`, e.g., `02 / Selected Work`).
    - Controls MUST auto-hide (`hidden`) whenever the rail does not horizontally overflow (desktop).
-5. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
+5. **Single-Seam Adjacent Sections (Zero Dead-Space Strips):** Never leave empty negative-space bands trapped between two parallel horizontal rules (e.g., an outgoing section's `border-bottom` plus `padding-bottom` stacked above `.next-section`'s `border-top` or `footer`). Adjacent sections must combine cleanly with **one single horizontal hairline divider** separating them.
+6. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
 6. **Copy & Voice Standards:**
    - Write in Josh's warm, plain-English voice — grounded in craft and people, never compiler or whitepaper jargon.
    - Use **Article** (never "Essay") in all user-facing copy and metadata.
