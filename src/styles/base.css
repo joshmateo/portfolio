@@ -69,6 +69,7 @@
 }
 
 html {
+  color-scheme: dark;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -77,22 +78,10 @@ html {
   overflow-x: clip;
   /* WCAG 2.4.11 Focus Not Obscured: keep focused elements & anchor targets clear of the fixed nav */
   scroll-padding-top: calc(var(--nav-h) + 24px);
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
 }
 
-html::-webkit-scrollbar {
-  width: 6px;
-  background: transparent;
-}
-
-html::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-html::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
+[data-theme="paper"] {
+  color-scheme: light;
 }
 
 h1, h2, h3, h4, p, blockquote {
