@@ -1,0 +1,37 @@
+[
+  {
+    "id": "glass-1797910997207",
+    "name": "rm-0001",
+    "meta": "Pure 3D Linework · Float Glass",
+    "desc": "1 shape across 64 layers (Shape Depth 0.0, Panel Depth 0.0, Carve 0.0).",
+    "params": {
+      "palette": "float-light",
+      "glassMode": "layered",
+      "shapeCount": 64,
+      "shapeDepth": 0,
+      "panelDepth": 0,
+      "stackSpread": 0.64,
+      "carveDepth": 0,
+      "carveFlare": -0.38,
+      "scale": 1.01,
+      "scaleX": 1.51,
+      "scaleY": 1.55,
+      "rotX": -32,
+      "rotY": 30,
+      "rotZ": 34,
+      "noise": 1.2,
+      "flowSpeed": 2,
+      "seed": 1042,
+      "phase": 349.819,
+      "shapes": [
+        {
+          "type": "star",
+          "x": 0.07,
+          "y": -0.05,
+          "size": 0.62,
+          "spin": -146
+        }
+      ]
+    }
+  }
+]

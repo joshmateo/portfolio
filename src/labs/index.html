@@ -1,0 +1,194 @@
+---
+title: "Design Labs · Extruded Glass Archive"
+description: "Interactive 3D contour sculpture, float-glass optics, and signal-slice glitch workbenches by Josh Mateo."
+datePublished: "2026-12-21"
+draft: false
+status: "Interactive Archive"
+tags: ["Glass","WebGL2","Swiss","Optics"]
+---
+<ui-layout page="labs-index" mode="custom" active="labs">
+  <section class="dm-stage" data-dm-stage aria-label="Design Labs Spatial Glass Archive">
+    <!-- ===================================================================
+         FULL-BLEED 100VW x 100VH SPATIAL VIEWPORT
+         =================================================================== -->
+    <div class="dm-viewport" data-dm-viewport>
+      <canvas class="dm-gl-canvas" data-dm-canvas aria-hidden="true"></canvas>
+
+      <!-- Clean Invisible Hit-Target Over Settled Front Glass Panel (Optical View) -->
+      <a class="dm-center-hit" data-dm-enter href="/labs/sculpt/" aria-label="Enter Sculpt study"></a>
+
+      <!-- Accessible Per-Panel Hit-Targets (Specimen Grid View) -->
+      <div class="dm-grid-hits" data-dm-grid-hits hidden>
+        <a class="dm-grid-hit" data-grid-hit="0" href="/labs/sculpt/" aria-label="Enter 01 Sculpt"></a>
+        <a class="dm-grid-hit" data-grid-hit="1" href="/labs/glitch/" aria-label="Enter 02 Glitch"></a>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SITE-CONTAINER-LOCKED OVERLAY (.frame locks outer edges to masthead)
+         Top-Left: View Mode Toggle (Optical Stack vs 3-Column Specimen Grid)
+         Right: Top Technical Dossier + Open Middle Study Header + Bottom Index
+         =================================================================== -->
+    <div class="frame dm-frame-overlay">
+      <div class="dm-view-switch" role="group" aria-label="Laboratory view mode">
+        <span class="dm-view-kicker">VIEW</span>
+        <div class="dm-view-opts">
+          <button
+            type="button"
+            class="dm-view-btn is-active"
+            data-dm-view="optical"
+            aria-pressed="true"
+            title="Optical stack list view"
+          >
+            <svg class="dm-view-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <line x1="3.25" y1="2.25" x2="10.75" y2="2.25" stroke="currentColor" stroke-width="1.2" />
+              <line x1="2.25" y1="4.75" x2="11.75" y2="4.75" stroke="currentColor" stroke-width="1.2" />
+              <rect x="1.5" y="7.25" width="11" height="4.75" stroke="currentColor" stroke-width="1.25" />
+            </svg>
+            <span>List</span>
+          </button>
+          <button
+            type="button"
+            class="dm-view-btn"
+            data-dm-view="grid"
+            aria-pressed="false"
+            title="All panels 3-column grid view"
+          >
+            <svg class="dm-view-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="4.5" height="4.5" stroke="currentColor" stroke-width="1.25" />
+              <rect x="8" y="1.5" width="4.5" height="4.5" stroke="currentColor" stroke-width="1.25" />
+              <rect x="1.5" y="8" width="4.5" height="4.5" stroke="currentColor" stroke-width="1.25" />
+              <rect x="8" y="8" width="4.5" height="4.5" stroke="currentColor" stroke-width="1.25" />
+            </svg>
+            <span>Grid</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="dm-float-rail" data-dm-dossier aria-label="Laboratory Dossier and Study Index">
+        <!-- PART 01 (TOP FLOATING CARD): Compact Technical Specs & Inquiry -->
+        <div class="dm-float-card dm-float-card--top">
+          <!-- Row 01: Top Swiss Masthead -->
+          <header class="dm-grid-row dm-row-top">
+            <div class="dm-cell dm-cell--rail dm-big-num" data-dm-big-num>01</div>
+            <div class="dm-cell dm-cell--span2 dm-top-meta">
+              <h1 class="dm-panel-h1" data-dm-panel-h1>SCULPT</h1>
+              <span class="dm-top-domain" data-dm-domain>TOPOGRAPHY</span>
+            </div>
+            <div class="dm-cell dm-top-status">
+              <div class="dm-status-line">
+                <span class="dm-status-dot" data-dm-dot aria-hidden="true"></span>
+                <span data-dm-status>ACTIVE</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Row 02: Notes + Tools Split -->
+          <div class="dm-grid-row dm-row-story">
+            <div class="dm-cell dm-cell--rail dm-rail-tag">
+              <span>NOTES</span>
+            </div>
+            <div class="dm-cell dm-cell--span2 dm-story-cell">
+              <p class="dm-dos-inquiry" data-dm-inquiry>
+                Manipulate contours and glass-like textures to disrupt the equilibrium.
+              </p>
+            </div>
+            <div class="dm-cell dm-tools-cell">
+              <span class="dm-micro-label">TOOLS INSIDE</span>
+              <ul class="dm-tool-list" data-dm-tools>
+                <li>Home sculpture</li>
+                <li>Shape Depth 0..1.6</li>
+                <li>Multi-shape 1..6</li>
+                <li>Save + SVG</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Row 03: 3-Column Spec Matrix -->
+          <div class="dm-grid-row dm-row-specs">
+            <div class="dm-cell dm-cell--rail dm-rail-tag">
+              <span>SPEC</span>
+            </div>
+            <div class="dm-cell dm-spec-unit">
+              <span class="dm-micro-label">ENGINE</span>
+              <strong data-dm-spec-0>3D Contours</strong>
+            </div>
+            <div class="dm-cell dm-spec-unit">
+              <span class="dm-micro-label">SURFACE</span>
+              <strong data-dm-spec-1>Multi-Shape</strong>
+            </div>
+            <div class="dm-cell dm-spec-unit">
+              <span class="dm-micro-label">RUNTIME</span>
+              <strong data-dm-fps>NO-COLLIDE 3D</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE OPEN ARCHITECTURAL BAY: Right-Aligned Study Title (01) & Subtext (02) -->
+        <div class="dm-middle-bay" data-dm-middle>
+          <div class="dm-middle-half dm-middle-half--top">
+            <div class="dm-middle-rail dm-middle-rail--top">
+              <span>STUDY</span>
+            </div>
+            <div class="dm-middle-title-wrap">
+              <h2 class="dm-dos-title" data-dm-title>Sculpt</h2>
+            </div>
+          </div>
+          <div class="dm-middle-half dm-middle-half--bot">
+            <div class="dm-middle-rail dm-middle-rail--bot">
+              <span data-dm-ratio>01/02</span>
+            </div>
+            <div class="dm-middle-desc-wrap">
+              <p class="dm-dos-lead" data-dm-desc>
+                Life isn't truly flat. Inspired by the Japanese water patterns in traditional kimono textiles and the sleeves on my legs, this piece gives suspended contour lines real depth.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART 02 (BOTTOM FLOATING CARD): Controlled Directory + World Entry -->
+        <div class="dm-float-card dm-float-card--bottom">
+          <nav class="dm-panel-index" aria-label="Laboratory study index">
+            <div class="dm-grid-row dm-index-header">
+              <div class="dm-cell dm-cell--rail">IDX</div>
+              <div class="dm-cell dm-cell--span2">GRAPHIC SPECIMENS</div>
+              <div class="dm-cell">DOMAIN</div>
+            </div>
+
+            <ol class="dm-index-rows" data-dm-index>
+              <li>
+                <button type="button" class="dm-grid-row dm-idx-btn is-active" data-select-study="0" title="Click again to open Sculpt">
+                  <span class="dm-cell dm-cell--rail dm-idx-num">01</span>
+                  <span class="dm-cell dm-cell--span2 dm-idx-title">
+                    <span>Sculpt</span>
+                    <canvas class="dm-barcode" width="84" height="12" aria-hidden="true"></canvas>
+                  </span>
+                  <span class="dm-cell dm-idx-cat">
+                    <span>3D SCULPTURE</span>
+                    <span class="dm-idx-arrow" aria-hidden="true">↗</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="dm-grid-row dm-idx-btn" data-select-study="1" title="Click again to open Glitch">
+                  <span class="dm-cell dm-cell--rail dm-idx-num">02</span>
+                  <span class="dm-cell dm-cell--span2 dm-idx-title">
+                    <span>Glitch</span>
+                    <canvas class="dm-barcode" width="84" height="12" aria-hidden="true"></canvas>
+                  </span>
+                  <span class="dm-cell dm-idx-cat">
+                    <span>SIGNAL SLICE</span>
+                    <span class="dm-idx-arrow" aria-hidden="true">↗</span>
+                  </span>
+                </button>
+              </li>
+            </ol>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Floating Contextual Cursor Tag -->
+    <div class="dm-cursor-tag" data-dm-float-tag aria-hidden="true">ENTER STUDY ↗</div>
+  </section>
+</ui-layout>

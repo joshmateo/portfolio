@@ -1,0 +1,435 @@
+/* Isolated Lab Sub-Page Tool Scaffold Styles (@layer labs) — Unified Swiss Dossier Grid */
+
+.tpl-shell {
+  --rail-w: 52px;
+  --inspector-w: clamp(360px, 31vw, 456px);
+  --grid-strong: color-mix(in srgb, var(--ink) 16%, transparent);
+  --grid-line: color-mix(in srgb, var(--ink) 11%, transparent);
+  --grid-soft: color-mix(in srgb, var(--ink) 6.5%, transparent);
+  padding-top: var(--nav-h, 64px);
+  padding-bottom: 72px;
+}
+
+.tpl-top-band {
+  border-bottom: 1px solid var(--grid-line);
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+.tpl-top-band-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  border-left: 1px solid var(--grid-line);
+  border-right: 1px solid var(--grid-line);
+}
+
+.tpl-top-bay {
+  padding: 12px 18px 12px 14px;
+  border-right: 1px solid var(--grid-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.tpl-top-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-back-switch {
+  height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--grid-strong);
+  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tpl-back-switch:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tpl-switch-box {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--grid-strong);
+  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+}
+
+.tpl-switch-kicker {
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  border-right: 1px solid var(--grid-line);
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tpl-switch-opts {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lab-sub-btn {
+  appearance: none;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.lab-sub-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.lab-sub-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tpl-bay-code {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tpl-top-rail-head {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+}
+
+.tpl-rail-cell {
+  padding: 8px 8px 8px 10px;
+  border-right: 1px solid var(--grid-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-big-num {
+  justify-content: center;
+  align-items: center;
+  padding-inline: 6px;
+  font-size: 1.22rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--accent-plum);
+}
+
+.tpl-rail-head-meta {
+  padding: 8px 12px;
+  border-right: 1px solid var(--grid-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.tpl-panel-h1 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tpl-top-domain {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tpl-top-status {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tpl-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.tpl-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-plum);
+}
+
+.tpl-coords {
+  font-size: 0.51rem;
+  color: var(--ink-muted);
+}
+
+.tpl-grid-band {
+  border-bottom: 1px solid var(--grid-line);
+  background-image: linear-gradient(to bottom, var(--grid-soft) 1px, transparent 1px);
+  background-size: 100% 96px;
+}
+
+.tpl-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  border-left: 1px solid var(--grid-line);
+  border-right: 1px solid var(--grid-line);
+}
+
+.tpl-stage-bay {
+  padding: 24px 28px 28px 20px;
+  border-right: 1px solid var(--grid-line);
+}
+
+.tpl-stage-frame {
+  position: relative;
+  border: 1px solid var(--grid-strong);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+}
+
+.tpl-cross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tpl-cross::before,
+.tpl-cross::after {
+  content: "";
+  position: absolute;
+  background: var(--accent-plum);
+}
+
+.tpl-cross::before { left: 0; right: 0; top: 4px; height: 1px; }
+.tpl-cross::after { top: 0; bottom: 0; left: 4px; width: 1px; }
+.tpl-cross--tl { top: -5px; left: -5px; }
+.tpl-cross--tr { top: -5px; right: -5px; }
+.tpl-cross--bl { bottom: -5px; left: -5px; }
+.tpl-cross--br { bottom: -5px; right: -5px; }
+
+.tpl-plate-bar,
+.tpl-telemetry-bar {
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tpl-plate-bar {
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.tpl-telemetry-bar {
+  border-top: 1px solid var(--grid-line);
+}
+
+.tpl-plate-id {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tpl-plate-sub {
+  color: var(--ink-muted);
+}
+
+.lab-sub-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+.lab-sub-viewport.has-grid {
+  background-image:
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--accent-plum) 16%, transparent) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent-plum) 16%, transparent) 0 1px, transparent 1px 12px);
+}
+
+.lab-sub-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tpl-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--ink-muted);
+}
+
+.tpl-stat strong {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-dossier-rail {
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+}
+
+.tpl-dos-row {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.tpl-dos-row:last-child {
+  border-bottom: 0;
+}
+
+.tpl-dos-body {
+  padding: 12px 14px;
+}
+
+.tpl-dos-title {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.026em;
+  color: var(--ink);
+}
+
+.tpl-dos-lead,
+.tpl-dos-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+.tpl-micro-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.53rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tpl-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tpl-spec-cell {
+  padding: 9px 11px;
+  border-right: 1px solid var(--grid-line);
+}
+
+.tpl-spec-cell:last-child {
+  border-right: 0;
+}
+
+.tpl-spec-cell strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.tpl-dos-row--formula .tpl-formula-cell {
+  padding: 9px 14px;
+  background: color-mix(in srgb, var(--bg) 48%, transparent);
+}
+
+.tpl-formula {
+  display: block;
+  padding-left: 8px;
+  border-left: 2px solid var(--accent-plum);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--ink);
+}
+
+@media (max-width: 1080px) {
+  .tpl-top-band-inner,
+  .tpl-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tpl-top-bay,
+  .tpl-stage-bay {
+    border-right: 0;
+    border-bottom: 1px solid var(--grid-line);
+  }
+
+  .tpl-stage-bay {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-sub-btn,
+  .tpl-back-switch {
+    transition: none;
+  }
+}

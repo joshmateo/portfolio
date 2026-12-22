@@ -329,6 +329,154 @@ function createRegistry(siteData, cssHash, jsHashes) {
     </section>`;
   };
 
+  const renderLabPanelEmblem = (kind) => {
+    if (kind === 'glitch') {
+      // Swiss drafting plate: horizontal signal-slice hairlines + pre-projected Halftone Matrix skull
+      const topDots = [];
+      const midDots = [];
+      const botDots = [];
+      const scale = 0.86;
+      const toX = (x) => (200 + (x - 120) * scale).toFixed(1);
+      const toY = (y) => (112 + (y - 100) * scale).toFixed(1);
+      for (let y = 26; y <= 174; y += 9.2) {
+        for (let x = 36; x <= 204; x += 9.2) {
+          const dx = (x - 120) / 51;
+          const dy = (y - 77) / 47;
+          const craniumD = Math.hypot(dx, dy);
+          const inCranium = craniumD <= 1.0 && y <= 113;
+          const cheekL = Math.hypot((x - 84) / 20, (y - 98) / 14) <= 1.0;
+          const cheekR = Math.hypot((x - 156) / 20, (y - 98) / 14) <= 1.0;
+          const inCheek = (cheekL || cheekR) && y <= 115;
+          const inJaw = x >= 94 && x <= 146 && y >= 106 && y <= 142;
+          const toothGap = y > 122 && (Math.abs(x - 107) < 2.2 || Math.abs(x - 120) < 2.2 || Math.abs(x - 133) < 2.2);
+
+          const b1 = Math.abs((y - 144) - (x - 120) * 0.31) < 6.2 && x >= 44 && x <= 196;
+          const b2 = Math.abs((y - 144) + (x - 120) * 0.31) < 6.2 && x >= 44 && x <= 196;
+          const end1 = Math.hypot(x - 46, y - 121) < 9.5 || Math.hypot(x - 194, y - 167) < 9.5;
+          const end2 = Math.hypot(x - 46, y - 167) < 9.5 || Math.hypot(x - 194, y - 121) < 9.5;
+          const inBones = b1 || b2 || end1 || end2;
+
+          const eL = Math.hypot(x - 98, y - 84) < 13.5;
+          const eR = Math.hypot(x - 142, y - 84) < 13.5;
+          const inEye = eL || eR;
+          const inNose = Math.abs(x - 120) < (y - 94) * 0.48 && y >= 96 && y <= 111;
+
+          const sx = toX(x);
+          const sy = toY(y);
+          const bucket = y < 86 ? topDots : (y < 124 ? midDots : botDots);
+
+          if ((inCranium || inCheek || (inJaw && !toothGap)) && !inEye && !inNose) {
+            const dist = Math.min(1, Math.hypot((x - 102) / 64, (y - 58) / 70));
+            const rim = Math.max(0, Math.min(1, (craniumD - 0.72) / 0.28));
+            const shade = Math.min(1, 0.22 + dist * 0.68 + rim * 0.28);
+            const r = ((1.05 + shade * 1.55) * scale).toFixed(2);
+            bucket.push(`<circle class="p-focal-solid" cx="${sx}" cy="${sy}" r="${r}"/>`);
+          } else if (inBones && !inCranium && !inJaw && !inCheek) {
+            bucket.push(`<circle class="p-hair" cx="${sx}" cy="${sy}" r="1.45"/>`);
+          }
+        }
+      }
+      // Focal reticle eye cores matching 03.2 / 03.3 drafting vocabulary
+      const eyeLx = toX(98);
+      const eyeRx = toX(142);
+      const eyeY = toY(84);
+      midDots.push(
+        `<circle class="p-fill-bg p-focal" cx="${eyeLx}" cy="${eyeY}" r="5.2"/>`,
+        `<circle class="p-focal-solid" cx="${eyeLx}" cy="${eyeY}" r="2.1"/>`,
+        `<circle class="p-fill-bg p-focal" cx="${eyeRx}" cy="${eyeY}" r="5.2"/>`,
+        `<circle class="p-focal-solid" cx="${eyeRx}" cy="${eyeY}" r="2.1"/>`
+      );
+      return `<svg class="publication-glyph next-writing-glyph next-lab-glyph" viewBox="0 0 400 225" fill="none" aria-hidden="true">
+            <line class="p-hair" x1="200" y1="24" x2="200" y2="201" stroke-dasharray="2 4"/>
+            <line class="p-hair" x1="56" y1="68" x2="344" y2="68" stroke-dasharray="2 3"/>
+            <line class="p-hair" x1="48" y1="100" x2="352" y2="100"/>
+            <line class="p-hair" x1="48" y1="132" x2="352" y2="132"/>
+            <line class="p-hair" x1="56" y1="164" x2="344" y2="164" stroke-dasharray="2 3"/>
+            <g class="p-lab-slice-top">${topDots.join('')}</g>
+            <g class="p-lab-slice-mid">${midDots.join('')}</g>
+            <g class="p-lab-slice-bot">${botDots.join('')}</g>
+          </svg>`;
+    }
+    // Swiss drafting plate: receding sharp-cornered orthographic glass stack
+    return `<svg class="publication-glyph next-writing-glyph next-lab-glyph" viewBox="0 0 400 225" fill="none" aria-hidden="true">
+            <line class="p-hair" x1="136" y1="44" x2="94" y2="72" stroke-dasharray="2 3"/>
+            <line class="p-hair" x1="264" y1="44" x2="306" y2="72" stroke-dasharray="2 3"/>
+            <line class="p-hair" x1="136" y1="134" x2="94" y2="184" stroke-dasharray="2 3"/>
+            <line class="p-hair" x1="264" y1="134" x2="306" y2="184" stroke-dasharray="2 3"/>
+            <rect class="p-fill-bg p-hair p-lab-plate-back" x="136" y="44" width="128" height="90" stroke-dasharray="2 3"/>
+            <rect class="p-fill-bg p-hair p-lab-plate-mid" x="115" y="58" width="170" height="108"/>
+            <g class="p-lab-plate-front">
+              <rect class="p-fill-bg p-focal" x="94" y="72" width="212" height="112"/>
+            </g>
+          </svg>`;
+  };
+
+  const renderLabNextBanner = (pageKey) => {
+    if (!pageKey.startsWith('lab:')) return '';
+    const slug = pageKey.slice(4);
+    const orderedLabs = (siteData.labs || []).filter((l) => !l.draft);
+    const idx = orderedLabs.findIndex((l) => l.slug === slug);
+    if (idx === -1) return '';
+    const nextLab = idx < orderedLabs.length - 1 ? orderedLabs[idx + 1] : null;
+
+    if (!nextLab) {
+      return `
+    <section class="next-section" aria-label="Back to Design Labs">
+      <a class="next-card" href="/labs/" data-brand="home">
+        <div class="next-card-copy">
+          <div class="next-card-top">
+            <span class="next-brand-text">Design Labs</span>
+            <h2 class="next-card-years">Back to Archive</h2>
+          </div>
+          <div class="next-card-main">
+            <p class="next-card-title">Return to Archive</p>
+            <p class="next-card-hook">Explore all interactive 3D contour, float-glass, and signal-slice studies.</p>
+          </div>
+          <div class="next-card-foot">
+            <span class="next-card-scope">Sculpt · Glitch · Optics</span>
+            <span class="next-card-cta">Return to Labs <span class="next-card-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </div>
+        <div class="next-card-bay" aria-hidden="true">
+          <span class="next-bay-cross-h"></span>
+          <span class="next-bay-cross-v"></span>
+          ${renderLabPanelEmblem('archive')}
+        </div>
+      </a>
+    </section>`;
+    }
+
+    const nextNum = String(idx + 2).padStart(2, '0');
+    const nextScope = Array.isArray(nextLab.tags) && nextLab.tags.length > 0
+      ? nextLab.tags.slice(0, 3).join(' · ')
+      : (nextLab.status || 'Interactive Study');
+
+    return `
+    <section class="next-section" aria-label="Next Lab Study">
+      <a class="next-card" href="${escapeHtml(nextLab.url)}" data-brand="home">
+        <div class="next-card-copy">
+          <div class="next-card-top">
+            <span class="next-brand-text">Study ${nextNum}</span>
+            <h2 class="next-card-years">Next Study</h2>
+          </div>
+          <div class="next-card-main">
+            <p class="next-card-title">${escapeHtml(nextLab.title)}</p>
+            <p class="next-card-hook">${escapeHtml(nextLab.description)}</p>
+          </div>
+          <div class="next-card-foot">
+            <span class="next-card-scope">${escapeHtml(nextScope)}</span>
+            <span class="next-card-cta">Enter Study <span class="next-card-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </div>
+        <div class="next-card-bay" aria-hidden="true">
+          <span class="next-bay-cross-h"></span>
+          <span class="next-bay-cross-v"></span>
+          ${renderLabPanelEmblem(nextLab.slug)}
+        </div>
+      </a>
+    </section>`;
+  };
+
   const renderArticleFooter = (article) => {
     const artIdx = articles.findIndex((a) => a.slug === article.slug);
     const nextArt = artIdx !== -1 && artIdx < articles.length - 1 ? articles[artIdx + 1] : null;
@@ -431,12 +579,13 @@ function createRegistry(siteData, cssHash, jsHashes) {
           : `<span class="mast-crumb-tag">${escapeHtml(proj.tag)}</span>`)
         : '';
       const isLab = pageKey.startsWith('lab:');
+      const labCrumbLabel = isLab ? String(pageMeta.title || 'Lab').split('|')[0].trim() : '';
       const navCrumbHtml = proj
         ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span>${navCrumbLogoHtml}</div>`
         : article
           ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(article.publication || article.category || 'Article')}</span></div>`
-          : isLab
-            ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">Labs</span></div>`
+          : isLab && labCrumbLabel
+            ? `\n        <div class="mast-case-crumb"><span class="mast-crumb-sep" aria-hidden="true">/</span><span class="mast-crumb-tag">${escapeHtml(labCrumbLabel)}</span></div>`
             : '';
 
       const ogImageAlt = pageMeta.ogImageAlt || pageMeta.ogTitle;
@@ -614,7 +763,7 @@ function createRegistry(siteData, cssHash, jsHashes) {
 
       const headerAndMain = isCustom
         ? `  <main id="main">
-${slot.trim()}
+${slot.trim()}${isLab ? renderLabNextBanner(pageKey) : ''}
   </main>`
         : proj
           ? `  <main id="main" data-case="${escapeHtml(proj.slug)}" style="--case-accent:${escapeHtml(proj.accent || 'var(--accent-brass)')}; --case-accent-text:${escapeHtml(proj.accentText || proj.accent || 'var(--accent-brass)')};">
@@ -676,10 +825,13 @@ ${slot.trim()}${renderNextBanner(pageKey)}
         ? `\n  <script defer src="/scripts/${routeBundle}.js?v=${jsHashes[routeBundle]}"></script>`
         : '';
       const labCssHtml = pageMeta.labCssHref
-        ? `\n  <link rel="stylesheet" href="${escapeHtml(pageMeta.labCssHref)}">`
+        ? `\n  <link rel="stylesheet" href="${escapeHtml(pageMeta.labCssHref)}" data-lab-css>`
+        : '';
+      const labRouterHtml = pageMeta.labRouterHref
+        ? `\n  <script type="module" src="${escapeHtml(pageMeta.labRouterHref)}" data-lab-router></script>`
         : '';
       const labJsHtml = pageMeta.labJsHref
-        ? `\n  <script type="module" src="${escapeHtml(pageMeta.labJsHref)}"></script>`
+        ? `\n  <script type="module" src="${escapeHtml(pageMeta.labJsHref)}" data-lab-js></script>`
         : '';
 
       return `<!DOCTYPE html>
@@ -756,6 +908,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
           <a href="${workHref}"${(active === 'work' && pageKey !== 'index') || proj ? ' aria-current="page"' : ''}>Work</a>
           <a href="${writingHref}"${(active === 'writing' && pageKey !== 'index') || article ? ' aria-current="page"' : ''}>Writing</a>
           <a href="/about.html"${active === 'about' ? ' aria-current="page"' : ''}>About</a>
+          <a href="/labs/"${active === 'labs' || isLab || pageKey === 'labs-index' ? ' aria-current="page"' : ''}>Labs</a>
         </nav>${navCrumbHtml}
       </div>
       <div class="mast-actions">
@@ -779,9 +932,6 @@ ${slot.trim()}${renderNextBanner(pageKey)}
 ${headerAndMain}
 
   <footer>
-    <div class="footer-texture-clip" aria-hidden="true">
-      <canvas class="footer-texture-canvas" id="footer-sculpture"></canvas>
-    </div>
     <div class="vinyl-bleed-clip">
       <div class="vinyl-bleed">
         <svg class="vinyl-disc" viewBox="0 0 240 240" role="img" aria-label="Josh Mateo, Copyright ${site.fallbackYear}, Seattle, WA">
@@ -817,7 +967,7 @@ ${headerAndMain}
     </div>
   </footer>
 
-  <script defer src="/scripts/core.js?v=${coreJsHash}"></script>${routeScriptHtml}${labJsHtml}
+  <script defer src="/scripts/core.js?v=${coreJsHash}"></script>${routeScriptHtml}${labRouterHtml}${labJsHtml}
 </body>
 </html>
 `;

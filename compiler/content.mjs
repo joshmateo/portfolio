@@ -208,7 +208,7 @@ function loadLabs(siteData) {
 
   const labs = [];
   for (const entry of fs.readdirSync(labsRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
     const slug = entry.name;
     const dir = path.join(labsRoot, slug);
     const htmlPath = path.join(dir, 'index.html');
@@ -248,6 +248,7 @@ function loadLabs(siteData) {
       datePublished: data.datePublished ? String(data.datePublished) : '',
       tags: Array.isArray(data.tags) ? data.tags : [],
       status: data.status || (isDraft ? 'Draft' : 'Experiment'),
+      order: data.order != null ? Number(data.order) : 999,
       draft: isDraft,
       noindex,
       output,
@@ -255,6 +256,7 @@ function loadLabs(siteData) {
       body: body.trim(),
       hasCss,
       hasJs,
+      lib: data.lib ? String(data.lib) : '',
       rawCss,
       scopedCss,
       cssHash,
@@ -279,7 +281,7 @@ function loadLabs(siteData) {
     });
   }
 
-  labs.sort((a, b) => (b.datePublished || '').localeCompare(a.datePublished || '') || a.slug.localeCompare(b.slug));
+  labs.sort((a, b) => (a.order - b.order) || (b.datePublished || '').localeCompare(a.datePublished || '') || a.slug.localeCompare(b.slug));
   return labs;
 }
 

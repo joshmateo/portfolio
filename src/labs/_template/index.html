@@ -1,0 +1,145 @@
+---
+title: "Specimen Template"
+description: "Swiss brutalist sub-page tool scaffold sharing the exact architectural grid and 52px dossier inspector of the Design Labs archive."
+datePublished: "2026-12-20"
+draft: true
+noindex: true
+status: "Sub-Page Scaffold"
+tags: ["Scaffold","Swiss Grid","Template"]
+---
+<ui-layout page="lab:_template" mode="custom">
+  <section class="tpl-shell" aria-label="Specimen Tool Scaffold">
+    <!-- Top Architectural Datum Band (Matches Landing Page & Gestalt Tool Grid) -->
+    <div class="tpl-top-band">
+      <div class="frame tpl-top-band-inner">
+        <div class="tpl-top-bay" role="toolbar" aria-label="Specimen clock and drafting grid controls">
+          <div class="tpl-top-switches">
+            <a class="tpl-back-switch" href="/labs/">
+              <span aria-hidden="true">←</span>
+              <span>Archive</span>
+            </a>
+
+            <div class="tpl-switch-box" role="group" aria-label="Mechanical clock mode">
+              <span class="tpl-switch-kicker">CLOCK</span>
+              <div class="tpl-switch-opts">
+                <button type="button" class="lab-sub-btn is-active" data-tpl-mode="tick">1 Hz Tick</button>
+                <button type="button" class="lab-sub-btn" data-tpl-mode="still">Still</button>
+              </div>
+            </div>
+
+            <div class="tpl-switch-box" role="group" aria-label="Drafting grid overlay">
+              <span class="tpl-switch-kicker">GRID</span>
+              <div class="tpl-switch-opts">
+                <button type="button" class="lab-sub-btn" data-tpl-grid>1U = 12 PX</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="tpl-bay-code">Z.01 · INTERACTIVE TOOL BAY</span>
+        </div>
+
+        <div class="tpl-top-rail-head">
+          <div class="tpl-rail-cell tpl-big-num">04</div>
+          <div class="tpl-rail-head-meta">
+            <h1 class="tpl-panel-h1">LABS · TOOL SCAFFOLD</h1>
+            <span class="tpl-top-domain">MODULAR · CAUSTICS</span>
+          </div>
+          <div class="tpl-top-status">
+            <span class="tpl-status-line">
+              <span class="tpl-status-dot" aria-hidden="true"></span>
+              <span>SCAFFOLD</span>
+            </span>
+            <span class="tpl-coords">1.0 HZ STEP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Two-Bay Swiss Grid (.frame Left Stage + Right 52px-Rail Dossier Inspector) -->
+    <div class="tpl-grid-band">
+      <div class="frame tpl-main-grid">
+        <!-- Left Bay Interactive SVG Stage -->
+        <div class="tpl-stage-bay">
+          <div class="tpl-stage-frame" data-tpl-plate>
+            <span class="tpl-cross tpl-cross--tl" aria-hidden="true"></span>
+            <span class="tpl-cross tpl-cross--tr" aria-hidden="true"></span>
+            <span class="tpl-cross tpl-cross--bl" aria-hidden="true"></span>
+            <span class="tpl-cross tpl-cross--br" aria-hidden="true"></span>
+
+            <div class="tpl-plate-bar">
+              <span class="tpl-plate-id">FIG. 04 / 1 HZ MODULAR CHORD ENVELOPE</span>
+              <span class="tpl-plate-sub">INLINE VECTOR STAGE · 720 × 360</span>
+            </div>
+
+            <div class="lab-sub-viewport" data-tpl-viewport>
+              <svg class="lab-sub-svg" data-tpl-svg viewBox="0 0 720 360" fill="none" aria-label="Live geometric specimen plate"></svg>
+            </div>
+
+            <div class="tpl-telemetry-bar" data-tpl-cards>
+              <span class="tpl-stat"><span>01 / CLOCK</span><strong data-tpl-t>t = 0</strong></span>
+              <span class="tpl-stat"><span>02 / STATION</span><strong data-tpl-k>k = 0</strong></span>
+              <span class="tpl-stat"><span>03 / SYMMETRY</span><strong data-tpl-gcd>gcd = 24</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Rail 52px-Rail Swiss Dossier -->
+        <aside class="tpl-dossier-rail" aria-label="Specimen dossier and technical specification">
+          <div class="tpl-dos-row">
+            <div class="tpl-rail-cell">
+              <span>STUDY</span>
+              <span>04/12</span>
+            </div>
+            <div class="tpl-dos-body">
+              <h2 class="tpl-dos-title">1 Hz Chord Clock</h2>
+              <p class="tpl-dos-lead">
+                Deterministic 1 Hz mechanical envelope plotting straight modular chords k to k times m mod 24 with zero easing.
+              </p>
+            </div>
+          </div>
+
+          <div class="tpl-dos-row">
+            <div class="tpl-rail-cell">
+              <span>NOTES</span>
+            </div>
+            <div class="tpl-dos-body">
+              <span class="tpl-micro-label">INQUIRY</span>
+              <p class="tpl-dos-note">
+                Advancing once per second with zero easing stops feeling decorative and starts behaving like a physical escapement conjuring cardioid caustics from straight lines.
+              </p>
+            </div>
+          </div>
+
+          <div class="tpl-dos-row">
+            <div class="tpl-rail-cell">
+              <span>SPEC</span>
+            </div>
+            <div class="tpl-spec-grid">
+              <div class="tpl-spec-cell">
+                <span class="tpl-micro-label">BOUNDARY</span>
+                <strong>@layer labs</strong>
+              </div>
+              <div class="tpl-spec-cell">
+                <span class="tpl-micro-label">SURFACE</span>
+                <strong>Inline SVG</strong>
+              </div>
+              <div class="tpl-spec-cell">
+                <span class="tpl-micro-label">POLARITY</span>
+                <strong>Ink / Paper</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="tpl-dos-row tpl-dos-row--formula">
+            <div class="tpl-rail-cell">
+              <span>MATH</span>
+            </div>
+            <div class="tpl-dos-body tpl-formula-cell">
+              <code class="tpl-formula">chord(k) : station(k) -> station((k * m) mod 24)</code>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</ui-layout>

@@ -505,11 +505,7 @@
     window.addEventListener('scroll', syncNavBlur, { passive: true });
   }
 
-  // 4. Footer full-width extruded contour texture centered inside the vinyl colophon
-  var ftCanvas = document.getElementById('footer-sculpture');
-  var ftCtx = ftCanvas ? ftCanvas.getContext('2d') : null;
-  var ftBufX = new Float32Array(104);
-  var ftBufY = new Float32Array(104);
+  // 4. Footer vinyl colophon gentle rotation (zero canvas sculpture backdrop)
   var vinylBufX = new Float32Array(48);
   var vinylBufY = new Float32Array(48);
   var vinylEl = document.querySelector('.vinyl-bleed');
@@ -522,38 +518,17 @@
   var vinylSpin = 0;
   var vinylLastPhase = 0;
   var vinylSize = 0;
+  var vinylBaseR = 540;
   if (vinylDisc) {
     vinylDisc.addEventListener('pointerenter', function () { vinylHovered = true; });
     vinylDisc.addEventListener('pointerleave', function () { vinylHovered = false; });
   }
-  var ftW = 0, ftH = 0, ftDpr = 1;
-  var ftCenterX = 0, ftCenterY = 0, ftBaseR = 0;
-  var ftSmoothX = 0, ftSmoothY = 0, ftSmoothR = 0;
-  var ftInitialized = false;
-  function resizeFooterSculpture() {
-    if (!ftCanvas) return;
-    var r = ftCanvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    ftW = r.width;
-    ftH = r.height;
-    ftDpr = fitCanvas(ftCanvas, ftW, ftH);
-    ftCenterX = ftW * 0.5;
-    ftCenterY = ftH * 0.92;
-    ftBaseR = Math.max(ftW * 0.46, 540);
+  function resizeFooterVinyl() {
+    vinylBaseR = Math.max(window.innerWidth * 0.46, 540);
     vinylSize = 0;
     if (vinylEl) {
       var vr = vinylEl.getBoundingClientRect();
-      if (vr.width > 0 && vr.height > 0) {
-        vinylSize = vr.width;
-        ftCenterX = (vr.left - r.left) + vr.width * 0.5;
-        ftCenterY = (vr.top - r.top) + vr.height * 0.5;
-      }
-    }
-    if (!ftInitialized || reduced) {
-      ftSmoothX = ftCenterX;
-      ftSmoothY = ftCenterY;
-      ftSmoothR = ftBaseR;
-      ftInitialized = true;
+      if (vr.width > 0 && vr.height > 0) vinylSize = vr.width;
     }
   }
 
@@ -619,25 +594,7 @@
     }
   }
 
-  function drawFooterSculpture(p) {
-    if (!ftCtx || !ftW || !ftH) return;
-    var ctx = ftCtx;
-    var isPaper = isPaperTheme;
-    ctx.save();
-    ctx.setTransform(ftDpr, 0, 0, ftDpr, 0, 0);
-    ctx.clearRect(0, 0, ftW, ftH);
-
-    var wt = widthRamp(ftW);
-    var slices = Math.round(28 + 10 * wt);
-    var ptsCount = Math.round(64 + 16 * wt);
-    var ftTrig = getTrigTable(ptsCount);
-    var baseR = ftSmoothR || ftBaseR || Math.max(ftW * 0.46, 540);
-    var frontX = ftSmoothX || ftCenterX;
-    var frontY = ftSmoothY || ftCenterY;
-    var ptsX = ftBufX;
-    var ptsY = ftBufY;
-
-    // Only update SVG <textPath> geometry when desktop vinyl is visible and throttled (~15fps)
+  function drawFooterVinyl(p) {
     var dp = p - vinylLastPhase;
     vinylLastPhase = p;
     if (window.innerWidth > 1120 && vinylSize > 0) {
@@ -646,80 +603,19 @@
       }
       if (Math.abs(p - vinylLastDomPhase) >= 0.018 || p === 0) {
         vinylLastDomPhase = p;
-        updateVinylContourTrack(vinylOuterPath, vinylOuterTextPath, p, baseR, 98, vinylSpin);
-        updateVinylContourTrack(vinylMidPath, vinylMidTextPath, p, baseR, 74, vinylSpin);
+        updateVinylContourTrack(vinylOuterPath, vinylOuterTextPath, p, vinylBaseR, 98, vinylSpin);
+        updateVinylContourTrack(vinylMidPath, vinylMidTextPath, p, vinylBaseR, 74, vinylSpin);
       }
     }
-
-    for (var s = 0; s < slices; s++) {
-      var d = s / (slices - 1);
-      var scale = 1.24 / (1 + d * 10.5);
-      var localT = p * 0.22 - d * 1.55;
-      var tilt = -0.1 + d * 0.34 + Math.sin(p * 0.14) * 0.025;
-      var cosT = Math.cos(tilt);
-      var sinT = Math.sin(tilt);
-
-      var ax = 1.38 * (1 - d * 0.22);
-      var ay = 0.82 + d * 0.22;
-
-      var a1 = -1.1 + Math.sin(localT * 0.4) * 0.08;
-      var a2 = 1.45 + Math.cos(localT * 0.36) * 0.08;
-      var cosF2 = Math.cos(localT * 0.35);
-      var sinF2 = Math.sin(localT * 0.35);
-      var cosF3 = Math.cos(localT * 0.28);
-      var sinF3 = Math.sin(localT * 0.28);
-      var scaleX = baseR * scale * ax;
-      var scaleY = baseR * scale * ay;
-      for (var i = 0; i < ptsCount; i++) {
-        var theta = ftTrig.theta[i];
-        var ad1 = angDiff(theta, a1) * 1.7241;
-        var ad2 = angDiff(theta, a2) * 1.8519;
-        var rMod = 1.0
-          - 0.20 * fastGauss(ad1)
-          - 0.15 * fastGauss(ad2)
-          + 0.08 * (ftTrig.cos2[i] * cosF2 - ftTrig.sin2[i] * sinF2)
-          + 0.035 * (ftTrig.sin3[i] * cosF3 - ftTrig.cos3[i] * sinF3);
-        var lx = ftTrig.cos[i] * scaleX * rMod;
-        var ly = ftTrig.sin[i] * scaleY * rMod;
-        ptsX[i] = frontX + lx * cosT - ly * sinT;
-        ptsY[i] = frontY + lx * sinT + ly * cosT;
-      }
-
-      ctx.beginPath();
-      ctx.moveTo((ptsX[ptsCount - 1] + ptsX[0]) * 0.5, (ptsY[ptsCount - 1] + ptsY[0]) * 0.5);
-      for (var j = 0; j < ptsCount; j++) {
-        var nx = (j + 1) % ptsCount;
-        ctx.quadraticCurveTo(ptsX[j], ptsY[j], (ptsX[j] + ptsX[nx]) * 0.5, (ptsY[j] + ptsY[nx]) * 0.5);
-      }
-      ctx.closePath();
-
-      var outerFade = Math.sin(Math.min(1, d * 2.2) * Math.PI * 0.5);
-      var innerFade = Math.pow(1 - d, 1.65);
-      var depthBell = outerFade * innerFade;
-      var alpha = isPaper ? (0.44 * depthBell) : (0.55 * depthBell);
-      var sr = isPaper ? Math.round(78 + 55 * d) : Math.round(182 + 14 * d);
-      var sg = isPaper ? Math.round(48 - 15 * d) : Math.round(126 - 49 * d);
-      var sb = isPaper ? Math.round(62 + 20 * d) : Math.round(152 - 17 * d);
-      ctx.strokeStyle = 'rgba(' + sr + ', ' + sg + ', ' + sb + ', ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.14 - d * 0.36;
-      ctx.stroke();
-    }
-    ctx.restore();
   }
-  if (ftCanvas) {
-    resizeFooterSculpture();
-    drawFooterSculpture(0);
+  if (vinylEl) {
+    resizeFooterVinyl();
+    drawFooterVinyl(0);
     registerCanvas({
-      el: ftCanvas,
-      draw: drawFooterSculpture,
-      resize: resizeFooterSculpture,
-      tick: function (p, dt, dtFrames) {
-        var k = lerpFactor(0.16, dtFrames);
-        ftSmoothX += (ftCenterX - ftSmoothX) * k;
-        ftSmoothY += (ftCenterY - ftSmoothY) * k;
-        ftSmoothR += (ftBaseR - ftSmoothR) * k;
-        drawFooterSculpture(p);
-      }
+      el: vinylEl,
+      draw: drawFooterVinyl,
+      resize: resizeFooterVinyl,
+      tick: function (p) { drawFooterVinyl(p); }
     });
   }
 

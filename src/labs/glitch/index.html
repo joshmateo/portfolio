@@ -1,0 +1,332 @@
+---
+title: "Glitch"
+description: "A little hiccup where the machine forgets its lines for a second. There's no vomit on these, I promise."
+datePublished: "2026-12-21"
+draft: false
+order: 2
+status: "Interactive Tool"
+tags: ["Glitch","Skull","Optics","SVG"]
+---
+<ui-layout page="lab:glitch" mode="custom" active="labs">
+  <section class="gl-shell" aria-label="Glitch Workbench">
+    <!-- Top Architectural Datum Band (Archive Return + Flow Play/Pause + Burst Trigger) -->
+    <div class="gl-top-band">
+      <div class="frame gl-top-band-inner">
+        <div class="gl-top-bay" role="toolbar" aria-label="Glitch playback controls">
+          <div class="gl-top-switches">
+            <a class="gl-back-switch" href="/labs/">
+              <span class="gl-back-arrow" aria-hidden="true">←</span>
+              <span>Archive</span>
+            </a>
+
+            <div class="gl-switch-box" role="group" aria-label="Flow playback controls">
+              <span class="gl-switch-kicker">FLOW</span>
+              <div class="gl-switch-opts">
+                <button type="button" class="gl-btn is-active" data-flow-toggle="play" aria-pressed="true">▶ Play</button>
+                <button type="button" class="gl-btn" data-flow-toggle="pause" aria-pressed="false">❚❚ Pause</button>
+              </div>
+            </div>
+
+            <button type="button" class="gl-burst-btn" data-action="trigger-burst">⚡ Pulse Burst</button>
+          </div>
+
+          <div class="gl-segmented gl-stage-size-group" role="group" aria-label="Stage aspect ratio">
+            <button type="button" class="gl-btn is-active" data-stage-size="4-3">4:3</button>
+            <button type="button" class="gl-btn" data-stage-size="16-9">16:9</button>
+            <button type="button" class="gl-btn" data-stage-size="tall">Tall</button>
+            <button type="button" class="gl-btn" data-stage-size="wide">Expand</button>
+          </div>
+        </div>
+
+        <!-- Right Rail Top Masthead -->
+        <div class="gl-top-rail-head">
+          <div class="gl-rail-cell gl-big-num" data-gl-big-num>02</div>
+          <div class="gl-rail-head-meta">
+            <h1 class="gl-panel-h1">GLITCH</h1>
+            <span class="gl-top-domain">CHROMATIC</span>
+          </div>
+          <div class="gl-top-status">
+            <span class="gl-status-line">
+              <span class="gl-status-dot" data-flow-dot aria-hidden="true"></span>
+              <span data-flow-status>ACTIVE</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Two-Bay Swiss Grid (.frame Left Stage + Right 52px-Rail Dossier Inspector) -->
+    <div class="gl-grid-band">
+      <div class="frame gl-main-grid" data-main-grid>
+        <!-- LEFT BAY: Specimen Stage + Save Bar + Export Actions -->
+        <div class="gl-stage-bay">
+          <div class="gl-stage-frame">
+            <span class="gl-cross gl-cross--tl" aria-hidden="true"></span>
+            <span class="gl-cross gl-cross--tr" aria-hidden="true"></span>
+            <span class="gl-cross gl-cross--bl" aria-hidden="true"></span>
+            <span class="gl-cross gl-cross--br" aria-hidden="true"></span>
+
+            <!-- Interactive Canvas Plate -->
+            <div class="gl-canvas-wrap" data-canvas-wrap>
+              <canvas class="gl-canvas" data-gl-canvas width="960" height="720" aria-label="Interactive glitch canvas featuring the Halftone Matrix skull illustration"></canvas>
+              <div class="gl-canvas-hint" data-canvas-hint>Click canvas to pulse signal burst</div>
+            </div>
+
+            <!-- Telemetry + Export Row -->
+            <div class="gl-telemetry-bar">
+              <div class="gl-telemetry-items">
+                <span class="gl-stat"><span>SLICES</span><strong data-stat-slices>18</strong></span>
+                <span class="gl-stat"><span>ACTIVE</span><strong data-stat-active>3</strong></span>
+                <span class="gl-stat"><span>SHIFT</span><strong data-stat-shift>14.0px</strong></span>
+                <span class="gl-stat"><span>SEED</span><strong data-stat-seed>2048</strong></span>
+              </div>
+              <div class="gl-toolbar-actions">
+                <button type="button" class="gl-btn" data-action="randomize">Randomize</button>
+                <button type="button" class="gl-btn" data-action="reset">Reset</button>
+                <button type="button" class="gl-btn" data-action="export-png">PNG ↓</button>
+                <button type="button" class="gl-btn gl-btn-accent" data-action="export-svg">Export SVG ↗</button>
+              </div>
+            </div>
+
+            <!-- Author-Only Save Specimen Bar (Visible only on local authoring server) -->
+            <div class="gl-save-bar" data-author-save hidden>
+              <span class="gl-save-label">AUTHOR · SAVE TO REPO</span>
+              <input
+                type="text"
+                class="gl-save-input"
+                data-save-name
+                maxlength="40"
+                placeholder="Name this glitch study..."
+                aria-label="Custom glitch specimen name"
+              >
+              <button type="button" class="gl-btn gl-btn-accent" data-action="save-specimen">+ Save Specimen</button>
+              <span class="gl-save-feedback" data-save-feedback role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT RAIL: 52px-Rail Swiss Dossier & Full Glitch Controls -->
+        <aside class="gl-dossier-rail" aria-label="Glitch parameters">
+          <!-- Row 01: Plate Polarity (Normalized to Float Glass / Ink / Paper) -->
+          <div class="gl-dos-row">
+            <div class="gl-rail-cell">
+              <span>PLATE</span>
+            </div>
+            <div class="gl-dos-body gl-dos-stack">
+              <div>
+                <span class="gl-micro-label">PLATE POLARITY</span>
+                <div class="gl-palette-grid" role="group" aria-label="Plate color polarity">
+                  <button type="button" class="gl-btn is-active" data-palette="float">Float Glass</button>
+                  <button type="button" class="gl-btn" data-palette="ink">Ink</button>
+                  <button type="button" class="gl-btn" data-palette="paper">Paper</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 02: Canvas Object Selection & Geometry -->
+          <div class="gl-dos-row">
+            <div class="gl-rail-cell">
+              <span>OBJECT</span>
+              <span data-object-code>SKULL</span>
+            </div>
+            <div class="gl-dos-body gl-dos-stack">
+              <div>
+                <span class="gl-micro-label">CANVAS SUBJECT</span>
+                <div class="gl-object-grid" role="group" aria-label="Canvas illustration object">
+                  <button type="button" class="gl-btn is-active" data-object="skull">Halftone Skull</button>
+                  <button type="button" class="gl-btn" data-object="skull-contours">Skull + Contours</button>
+                  <button type="button" class="gl-btn" data-object="fluted-contours">Fluted Contours</button>
+                  <button type="button" class="gl-btn" data-action="upload-image">+ Upload Image</button>
+                  <input type="file" accept="image/png,image/jpeg,image/svg+xml" data-upload-image hidden>
+                </div>
+              </div>
+
+              <div class="gl-slider-pair">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-obj-scale">Object Scale</label>
+                    <output class="gl-slider-readout" data-out="objectScale">1.0</output>
+                  </div>
+                  <input id="gl-obj-scale" class="gl-range" type="range" min="0.4" max="1.8" step="0.05" value="1.0" data-param="objectScale">
+                </div>
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-stroke-w">Stroke Weight</label>
+                    <output class="gl-slider-readout" data-out="strokeWeight">1.5</output>
+                  </div>
+                  <input id="gl-stroke-w" class="gl-range" type="range" min="0.6" max="3.5" step="0.1" value="1.5" data-param="strokeWeight">
+                </div>
+              </div>
+
+              <div class="gl-slider-pair">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-obj-rot">Object Angle</label>
+                    <output class="gl-slider-readout" data-out="objectAngle">0.0°</output>
+                  </div>
+                  <input id="gl-obj-rot" class="gl-range" type="range" min="-180" max="180" step="1" value="0" data-param="objectAngle">
+                </div>
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-accent-mix">Sparkle / Accent</label>
+                    <output class="gl-slider-readout" data-out="accentMix">1.0</output>
+                  </div>
+                  <input id="gl-accent-mix" class="gl-range" type="range" min="0" max="1" step="0.05" value="1.0" data-param="accentMix">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 03: Slice Topology & Displacement Geometry -->
+          <div class="gl-dos-row">
+            <div class="gl-rail-cell">
+              <span>SLICE</span>
+              <span>SHEAR</span>
+            </div>
+            <div class="gl-dos-body gl-dos-stack">
+              <div class="gl-slider-stack">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-slice-count">Slice Count</label>
+                    <div class="gl-stepper-group">
+                      <button type="button" class="gl-step-btn" data-step-slices="-2" aria-label="Decrease slice count">-</button>
+                      <output class="gl-slider-readout" data-out="sliceCount">18.0</output>
+                      <button type="button" class="gl-step-btn" data-step-slices="2" aria-label="Increase slice count">+</button>
+                    </div>
+                  </div>
+                  <input id="gl-slice-count" class="gl-range" type="range" min="3" max="64" step="1" value="18" data-param="sliceCount">
+                </div>
+
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-band-density">Active Band Density</label>
+                    <output class="gl-slider-readout" data-out="bandDensity">0.2</output>
+                  </div>
+                  <input id="gl-band-density" class="gl-range" type="range" min="0.05" max="1.0" step="0.05" value="0.2" data-param="bandDensity">
+                </div>
+
+                <div class="gl-slider-pair">
+                  <div class="gl-slider-row">
+                    <div class="gl-slider-head">
+                      <label class="gl-slider-label" for="gl-shear-x">Shear X</label>
+                      <output class="gl-slider-readout" data-out="shearX">0.4</output>
+                    </div>
+                    <input id="gl-shear-x" class="gl-range" type="range" min="0" max="2.0" step="0.05" value="0.4" data-param="shearX">
+                  </div>
+                  <div class="gl-slider-row">
+                    <div class="gl-slider-head">
+                      <label class="gl-slider-label" for="gl-drift-y">Drift Y</label>
+                      <output class="gl-slider-readout" data-out="driftY">0.1</output>
+                    </div>
+                    <input id="gl-drift-y" class="gl-range" type="range" min="0" max="1.5" step="0.05" value="0.1" data-param="driftY">
+                  </div>
+                </div>
+
+                <div class="gl-slider-pair">
+                  <div class="gl-slider-row">
+                    <div class="gl-slider-head">
+                      <label class="gl-slider-label" for="gl-slice-zoom">Prism Stretch</label>
+                      <output class="gl-slider-readout" data-out="prismStretch">0.1</output>
+                    </div>
+                    <input id="gl-slice-zoom" class="gl-range" type="range" min="0" max="1.0" step="0.05" value="0.1" data-param="prismStretch">
+                  </div>
+                  <div class="gl-slider-row">
+                    <div class="gl-slider-head">
+                      <label class="gl-slider-label" for="gl-center-focus">Center Focus</label>
+                      <output class="gl-slider-readout" data-out="centerFocus">0.4</output>
+                    </div>
+                    <input id="gl-center-focus" class="gl-range" type="range" min="0" max="1.0" step="0.05" value="0.4" data-param="centerFocus">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 04: Signal Timing, Chromatic Split & Pointer Field -->
+          <div class="gl-dos-row">
+            <div class="gl-rail-cell">
+              <span>SIGNAL</span>
+              <span>CLOCK</span>
+            </div>
+            <div class="gl-dos-body gl-dos-stack">
+              <div class="gl-slider-pair">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-chromatic">Chromatic RGB</label>
+                    <output class="gl-slider-readout" data-out="chromatic">0.3</output>
+                  </div>
+                  <input id="gl-chromatic" class="gl-range" type="range" min="0" max="1.5" step="0.05" value="0.3" data-param="chromatic">
+                </div>
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-dropout">Dropout Gate</label>
+                    <output class="gl-slider-readout" data-out="dropout">0.0</output>
+                  </div>
+                  <input id="gl-dropout" class="gl-range" type="range" min="0" max="0.8" step="0.05" value="0.0" data-param="dropout">
+                </div>
+              </div>
+
+              <div class="gl-slider-pair">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-stutter-hz">Stutter Hz</label>
+                    <output class="gl-slider-readout" data-out="stutterHz">9.0</output>
+                  </div>
+                  <input id="gl-stutter-hz" class="gl-range" type="range" min="1" max="24" step="0.5" value="9.0" data-param="stutterHz">
+                </div>
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-burst-duty">Burst Duty</label>
+                    <output class="gl-slider-readout" data-out="burstDuty">0.4</output>
+                  </div>
+                  <input id="gl-burst-duty" class="gl-range" type="range" min="0.1" max="1.0" step="0.05" value="0.4" data-param="burstDuty">
+                </div>
+              </div>
+
+              <div class="gl-slider-pair">
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-jitter">Micro Jitter</label>
+                    <output class="gl-slider-readout" data-out="jitter">0.2</output>
+                  </div>
+                  <input id="gl-jitter" class="gl-range" type="range" min="0" max="1.0" step="0.05" value="0.2" data-param="jitter">
+                </div>
+                <div class="gl-slider-row">
+                  <div class="gl-slider-head">
+                    <label class="gl-slider-label" for="gl-scanlines">Scanlines</label>
+                    <output class="gl-slider-readout" data-out="scanlines">0.2</output>
+                  </div>
+                  <input id="gl-scanlines" class="gl-range" type="range" min="0" max="1.0" step="0.05" value="0.2" data-param="scanlines">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 05: Live Math Formula -->
+          <div class="gl-dos-row gl-dos-row--formula">
+            <div class="gl-rail-cell"><span>MATH</span></div>
+            <div class="gl-dos-body gl-formula-cell">
+              <code class="gl-plate-formula" data-plate-formula>slice(y_k, t_Hz) = Skull(x + dx_k * gate, y) + RGB(+-c)</code>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Author-Saved Specimen Matrix (Hidden until specimens are saved) -->
+    <div class="gl-gallery-band" data-gallery-band hidden aria-label="Saved glitch specimens">
+      <div class="frame gl-gallery-frame">
+        <div class="gl-gallery-head">
+          <div class="gl-gallery-head-left">
+            <span class="gl-rail-tag-inline">Z.02 · SAVED SPECIMENS</span>
+            <h2 class="gl-gallery-title">Saved Glitch Specimens</h2>
+          </div>
+          <p class="gl-gallery-sub">Click any saved specimen card to load its parameters into the live stage or export clean sliced SVG vector output.</p>
+        </div>
+
+        <div class="gl-gallery-grid" data-specimen-grid></div>
+      </div>
+    </div>
+  </section>
+</ui-layout>
