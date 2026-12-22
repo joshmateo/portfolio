@@ -1014,11 +1014,12 @@ async function detectAuthorMode() {
 async function fetchSavedSpecimens() {
   try {
     const res = await fetch(SPECIMENS_URL, { cache: 'no-store' });
-    if (!res.ok) return [];
+    if (!res.ok) return { ok: false, list: [] };
     const parsed = await res.json();
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return { ok: false, list: [] };
+    return { ok: true, list: parsed };
   } catch {
-    return [];
+    return { ok: false, list: [] };
   }
 }
 
@@ -1709,6 +1710,7 @@ function initGlassLab() {
     });
   }
 
+  let specimensLoaded = false;
   let mutationChain = Promise.resolve();
   function enqueueMutation(task) {
     mutationChain = mutationChain.then(task, task);
@@ -1716,7 +1718,7 @@ function initGlassLab() {
   }
 
   document.querySelector('[data-action="save-specimen"]')?.addEventListener('click', () => {
-    if (!isAuthorMode) return;
+    if (!isAuthorMode || !specimensLoaded) return;
     const rawName = (saveNameInput?.value || '').trim();
     const palLabel = PALETTES[state.palette]?.label || 'Glass';
     const modeDesc = state.shapeDepth < 0.015
@@ -1758,12 +1760,13 @@ function initGlassLab() {
   });
 
   // Load saved repo specimens and enable Save controls strictly on local authoring server
-  Promise.all([fetchSavedSpecimens(), detectAuthorMode()]).then(([list, author]) => {
+  Promise.all([fetchSavedSpecimens(), detectAuthorMode()]).then(([result, author]) => {
     if (tornDown) return;
-    savedSpecimens = list;
+    specimensLoaded = result.ok;
+    savedSpecimens = result.list;
     isAuthorMode = author;
     const saveBar = document.querySelector('[data-author-save]');
-    if (saveBar) saveBar.hidden = !isAuthorMode;
+    if (saveBar) saveBar.hidden = !(isAuthorMode && specimensLoaded);
     buildGallery();
   });
 

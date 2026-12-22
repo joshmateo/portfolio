@@ -970,6 +970,19 @@ function buildSubjectSvgGroup(w, h, pal, overrideColor = null) {
   const fillBg = overrideColor ? 'none' : pal.bg;
   const parts = [];
 
+  if (state.object === 'custom-image' && uploadedImg && uploadedImg.naturalWidth && uploadedImg.naturalHeight) {
+    const tmp = document.createElement('canvas');
+    tmp.width = w;
+    tmp.height = h;
+    const tCtx = tmp.getContext('2d');
+    if (tCtx) {
+      drawUploadedImage(tCtx, w, h, overrideColor || null);
+      const dataUrl = tmp.toDataURL('image/png');
+      parts.push(`<image href="${dataUrl}" x="0" y="0" width="${w}" height="${h}" />`);
+    }
+    return parts.join('');
+  }
+
   if (state.object === 'skull-contours' || state.object === 'fluted-contours') {
     const rings = 13;
     const weight = state.strokeWeight * (minDim / 640);
@@ -1249,6 +1262,7 @@ function applyPresetById(presetId) {
 
 let savedSpecimens = [];
 let isAuthorMode = false;
+let specimensLoaded = false;
 
 async function detectAuthorMode() {
   const host = window.location.hostname;
@@ -1266,11 +1280,12 @@ async function detectAuthorMode() {
 async function fetchSavedSpecimens() {
   try {
     const res = await fetch(SPECIMENS_URL, { cache: 'no-store' });
-    if (!res.ok) return [];
+    if (!res.ok) return { ok: false, list: [] };
     const parsed = await res.json();
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return { ok: false, list: [] };
+    return { ok: true, list: parsed };
   } catch {
-    return [];
+    return { ok: false, list: [] };
   }
 }
 
@@ -1447,7 +1462,14 @@ function renderSpecimenMatrix() {
 }
 
 function saveCurrentSpecimen() {
-  if (!isAuthorMode) return;
+  if (!isAuthorMode || !specimensLoaded) {
+    if (saveFeedbackEl) saveFeedbackEl.textContent = 'SPECIMENS FAILED TO LOAD (SAVE BLOCKED TO PROTECT REPO)';
+    return;
+  }
+  if (state.object === 'custom-image') {
+    if (saveFeedbackEl) saveFeedbackEl.textContent = 'UPLOADED IMAGES CANNOT BE SAVED TO REPO (USE EXPORT PNG / SVG)';
+    return;
+  }
   const gen = mountGen;
   const rawName = saveNameInput ? saveNameInput.value.trim() : '';
   const objInfo = OBJECT_META[state.object] || OBJECT_META.skull;
@@ -1823,12 +1845,14 @@ export function mount() {
   resizeStage();
   window.__labsTeardown = teardownGlitch;
   const gen = mountGen;
-  Promise.all([fetchSavedSpecimens(), detectAuthorMode()]).then(([list, author]) => {
+  specimensLoaded = false;
+  Promise.all([fetchSavedSpecimens(), detectAuthorMode()]).then(([result, author]) => {
     if (gen !== mountGen) return;
-    savedSpecimens = list;
+    specimensLoaded = result.ok;
+    savedSpecimens = result.list;
     isAuthorMode = author;
     const saveBar = document.querySelector('[data-author-save]');
-    if (saveBar) saveBar.hidden = !isAuthorMode;
+    if (saveBar) saveBar.hidden = !(isAuthorMode && specimensLoaded);
     renderSpecimenMatrix();
   });
   if (state.playing) requestRender();
