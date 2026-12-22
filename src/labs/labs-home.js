@@ -637,7 +637,13 @@ function buildGlResources() {
 
 function initWebGL2() {
   if (!displayCanvas) return false;
-  gl = displayCanvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
+  gl = displayCanvas.getContext('webgl2', {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: true,
+  });
   if (!gl) return false;
 
   if (!buildGlResources()) {
@@ -765,7 +771,7 @@ function setMaskedWords(el, text) {
 
 let currentNowSec = 0;
 
-function updateDossier(idx) {
+function updateDossier(idx, immediate = false) {
   const study = STUDIES[idx];
   if (!study) return;
 
@@ -783,20 +789,29 @@ function updateDossier(idx) {
     }
   }
   const totalStr = String(STUDIES.length).padStart(2, '0');
-  scrambleText(bigNumEl, study.id);
-  if (panelH1El) scrambleText(panelH1El, study.name.toUpperCase());
-  scrambleText(ratioEl, `${study.id}/${totalStr}`);
-  scrambleText(statusEl, study.status);
-  scrambleText(domainEl, study.domain);
-  if (subtagEl && study.subtag) scrambleText(subtagEl, study.subtag);
-  scrambleText(fpsEl, study.fps);
-  scrambleText(spec0El, study.specs[0]);
-  scrambleText(spec1El, study.specs[1]);
-  scrambleText(titleEl, study.name);
-  if (ctaCodeEl) scrambleText(ctaCodeEl, `F.${study.id}`);
+  const setField = (el, val) => {
+    if (!el) return;
+    if (immediate) el.textContent = val;
+    else scrambleText(el, val);
+  };
+  setField(bigNumEl, study.id);
+  setField(panelH1El, study.name.toUpperCase());
+  setField(ratioEl, `${study.id}/${totalStr}`);
+  setField(statusEl, study.status);
+  setField(domainEl, study.domain);
+  if (subtagEl && study.subtag) setField(subtagEl, study.subtag);
+  setField(fpsEl, study.fps);
+  setField(spec0El, study.specs[0]);
+  setField(spec1El, study.specs[1]);
+  setField(titleEl, study.name);
+  setField(ctaCodeEl, `F.${study.id}`);
 
   if (dotEl) dotEl.classList.toggle('is-draft', study.draft);
-  setMaskedWords(descEl, study.desc);
+  if (immediate) {
+    if (descEl) descEl.textContent = study.desc;
+  } else {
+    setMaskedWords(descEl, study.desc);
+  }
   if (inquiryEl) inquiryEl.textContent = study.inquiry;
   if (formulaEl) formulaEl.textContent = study.formula;
 
@@ -3352,7 +3367,7 @@ window.__labsTeardown = () => {
 
 syncTheme();
 resize();
-updateDossier(activeIdx);
+updateDossier(activeIdx, true);
 isBooted = true;
 renderScene2D(0, 0);
 presentFrame();

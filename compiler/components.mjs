@@ -827,6 +827,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
       const labCssHtml = pageMeta.labCssHref
         ? `\n  <link rel="stylesheet" href="${escapeHtml(pageMeta.labCssHref)}" data-lab-css>`
         : '';
+      const labPreloadHtml = `${pageMeta.labRouterHref ? `\n  <link rel="modulepreload" href="${escapeHtml(pageMeta.labRouterHref)}">` : ''}${pageMeta.labJsHref ? `\n  <link rel="modulepreload" href="${escapeHtml(pageMeta.labJsHref)}">` : ''}`;
       const labRouterHtml = pageMeta.labRouterHref
         ? `\n  <script type="module" src="${escapeHtml(pageMeta.labRouterHref)}" data-lab-router></script>`
         : '';
@@ -851,7 +852,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   </script>
   <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-serif-400i-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>${labPreloadHtml}
   <link rel="stylesheet" href="/styles/main.css?v=${cssHash}">${labCssHtml}${jsonLdHtml}
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">
