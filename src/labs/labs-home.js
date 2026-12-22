@@ -274,8 +274,10 @@ let smoothNy = 0;
 let isDragging = false;
 let dragStartX = 0;
 let dragStartY = 0;
+let dragStartPos = 0;
 let dragMoved = false;
 let lastPointerY = 0;
+let dragPointerType = 'mouse';
 
 let projectedPlates = [];
 let glassAreaRect = { left: 140, right: 860, top: 140, bottom: 780 };
@@ -2698,11 +2700,13 @@ viewportEl?.addEventListener('wheel', (e) => {
 
 viewportEl?.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button, .dm-float-card, .dm-view-switch')) return;
-  if (viewMode !== 'grid' && e.target.closest('a')) return;
+  if (viewMode !== 'grid' && e.target.closest('a') && !e.target.closest('.dm-center-hit')) return;
   isDragging = true;
   dragMoved = false;
+  dragPointerType = e.pointerType || 'mouse';
   dragStartX = e.clientX;
   dragStartY = e.clientY;
+  dragStartPos = targetPos;
   lastPointerY = e.clientY;
   viewportEl.classList.add('is-dragging');
   cancelBgStaticScramble();
@@ -2838,8 +2842,10 @@ window.addEventListener('pointermove', (e) => {
     const dy = e.clientY - lastPointerY;
     lastPointerY = e.clientY;
     if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 6) dragMoved = true;
-    targetPos += dy * 0.0052;
-    scrollVel = dy * 0.0024;
+    const dir = dragPointerType === 'touch' ? -1 : 1;
+    const gain = dragPointerType === 'touch' ? 0.0075 : 0.0052;
+    targetPos = Math.max(0, targetPos + dy * dir * gain);
+    scrollVel = dy * dir * 0.0028;
   }
 
   if (!isDragging) {
@@ -2894,9 +2900,16 @@ function finishDrag(e = null, cancelled = false) {
     }
     if (hit) targetPos = hit.slot;
     else targetPos = Math.round(targetPos);
+  } else if (!cancelled && dragMoved && dragPointerType === 'touch') {
+    const deltaSlots = targetPos - dragStartPos;
+    const baseSlot = Math.round(dragStartPos);
+    if (deltaSlots > 0.16 || scrollVel > 0.024) targetPos = baseSlot + 1;
+    else if (deltaSlots < -0.16 || scrollVel < -0.024) targetPos = Math.max(0, baseSlot - 1);
+    else targetPos = Math.max(0, Math.round(targetPos));
   } else {
-    targetPos = Math.round(targetPos);
+    targetPos = Math.max(0, Math.round(targetPos));
   }
+  setTimeout(() => { dragMoved = false; }, 0);
   markGlassActivity();
 }
 
@@ -2943,6 +2956,10 @@ enterHitEl?.addEventListener('pointerleave', () => {
   markGlassActivity();
 });
 enterHitEl?.addEventListener('click', (e) => {
+  if (dragMoved) {
+    e.preventDefault();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   launchStudy(enterHitEl.href);
