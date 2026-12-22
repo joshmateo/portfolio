@@ -637,7 +637,7 @@ function buildGlResources() {
 
 function initWebGL2() {
   if (!displayCanvas) return false;
-  gl = displayCanvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+  gl = displayCanvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
   if (!gl) return false;
 
   if (!buildGlResources()) {
@@ -2094,7 +2094,7 @@ function renderScene2D(time, wordClock = time) {
     if (!reduced && introElapsed < 1.70 && viewMode === 'optical') {
       if (delta > 0.08) {
         const tier = Math.max(0, Math.min(3.0, delta - 1));
-        const stagger = 0.18 + tier * 0.09;
+        const stagger = 0.04 + tier * 0.08;
         const rawT = Math.max(0, Math.min(1, (introElapsed - stagger) / 1.10));
         const ease = 1 - Math.pow(1 - rawT, 4);
         worldY *= ease;
@@ -3356,16 +3356,6 @@ updateDossier(activeIdx);
 isBooted = true;
 renderScene2D(0, 0);
 presentFrame();
-if (displayCanvas) {
-  if (opts.viaAjax) {
-    // the live WebGL2 glass stack at opacity: 1 (zero blank-canvas flash!).
-    displayCanvas.style.transition = 'none';
-    displayCanvas.classList.add('is-ready');
-    void displayCanvas.offsetWidth;
-  } else {
-    displayCanvas.classList.add('is-ready');
-  }
-}
 scheduleRestPeekTimer();
 markGlassActivity();
 }
