@@ -1022,9 +1022,6 @@ html:has(.gs-shell) {
   }
 
   .gs-stage-bay {
-    position: sticky;
-    top: var(--nav-h, 64px);
-    z-index: 12;
     padding: 12px 0 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--grid-line);
@@ -1058,6 +1055,14 @@ html:has(.gs-shell) {
 
   .gs-specimen-card:nth-child(2n) {
     border-right: 0;
+  }
+}
+
+@media (max-width: 1080px) and (min-height: 560px) {
+  .gs-stage-bay {
+    position: sticky;
+    top: var(--nav-h, 64px);
+    z-index: 12;
   }
 }
 

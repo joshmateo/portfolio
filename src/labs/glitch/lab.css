@@ -983,9 +983,6 @@ html:has(.gl-shell) {
   }
 
   .gl-stage-bay {
-    position: sticky;
-    top: var(--nav-h, 64px);
-    z-index: 12;
     padding: 12px 0 10px;
     background: var(--bg);
     border-bottom: 1px solid var(--grid-line);
@@ -1019,6 +1016,14 @@ html:has(.gl-shell) {
 
   .gl-specimen-card:nth-child(2n) {
     border-right: 0;
+  }
+}
+
+@media (max-width: 1080px) and (min-height: 560px) {
+  .gl-stage-bay {
+    position: sticky;
+    top: var(--nav-h, 64px);
+    z-index: 12;
   }
 }
 
