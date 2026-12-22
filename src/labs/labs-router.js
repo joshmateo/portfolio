@@ -1,9 +1,4 @@
-// Design Labs Router · Native View Transitions API (Same-Document)
-// - Locks ::view-transition backdrop to var(--bg) and pins .masthead so zero white/chrome flash occurs
-// - Choreographs glass panel <-> detail canvas morph (lab-stage) with staggered entrance of
-//   the top datum bar (lab-topbar), right dossier/parameter rail (lab-rail), view switch, and crumb
 // - Preloads HTML, @layer labs CSS, and target ES module BEFORE startViewTransition() so the
-//   DOM update callback runs synchronously (~5ms) with zero stalls or blank canvas frames
 
 const LAB_ROUTE_RE = /^\/labs\/(?:(?:sculpt|glitch)\/)?$/;
 const STYLE_ID = 'labs-vt-styles';
@@ -254,7 +249,6 @@ function createPanelProxy(snap) {
       try {
         ctx.drawImage(snap.canvas, 0, 0);
       } catch {
-        // Ignore if canvas is tainted
       }
     }
     proxy.appendChild(copy);
@@ -281,7 +275,6 @@ function tagChromeForTransition() {
   if (masthead) tagElement(masthead, 'lab-masthead');
   const crumb = document.querySelector('.masthead .mast-case-crumb');
   if (crumb) tagElement(crumb, 'lab-crumb');
-  // Tag left toolbar separately so the top-right 01/02 dossier header stays 100% pinned in place
   const topbar = document.querySelector('.gs-top-bay, .gl-top-bay');
   if (topbar) tagElement(topbar, 'lab-topbar');
   const railHead = document.querySelector('.dm-row-top, .gs-top-rail-head, .gl-top-rail-head');
@@ -401,7 +394,6 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
   let newProxy = null;
 
   try {
-    // 1. Preload HTML, @layer labs CSS, and target ES module BEFORE starting View Transition
     const htmlText = await fetchPageHtml(dest.href);
     if (mySeq !== navSeq) return;
     const doc = new DOMParser().parseFromString(htmlText, 'text/html');
@@ -420,7 +412,6 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
     ]);
     if (mySeq !== navSeq) return;
 
-    // 2. Tag outgoing elements for the native "old" snapshot
     const useViewTransition = !reduced && typeof document.startViewTransition === 'function';
     if (useViewTransition) {
       clearTransitionNames();
@@ -432,7 +423,6 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
       }
     }
 
-    // 3. Synchronous DOM swap + module mount inside View Transition callback
     const performSwap = () => {
       if (oldProxy) {
         oldProxy.remove();
@@ -443,7 +433,6 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
         try {
           window.__labsTeardown();
         } catch {
-          // Never block navigation on teardown
         }
         window.__labsTeardown = null;
       }
@@ -496,7 +485,6 @@ async function navigateLabs(rawHref, { pushHistory = true } = {}) {
       return;
     }
 
-    // 4. Remove pixel-identical proxy cleanly once native View Transition settles
     if (oldProxy) {
       oldProxy.remove();
       oldProxy = null;

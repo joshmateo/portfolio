@@ -1,13 +1,6 @@
-// Design Labs: Centered 1-Point Frosted Glass Stack + Horizontal-Rich Swiss Grid + Right-Aligned Type
-// - Unwarped 1px horizontal-dominant Swiss architectural grid locking every card row & glass edge
-// - Glass stack mathematically dead-centered horizontally & vertically inside [frameLeft..railLeft] x [topCardTop..botCardBot]
-// - All background display words stacked on the right, right-aligned flush to frameRight inside the open middle bay
-// - Bottom-right card sits cleanly ABOVE the bottom optical margin (zero optical bend behind or under the right column)
-
 const TAU = Math.PI * 2;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Precomputed Original Halftone Matrix Skull & Crossbones dot field (canonical 240x200 space)
 const HALFTONE_SKULL_DOTS = (() => {
   const dots = [];
   const step = 7.5;
@@ -138,9 +131,6 @@ const floatTagEl = document.querySelector('[data-dm-float-tag]');
 const indexRows = [...document.querySelectorAll('[data-select-study]')];
 
 // 3 separate 2D layers -> WebGL2:
-// - bgCanvas (uBg): right-aligned display words (dirty-cached, only redrawn on change/scramble)
-// - gridCanvas (uGrid): razor-sharp 1px horizontal-rich Swiss grid (dirty-cached, 0 redraws/frame)
-// - sceneCanvas (uScene): 3D extruded frosted glass panels (bends smoothly in optical margins)
 const sceneCanvas = document.createElement('canvas');
 const sCtx = sceneCanvas.getContext('2d');
 const gridCanvas = document.createElement('canvas');
@@ -148,7 +138,6 @@ const gCtx = gridCanvas.getContext('2d');
 const bgCanvas = document.createElement('canvas');
 const bCtx = bgCanvas.getContext('2d');
 
-// High-res (0.75x CSS = exact Nyquist for 7px Gaussian blur) cropped backdrop diffusion buffers
 const DIFF_SCALE = 0.75;
 const diffCanvas = document.createElement('canvas');
 const dCtx = diffCanvas.getContext('2d');
@@ -157,7 +146,6 @@ const sbCtx = staticBlurCanvas.getContext('2d');
 const miniScratchCanvas = document.createElement('canvas');
 const msCtx = miniScratchCanvas.getContext('2d');
 
-// Full Retina (2x DPR -> 1520x920) per-study etched glass-face buffers
 const ART_BASE_W = 760;
 const ART_BASE_H = 460;
 let artPixelW = ART_BASE_W;
@@ -184,7 +172,6 @@ function invalidateArtCache() {
   }
 }
 
-// Pre-generate tileable micro-frosted sandblasted glass surface texture (128x128)
 const frostTile = document.createElement('canvas');
 frostTile.width = 128;
 frostTile.height = 128;
@@ -207,10 +194,8 @@ frostTile.height = 128;
 
 let W = window.innerWidth;
 let H = window.innerHeight;
-// Full Retina DPR across all visible layers so zero non-integer upscaling softness ever occurs
 let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-// Dirty-tracking & layer-isolated zero-idle-CPU lifecycle flags
 let layoutDirty = true;
 let gridDirty = true;
 let bgDirty = true;
@@ -254,7 +239,6 @@ let layout = {
   rowYs: [],
 };
 
-// Scroll, View Mode & Settle state
 let viewMode = 'optical'; // 'optical' | 'grid'
 let gridMix = 0; // 0 = 1-point optical stack, 1 = 3-column specimen grid
 let targetGridMix = 0;
@@ -281,7 +265,6 @@ let centerHover = 0;
 let isCenterHovered = false;
 let enterZoom = 0;
 
-// Pointer state
 let ptrX = W * 0.35;
 let ptrY = H * 0.5;
 let normX = 0;
@@ -297,9 +280,6 @@ let lastPointerY = 0;
 let projectedPlates = [];
 let glassAreaRect = { left: 140, right: 860, top: 140, bottom: 780 };
 
-// -------------------------------------------------------------------------
-// 1. STATIC-ONLY BACKGROUND SCRAMBLE
-// -------------------------------------------------------------------------
 let bgRestStart = -99;
 let bgRestWord = 0;
 let bgRestIndices = [];
@@ -317,7 +297,6 @@ function cancelBgStaticScramble() {
 }
 
 function triggerBgStaticScrambleNow() {
-  // Middle watermark text replaced by live right-aligned Study Title & Subtext DOM block
 }
 
 function scheduleRestPeekTimer() {
@@ -333,9 +312,6 @@ function scheduleRestPeekTimer() {
   }, delayMs);
 }
 
-// -------------------------------------------------------------------------
-// 2. THEME COLORS
-// -------------------------------------------------------------------------
 function parseColorToRGB01(str, fallback = [0.047, 0.051, 0.059]) {
   const ctx = parseColorToRGB01._ctx || (parseColorToRGB01._ctx = document.createElement('canvas').getContext('2d'));
   ctx.fillStyle = '#0c0d0f';
@@ -389,13 +365,7 @@ function syncTheme() {
   requestWake(true);
 }
 
-// -------------------------------------------------------------------------
 // 3. WEBGL2 3-LAYER COMPOSITOR:
-//    - uBg: Right-aligned stacked display words (subtle progressive blur)
-//    - uGrid: 1px horizontal-rich Swiss grid (100% unbent & razor-sharp!)
-//    - uScene: 3D frosted glass panels (bends ONLY below uBotStartNdc inside the
-//      left stage bay so the bottom-right card NEVER touches any optical bend!)
-// -------------------------------------------------------------------------
 let gl = null;
 let glProg = null;
 let glTex = null;
@@ -718,9 +688,6 @@ function allocateGlTextures() {
 
 const hasWebGL = initWebGL2();
 
-// -------------------------------------------------------------------------
-// 4. BARCODE + SCRAMBLE + DOSSIER UPDATER
-// -------------------------------------------------------------------------
 function drawBarcode(canvasEl, seedStr) {
   const ctx = canvasEl.getContext('2d');
   const w = canvasEl.width;
@@ -855,10 +822,6 @@ function updateDossier(idx) {
   sceneForceDirty = true;
 }
 
-// -------------------------------------------------------------------------
-// 5. PURE GRAPHIC VISUALIZATIONS ETCHED DIRECTLY ONTO THE GLASS FACE
-//    - Cached per study & polarity (color vs rear monochrome) with zero GC churn
-// -------------------------------------------------------------------------
 function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
   ctx.clearRect(0, 0, w, h);
   const isDark = !theme.isPaper;
@@ -869,7 +832,6 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
   ctx.save();
 
   if (study.art === 'glass') {
-    // Exact 3D projected Sculpt default (29 layers, Jade Obsidian, Twirl -33/22/34, Carve 1.7, Flare -0.6, Scale 1.2x1.3)
     const minDim = Math.min(w, h);
     const slices = 29;
     const ptsCount = 76;
@@ -995,7 +957,6 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       ctx.scale(unit, unit);
       ctx.translate(-120, -100);
 
-      // Crossbones dots
       ctx.fillStyle = col;
       ctx.globalAlpha = alpha * 0.45;
       ctx.beginPath();
@@ -1007,7 +968,6 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       }
       ctx.fill();
 
-      // Cranium & jaw halftone matrix
       ctx.fillStyle = col;
       ctx.globalAlpha = alpha * 0.92;
       ctx.beginPath();
@@ -1019,7 +979,6 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       }
       ctx.fill();
 
-      // Eye-core plum accents
       ctx.fillStyle = eyeCol;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
@@ -1064,7 +1023,6 @@ function getStudyFaceCanvas(studyIdx, study, mono, time) {
   const entry = studyFaceCache[slotIdx];
   const themeKey = theme.isPaper ? 1 : 0;
 
-  // Rear monochrome queued slabs render once at full 2x Retina resolution per theme (0ms/frame!)
   if (mono) {
     if (!entry.ready || entry.themeKey !== themeKey) {
       drawGraphicOnGlassFace(entry.ctx, study, ART_BASE_W, ART_BASE_H, 0.4, true);
@@ -1074,7 +1032,6 @@ function getStudyFaceCanvas(studyIdx, study, mono, time) {
     return entry.canvas;
   }
 
-  // Study 04 (1 Hz Chord Clock) updates strictly once per integer second
   if (study.art === 'clock') {
     const sec = Math.floor(time);
     if (!entry.ready || entry.clockSec !== sec || entry.themeKey !== themeKey) {
@@ -1086,7 +1043,6 @@ function getStudyFaceCanvas(studyIdx, study, mono, time) {
     return entry.canvas;
   }
 
-  // Active front color face renders at continuous 60 FPS Retina resolution whenever time advances
   if (!entry.ready || entry.themeKey !== themeKey || Math.abs(time - entry.lastTime) > 0.0005) {
     drawGraphicOnGlassFace(entry.ctx, study, ART_BASE_W, ART_BASE_H, time, false);
     entry.ready = true;
@@ -1096,28 +1052,18 @@ function getStudyFaceCanvas(studyIdx, study, mono, time) {
   return entry.canvas;
 }
 
-// -------------------------------------------------------------------------
-// 6. HORIZONTAL-DOMINANT SWISS ARCHITECTURAL GRID + ALL-RIGHT DISPLAY TYPE
-//    - Drawn onto unwarped gridCanvas (uGrid) so lines NEVER bend in bottom optics
-//    - Extends every card row horizontally across the stage + frames the exact
-//      centered glass bounds (left, center, right, stack-top, front-top, front-bottom!)
-//    - Both background display words sit stacked & right-aligned on the right rail!
-// -------------------------------------------------------------------------
 function computeGlassZoneGeometry() {
   const stageSpan = Math.max(360, layout.railLeft - layout.frameLeft);
   const zoneTop = layout.topCardTop;
   const zoneBot = layout.botCardBot;
   const zoneH = Math.max(340, zoneBot - zoneTop);
 
-  // Scale panel cleanly inside the stage grid zone with generous symmetric margin
   const maxByWidth = Math.min(760, stageSpan * 0.74);
-  // Total stack height = baseH (front) + ~0.46 * baseH (3 peeking rear panels) = 1.46 * baseH
   const maxByHeight = (zoneH * 0.82) / (0.60 * 1.46);
   const baseW = Math.max(340, Math.min(maxByWidth, maxByHeight));
   const baseH = baseW * 0.60;
   const slabThickness = Math.max(22, Math.round(baseW * 0.048));
 
-  // Front settled panel gets +6% settle scale -> exact screen dimensions at z = +ht:
   const fov = 1800;
   const settledW = baseW * 1.06;
   const settledH = baseH * 1.06;
@@ -1125,11 +1071,9 @@ function computeGlassZoneGeometry() {
   const frontScreenW = settledW * frontScale;
   const frontScreenH = settledH * frontScale;
 
-  // Rearmost panel (rowT = 2.6..3) peeks ~0.44 * baseH above the front panel's top edge
   const stepY = baseH * 0.195;
   const totalPeekAbove = stepY * 2.35;
 
-  // Dead-center the ENTIRE glass stack ([stackTop .. frontBot]) inside [zoneTop .. zoneBot]!
   const zoneCenterY = (zoneTop + zoneBot) * 0.5;
   const camCenterY = zoneCenterY + totalPeekAbove * 0.5;
 
@@ -1152,8 +1096,6 @@ function computeGlassZoneGeometry() {
 }
 
 function computeGridZoneGeometry(gz, scrollY = 0) {
-  // Focused strictly in the left Optical Bay ([frameLeft .. railLeft]) beside the right-hand dossier rail,
-  // spanning full 3-per-row width so rows flow down into the bottom optical blur horizon!
   const isDesktopSplit = W > 1024;
   const bayLeft = layout.frameLeft;
   const rawBayRight = isDesktopSplit ? layout.railLeft : layout.frameRight;
@@ -1193,7 +1135,6 @@ function computeGridZoneGeometry(gz, scrollY = 0) {
   const matrixCenterX = (matrixLeft + matrixRight) * 0.5;
   const matrixCenterY = (matrixTop + matrixBot) * 0.5;
 
-  // Each panel projects symmetrically on its own local axis (cell.cx, cell.cy) in Grid View!
   const frontScale = gz.fov / (gz.fov - cellThick * 0.5);
   const worldW = cellScreenW / frontScale;
   const worldH = cellScreenH / frontScale;
@@ -1363,7 +1304,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
   const gapH = Math.max(64, gapBot - gapTop);
   const midBayY = (gapTop + gapBot) * 0.5;
 
-  // ---- HORIZONTAL-DOMINANT SWISS ARCHITECTURAL GRID (on unwarped gCtx) ----
   const isDark = !theme.isPaper;
   const linePrimary = isDark ? 'rgba(242, 243, 245, 0.105)' : 'rgba(12, 13, 15, 0.095)';
   const lineHorizontal = isDark ? 'rgba(242, 243, 245, 0.068)' : 'rgba(12, 13, 15, 0.062)';
@@ -1398,7 +1338,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
   gCtx.save();
   gCtx.lineWidth = 1;
 
-  // 1. Clean full-bleed horizontal rules (under MATH + above IDX/GRAPHIC SPECIMENS/DOMAIN only)
   gCtx.strokeStyle = lineHorizontal;
   gCtx.beginPath();
   [yTop1, yBot0].forEach((y) => {
@@ -1415,7 +1354,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.stroke();
   }
 
-  // Quiet registration ticks anchored to the floating rail datums
   gCtx.strokeStyle = theme.plum;
   gCtx.beginPath();
   const plumCrosses = [];
@@ -1438,7 +1376,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.fillText('02', layout.railLeft + 8, midBayY + 8);
   }
 
-  // 2A. Optical Stack Mode: quiet bay label aligned with the MATH row baseline
   if (optAlpha > 0.01) {
     gCtx.save();
     gCtx.globalAlpha = optAlpha;
@@ -1453,7 +1390,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.restore();
   }
 
-  // 2B. Specimen Grid Mode: full-bleed horizontal header rule + clean captions (zero vertical column walls)
   if (grdAlpha > 0.01 && gridGeo) {
     const toggleBotY = snap(gridGeo.toggleBotY);
     const baySpanRight = W > 1024 ? rL : W;
@@ -1469,7 +1405,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       gCtx.stroke();
     }
 
-    // Left-bay archive telemetry label aligned with SPEC value baseline
     gCtx.font = '400 9px "IBM Plex Mono", monospace';
     gCtx.fillStyle = metaColor;
     gCtx.textBaseline = 'alphabetic';
@@ -1486,7 +1421,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       );
     }
 
-    // Clip scrolling row lines, crosshairs, and per-cell captions cleanly below header datum
     const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop)) : (toggleBotY + 1);
     gCtx.save();
     gCtx.beginPath();
@@ -1510,7 +1444,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     }
     gCtx.stroke();
 
-    // Swiss `+` registration crosshairs at visible column/row intersections
     gCtx.strokeStyle = crossColor;
     gCtx.beginPath();
     for (let r = 0; r < gridGeo.rowEdges.length; r += 1) {
@@ -1530,7 +1463,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     }
     gCtx.stroke();
 
-    // Highlighted Personal Plum corner registration crosshairs on hovered/active cell
     const focusIdx = hoveredGridIdx >= 0 ? hoveredGridIdx : activeIdx;
     const activeCell = gridGeo.cells[focusIdx];
     if (activeCell && activeCell.bottom > toggleBotY + 4 && activeCell.top < H) {
@@ -1550,7 +1482,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       gCtx.stroke();
     }
 
-    // Per-cell Swiss header & footer (aligned with SPEC baseline on row 0; fades smoothly before bottom optical blur!)
     const titleRest = isDark ? 'rgba(242, 243, 245, 0.78)' : 'rgba(12, 13, 15, 0.78)';
     const fadeTopLimit = W > 1024 ? Math.round(layout.topCardTop) : (toggleBotY + 8);
     const captionFade = (yPos) => {
@@ -1641,7 +1572,6 @@ function ensureStaticBackdropBlur() {
   sbCtx.imageSmoothingQuality = 'high';
   sbCtx.fillStyle = theme.bg;
   sbCtx.fillRect(0, 0, dw, dh);
-  // 5.2px at 0.75x CSS scale = 6.93px exact screen-space Gaussian blur (zero Nyquist blockiness)
   sbCtx.filter = 'blur(5.2px)';
   sbCtx.drawImage(miniScratchCanvas, 0, 0);
   sbCtx.filter = 'none';
@@ -1649,9 +1579,6 @@ function ensureStaticBackdropBlur() {
   staticBlurDirty = false;
 }
 
-// -------------------------------------------------------------------------
-// 7. 1-POINT AXIAL FROSTED GLASS PANELS
-// -------------------------------------------------------------------------
 function rotate3D(vx, vy, vz, rx, ry, rz) {
   const cz = Math.cos(rz);
   const sz = Math.sin(rz);
@@ -1730,7 +1657,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   const hh = h * 0.5;
   const ht = thick * 0.5;
 
-  // 3D extrusion (`lz`) shears directly along the exact same skew pathway as the planar faces!
   const projectLocal = (lx, ly, lz) => {
     const sx = lx + ly * skewX + lz * zSkewX;
     const sy = ly + lx * skewY + lz * zSkewY;
@@ -1765,7 +1691,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     projectLocal(-hw, hh, -ht),
   ];
 
-  // Net screen-space 3D extrusion vector (front center minus back center)
   const fCx = (F[0].x + F[2].x) * 0.5;
   const fCy = (F[0].y + F[2].y) * 0.5;
   const bCx = (B[0].x + B[2].x) * 0.5;
@@ -1777,22 +1702,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   const isDark = !theme.isPaper;
 
-  // 1. Soft Drop Shadow shifting opposite the 3D extrusion skew pathway
-  ctx.save();
-  ctx.beginPath();
-  const shDx = -extDx * 0.85;
-  const shDy = 13 - extDy * 0.65;
-  ctx.moveTo(B[0].x + shDx, B[0].y + shDy);
-  ctx.lineTo(B[1].x + shDx, B[1].y + shDy);
-  ctx.lineTo(B[2].x + shDx, B[2].y + shDy);
-  ctx.lineTo(B[3].x + shDx, B[3].y + shDy);
-  ctx.closePath();
-  ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.40)' : 'rgba(14, 24, 22, 0.11)';
-  ctx.fill();
-  ctx.restore();
-
-  // Classify each of the 4 extruded side walls into Exterior (protruding outside F)
-  // vs Interior (tucked behind F and seen refracted through the frosted front face)
   const makeWallGrad = (fA, bA, lightFront, deepBack) => {
     const g = ctx.createLinearGradient(fA.x, fA.y, bA.x, bA.y);
     g.addColorStop(0, lightFront);
@@ -1835,7 +1744,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     const ey = s.f1.y - s.f0.y;
     const dx = (s.b0.x + s.b1.x) * 0.5 - (s.f0.x + s.f1.x) * 0.5;
     const dy = (s.b0.y + s.b1.y) * 0.5 - (s.f0.y + s.f1.y) * 0.5;
-    // Screen-space outward normal of clockwise quad F is (ey, -ex)
     const outDot = ey * dx - ex * dy;
     return {
       ...s,
@@ -1848,8 +1756,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   const interiorWalls = wallDefs.filter((s) => !s.isExterior).sort((a, b) => a.avgZ - b.avgZ);
   const exteriorWalls = wallDefs.filter((s) => s.isExterior).sort((a, b) => a.avgZ - b.avgZ);
 
-  // 2. Cropped High-Res (0.75x Nyquist-exact) Frosted Optical Diffusion:
-  //    Blurs ONLY the glass-stack column sub-rectangle instead of the full viewport!
   const dw = diffCanvas.width;
   const dh = diffCanvas.height;
   if (dw > 0 && dh > 0) {
@@ -1887,7 +1793,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       backdropSource = diffCanvas;
     }
 
-    // Diffuse background through exposed exterior 3D extruded glass walls
     for (let wIdx = 0; wIdx < exteriorWalls.length; wIdx += 1) {
       const s = exteriorWalls[wIdx];
       ctx.save();
@@ -1897,7 +1802,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       ctx.restore();
     }
 
-    // Diffuse background through front glass face along the skew refraction vector
     ctx.save();
     traceQuad(ctx, F[0], F[1], F[2], F[3]);
     ctx.clip();
@@ -1905,16 +1809,13 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.restore();
   }
 
-  // Fetch full 2x Retina (1520x920) etched face canvas
   const faceTime = item.faceTime !== undefined ? item.faceTime : time;
   const faceArt = getStudyFaceCanvas(studyIdx, study, mono, faceTime);
 
-  // 3. Frosted Front Volume (clips internal refracted back rim, interior bevels, frost & artwork)
   ctx.save();
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
   ctx.clip();
 
-  // Internal refracted back rim & interior bevel walls seen *through* the frosted glass body
   fillQuad(
     ctx,
     B[0], B[1], B[2], B[3],
@@ -1934,7 +1835,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     );
   }
 
-  // Subtle internal back-face refraction echo of the etched geometry along the 3D skew pathway!
   ctx.save();
   ctx.globalAlpha = isDark ? 0.12 : 0.10;
   const bux = (B[1].x - B[0].x) / artPixelW;
@@ -1945,7 +1845,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.drawImage(faceArt, 0, 0);
   ctx.restore();
 
-  // Frosted float-glass body + sandblasted micro-frost grain
   ctx.fillStyle = isDark ? 'rgba(20, 34, 38, 0.26)' : 'rgba(234, 244, 242, 0.34)';
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
   ctx.fill();
@@ -1959,7 +1858,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.restore();
   }
 
-  // Crisp full-Retina front-face etched graphic visualization
   ctx.save();
   const ux = (F[1].x - F[0].x) / artPixelW;
   const uy = (F[1].y - F[0].y) / artPixelW;
@@ -1969,7 +1867,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.drawImage(faceArt, 0, 0);
   ctx.restore();
 
-  // Dual-Band Glass Specular Sheen
   const sheenShift = sheenNx * 28;
   const grad = ctx.createLinearGradient(F[0].x + sheenShift, F[0].y, F[2].x + sheenShift, F[2].y);
   if (isDark) {
@@ -1990,7 +1887,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.fill();
   ctx.restore();
 
-  // 4. Exterior Extruded Float-Glass Edge Walls (following the exact skew pathway!)
   exteriorWalls.forEach((s) => {
     fillQuad(
       ctx,
@@ -2007,7 +1903,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.stroke();
   });
 
-  // Corner extrusion bevel ridges (bright on exposed exterior corners, soft on tucked interior corners)
   const cornerExposed = [false, false, false, false];
   exteriorWalls.forEach((s) => {
     cornerExposed[s.idx] = true;
@@ -2024,7 +1919,6 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.stroke();
   }
 
-  // 5. Front Glass Rim + Top-Left Catchlight
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
   ctx.strokeStyle = isFront
     ? (isDark ? 'rgba(225, 254, 248, 0.72)' : 'rgba(16, 92, 80, 0.48)')
@@ -2095,7 +1989,6 @@ function renderScene2D(time, wordClock = time) {
   const easeGrid = gridMix * gridMix * (3 - 2 * gridMix);
   activeOpticalMix = Math.max(0, Math.min(1, 1 - easeGrid));
 
-  // Exact Swiss grid bounds of the optical stack + 12-item 3-column grid cell hit rects
   glassAreaRect = {
     left: gz.frontLeft,
     right: gz.frontRight,
@@ -2104,7 +1997,6 @@ function renderScene2D(time, wordClock = time) {
   };
   gridCellRects = gridGeo.cells;
 
-  // 1. Dirty-cached Swiss grid + right-aligned words + static backdrop blur
   renderSwissGrid(gz, gridGeo, easeGrid);
   renderRightAlignedWords(wordClock);
   ensureStaticBackdropBlur();
@@ -2112,13 +2004,10 @@ function renderScene2D(time, wordClock = time) {
 
   const topOpticPeakY = Math.max(layout.navH + 2, gz.stackTop - 12);
 
-  // Ramp the bottom optical flare cleanly all the way to the viewport bottom (unclipped behind transparent footer)
   const optStartY = layout.botCardBot + 2;
   activeBotStartNdc = Math.min(0.88, Math.max(0.45, (optStartY / Math.max(1, H)) * 2 - 1));
   activeBotEndNdc = 1.0;
 
-  // Parked outgoing slab (delta = -1): its top edge peeks ~16px above optStartY (crisp top bevel)
-  // while its lower body plunges through the bottom optical margin!
   const parkedTopScreenY = optStartY - 16;
   const parkedScale = 1.028;
   const parkedY = (parkedTopScreenY - camCenterY) / parkedScale + baseH * 0.49;
@@ -2128,13 +2017,13 @@ function renderScene2D(time, wordClock = time) {
   const clampedVel = Math.max(-0.45, Math.min(0.45, scrollVel * 2.0));
   const items = [];
 
-  const kMin = easeGrid > 0.0001 ? -1 : -2;
-  const kMax = easeGrid > 0.0001 ? (N - 2) : 4;
+  const kMin = easeGrid > 0.999 ? 0 : -2;
+  const kMax = easeGrid > 0.999 ? (N - 1) : 4;
 
   for (let k = kMin; k <= kMax; k += 1) {
     const s = centerSlot + k;
     const delta = s - scrollPos;
-    if (easeGrid <= 0.0001 && (s < 0 || delta < -1.75 || delta > 3.35)) continue;
+    if ((easeGrid <= 0.0001 || k < 0 || k >= N) && (s < 0 || delta < -1.75 || delta > 3.35)) continue;
 
     const studyIdx = ((s % N) + N) % N;
     const absDelta = Math.abs(delta);
@@ -2204,7 +2093,6 @@ function renderScene2D(time, wordClock = time) {
 
     if (!reduced && introElapsed < 1.70 && viewMode === 'optical') {
       if (delta > 0.08) {
-        // Rear plates expand smoothly backwards out from directly behind the front plate
         const tier = Math.max(0, Math.min(3.0, delta - 1));
         const stagger = 0.18 + tier * 0.09;
         const rawT = Math.max(0, Math.min(1, (introElapsed - stagger) / 1.10));
@@ -2224,49 +2112,60 @@ function renderScene2D(time, wordClock = time) {
     let isFront = absDelta < 0.38;
     let mono = false;
     let faceTime = studyFaceTime[studyIdx];
-    const isPrimaryCell = k >= -1 && k <= (N - 2);
+    const isPrimaryCell = k >= 0 && k <= (N - 1);
 
     if (easeGrid > 0.0001) {
-      const cell = gridGeo.cells[studyIdx];
-      // Cull completely off-screen grid rows when settled in Grid View!
-      if (easeGrid > 0.999 && (cell.bottom < gridGeo.toggleBotY - 24 || cell.top > H + 72)) {
-        continue;
+      if (k < 0) {
+        const optFade = Math.max(0, 1 - easeGrid * 1.35);
+        if (optFade <= 0.004) continue;
+        worldY += easeGrid * H * 0.14;
+        alpha *= optFade;
+      } else if (k >= N) {
+        const stackFade = Math.max(0, 1 - easeGrid * 1.35);
+        if (stackFade <= 0.004) continue;
+        const retract = 1 - easeGrid;
+        worldY *= retract;
+        worldZ = -14 + (worldZ + 14) * retract;
+        alpha *= stackFade;
+      } else {
+        const cell = gridGeo.cells[studyIdx];
+        if (easeGrid > 0.999 && (cell.bottom < gridGeo.toggleBotY - 24 || cell.top > H + 72)) {
+          continue;
+        }
+        const csx = gridCellSkewX[studyIdx];
+        const csy = gridCellSkewY[studyIdx];
+        const chov = gridCellHover[studyIdx];
+        const isSel = studyIdx === activeIdx;
+        const gridZoom = (viewMode === 'grid' && isSel) ? enterZoom * 0.14 : 0;
+        const gMult = 1 + chov * 0.022 + gridZoom;
+
+        const topScrollFade = Math.max(0, Math.min(1, (cell.bottom - (gridGeo.toggleBotY + 12)) / 42));
+        const targetGridAlpha = topScrollFade;
+
+        axisX = lerpVal(gz.camCenterX, cell.cx, easeGrid);
+        axisY = lerpVal(gz.camCenterY, cell.cy, easeGrid);
+        worldX = lerpVal(worldX, csx * 3.4, easeGrid);
+        worldY = lerpVal(worldY, csy * 2.2, easeGrid);
+        worldZ = lerpVal(worldZ, chov * 24, easeGrid);
+        itemW = lerpVal(itemW, cell.worldW * gMult, easeGrid);
+        itemH = lerpVal(itemH, cell.worldH * gMult, easeGrid);
+        itemThick = lerpVal(itemThick, cell.thick * gMult, easeGrid);
+        skewX = lerpVal(skewX, csx * 0.014, easeGrid);
+        skewY = lerpVal(skewY, csy * 0.009, easeGrid);
+        zSkewX = lerpVal(zSkewX, csx * 0.28, easeGrid);
+        zSkewY = lerpVal(zSkewY, csy * 0.24, easeGrid);
+        rx = lerpVal(rx, -csy * 0.014, easeGrid);
+        ry = lerpVal(ry, csx * 0.018, easeGrid);
+        sheenNx = lerpVal(smoothNx, csx, easeGrid);
+        alpha = lerpVal(alpha, targetGridAlpha, easeGrid);
+        if (alpha <= 0.004) continue;
+
+        if (easeGrid >= 0.18) {
+          mono = false;
+          isFront = true;
+        }
+        faceTime = studyFaceTime[studyIdx];
       }
-      const csx = gridCellSkewX[studyIdx];
-      const csy = gridCellSkewY[studyIdx];
-      const chov = gridCellHover[studyIdx];
-      const isSel = studyIdx === activeIdx;
-      const gridZoom = (viewMode === 'grid' && isSel) ? enterZoom * 0.14 : 0;
-      const gMult = 1 + chov * 0.022 + gridZoom;
-
-      // Smoothly fade panels scrolling up into the top view-switch header bar
-      const topScrollFade = Math.max(0, Math.min(1, (cell.bottom - (gridGeo.toggleBotY + 12)) / 42));
-      const targetGridAlpha = topScrollFade;
-
-      // Symmetric local optical axis (cell.cx, cell.cy) so every column has identical 4-side bevels!
-      axisX = lerpVal(gz.camCenterX, cell.cx, easeGrid);
-      axisY = lerpVal(gz.camCenterY, cell.cy, easeGrid);
-      worldX = lerpVal(worldX, csx * 3.4, easeGrid);
-      worldY = lerpVal(worldY, csy * 2.2, easeGrid);
-      worldZ = lerpVal(worldZ, chov * 24, easeGrid);
-      itemW = lerpVal(itemW, cell.worldW * gMult, easeGrid);
-      itemH = lerpVal(itemH, cell.worldH * gMult, easeGrid);
-      itemThick = lerpVal(itemThick, cell.thick * gMult, easeGrid);
-      skewX = lerpVal(skewX, csx * 0.014, easeGrid);
-      skewY = lerpVal(skewY, csy * 0.009, easeGrid);
-      zSkewX = lerpVal(zSkewX, csx * 0.28, easeGrid);
-      zSkewY = lerpVal(zSkewY, csy * 0.24, easeGrid);
-      rx = lerpVal(rx, -csy * 0.014, easeGrid);
-      ry = lerpVal(ry, csx * 0.018, easeGrid);
-      sheenNx = lerpVal(smoothNx, csx, easeGrid);
-      alpha = lerpVal(alpha, targetGridAlpha, easeGrid);
-      if (alpha <= 0.004) continue;
-
-      if (easeGrid >= 0.36) {
-        mono = false;
-        isFront = true;
-      }
-      faceTime = studyFaceTime[studyIdx];
     }
 
     items.push({
@@ -2300,8 +2199,6 @@ function renderScene2D(time, wordClock = time) {
 
   items.sort((a, b) => a.worldZ - b.worldZ);
 
-  // In settled 3-column Grid View (easeGrid > 0.99), panels sit in non-overlapping cells so
-  // staticBlurCanvas is exact with 0 per-frame blur passes! During stack/morph, pass union bounds.
   const overlapBlurBounds = easeGrid > 0.99
     ? null
     : (easeGrid > 0.001
@@ -2321,7 +2218,6 @@ function renderScene2D(time, wordClock = time) {
   let bestFocusBox = null;
   const gridBoxes = Array(N).fill(null);
 
-  // Clip Grid panels below toggleBotY once Grid View is dominant so scrolled rows never cover .dm-view-switch!
   const clipTopGrid = easeGrid > 0.55;
   if (clipTopGrid) {
     sCtx.save();
@@ -2355,7 +2251,6 @@ function renderScene2D(time, wordClock = time) {
     sCtx.restore();
   }
 
-  // Parallel rear-optics horizon tracking the skewed front glass top edge with zero scroll jump!
   let horizonMidY = gz.frontTop - 4;
   let horizonSlopeNdc = 0.0;
   if (bestFocusItem && bestFocusBox && bestFocusItem.centerProximity > 0.001) {
@@ -2489,9 +2384,6 @@ function presentFrame() {
   }
 }
 
-// -------------------------------------------------------------------------
-// 8. MEASURE LAYOUT, RESIZE, WHEEL, DRAG & KEYBOARD CONTROLS
-// -------------------------------------------------------------------------
 function measureLayout() {
   const navH = 64;
   let frameLeft = 32;
@@ -2508,8 +2400,6 @@ function measureLayout() {
   let railLeft = Math.round(W * 0.66);
   let railInnerX = railLeft + 52;
   if (railEl && W > 1024) {
-    // Measure actual card left edge in Optical View so crosshairs and 01/02 numerals lock 1:1 with the rail border;
-    // in Grid View (when the rail is translated off-axis), fall back to untransformed frameRight - railW.
     const isGridShifted = stageEl.classList.contains('is-grid-view');
     const railW = railEl.offsetWidth || railEl.getBoundingClientRect().width;
     railLeft = (!isGridShifted && topCardEl)
@@ -2529,7 +2419,6 @@ function measureLayout() {
     : topRect.bottom;
   const botRect = botCardEl ? botCardEl.getBoundingClientRect() : { top: H - 290, bottom: H - 108 };
 
-  // Collect internal horizontal row dividers from both Swiss cards to extend horizontally across the stage!
   const rowYs = [];
   if (railEl && W > 1024) {
     railEl.querySelectorAll('.dm-grid-row').forEach((row) => {
@@ -2574,7 +2463,6 @@ function resize() {
     : { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight };
   W = Math.max(320, Math.round(vpRect.width));
   H = Math.max(320, Math.round(vpRect.height));
-  // Full 2x Retina DPR across displayCanvas, sceneCanvas, gridCanvas, bgCanvas, and studyFaceCache!
   DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   measureLayout();
@@ -2599,7 +2487,6 @@ function resize() {
   bgCanvas.height = Math.round(H * DPR);
   bCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  // Full Retina supersampled offscreen etched glass faces (1520x920 on 2x Retina)
   artPixelW = Math.round(ART_BASE_W * DPR);
   artPixelH = Math.round(ART_BASE_H * DPR);
   for (let i = 0; i < studyFaceCache.length; i += 1) {
@@ -2612,7 +2499,6 @@ function resize() {
     entry.ready = false;
   }
 
-  // 0.75x CSS resolution backdrop diffusion buffers (exact Nyquist for 7px blur, zero blockiness)
   const dw = Math.max(240, Math.round(W * DIFF_SCALE));
   const dh = Math.max(240, Math.round(H * DIFF_SCALE));
   diffCanvas.width = dw;
@@ -2715,13 +2601,10 @@ function setViewMode(nextMode) {
   setCursorTag(false);
 
   if (viewMode === 'grid') {
-    // Snap scrollPos cleanly to current activeIdx before expanding into the 3-column specimen grid
     syncSlotToStudy(activeIdx, true);
     ensureGridCellVisible(activeIdx, true);
   } else {
-    // Fold the grid back into the centered front panel, then rebuild the optical stack & slide-down flare
     syncSlotToStudy(activeIdx, true);
-    if (!reduced) introElapsed = 0;
   }
 
   gridDirty = true;
@@ -2920,7 +2803,6 @@ window.addEventListener('pointermove', (e) => {
     return;
   }
 
-  // Optical View: trigger skew ONLY when pointer physically enters the framed glass-stack area!
   const inGlassArea = !reduced
     && !overChrome
     && ptrX >= glassAreaRect.left
@@ -3092,13 +2974,6 @@ window.addEventListener('keydown', (e) => {
   }
 }, { signal });
 
-// -------------------------------------------------------------------------
-// 9. LOSSLESS 60 FPS RETINA + LAYER-ISOLATED ZERO-IDLE-CPU LOOP
-//    - Never drops below 2x Retina DPR or below 60 FPS during any motion!
-//    - Ambient glass contour motion glides smoothly to a sculptural rest over
-//      [1.2s .. 2.8s] after glass/scroll interaction, then halts rAF completely (0% CPU).
-//    - Right-rail 2-glyph scrambles wake ONLY `bgCanvas` without redrawing glass slabs!
-// -------------------------------------------------------------------------
 function markGlassActivity() {
   lastGlassActiveAt = performance.now();
   requestWake();
@@ -3222,7 +3097,6 @@ function loop(now) {
     return;
   }
 
-  // Cap 120Hz ProMotion panels cleanly to 60 FPS (15.2ms) while NEVER throttling below 60 FPS!
   if (lastLoopNow > 0 && (now - lastLoopNow) < 15.2) {
     rafId = requestAnimationFrame(loop);
     return;
@@ -3246,8 +3120,8 @@ function loop(now) {
   }
 
   const prevGridMix = gridMix;
-  gridMix += (targetGridMix - gridMix) * damp(0.11);
-  if (Math.abs(targetGridMix - gridMix) < 0.0005) gridMix = targetGridMix;
+  gridMix += (targetGridMix - gridMix) * damp(0.15);
+  if (Math.abs(targetGridMix - gridMix) < 0.002) gridMix = targetGridMix;
   if (Math.abs(gridMix - prevGridMix) > 1e-5) {
     gridDirty = true;
     staticBlurDirty = true;
@@ -3360,11 +3234,9 @@ function loop(now) {
     || enterZoom > 0;
 
   if (sceneMoved) {
-    // Full 2x Retina 3D glass render + compositor pass
     renderScene2D(reduced ? 0 : animTime, scrambleClock);
     presentFrame();
   } else {
-    // Layer-isolated background word scramble: skips 100% of 3D glass & blur rendering!
     renderRightAlignedWords(scrambleClock);
     if (bgTexDirty || gridTexDirty) {
       syncWordUniformBounds();
@@ -3403,12 +3275,10 @@ function loop(now) {
   if (!reduced && stillTransitioning) {
     rafId = requestAnimationFrame(loop);
   } else {
-    // True 0% CPU / 0% GPU rest once smooth 60 FPS deceleration settles!
     lastLoopNow = 0;
   }
 }
 
-// Pre-focus the study the user just returned from when arriving via AJAX
 if (opts.viaAjax) {
   introElapsed = 2.0;
   if (opts.focusSlug) {
@@ -3432,8 +3302,6 @@ window.__labsGetPanelSnapshot = (destPathname) => {
   }
   if (!rect || rect.width < 20 || rect.height < 20) return null;
 
-  // Crop the exact rendered frosted glass slab (bevel, frost grain, rim light, and artwork)
-  // directly from the 2x Retina sceneCanvas so the proxy is pixel-identical with zero blink.
   const cropW = Math.max(1, Math.round(rect.width * DPR));
   const cropH = Math.max(1, Math.round(rect.height * DPR));
   const cropCanvas = document.createElement('canvas');
@@ -3490,7 +3358,6 @@ renderScene2D(0, 0);
 presentFrame();
 if (displayCanvas) {
   if (opts.viaAjax) {
-    // Bypass the 320ms initial-load opacity fade during View Transitions so Chromium captures
     // the live WebGL2 glass stack at opacity: 1 (zero blank-canvas flash!).
     displayCanvas.style.transition = 'none';
     displayCanvas.classList.add('is-ready');

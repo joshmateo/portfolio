@@ -1,5 +1,3 @@
-/* Gestalt Studies: Unified Landing-Page Swiss Architectural Grid & 52px Dossier Workbench (@layer labs) */
-
 html:has(.gs-shell) {
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -16,9 +14,6 @@ html:has(.gs-shell) {
   padding-bottom: 0 !important;
 }
 
-/* =========================================================================
-   TOP ARCHITECTURAL DATUM BAND (Matches Landing Page .dm-view-switch + Top Rail)
-   ========================================================================= */
 .gs-top-band {
   border-bottom: 1px solid var(--grid-line);
   background: transparent;
@@ -118,7 +113,6 @@ html:has(.gs-shell) {
   white-space: nowrap;
 }
 
-/* Right Rail Top Masthead Cell (Pixel-locked 1:1 with .dm-row-top) */
 .gs-top-rail-head {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 2fr) minmax(0, 1.05fr);
@@ -217,9 +211,6 @@ html:has(.gs-shell) {
   color: var(--ink-muted);
 }
 
-/* =========================================================================
-   MAIN TWO-BAY SWISS ARCHITECTURAL GRID (.frame Left Bay + Right Dossier)
-   ========================================================================= */
 .gs-grid-band {
   padding-bottom: 16px;
 }
@@ -235,7 +226,6 @@ html:has(.gs-shell) {
   grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 390px);
 }
 
-/* Left Bay Interactive Stage */
 .gs-stage-bay {
   padding: 24px 0 28px;
   display: flex;
@@ -250,7 +240,6 @@ html:has(.gs-shell) {
   flex-direction: column;
 }
 
-/* Swiss `+` Corner Registration Crosshairs (Plum Accent on Stage Frame) */
 .gs-cross {
   position: absolute;
   width: 9px;
@@ -479,7 +468,6 @@ html:has(.gs-shell) {
   gap: 5px;
 }
 
-/* Shared Mechanical Swiss Buttons (Matches Landing Page Polarity Invert) */
 .gs-btn {
   appearance: none;
   padding: 5px 9px;
@@ -566,9 +554,6 @@ html:has(.gs-shell) {
   font-size: 0.55rem;
 }
 
-/* =========================================================================
-   RIGHT RAIL: 52PX-RAIL SWISS DOSSIER & PARAMETER WORKBENCH
-   ========================================================================= */
 .gs-dossier-rail {
   display: flex;
   flex-direction: column;
@@ -665,7 +650,6 @@ html:has(.gs-shell) {
   font-size: 0.54rem;
 }
 
-/* Multi-Shape Composer Tabs & Controls */
 .gs-shapes-toolbar {
   display: flex;
   align-items: center;
@@ -703,7 +687,6 @@ html:has(.gs-shell) {
   margin-bottom: 0;
 }
 
-/* Save Specimen Bar (Author-Only) */
 .gs-save-bar[hidden],
 .gs-gallery-band[hidden] {
   display: none;
@@ -858,9 +841,6 @@ html:has(.gs-shell) {
   flex-direction: column;
 }
 
-/* =========================================================================
-   CURATED 9-SPECIMEN MATRIX (3-PER-ROW ARCHITECTURAL GRID)
-   ========================================================================= */
 .gs-gallery-band {
   border-top: 1px solid var(--grid-line);
   padding-bottom: 40px;

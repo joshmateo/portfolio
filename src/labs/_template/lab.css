@@ -1,5 +1,3 @@
-/* Isolated Lab Sub-Page Tool Scaffold Styles (@layer labs) — Unified Swiss Dossier Grid */
-
 .tpl-shell {
   --rail-w: 52px;
   --inspector-w: clamp(360px, 31vw, 456px);

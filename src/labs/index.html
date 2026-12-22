@@ -8,27 +8,17 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
 ---
 <ui-layout page="labs-index" mode="custom" active="labs">
   <section class="dm-stage" data-dm-stage aria-label="Design Labs Spatial Glass Archive">
-    <!-- ===================================================================
-         FULL-BLEED 100VW x 100VH SPATIAL VIEWPORT
-         =================================================================== -->
     <div class="dm-viewport" data-dm-viewport>
       <canvas class="dm-gl-canvas" data-dm-canvas aria-hidden="true"></canvas>
 
-      <!-- Clean Invisible Hit-Target Over Settled Front Glass Panel (Optical View) -->
       <a class="dm-center-hit" data-dm-enter href="/labs/sculpt/" aria-label="Enter Sculpt study"></a>
 
-      <!-- Accessible Per-Panel Hit-Targets (Specimen Grid View) -->
       <div class="dm-grid-hits" data-dm-grid-hits hidden>
         <a class="dm-grid-hit" data-grid-hit="0" href="/labs/sculpt/" aria-label="Enter 01 Sculpt"></a>
         <a class="dm-grid-hit" data-grid-hit="1" href="/labs/glitch/" aria-label="Enter 02 Glitch"></a>
       </div>
     </div>
 
-    <!-- ===================================================================
-         SITE-CONTAINER-LOCKED OVERLAY (.frame locks outer edges to masthead)
-         Top-Left: View Mode Toggle (Optical Stack vs 3-Column Specimen Grid)
-         Right: Top Technical Dossier + Open Middle Study Header + Bottom Index
-         =================================================================== -->
     <div class="frame dm-frame-overlay">
       <div class="dm-view-switch" role="group" aria-label="Laboratory view mode">
         <span class="dm-view-kicker">VIEW</span>
@@ -66,9 +56,7 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
       </div>
 
       <aside class="dm-float-rail" data-dm-dossier aria-label="Laboratory Dossier and Study Index">
-        <!-- PART 01 (TOP FLOATING CARD): Compact Technical Specs & Inquiry -->
         <div class="dm-float-card dm-float-card--top">
-          <!-- Row 01: Top Swiss Masthead -->
           <header class="dm-grid-row dm-row-top">
             <div class="dm-cell dm-cell--rail dm-big-num" data-dm-big-num>01</div>
             <div class="dm-cell dm-cell--span2 dm-top-meta">
@@ -83,7 +71,6 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
             </div>
           </header>
 
-          <!-- Row 02: Notes + Tools Split -->
           <div class="dm-grid-row dm-row-story">
             <div class="dm-cell dm-cell--rail dm-rail-tag">
               <span>NOTES</span>
@@ -104,7 +91,6 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
             </div>
           </div>
 
-          <!-- Row 03: 3-Column Spec Matrix -->
           <div class="dm-grid-row dm-row-specs">
             <div class="dm-cell dm-cell--rail dm-rail-tag">
               <span>SPEC</span>
@@ -124,7 +110,6 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
           </div>
         </div>
 
-        <!-- MIDDLE OPEN ARCHITECTURAL BAY: Right-Aligned Study Title (01) & Subtext (02) -->
         <div class="dm-middle-bay" data-dm-middle>
           <div class="dm-middle-half dm-middle-half--top">
             <div class="dm-middle-rail dm-middle-rail--top">
@@ -146,7 +131,6 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
           </div>
         </div>
 
-        <!-- PART 02 (BOTTOM FLOATING CARD): Controlled Directory + World Entry -->
         <div class="dm-float-card dm-float-card--bottom">
           <nav class="dm-panel-index" aria-label="Laboratory study index">
             <div class="dm-grid-row dm-index-header">
@@ -188,7 +172,6 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
       </aside>
     </div>
 
-    <!-- Floating Contextual Cursor Tag -->
     <div class="dm-cursor-tag" data-dm-float-tag aria-hidden="true">ENTER STUDY ↗</div>
   </section>
 </ui-layout>

@@ -1,4 +1,3 @@
-// Swiss Specimen Sub-Page Scaffold (1 Hz mechanical SVG clock example)
 const svg = document.querySelector('[data-tpl-svg]');
 if (svg) {
   const viewport = document.querySelector('[data-tpl-viewport]');
@@ -22,7 +21,6 @@ if (svg) {
     const g = gcd(t % N, N);
     const parts = [];
 
-    // Outer hairline orbit ring + 24 station ticks
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${R}" stroke="var(--line)" stroke-width="1" />`);
     for (let i = 0; i < N; i += 1) {
       const a = (i / N) * Math.PI * 2 - Math.PI / 2;
@@ -33,7 +31,6 @@ if (svg) {
       parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink-muted)" stroke-width="1" opacity="0.55" />`);
     }
 
-    // Modular chord envelope connecting i -> (i * (2 + (t % 7))) mod 24
     const mult = 2 + (t % 7);
     for (let i = 0; i < N; i += 1) {
       const a1 = (i / N) * Math.PI * 2 - Math.PI / 2;
@@ -46,7 +43,6 @@ if (svg) {
       parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${active ? 'var(--accent-plum)' : 'var(--ink)'}" stroke-width="${active ? '1.8' : '0.85'}" opacity="${active ? '1' : '0.45'}" />`);
     }
 
-    // Active station bead
     const ak = (k / N) * Math.PI * 2 - Math.PI / 2;
     parts.push(`<circle cx="${(cx + Math.cos(ak) * R).toFixed(1)}" cy="${(cy + Math.sin(ak) * R).toFixed(1)}" r="5" fill="var(--accent-plum)" />`);
 

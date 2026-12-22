@@ -1,5 +1,3 @@
-/* Glitch Lab: Unified Landing-Page Swiss Architectural Grid & 52px Dossier Workbench (@layer labs) */
-
 html:has(.gl-shell) {
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -16,9 +14,6 @@ html:has(.gl-shell) {
   padding-bottom: 0 !important;
 }
 
-/* =========================================================================
-   TOP ARCHITECTURAL DATUM BAND
-   ========================================================================= */
 .gl-top-band {
   border-bottom: 1px solid var(--grid-line);
   background: transparent;
@@ -144,7 +139,6 @@ html:has(.gl-shell) {
   white-space: nowrap;
 }
 
-/* Right Rail Top Masthead Cell (Pixel-locked 1:1 with .dm-row-top) */
 .gl-top-rail-head {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 2fr) minmax(0, 1.05fr);
@@ -243,9 +237,6 @@ html:has(.gl-shell) {
   color: var(--ink-muted);
 }
 
-/* =========================================================================
-   MAIN TWO-BAY SWISS ARCHITECTURAL GRID (.frame Left Bay + Right Dossier)
-   ========================================================================= */
 .gl-grid-band {
   padding-bottom: 16px;
 }
@@ -275,7 +266,6 @@ html:has(.gl-shell) {
   flex-direction: column;
 }
 
-/* Swiss `+` Corner Registration Crosshairs */
 .gl-cross {
   position: absolute;
   width: 9px;
@@ -504,7 +494,6 @@ html:has(.gl-shell) {
   gap: 5px;
 }
 
-/* Shared Mechanical Swiss Buttons */
 .gl-btn {
   appearance: none;
   padding: 5px 9px;
@@ -580,7 +569,6 @@ html:has(.gl-shell) {
   font-size: 0.55rem;
 }
 
-/* Save Specimen Bar (Author-Only) */
 .gl-save-bar[hidden],
 .gl-gallery-band[hidden] {
   display: none;
@@ -640,9 +628,6 @@ html:has(.gl-shell) {
   text-transform: uppercase;
 }
 
-/* =========================================================================
-   RIGHT RAIL: 52PX-RAIL SWISS DOSSIER & PARAMETER WORKBENCH
-   ========================================================================= */
 .gl-dossier-rail {
   display: flex;
   flex-direction: column;
@@ -817,9 +802,6 @@ html:has(.gl-shell) {
   cursor: pointer;
 }
 
-/* =========================================================================
-   SAVED & CURATED SPECIMEN MATRIX (3-PER-ROW ARCHITECTURAL GRID)
-   ========================================================================= */
 .gl-gallery-band {
   border-top: 1px solid var(--grid-line);
   padding-bottom: 40px;

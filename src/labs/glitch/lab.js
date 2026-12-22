@@ -1,17 +1,9 @@
-// Glitch: Halftone Matrix Skull + Signal-Slice Glitch Engine
-// - Renders the Original Halftone Matrix Skull & Crossbones, Skull + Contours, Fluted Contours, or uploaded images
-// - Pre-rasterizes razor-sharp Retina buffers + chromatic split channel layers when object params change
-// - Performs zero-blur per-slice horizontal band displacement
-// - Discrete Hz stutter clock + burst duty gating + true vector <clipPath> SVG export
-// - Author-only repo persistence via local dev server
-
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const LAB_SLUG = 'glitch';
 const SPECIMENS_URL = `/labs/${LAB_SLUG}/specimens.json`;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Precomputed Original Halftone Matrix Skull & Crossbones dot field (canonical 240x200 space, centered at 120,100)
 const HALFTONE_SKULL_DOTS = (() => {
   const dots = [];
   const step = 7.5;
@@ -187,7 +179,6 @@ const PRESETS = [
   },
 ];
 
-// Deterministic fast PRNG (Mulberry32)
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function next() {
@@ -207,7 +198,6 @@ function hash2(a, b, seed) {
   return (h >>> 0) / 4294967296;
 }
 
-// Live Workbench State
 const state = {
   ...PRESETS[0].state,
   activePreset: PRESETS[0].id,
@@ -221,7 +211,6 @@ const state = {
 let uploadedImg = null;
 let uploadedImgName = '';
 
-// DOM Elements (refreshed on each mount for AJAX navigation)
 let mainCanvas = null;
 let canvasWrap = null;
 let mainGrid = null;
@@ -275,7 +264,6 @@ function queryDom() {
   mainCtx = mainCanvas ? mainCanvas.getContext('2d') : null;
 }
 
-// Pre-rendered crisp Retina offscreen subject buffers (main + chromatic channel A + chromatic channel B)
 const srcCanvas = document.createElement('canvas');
 const srcCtx = srcCanvas.getContext('2d');
 const chanACanvas = document.createElement('canvas');
@@ -303,12 +291,8 @@ const pointer = {
   vy: 0,
 };
 
-// Cached slice descriptors from most recent render (reused for exact WYSIWYG vector SVG export!)
 let lastSlices = [];
 
-// -------------------------------------------------------------------------
-// 1. VECTOR SUBJECT RENDERING (Retina Offscreen Buffers)
-// -------------------------------------------------------------------------
 function drawContourRings(ctx, w, h, pal, modeColor, phase = 0, weight = 1.4) {
   const cx = w * 0.5;
   const cy = h * 0.5;
@@ -364,7 +348,6 @@ function drawWireframeSkull(ctx, w, h, pal, modeColor) {
   ctx.scale(unitScale, unitScale);
   ctx.translate(-120, -100);
 
-  // 1. Crossbones dots (softened structural density)
   ctx.fillStyle = fillMain;
   ctx.globalAlpha = 0.45;
   ctx.beginPath();
@@ -377,7 +360,6 @@ function drawWireframeSkull(ctx, w, h, pal, modeColor) {
   }
   ctx.fill();
 
-  // 2. Cranium, cheekbones & jaw halftone matrix
   ctx.fillStyle = fillMain;
   ctx.globalAlpha = 0.92;
   ctx.beginPath();
@@ -390,7 +372,6 @@ function drawWireframeSkull(ctx, w, h, pal, modeColor) {
   }
   ctx.fill();
 
-  // 3. Eye-core accent dots
   if (state.accentMix > 0.02 || modeColor) {
     ctx.fillStyle = fillAccent;
     ctx.globalAlpha = modeColor ? 0.95 : Math.min(1, state.accentMix);
@@ -420,12 +401,10 @@ function drawSwissReticle(ctx, w, h, pal, modeColor) {
   ctx.translate(cx, cy);
   ctx.rotate(state.objectAngle * DEG);
 
-  // Outer Swiss bounding square + corner registration ticks
   ctx.strokeStyle = mainCol;
   ctx.lineWidth = lw * 1.1;
   ctx.strokeRect(-minDim, -minDim * 0.78, minDim * 2, minDim * 1.56);
 
-  // Concentric calibration rings
   const radii = [0.22, 0.46, 0.68];
   for (let i = 0; i < radii.length; i += 1) {
     ctx.beginPath();
@@ -435,7 +414,6 @@ function drawSwissReticle(ctx, w, h, pal, modeColor) {
     ctx.stroke();
   }
 
-  // Orthogonal crosshairs + 24 radial ticks
   ctx.beginPath();
   ctx.moveTo(-minDim * 1.08, 0);
   ctx.lineTo(minDim * 1.08, 0);
@@ -455,7 +433,6 @@ function drawSwissReticle(ctx, w, h, pal, modeColor) {
     ctx.stroke();
   }
 
-  // Brutalist Specimen Typography
   ctx.fillStyle = mainCol;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -536,16 +513,12 @@ function ensureSubjectBuffers() {
   subjectDirty = false;
 }
 
-// -------------------------------------------------------------------------
-// 2. SLICE SOLVER & GLITCH COMPOSITOR
-// -------------------------------------------------------------------------
 function computeSlices(w, h, timeSec, pointerState, captureForExport = false) {
   const count = Math.max(3, Math.round(state.sliceCount));
   const stepHz = Math.max(1, state.stutterHz);
   const tickIndex = Math.floor(timeSec * stepHz);
   const cyclePhase = (timeSec * stepHz) % 1;
 
-  // Burst envelope: combines periodic rest/burst duty gate with manual burstImpulse
   const burstCycle = ((timeSec * 0.85) % 1);
   const inDuty = state.burstDuty >= 0.98 || burstCycle < state.burstDuty;
   const gateEnv = Math.min(1.4, (inDuty ? 1 : 0) + burstImpulse);
@@ -662,7 +635,6 @@ function computeSlices(w, h, timeSec, pointerState, captureForExport = false) {
     const rOrtho = hash2(i + 67, tickIndex, state.seed + 23) * 2 - 1;
     const rDrop = hash2(i + 113, tickIndex, state.seed + 41);
 
-    // Fluted columns also carry a smooth optical harmonic carrier wave
     const flutedWave = vertical
       ? Math.sin(u * TAU * 3 + timeSec * (state.playing ? 2.1 : 0))
       : 0;
@@ -769,7 +741,6 @@ function drawSlicedPass(targetCtx, sourceA, sourceB, sourceMain, slices, scaleDp
     const baseDx = (s.x + s.dx) * scaleDpr - (dw - sw) * 0.5;
     const baseDy = (s.y + s.dy) * scaleDpr - (dh - sh) * 0.5;
 
-    // Chromatic split channels on active or globally split bands
     const bandRgb = rgbPx * (s.active ? 1.0 : 0.22);
     if (bandRgb > 0.45) {
       targetCtx.save();
@@ -811,7 +782,6 @@ function renderStage(nowSec = flowTime) {
     mainCtx.fillRect(0, 0, pw, ph);
   }
 
-  // Optional 1U architectural calibration grid
   if (state.showGrid) {
     const step = Math.round(48 * dpr);
     mainCtx.strokeStyle = pal.grid;
@@ -833,11 +803,9 @@ function renderStage(nowSec = flowTime) {
   const rgbPx = state.chromatic * 9.5 * dpr;
 
   if (state.mode === 'cross') {
-    // Pass 1: Horizontal slice pass into workCanvas
     workCtx.clearRect(0, 0, pw, ph);
     drawSlicedPass(workCtx, chanACanvas, chanBCanvas, srcCanvas, result.slices, dpr, rgbPx);
 
-    // Pass 2: Orthogonal vertical fluted shear pass onto mainCtx
     const colCount = Math.max(4, Math.round(state.sliceCount * 0.65));
     const colW = cssW / colCount;
     const stepHz = Math.max(1, state.stutterHz);
@@ -860,7 +828,6 @@ function renderStage(nowSec = flowTime) {
     drawSlicedPass(mainCtx, chanACanvas, chanBCanvas, srcCanvas, result.slices, dpr, rgbPx);
   }
 
-  // Micro-jitter horizontal signal hairlines during active bursts
   if (state.jitter > 0.04 && result.activeCount > 0) {
     const rng = mulberry32(state.seed + Math.floor(nowSec * Math.max(1, state.stutterHz)) * 131);
     const lineCount = Math.round(state.jitter * 10);
@@ -875,7 +842,6 @@ function renderStage(nowSec = flowTime) {
     mainCtx.globalAlpha = 1;
   }
 
-  // CRT / Optical Raster Scanlines
   if (state.scanlines > 0.02) {
     const pitch = Math.max(3, Math.round(4 * dpr));
     mainCtx.fillStyle = pal.scan;
@@ -886,7 +852,6 @@ function renderStage(nowSec = flowTime) {
     mainCtx.globalAlpha = 1;
   }
 
-  // Optional Slice Boundary Guides
   if (state.showGuides) {
     mainCtx.strokeStyle = pal.accent;
     mainCtx.lineWidth = Math.max(1, dpr * 0.8);
@@ -900,16 +865,12 @@ function renderStage(nowSec = flowTime) {
 
   mainCtx.restore();
 
-  // Telemetry readout update
   if (statSlicesEl) statSlicesEl.textContent = String(result.totalSlices);
   if (statActiveEl) statActiveEl.textContent = String(result.activeCount);
   if (statShiftEl) statShiftEl.textContent = `${result.maxShiftPx.toFixed(1)}px`;
   if (statSeedEl) statSeedEl.textContent = String(state.seed);
 }
 
-// -------------------------------------------------------------------------
-// 3. THUMBNAIL RENDERER FOR SAVED & CURATED SPECIMEN CARDS
-// -------------------------------------------------------------------------
 function renderThumbnailCanvas(canvasEl, specState) {
   const ctx = canvasEl.getContext('2d');
   if (!ctx) return;
@@ -939,7 +900,6 @@ function renderThumbnailCanvas(canvasEl, specState) {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Sample a deterministic active burst timestamp so thumbnail showcases the glitch cleanly
   const prevDuty = state.burstDuty;
   state.burstDuty = 1.0;
   const res = computeSlices(w, h, 1.37, { active: false, x: 0.5, y: 0.5, vx: 0, vy: 0 }, false);
@@ -958,9 +918,6 @@ function renderThumbnailCanvas(canvasEl, specState) {
   subjectDirty = true;
 }
 
-// -------------------------------------------------------------------------
-// 4. TRUE VECTOR <clipPath> SVG EXPORT
-// -------------------------------------------------------------------------
 function buildSubjectSvgGroup(w, h, pal, overrideColor = null) {
   const cx = w * 0.5;
   const cy = h * 0.5;
@@ -1121,9 +1078,6 @@ function exportPngSnapshot() {
   a.remove();
 }
 
-// -------------------------------------------------------------------------
-// 5. UI SYNC, PRESETS & SAVED SPECIMEN MATRIX
-// -------------------------------------------------------------------------
 const OBJECT_META = {
   skull: { label: 'WIREFRAME SKULL', code: 'SKULL' },
   'skull-contours': { label: 'SKULL + CONTOURS', code: 'HERO' },
@@ -1251,7 +1205,6 @@ function applyPresetById(presetId) {
   const found = PRESETS.find((p) => p.id === presetId);
   if (!found) return;
   Object.assign(state, found.state);
-  // Always follow the active site theme's frosted glass plate polarity
   state.palette = getSiteFloatPalette();
   state.activePreset = found.id;
   subjectDirty = true;
@@ -1509,9 +1462,6 @@ function saveCurrentSpecimen() {
   });
 }
 
-// -------------------------------------------------------------------------
-// 6. ANIMATION LOOP, EVENTS & DEEP-LINK INITIALIZATION
-// -------------------------------------------------------------------------
 function resizeStage() {
   if (!mainCanvas || !canvasWrap) return;
   const rect = canvasWrap.getBoundingClientRect();
@@ -1555,7 +1505,6 @@ function requestRender() {
 }
 
 function bindEvents() {
-  // Mount Preset Buttons
   if (presetMount) {
     const frag = document.createDocumentFragment();
     PRESETS.forEach((p) => {
@@ -1570,7 +1519,6 @@ function bindEvents() {
     presetMount.replaceChildren(frag);
   }
 
-  // Flow Play / Pause
   document.querySelectorAll('[data-flow-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.playing = btn.getAttribute('data-flow-toggle') === 'play';
@@ -1579,7 +1527,6 @@ function bindEvents() {
     });
   });
 
-  // Palette buttons (Float Glass follows site theme; Ink / Paper are solid plates)
   document.querySelectorAll('[data-palette]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-palette');
@@ -1591,7 +1538,6 @@ function bindEvents() {
     });
   });
 
-  // Subject Object buttons
   document.querySelectorAll('[data-object]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.object = btn.getAttribute('data-object');
@@ -1603,7 +1549,6 @@ function bindEvents() {
     });
   });
 
-  // Slice Topology buttons
   document.querySelectorAll('[data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mode = btn.getAttribute('data-mode');
@@ -1614,7 +1559,6 @@ function bindEvents() {
     });
   });
 
-  // Pointer Field mode buttons
   document.querySelectorAll('[data-pointer-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.pointerMode = btn.getAttribute('data-pointer-mode');
@@ -1622,7 +1566,6 @@ function bindEvents() {
     });
   });
 
-  // Range Sliders
   const objectParams = new Set(['objectScale', 'strokeWeight', 'objectAngle', 'accentMix']);
   document.querySelectorAll('[data-param]').forEach((input) => {
     input.addEventListener('input', () => {
@@ -1637,7 +1580,6 @@ function bindEvents() {
     });
   });
 
-  // Slice Count Steppers
   document.querySelectorAll('[data-step-slices]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const delta = parseInt(btn.getAttribute('data-step-slices'), 10) || 0;
@@ -1648,7 +1590,6 @@ function bindEvents() {
     });
   });
 
-  // Stage Aspect Ratio & Toggles
   document.querySelectorAll('[data-stage-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const size = btn.getAttribute('data-stage-size');
@@ -1703,7 +1644,6 @@ function bindEvents() {
     });
   }
 
-  // Actions: Burst, Randomize, Reset, PNG, SVG, Save Specimen, Upload Image
   document.querySelectorAll('[data-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const act = btn.getAttribute('data-action');
@@ -1749,7 +1689,6 @@ function bindEvents() {
     });
   }
 
-  // Click canvas to pulse a discrete signal burst (pointer hover field removed)
   if (canvasWrap) {
     canvasWrap.addEventListener('click', () => {
       canvasWrap.classList.add('is-interacting');
@@ -1759,7 +1698,6 @@ function bindEvents() {
     });
   }
 
-  // Resize & Zero-Idle-CPU Offscreen/Tab Pausing
   labAbort = new AbortController();
   const { signal } = labAbort;
 

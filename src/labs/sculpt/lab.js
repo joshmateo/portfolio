@@ -1,6 +1,3 @@
-// Sculpt: Unified 3D Contour Sculpture, Layered Sheet & Float-Glass Engine
-// Route-scoped ES module for /labs/sculpt/
-
 const TAU = Math.PI * 2;
 const LAB_SLUG = 'sculpt';
 const SPECIMENS_URL = `/labs/${LAB_SLUG}/specimens.json`;
@@ -223,9 +220,6 @@ function cloneShapes(shapes) {
   }));
 }
 
-// =========================================================================
-// VECTOR COMMAND RECORDER (Canvas2D + Lossless Vector SVG Export)
-// =========================================================================
 class VectorPlate {
   constructor(width, height, bg) {
     this.width = width;
@@ -352,10 +346,8 @@ class VectorPlate {
         ctx.lineWidth = op.lw;
         ctx.stroke();
       } else if (op.t === 'sheet') {
-        // Free-floating 3D extruded glass contour sheet (Layered Glass mode)
         if (op.back && op.back.length === op.front.length && op.edgeSide) {
           const n = op.front.length;
-          // Back rim trace
           ctx.beginPath();
           traceLoop(op.back, op.smooth);
           ctx.globalAlpha = (op.op ?? 1) * 0.36;
@@ -363,7 +355,6 @@ class VectorPlate {
           ctx.lineWidth = Math.max(0.7, op.lw * 0.8);
           ctx.stroke();
 
-          // Extruded 3D perimeter bevel ribbon quads
           const step = n > 72 ? 2 : 1;
           for (let i = 0; i < n; i += step) {
             const j = (i + step) % n;
@@ -407,7 +398,6 @@ class VectorPlate {
           ctx.stroke();
         }
       } else if (op.t === 'slab') {
-        // 1. 3D inner carved tunnel wall ribbons connecting front cavity to back cavity
         if (op.backHoles && op.backHoles.length && op.edgeFill) {
           for (let hIdx = 0; hIdx < op.backHoles.length; hIdx += 1) {
             const fHole = op.holes[hIdx];
@@ -441,7 +431,6 @@ class VectorPlate {
           }
         }
 
-        // 2. Extruded 3D outer slab thickness edge quads
         if (op.backOuter && op.backOuter.length === op.outer.length) {
           const n = op.outer.length;
           ctx.beginPath();
@@ -477,7 +466,6 @@ class VectorPlate {
           }
         }
 
-        // 3. Front-face translucent float-glass pane with hollow even-odd multi-shape cavities
         ctx.beginPath();
         traceLoop(op.outer, false);
         for (const hole of op.holes) traceLoop(hole, true);
@@ -571,9 +559,6 @@ class VectorPlate {
   }
 }
 
-// =========================================================================
-// UNIFIED MULTI-SHAPE 3D GLASS & LINEWORK GENERATOR
-// =========================================================================
 function evalShapeRadius(type, theta, carveDepth, noise, localT, seedOff) {
   const carveAmp = clamp(carveDepth, 0, 2.0) * (0.42 + noise * 0.78);
   const cove1 = -0.68 + Math.sin(localT * 0.42 + seedOff * 0.01) * 0.18;
@@ -608,7 +593,6 @@ function evalShapeRadius(type, theta, carveDepth, noise, localT, seedOff) {
     const base = superformula(theta, 5, 1.45, 2.8, 2.8) * 1.02;
     return base * (1 + 0.04 * noise * Math.sin(5 * theta + localT * 0.8));
   }
-  // 'organic': sculpted multi-cove topological glass contour
   const d1 = angDiff(theta, cove1) * 2.2;
   const d2 = angDiff(theta, cove2) * 2.5;
   const d3 = angDiff(theta, cove3) * 2.4;
@@ -650,7 +634,6 @@ function renderGlassScene(plate, state, pal) {
   const twistY = ((rotY * Math.PI) / 180) * 1.50;
   const twistZ = ((rotZ * Math.PI) / 180) * 1.85;
 
-  // Isometric gallery camera for Carved Monolith; axial sculptural camera for Layered Contour Sheet
   const isCarved = state.glassMode !== 'layered' && !isLineworkOnly;
   const camRx = isCarved ? (15 * Math.PI) / 180 : (8 * Math.PI) / 180;
   const camRy = isCarved ? (29 * Math.PI) / 180 : (10 * Math.PI) / 180;
@@ -664,7 +647,6 @@ function renderGlassScene(plate, state, pal) {
   const halfW = slabW * 0.5;
   const halfH = slabH * 0.5;
 
-  // Extended Panel Depth (0 -> 2.5 => 0px wafer up to 38px thick monumental glass block!)
   const halfThick = isLineworkOnly
     ? 0
     : (panelDepth * 7.6 * clamp(0.45 + shapeDepth * 0.65, 0.25, 1.4) * clamp(scale, 0.5, 1.45));
@@ -672,7 +654,6 @@ function renderGlassScene(plate, state, pal) {
   const baseSpacing = (minDim * 0.58 * stackSpread * scale) / Math.max(1.5, slices);
   const airGap = Math.max(1.6, baseSpacing * 0.30);
 
-  // Collision-free sequential 3D Z-packer
   const dRx = Math.abs(twistX) / Math.max(1, slices - 1);
   const dRy = Math.abs(twistY) / Math.max(1, slices - 1);
   const wedgeClearance = halfW * Math.sin(Math.min(Math.PI * 0.45, dRy)) + halfH * Math.sin(Math.min(Math.PI * 0.45, dRx));
@@ -730,9 +711,6 @@ function renderGlassScene(plate, state, pal) {
   const spinePts = [];
   const ptsCount = shapes.length > 2 ? 64 : 80;
 
-  // -------------------------------------------------------------------------
-  // MODE A: CARVED FLOAT-GLASS MONOLITH (Multi-Shape Hollow Tunnels)
-  // -------------------------------------------------------------------------
   if (isCarved) {
     const slabs = [];
     const holeBaseScale = clamp(0.08 + carveDepth * 0.44, 0.04, 0.96);
@@ -851,9 +829,6 @@ function renderGlassScene(plate, state, pal) {
     return;
   }
 
-  // -------------------------------------------------------------------------
-  // MODE B: LAYERED CONTOUR SHEETS & PURE 3D VECTOR LINEWORK (Shape Depth = 0)
-  // -------------------------------------------------------------------------
   const items = [];
   const ribTracks = Array.from({ length: shapes.length }, () => []);
   const baseR = minDim * 0.30 * scale;
@@ -943,7 +918,6 @@ function renderGlassScene(plate, state, pal) {
     plate.polyline(spinePts, pal.accent, 1.1, 0.65, false, true);
   }
 
-  // Swept longitudinal ribs along each shape tower
   if (stackSpread > 0.18 && slices >= 3) {
     const ribCount = 10;
     const ribOp = isLineworkOnly ? 0.22 : clamp(0.10 + glassAlpha * 0.16, 0.08, 0.26);
@@ -958,7 +932,6 @@ function renderGlassScene(plate, state, pal) {
     }
   }
 
-  // Painter's sort back-to-front across all shapes and slices
   items.sort((a, b) => b.avgZ - a.avgZ);
 
   if (isLineworkOnly) {
@@ -995,9 +968,6 @@ function renderGlassScene(plate, state, pal) {
   }
 }
 
-// =========================================================================
-// AUTHOR-ONLY REPO SPECIMEN STORAGE (Read-only JSON in production)
-// =========================================================================
 async function detectAuthorMode() {
   const host = window.location.hostname;
   if (host !== '127.0.0.1' && host !== 'localhost') return false;
@@ -1039,9 +1009,6 @@ async function persistAuthorSpecimens(list) {
   }
 }
 
-// =========================================================================
-// WORKBENCH CONTROLLER
-// =========================================================================
 function initGlassLab() {
   const canvas = document.querySelector('[data-gs-canvas]');
   if (!canvas) return;
@@ -1068,7 +1035,6 @@ function initGlassLab() {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Deep-link preset support (?preset=layered-helix or legacy ?study=layered-glass)
   const paramsUrl = new URLSearchParams(window.location.search);
   const urlPreset = paramsUrl.get('preset');
   const urlStudy = paramsUrl.get('study');
@@ -1132,7 +1098,6 @@ function initGlassLab() {
   function applyConfig(cfg, presetId = '') {
     state.presetId = presetId;
     if (presetId) {
-      // Built-in presets always follow the active site theme's frosted glass plate polarity
       state.palette = document.documentElement.getAttribute('data-theme') === 'paper'
         ? 'float-light'
         : 'float-dark';
@@ -1352,7 +1317,6 @@ function initGlassLab() {
     rafId = requestAnimationFrame(step);
   }
 
-  // Play / Pause controls
   document.querySelectorAll('[data-flow-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.isPlaying = btn.dataset.flowToggle === 'play';
@@ -1362,7 +1326,6 @@ function initGlassLab() {
     });
   });
 
-  // Glass mode & palette controls
   document.querySelectorAll('[data-glass-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.glassMode = btn.dataset.glassMode;
@@ -1384,7 +1347,6 @@ function initGlassLab() {
     });
   });
 
-  // Global field sliders & steppers
   document.querySelectorAll('[data-param]').forEach((input) => {
     input.addEventListener('input', () => {
       const key = input.dataset.param;
@@ -1412,7 +1374,6 @@ function initGlassLab() {
     });
   });
 
-  // Multi-Shape composer controls
   document.querySelectorAll('[data-shape-type]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const cur = state.shapes[state.activeShapeIdx];
@@ -1496,7 +1457,6 @@ function initGlassLab() {
     });
   });
 
-  // Stage aspect & guide toggles
   document.querySelectorAll('[data-stage-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.stageSize = btn.dataset.stageSize;
@@ -1519,7 +1479,6 @@ function initGlassLab() {
     });
   });
 
-  // Randomize, Reset, Export SVG / PNG
   document.querySelector('[data-action="randomize"]')?.addEventListener('click', () => {
     const types = Object.keys(SHAPE_LABELS);
     const numShapes = 1 + Math.floor(Math.random() * 3);
@@ -1576,7 +1535,6 @@ function initGlassLab() {
     a.click();
   });
 
-  // Save Specimen to Matrix
   function renderSpecimenThumb(targetCanvas, specParams) {
     const cssW = 480;
     const cssH = 360;
@@ -1759,7 +1717,6 @@ function initGlassLab() {
     });
   });
 
-  // Load saved repo specimens and enable Save controls strictly on local authoring server
   Promise.all([fetchSavedSpecimens(), detectAuthorMode()]).then(([result, author]) => {
     if (tornDown) return;
     specimensLoaded = result.ok;
@@ -1770,7 +1727,6 @@ function initGlassLab() {
     buildGallery();
   });
 
-  // Zero-Idle-CPU visibility observers & clean AJAX teardown
   const ac = new AbortController();
   const { signal } = ac;
   let tornDown = false;
@@ -1795,7 +1751,6 @@ function initGlassLab() {
     render();
   }, { signal });
 
-  // Match default glass plate polarity to active site theme (Ink <-> Paper)
   const syncGlassTheme = () => {
     if (state.palette !== 'float-dark' && state.palette !== 'float-light') return;
     const targetPal = document.documentElement.getAttribute('data-theme') === 'paper'

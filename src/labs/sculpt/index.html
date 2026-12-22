@@ -9,7 +9,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
 ---
 <ui-layout page="lab:sculpt" mode="custom" active="labs">
   <section class="gs-shell" aria-label="Sculpt Workbench">
-    <!-- Top Architectural Datum Band (Archive Return + Flow Play/Pause Only) -->
     <div class="gs-top-band">
       <div class="frame gs-top-band-inner">
         <div class="gs-top-bay" role="toolbar" aria-label="Sculpt motion controls">
@@ -36,7 +35,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
           </div>
         </div>
 
-        <!-- Right Rail Top Masthead -->
         <div class="gs-top-rail-head">
           <div class="gs-rail-cell gs-big-num" data-gs-big-num>01</div>
           <div class="gs-rail-head-meta">
@@ -53,10 +51,8 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
       </div>
     </div>
 
-    <!-- Main Two-Bay Swiss Grid (.frame Left Stage + Right 52px-Rail Dossier Inspector) -->
     <div class="gs-grid-band">
       <div class="frame gs-main-grid" data-main-grid>
-        <!-- LEFT BAY: Specimen Stage + Save Bar + Export Actions -->
         <div class="gs-stage-bay">
           <div class="gs-stage-frame">
             <span class="gs-cross gs-cross--tl" aria-hidden="true"></span>
@@ -64,13 +60,11 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
             <span class="gs-cross gs-cross--bl" aria-hidden="true"></span>
             <span class="gs-cross gs-cross--br" aria-hidden="true"></span>
 
-            <!-- Interactive Canvas Plate -->
             <div class="gs-canvas-wrap" data-canvas-wrap>
               <canvas class="gs-canvas" data-gs-canvas width="960" height="720" aria-label="Interactive 3D float-glass and multi-shape vector canvas"></canvas>
               <div class="gs-canvas-hint" data-canvas-hint>Raise Shape Depth above 0.0 to extrude into 3D glass</div>
             </div>
 
-            <!-- Telemetry + Export Row -->
             <div class="gs-telemetry-bar">
               <div class="gs-telemetry-items">
                 <span class="gs-stat"><span>SHAPES</span><strong data-stat-shapes>1 × 34</strong></span>
@@ -86,7 +80,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
               </div>
             </div>
 
-            <!-- Author-Only Save Specimen Bar (Visible only on local authoring server) -->
             <div class="gs-save-bar" data-author-save hidden>
               <span class="gs-save-label">AUTHOR · SAVE TO REPO</span>
               <input
@@ -103,9 +96,7 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
           </div>
         </div>
 
-        <!-- RIGHT RAIL: 52px-Rail Swiss Dossier & Full Field Controls -->
         <aside class="gs-dossier-rail" aria-label="Sculpt parameters">
-          <!-- Row 01: Combined Preset + Plate Polarity -->
           <div class="gs-dos-row">
             <div class="gs-rail-cell">
               <span>PRESET</span>
@@ -127,7 +118,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
             </div>
           </div>
 
-          <!-- Row 02: Glass Architecture + Shape Count & Depth -->
           <div class="gs-dos-row">
             <div class="gs-rail-cell">
               <span>GLASS</span>
@@ -200,7 +190,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
             </div>
           </div>
 
-          <!-- Row 03: Multi-Shape Composer -->
           <div class="gs-dos-row">
             <div class="gs-rail-cell">
               <span>SHAPES</span>
@@ -276,7 +265,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
             </div>
           </div>
 
-          <!-- Row 04: Spatial Transform, Twirl & Harmonics -->
           <div class="gs-dos-row">
             <div class="gs-rail-cell">
               <span>SPACE</span>
@@ -354,7 +342,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
             </div>
           </div>
 
-          <!-- Row 05: Live Mathematical Formula -->
           <div class="gs-dos-row gs-dos-row--formula">
             <div class="gs-rail-cell">
               <span>MATH</span>
@@ -367,7 +354,6 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
       </div>
     </div>
 
-    <!-- Author-Saved Sculpture Matrix (Hidden until sculptures are saved) -->
     <section class="gs-gallery-band" data-gallery-band hidden aria-label="Saved sculptures">
       <div class="frame gs-gallery-frame">
         <div class="gs-gallery-head">

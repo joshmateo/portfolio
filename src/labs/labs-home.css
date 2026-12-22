@@ -1,5 +1,3 @@
-/* Design Labs: Full-Bleed Extruded Glass Stage + Floating Two-Part Swiss Rail (@layer labs) */
-
 /* Keep html overflow-y: auto + scrollbar-gutter: stable so the scrollbar gutter NEVER
    collapses on /labs/ vs /labs/sculpt/ or /labs/glitch/ (overflow: hidden disables scrollbar-gutter!) */
 html:has(.dm-stage) {
@@ -27,8 +25,6 @@ body:has(.dm-stage) {
   user-select: none;
 }
 
-/* Standard site footer (exact unmodified proportions & vinyl colophon from main.css)
-   pinned transparently at the bottom so the optical flare blooms unclipped behind it */
 body:has(.dm-stage) footer {
   position: fixed;
   left: 0;
@@ -46,9 +42,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   pointer-events: auto;
 }
 
-/* =========================================================================
-   FULL-BLEED 100VW x 100VH SPATIAL VIEWPORT
-   ========================================================================= */
 .dm-viewport {
   position: absolute;
   inset: 0;
@@ -78,7 +71,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   opacity: 1;
 }
 
-/* Hit-Target Over Front Settled Glass Panel (Centered in Left ~66% Open Stage) */
 .dm-center-hit {
   position: absolute;
   top: 50%;
@@ -103,7 +95,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   outline-offset: 8px;
 }
 
-/* 4 Per-Panel Hit Links in 2x2 Grid View */
 .dm-grid-hits {
   position: absolute;
   inset: 0;
@@ -124,11 +115,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   cursor: default;
 }
 
-/* =========================================================================
-   SITE-CONTAINER-LOCKED OVERLAY (.frame left & right edges)
-   Top-Left: Mechanical Optical/Grid View Switch
-   Right: Two-Part Swiss Dossier Rail sitting cleanly above bottom optics
-   ========================================================================= */
 .dm-frame-overlay {
   position: relative;
   z-index: 12;
@@ -141,7 +127,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   pointer-events: none;
 }
 
-/* Mechanical Geometric View Mode Toggle (Bottom-Left above Optical Margin) */
 .dm-view-switch {
   pointer-events: auto;
   align-self: flex-end;
@@ -246,7 +231,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   max-height: calc(100% - 310px);
 }
 
-/* Open Middle Architectural Bay (01: bottom-anchored Title above yMid, 02: top-anchored Subtext below yMid) */
 .dm-middle-bay {
   flex: 1 1 auto;
   min-height: 132px;
@@ -313,7 +297,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   outline-offset: -1px;
 }
 
-/* Shared 4-Column Swiss Architectural Grid Tracks */
 .dm-grid-row {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr);
@@ -367,7 +350,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   color: var(--ink-muted);
 }
 
-/* Top Card — Row 01: Masthead */
 .dm-row-top {
   height: 52px;
   min-height: 52px;
@@ -445,7 +427,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   font-size: 0.52rem;
 }
 
-/* Middle Bay — Right-Aligned Editorial Study Title (on yMid baseline) & Subtext (below yMid) */
 .dm-dos-title {
   margin: 0;
   font-family: var(--font-sans);
@@ -465,7 +446,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   color: color-mix(in srgb, var(--ink) 80%, transparent);
 }
 
-/* Top Card — Row 02: Notes & Tools (locked height so hovering studies never shifts layout) */
 .dm-row-story {
   height: 98px;
   min-height: 98px;
@@ -514,7 +494,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   color: var(--accent-plum);
 }
 
-/* Top Card — Row 04: Spec & Math */
 .dm-spec-unit {
   padding: 8px 12px;
 }
@@ -548,7 +527,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   text-overflow: ellipsis;
 }
 
-/* Bottom Card — Controlled Integrated Study Index + Entry Bar */
 .dm-index-header {
   background: color-mix(in srgb, var(--bg) 52%, transparent);
 }
@@ -745,7 +723,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   color: var(--bg);
 }
 
-/* Word Rise Transition */
 .dm-word-wrap {
   display: inline-block;
   overflow: hidden;
@@ -763,7 +740,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Floating Contextual Cursor Pill */
 .dm-cursor-tag {
   position: fixed;
   top: 0;

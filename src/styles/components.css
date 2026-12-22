@@ -1018,11 +1018,10 @@
   letter-spacing: -0.025em;
 }
 
-/* Hero metadata band — full-bleed hairline anchored cleanly to the bottom of the 100svh viewport */
+/* Hero metadata band — anchored cleanly to the bottom of the 100svh viewport */
 .hero-meta-band {
   position: relative;
   z-index: 2;
-  border-top: 1px solid var(--line);
   padding: clamp(20px, 2.4vh, 28px) 0 clamp(24px, 3vh, 34px);
 }
 
