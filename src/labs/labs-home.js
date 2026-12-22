@@ -416,11 +416,16 @@ function buildGlResources() {
     }
 
     vec3 spectrum(float t) {
-      vec3 c;
-      c.r = smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(0.55, 0.95, t));
-      c.g = smoothstep(0.12, 0.5, t) * (1.0 - smoothstep(0.6, 1.0, t));
-      c.b = smoothstep(0.4, 0.85, t);
-      return c + vec3(0.24);
+      // Achromatic optical core with subtle Personal Plum / cool-slate edge dispersion (no neon green)
+      float edge = abs(t - 0.5) * 2.0;
+      float plumBand = smoothstep(0.15, 0.95, t);
+      float coolBand = 1.0 - smoothstep(0.05, 0.85, t);
+      vec3 c = vec3(
+        0.74 + 0.18 * plumBand,
+        0.72 - 0.08 * edge,
+        0.76 + 0.12 * coolBand + 0.08 * plumBand
+      );
+      return c;
     }
 
     vec4 sampleTex(sampler2D tex, vec2 uv, float lod) {
@@ -557,18 +562,21 @@ function buildGlResources() {
 
       float raw = clamp((p.y - uBotStartNdc) / max(0.05, uBotEndNdc - uBotStartNdc), 0.0, 1.0);
       float deep = raw * raw * raw * (raw * (raw * 6.0 - 15.0) + 10.0);
-      float velBoost = 1.0 + uVel * 0.40;
-      float flareScale = mix(0.22, 0.50, uOpticalMix);
+      float velBoost = 1.0 + uVel * 0.28;
+      float flareScale = mix(0.12, 0.24, uOpticalMix);
       vec3 botRgb = compositeOpticalScene(
         baseCol,
         p,
         hash,
         flareScale * deep * velBoost,
-        0.15 * deep * velBoost,
-        0.64,
-        3.60 * deep,
-        0.48 * deep
+        0.075 * deep * velBoost,
+        0.38,
+        2.10 * deep,
+        0.10 * deep
       );
+      // Dissolve exiting optical refraction cleanly into substrate before the footer vinyl zone
+      float footerClear = smoothstep(0.18, 0.72, raw);
+      botRgb = mix(botRgb, uPaper, footerClear);
       fragColor = vec4(botRgb, 1.0);
     }
   `;
@@ -950,18 +958,22 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12);
       const op = isCap ? 0.96 : Math.max(0.24, Math.min(0.95, 0.26 + 0.68 * depthBell));
       if (isMono) {
-        ctx.strokeStyle = isDark ? `rgba(215, 224, 230, ${op * 0.85})` : `rgba(34, 42, 48, ${op * 0.78})`;
+        ctx.strokeStyle = isDark ? `rgba(215, 220, 228, ${op * 0.78})` : `rgba(34, 38, 44, ${op * 0.72})`;
+      } else if (isCap) {
+        ctx.strokeStyle = isDark ? 'rgba(241, 146, 194, 0.96)' : 'rgba(133, 33, 82, 0.96)';
       } else {
-        ctx.strokeStyle = isDark ? `rgba(143, 245, 217, ${op})` : `rgba(12, 110, 86, ${op * 0.92})`;
+        ctx.strokeStyle = isDark
+          ? `rgba(199, 86, 141, ${op * 0.90})`
+          : `rgba(133, 33, 82, ${op * 0.84})`;
       }
-      ctx.lineWidth = isCap ? 1.65 : 1.05;
+      ctx.lineWidth = isCap ? 1.55 : 0.95;
       ctx.stroke();
     }
   } else if (study.art === 'skull') {
     const unit = (Math.min(w, h) * 0.78) / 200;
-    const fillMain = isMono ? monoFocal : (isDark ? 'rgba(240, 243, 250, 0.92)' : 'rgba(18, 20, 26, 0.88)');
+    const fillMain = isMono ? monoFocal : (isDark ? 'rgba(242, 243, 245, 0.92)' : 'rgba(18, 20, 24, 0.88)');
     const fillPlum = isMono ? monoFocal : theme.plum;
-    const fillCyan = isMono ? monoFocal : (isDark ? 'rgba(92, 230, 216, 0.78)' : 'rgba(12, 124, 114, 0.72)');
+    const fillCyan = isMono ? monoFocal : (isDark ? 'rgba(164, 172, 186, 0.72)' : 'rgba(84, 90, 102, 0.64)');
 
     const drawSkullPass = (dxShift, col, eyeCol, alpha) => {
       ctx.save();
@@ -1584,7 +1596,7 @@ function ensureStaticBackdropBlur() {
   sbCtx.imageSmoothingQuality = 'high';
   sbCtx.fillStyle = theme.bg;
   sbCtx.fillRect(0, 0, dw, dh);
-  sbCtx.filter = 'blur(5.2px)';
+  sbCtx.filter = 'blur(2.6px)';
   sbCtx.drawImage(miniScratchCanvas, 0, 0);
   sbCtx.filter = 'none';
 
@@ -1660,6 +1672,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     axisX,
     axisY,
     sheenNx = smoothNx,
+    depthTier = 0,
   } = item;
   const { fov } = gz;
   const camCenterX = axisX !== undefined ? axisX : gz.camCenterX;
@@ -1714,6 +1727,65 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   const isDark = !theme.isPaper;
 
+  // Progressive wireframe deconstruction in depth:
+  // depthTier < 0.55 => crisp optical glass slide
+  // 0.55..1.55 => mid-depth translucent architectural frame
+  // >= 1.55 => farthest rear pure 1px wireframe frame (zero fill, zero blur)
+  const isWireframe = depthTier >= 1.55;
+  const isMidGlass = !isWireframe && depthTier >= 0.55;
+
+  if (isWireframe) {
+    const wireCol = isDark ? 'rgba(242, 243, 245, 0.24)' : 'rgba(20, 22, 26, 0.22)';
+    const backWireCol = isDark ? 'rgba(242, 243, 245, 0.11)' : 'rgba(20, 22, 26, 0.10)';
+    traceQuad(ctx, B[0], B[1], B[2], B[3]);
+    ctx.strokeStyle = backWireCol;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    for (let c = 0; c < 4; c += 1) {
+      ctx.beginPath();
+      ctx.moveTo(F[c].x, F[c].y);
+      ctx.lineTo(B[c].x, B[c].y);
+      ctx.strokeStyle = backWireCol;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    traceQuad(ctx, F[0], F[1], F[2], F[3]);
+    ctx.strokeStyle = wireCol;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+
+    // Minimal + corner registration marks on rear blueprint wireframe
+    const tick = 5;
+    ctx.strokeStyle = isDark ? 'rgba(242, 243, 245, 0.30)' : 'rgba(20, 22, 26, 0.26)';
+    ctx.lineWidth = 0.85;
+    for (let c = 0; c < 4; c += 1) {
+      ctx.beginPath();
+      ctx.moveTo(F[c].x - tick, F[c].y);
+      ctx.lineTo(F[c].x + tick, F[c].y);
+      ctx.moveTo(F[c].x, F[c].y - tick);
+      ctx.lineTo(F[c].x, F[c].y + tick);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    const xs = F.map((p) => p.x);
+    const ys = F.map((p) => p.y);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    return {
+      x: minX,
+      y: minY,
+      w: Math.max(...xs) - minX,
+      h: Math.max(...ys) - minY,
+      topLeftX: F[0].x,
+      topRightX: F[1].x,
+      topLeftY: Math.min(F[0].y, B[0].y),
+      topRightY: Math.min(F[1].y, B[1].y),
+    };
+  }
+
   const makeWallGrad = (fA, bA, lightFront, deepBack) => {
     const g = ctx.createLinearGradient(fA.x, fA.y, bA.x, bA.y);
     g.addColorStop(0, lightFront);
@@ -1722,34 +1794,35 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     return g;
   };
 
+  const wallAlphaScale = isMidGlass ? 0.52 : 1.0;
   const wallDefs = [
     {
       idx: 0,
       f0: F[0], f1: F[1], b1: B[1], b0: B[0], m0: M[0], m1: M[1],
       fill: isDark
-        ? makeWallGrad(F[0], B[0], 'rgba(200, 254, 244, 0.46)', 'rgba(22, 112, 98, 0.54)')
-        : makeWallGrad(F[0], B[0], 'rgba(255, 255, 255, 0.76)', 'rgba(20, 128, 108, 0.40)'),
+        ? makeWallGrad(F[0], B[0], `rgba(242, 243, 245, ${0.26 * wallAlphaScale})`, `rgba(26, 29, 34, ${0.44 * wallAlphaScale})`)
+        : makeWallGrad(F[0], B[0], `rgba(255, 255, 255, ${0.72 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.15 * wallAlphaScale})`),
     },
     {
       idx: 1,
       f0: F[1], f1: F[2], b1: B[2], b0: B[1], m0: M[1], m1: M[2],
       fill: isDark
-        ? makeWallGrad(F[1], B[1], 'rgba(140, 236, 222, 0.34)', 'rgba(14, 82, 72, 0.52)')
-        : makeWallGrad(F[1], B[1], 'rgba(224, 246, 242, 0.58)', 'rgba(18, 112, 94, 0.38)'),
+        ? makeWallGrad(F[1], B[1], `rgba(210, 214, 222, ${0.18 * wallAlphaScale})`, `rgba(19, 21, 24, ${0.46 * wallAlphaScale})`)
+        : makeWallGrad(F[1], B[1], `rgba(234, 232, 225, ${0.56 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.13 * wallAlphaScale})`),
     },
     {
       idx: 2,
       f0: F[2], f1: F[3], b1: B[3], b0: B[2], m0: M[2], m1: M[3],
       fill: isDark
-        ? makeWallGrad(F[2], B[2], 'rgba(104, 212, 198, 0.32)', 'rgba(10, 64, 58, 0.50)')
-        : makeWallGrad(F[2], B[2], 'rgba(196, 232, 226, 0.52)', 'rgba(16, 102, 88, 0.34)'),
+        ? makeWallGrad(F[2], B[2], `rgba(176, 182, 192, ${0.14 * wallAlphaScale})`, `rgba(12, 13, 15, ${0.54 * wallAlphaScale})`)
+        : makeWallGrad(F[2], B[2], `rgba(220, 218, 210, ${0.46 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.11 * wallAlphaScale})`),
     },
     {
       idx: 3,
       f0: F[3], f1: F[0], b1: B[0], b0: B[3], m0: M[3], m1: M[0],
       fill: isDark
-        ? makeWallGrad(F[3], B[3], 'rgba(140, 236, 222, 0.34)', 'rgba(14, 82, 72, 0.52)')
-        : makeWallGrad(F[3], B[3], 'rgba(224, 246, 242, 0.58)', 'rgba(18, 112, 94, 0.38)'),
+        ? makeWallGrad(F[3], B[3], `rgba(210, 214, 222, ${0.18 * wallAlphaScale})`, `rgba(19, 21, 24, ${0.46 * wallAlphaScale})`)
+        : makeWallGrad(F[3], B[3], `rgba(234, 232, 225, ${0.56 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.13 * wallAlphaScale})`),
     },
   ].map((s) => {
     const ex = s.f1.x - s.f0.x;
@@ -1770,7 +1843,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
 
   const dw = diffCanvas.width;
   const dh = diffCanvas.height;
-  if (dw > 0 && dh > 0) {
+  if (!isMidGlass && dw > 0 && dh > 0) {
     let backdropSource = staticBlurCanvas;
     if (panelOrderIdx > 0 && blurBounds) {
       const colLeftCss = Math.max(0, Math.floor(blurBounds.left - 42));
@@ -1798,7 +1871,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       dCtx.clip();
       dCtx.filter = 'none';
       dCtx.drawImage(staticBlurCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
-      dCtx.filter = isFront ? 'blur(5.2px)' : 'blur(3.7px)';
+      dCtx.filter = isFront ? 'blur(2.6px)' : 'blur(1.6px)';
       dCtx.drawImage(miniScratchCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
       dCtx.filter = 'none';
       dCtx.restore();
@@ -1831,9 +1904,13 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   fillQuad(
     ctx,
     B[0], B[1], B[2], B[3],
-    isDark ? 'rgba(16, 36, 34, 0.16)' : 'rgba(185, 214, 208, 0.14)',
-    isDark ? 'rgba(130, 232, 215, 0.18)' : 'rgba(18, 102, 88, 0.16)',
-    0.9,
+    isDark
+      ? `rgba(16, 18, 21, ${isMidGlass ? 0.08 : 0.18})`
+      : `rgba(226, 223, 215, ${isMidGlass ? 0.08 : 0.14})`,
+    isDark
+      ? `rgba(242, 243, 245, ${isMidGlass ? 0.08 : 0.12})`
+      : `rgba(20, 22, 26, ${isMidGlass ? 0.07 : 0.10})`,
+    0.85,
   );
 
   for (let wIdx = 0; wIdx < interiorWalls.length; wIdx += 1) {
@@ -1842,57 +1919,140 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       ctx,
       s.f0, s.f1, s.b1, s.b0,
       s.fill,
-      isDark ? 'rgba(185, 245, 236, 0.20)' : 'rgba(16, 98, 86, 0.16)',
-      0.85,
+      isDark ? 'rgba(242, 243, 245, 0.12)' : 'rgba(20, 22, 26, 0.10)',
+      0.8,
     );
   }
 
-  ctx.save();
-  ctx.globalAlpha = isDark ? 0.12 : 0.10;
-  const bux = (B[1].x - B[0].x) / artPixelW;
-  const buy = (B[1].y - B[0].y) / artPixelW;
-  const bvx = (B[3].x - B[0].x) / artPixelH;
-  const bvy = (B[3].y - B[0].y) / artPixelH;
-  ctx.transform(bux, buy, bvx, bvy, B[0].x, B[0].y);
-  ctx.drawImage(faceArt, 0, 0);
-  ctx.restore();
-
-  ctx.fillStyle = isDark ? 'rgba(20, 34, 38, 0.26)' : 'rgba(234, 244, 242, 0.34)';
-  traceQuad(ctx, F[0], F[1], F[2], F[3]);
-  ctx.fill();
-
-  if (!frostPatternCache) frostPatternCache = ctx.createPattern(frostTile, 'repeat');
-  if (frostPatternCache) {
+  if (!isMidGlass) {
     ctx.save();
-    ctx.globalAlpha = isDark ? 0.20 : 0.16;
-    ctx.fillStyle = frostPatternCache;
-    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = isDark ? 0.10 : 0.08;
+    const bux = (B[1].x - B[0].x) / artPixelW;
+    const buy = (B[1].y - B[0].y) / artPixelW;
+    const bvx = (B[3].x - B[0].x) / artPixelH;
+    const bvy = (B[3].y - B[0].y) / artPixelH;
+    ctx.transform(bux, buy, bvx, bvy, B[0].x, B[0].y);
+    ctx.drawImage(faceArt, 0, 0);
     ctx.restore();
   }
 
+  ctx.fillStyle = isDark
+    ? `rgba(16, 18, 21, ${isMidGlass ? 0.16 : 0.42})`
+    : `rgba(246, 244, 239, ${isMidGlass ? 0.18 : 0.46})`;
+  traceQuad(ctx, F[0], F[1], F[2], F[3]);
+  ctx.fill();
+
+  if (!isMidGlass) {
+    if (!frostPatternCache) frostPatternCache = ctx.createPattern(frostTile, 'repeat');
+    if (frostPatternCache) {
+      ctx.save();
+      ctx.globalAlpha = isDark ? 0.14 : 0.12;
+      ctx.fillStyle = frostPatternCache;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+
+  // Specimen artwork + etched Swiss drafting marks in front-face local coordinates
   ctx.save();
   const ux = (F[1].x - F[0].x) / artPixelW;
   const uy = (F[1].y - F[0].y) / artPixelW;
   const vx = (F[3].x - F[0].x) / artPixelH;
   const vy = (F[3].y - F[0].y) / artPixelH;
   ctx.transform(ux, uy, vx, vy, F[0].x, F[0].y);
+
+  if (isMidGlass) ctx.globalAlpha *= 0.42;
   ctx.drawImage(faceArt, 0, 0);
+
+  // Subtle fluted vertical refraction bands along the right edge of the active slide
+  const uiScale = artPixelW / 560;
+  if (isFront) {
+    const fluteCount = 7;
+    const fluteStep = 6 * uiScale;
+    for (let f = 0; f < fluteCount; f += 1) {
+      const fx = artPixelW - 10 * uiScale - f * fluteStep;
+      const fAlpha = (1 - f / fluteCount) * (isDark ? 0.13 : 0.10);
+      ctx.beginPath();
+      ctx.moveTo(fx, 0);
+      ctx.lineTo(fx, artPixelH);
+      ctx.strokeStyle = isDark
+        ? `rgba(242, 243, 245, ${fAlpha})`
+        : `rgba(18, 20, 24, ${fAlpha})`;
+      ctx.lineWidth = Math.max(1, uiScale);
+      ctx.stroke();
+    }
+  }
+
+  // Etched + corner registration crosshairs (scaled consistently with artPixelW/H)
+  const pad = 16 * uiScale;
+  const arm = 4.5 * uiScale;
+  const regCorners = [
+    [pad, pad],
+    [artPixelW - pad, pad],
+    [artPixelW - pad, artPixelH - pad],
+    [pad, artPixelH - pad],
+  ];
+  for (let c = 0; c < regCorners.length; c += 1) {
+    const [rxC, ryC] = regCorners[c];
+    ctx.beginPath();
+    ctx.moveTo(rxC - arm, ryC);
+    ctx.lineTo(rxC + arm, ryC);
+    ctx.moveTo(rxC, ryC - arm);
+    ctx.lineTo(rxC, ryC + arm);
+    ctx.strokeStyle = (c === 0 && isFront)
+      ? theme.plum
+      : (isDark ? 'rgba(242, 243, 245, 0.30)' : 'rgba(20, 22, 26, 0.26)');
+    ctx.lineWidth = ((c === 0 && isFront) ? 1.25 : 0.9) * uiScale;
+    ctx.stroke();
+  }
+
+  // Etched mono specimen telemetry on the front slide
+  if (isFront) {
+    const zVal = Math.round(worldZ);
+    const zText = `Z:${zVal < 0 ? '-' : ''}${String(Math.abs(zVal)).padStart(3, '0')}`;
+    const labelColor = isDark ? 'rgba(242, 243, 245, 0.62)' : 'rgba(20, 22, 26, 0.58)';
+    const mutedColor = isDark ? 'rgba(140, 145, 155, 0.76)' : 'rgba(92, 96, 106, 0.74)';
+
+    ctx.font = `500 ${(9.5 * uiScale).toFixed(1)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textBaseline = 'middle';
+
+    // Top-left: Personal Plum registration pip + SPEC. 01 // SCULPT
+    const pipSz = 4.5 * uiScale;
+    ctx.fillStyle = theme.plum;
+    ctx.fillRect(pad + 11 * uiScale, pad - pipSz * 0.5, pipSz, pipSz);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = labelColor;
+    ctx.fillText(`SPEC. ${study.id} // ${study.name.toUpperCase()}`, pad + 21 * uiScale, pad);
+
+    // Top-right: depth coordinate telemetry
+    ctx.textAlign = 'right';
+    ctx.fillStyle = mutedColor;
+    ctx.fillText(zText, artPixelW - pad - 11 * uiScale, pad);
+
+    // Bottom-left & Bottom-right micro stamps
+    ctx.textAlign = 'left';
+    ctx.fillText(study.cat, pad + 11 * uiScale, artPixelH - pad);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(study.domain, artPixelW - pad - 11 * uiScale, artPixelH - pad);
+  }
   ctx.restore();
 
   const sheenShift = sheenNx * 28;
   const grad = ctx.createLinearGradient(F[0].x + sheenShift, F[0].y, F[2].x + sheenShift, F[2].y);
   if (isDark) {
-    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.15)');
-    grad.addColorStop(0.26, 'rgba(255, 255, 255, 0.02)');
-    grad.addColorStop(0.48, 'rgba(195, 252, 244, 0.08)');
-    grad.addColorStop(0.58, 'rgba(255, 255, 255, 0.015)');
-    grad.addColorStop(1.0, 'rgba(165, 242, 232, 0.05)');
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.11)');
+    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.015)');
+    grad.addColorStop(0.50, 'rgba(242, 243, 245, 0.055)');
+    grad.addColorStop(0.62, 'rgba(255, 255, 255, 0.01)');
+    grad.addColorStop(1.0, 'rgba(242, 243, 245, 0.035)');
   } else {
-    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.56)');
-    grad.addColorStop(0.30, 'rgba(255, 255, 255, 0.08)');
-    grad.addColorStop(0.52, 'rgba(255, 255, 255, 0.30)');
-    grad.addColorStop(0.64, 'rgba(255, 255, 255, 0.04)');
-    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.24)');
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.52)');
+    grad.addColorStop(0.30, 'rgba(255, 255, 255, 0.06)');
+    grad.addColorStop(0.52, 'rgba(255, 255, 255, 0.24)');
+    grad.addColorStop(0.64, 'rgba(255, 255, 255, 0.03)');
+    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.18)');
   }
   ctx.fillStyle = grad;
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
@@ -1904,14 +2064,14 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       ctx,
       s.f0, s.f1, s.b1, s.b0,
       s.fill,
-      isDark ? 'rgba(205, 252, 244, 0.48)' : 'rgba(16, 98, 86, 0.36)',
-      1.0,
+      isDark ? 'rgba(242, 243, 245, 0.28)' : 'rgba(20, 22, 26, 0.24)',
+      0.95,
     );
     ctx.beginPath();
     ctx.moveTo(s.m0.x, s.m0.y);
     ctx.lineTo(s.m1.x, s.m1.y);
-    ctx.strokeStyle = isDark ? 'rgba(175, 248, 236, 0.26)' : 'rgba(18, 108, 94, 0.22)';
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = isDark ? 'rgba(242, 243, 245, 0.14)' : 'rgba(20, 22, 26, 0.12)';
+    ctx.lineWidth = 0.8;
     ctx.stroke();
   });
 
@@ -1925,26 +2085,42 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.moveTo(F[c].x, F[c].y);
     ctx.lineTo(B[c].x, B[c].y);
     ctx.strokeStyle = cornerExposed[c]
-      ? (isDark ? 'rgba(232, 255, 250, 0.66)' : 'rgba(14, 92, 80, 0.48)')
-      : (isDark ? 'rgba(190, 244, 236, 0.22)' : 'rgba(14, 92, 80, 0.16)');
-    ctx.lineWidth = cornerExposed[c] ? 1.15 : 0.85;
+      ? (isDark ? 'rgba(242, 243, 245, 0.44)' : 'rgba(20, 22, 26, 0.34)')
+      : (isDark ? 'rgba(242, 243, 245, 0.14)' : 'rgba(20, 22, 26, 0.12)');
+    ctx.lineWidth = cornerExposed[c] ? 1.05 : 0.8;
     ctx.stroke();
   }
 
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
   ctx.strokeStyle = isFront
-    ? (isDark ? 'rgba(225, 254, 248, 0.72)' : 'rgba(16, 92, 80, 0.48)')
-    : (isDark ? 'rgba(185, 240, 232, 0.38)' : 'rgba(16, 92, 80, 0.28)');
-  ctx.lineWidth = isFront ? 1.45 : 1.05;
+    ? (isDark ? 'rgba(242, 243, 245, 0.48)' : 'rgba(20, 22, 26, 0.36)')
+    : (isDark ? 'rgba(242, 243, 245, 0.24)' : 'rgba(20, 22, 26, 0.20)');
+  ctx.lineWidth = isFront ? 1.25 : 0.95;
   ctx.stroke();
 
+  // Crisp overhead specular rim (achromatic) + Personal Plum leading corner accent on active slide
   ctx.beginPath();
   ctx.moveTo(F[3].x, F[3].y);
   ctx.lineTo(F[0].x, F[0].y);
   ctx.lineTo(F[1].x, F[1].y);
-  ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.96)';
-  ctx.lineWidth = isFront ? 1.65 : 1.15;
+  ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = isFront ? 1.35 : 0.95;
   ctx.stroke();
+
+  if (isFront) {
+    // Precision Personal Plum accent along the top-left leading edge (18% span)
+    const plumTopX = F[0].x + (F[1].x - F[0].x) * 0.18;
+    const plumTopY = F[0].y + (F[1].y - F[0].y) * 0.18;
+    const plumLeftX = F[0].x + (F[3].x - F[0].x) * 0.14;
+    const plumLeftY = F[0].y + (F[3].y - F[0].y) * 0.14;
+    ctx.beginPath();
+    ctx.moveTo(plumLeftX, plumLeftY);
+    ctx.lineTo(F[0].x, F[0].y);
+    ctx.lineTo(plumTopX, plumTopY);
+    ctx.strokeStyle = theme.plum;
+    ctx.lineWidth = 1.75;
+    ctx.stroke();
+  }
 
   ctx.restore();
 
@@ -2206,6 +2382,7 @@ function renderScene2D(time, wordClock = time) {
       isFront,
       mono,
       faceTime,
+      depthTier: easeGrid > 0.35 ? 0 : Math.max(0, delta),
     });
   }
 

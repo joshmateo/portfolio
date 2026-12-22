@@ -49,46 +49,77 @@ const HALFTONE_SKULL_DOTS = (() => {
 
 const PALETTES = {
   'float-light': {
-    bg: '#f3f1ec',
-    ink: '#131519',
-    muted: 'rgba(19, 21, 25, 0.25)',
-    accent: '#8b3d6c',
-    chanA: '#b83276',
-    chanB: '#0c7c72',
-    grid: 'rgba(19, 21, 25, 0.075)',
-    scan: 'rgba(19, 21, 25, 0.08)',
+    isLight: true,
+    bg: '#eae8e1',
+    ink: '#141517',
+    muted: 'rgba(20, 21, 23, 0.25)',
+    accent: '#852152',
+    chanA: '#852152',
+    chanB: '#545a66',
+    grid: 'rgba(20, 21, 23, 0.075)',
+    scan: 'rgba(20, 21, 23, 0.08)',
   },
   'float-dark': {
+    isLight: false,
     bg: '#0c0d0f',
-    ink: '#eef1f6',
-    muted: 'rgba(238, 241, 246, 0.28)',
-    accent: '#c472a2',
-    chanA: '#e0589c',
-    chanB: '#5ce6d8',
-    grid: 'rgba(238, 241, 246, 0.065)',
+    ink: '#f2f3f5',
+    muted: 'rgba(242, 243, 245, 0.28)',
+    accent: '#c7568d',
+    chanA: '#c7568d',
+    chanB: '#a4acba',
+    grid: 'rgba(242, 243, 245, 0.065)',
     scan: 'rgba(0, 0, 0, 0.34)',
   },
   ink: {
+    isLight: false,
     bg: '#0c0d0f',
-    ink: '#eef1f6',
-    muted: 'rgba(238, 241, 246, 0.28)',
-    accent: '#c472a2',
-    chanA: '#e0589c',
-    chanB: '#5ce6d8',
-    grid: 'rgba(238, 241, 246, 0.065)',
+    ink: '#f2f3f5',
+    muted: 'rgba(242, 243, 245, 0.28)',
+    accent: '#c7568d',
+    chanA: '#c7568d',
+    chanB: '#a4acba',
+    grid: 'rgba(242, 243, 245, 0.065)',
     scan: 'rgba(0, 0, 0, 0.34)',
   },
   paper: {
-    bg: '#f3f1ec',
-    ink: '#131519',
-    muted: 'rgba(19, 21, 25, 0.25)',
-    accent: '#8b3d6c',
-    chanA: '#b83276',
-    chanB: '#0c7c72',
-    grid: 'rgba(19, 21, 25, 0.075)',
-    scan: 'rgba(19, 21, 25, 0.08)',
+    isLight: true,
+    bg: '#f5f4f0',
+    ink: '#141517',
+    muted: 'rgba(20, 21, 23, 0.25)',
+    accent: '#852152',
+    chanA: '#852152',
+    chanB: '#545a66',
+    grid: 'rgba(20, 21, 23, 0.075)',
+    scan: 'rgba(20, 21, 23, 0.08)',
   },
 };
+
+const LINE_SWATCHES = {
+  plum: { dark: '#c7568d', light: '#852152' },
+  mono: { dark: '#f2f3f5', light: '#141517' },
+  signal: { dark: '#e50914', light: '#c80812' },
+  cobalt: { dark: '#3b82f6', light: '#0064f0' },
+  emerald: { dark: '#1db954', light: '#15803d' },
+  ochre: { dark: '#f37321', light: '#c2410c' },
+};
+
+function resolveGlitchPalette(st = state) {
+  const base = PALETTES[st.palette] || PALETTES[getSiteFloatPalette()];
+  const key = st.lineColor || 'plum';
+  const isLight = Boolean(base.isLight);
+  let swatchHex;
+  if (key === 'custom') {
+    swatchHex = st.customColor || '#c7568d';
+  } else {
+    const sw = LINE_SWATCHES[key] || LINE_SWATCHES.plum;
+    swatchHex = isLight ? sw.light : sw.dark;
+  }
+  return {
+    ...base,
+    accent: swatchHex,
+    chanA: swatchHex,
+  };
+}
 
 const isFloatPalette = (pal) => pal === 'float-light' || pal === 'float-dark';
 const getSiteFloatPalette = () => (
@@ -200,6 +231,8 @@ function hash2(a, b, seed) {
 
 const state = {
   ...PRESETS[0].state,
+  lineColor: 'plum',
+  customColor: '#c7568d',
   activePreset: PRESETS[0].id,
   playing: !reducedMotion,
   pointerMode: 'off',
@@ -506,7 +539,7 @@ function ensureSubjectBuffers() {
   }
   if (!subjectDirty) return;
 
-  const pal = PALETTES[state.palette] || PALETTES[getSiteFloatPalette()];
+  const pal = resolveGlitchPalette(state);
   drawSubjectToContext(srcCtx, pw, ph, pal, null);
   drawSubjectToContext(chanACtx, pw, ph, pal, pal.chanA);
   drawSubjectToContext(chanBCtx, pw, ph, pal, pal.chanB);
@@ -769,7 +802,7 @@ function renderStage(nowSec = flowTime) {
   if (!mainCtx || !mainCanvas) return;
   ensureSubjectBuffers();
 
-  const pal = PALETTES[state.palette] || PALETTES[getSiteFloatPalette()];
+  const pal = resolveGlitchPalette(state);
   const isGlassPlate = isFloatPalette(state.palette);
   const pw = mainCanvas.width;
   const ph = mainCanvas.height;
@@ -880,9 +913,9 @@ function renderThumbnailCanvas(canvasEl, specState) {
   canvasEl.height = h;
 
   const prev = { ...state };
-  Object.assign(state, specState);
+  Object.assign(state, { lineColor: 'plum', customColor: '#c7568d' }, specState);
 
-  const pal = PALETTES[state.palette] || PALETTES[getSiteFloatPalette()];
+  const pal = resolveGlitchPalette(state);
   const tMain = document.createElement('canvas');
   tMain.width = w;
   tMain.height = h;
@@ -1001,11 +1034,11 @@ function buildSubjectSvgGroup(w, h, pal, overrideColor = null) {
 
 function exportSvgSnapshot(customState = null, filenameSlug = 'glitch-specimen') {
   const prev = { ...state };
-  if (customState) Object.assign(state, customState);
+  if (customState) Object.assign(state, { lineColor: 'plum', customColor: '#c7568d' }, customState);
 
   const w = 960;
   const h = 720;
-  const pal = PALETTES[state.palette] || PALETTES[getSiteFloatPalette()];
+  const pal = resolveGlitchPalette(state);
   const prevDuty = state.burstDuty;
   if (customState) state.burstDuty = 1.0;
   const res = customState
@@ -1117,6 +1150,22 @@ function syncControlsFromState() {
     btn.setAttribute('aria-pressed', String(active));
   });
 
+  document.querySelectorAll('[data-line-color]').forEach((btn) => {
+    const active = btn.getAttribute('data-line-color') === (state.lineColor || 'plum');
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  const customInput = document.querySelector('[data-custom-color]');
+  if (customInput) {
+    customInput.value = state.customColor || '#c7568d';
+    const customWrap = customInput.closest('.gl-swatch--custom');
+    if (customWrap) {
+      customWrap.classList.toggle('is-active', state.lineColor === 'custom');
+      customWrap.style.setProperty('--swatch', state.customColor || '#c7568d');
+    }
+  }
+
   document.querySelectorAll('[data-object]').forEach((btn) => {
     const active = btn.getAttribute('data-object') === state.object;
     btn.classList.toggle('is-active', active);
@@ -1189,7 +1238,7 @@ function syncControlsFromState() {
     }
   }
 
-  const pal = PALETTES[state.palette] || PALETTES[getSiteFloatPalette()];
+  const pal = resolveGlitchPalette(state);
   if (canvasWrap) {
     const isGlassPlate = isFloatPalette(state.palette);
     canvasWrap.dataset.glassPlate = state.palette === 'float-light'
@@ -1261,6 +1310,8 @@ async function persistAuthorSpecimens(list) {
 function snapshotCurrentState() {
   return {
     palette: state.palette,
+    lineColor: state.lineColor,
+    customColor: state.customColor,
     object: state.object,
     objectScale: state.objectScale,
     strokeWeight: state.strokeWeight,
@@ -1355,7 +1406,7 @@ function renderSpecimenMatrix() {
     svgBtn.textContent = 'SVG ↗';
 
     const loadAction = () => {
-      Object.assign(state, card.state);
+      Object.assign(state, { lineColor: 'plum', customColor: '#c7568d' }, card.state);
       state.activePreset = '';
       subjectDirty = true;
       burstImpulse = 0.7;
@@ -1537,6 +1588,26 @@ function bindEvents() {
       renderStage(flowTime);
     });
   });
+
+  document.querySelectorAll('[data-line-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lineColor = btn.getAttribute('data-line-color');
+      subjectDirty = true;
+      syncControlsFromState();
+      renderStage(flowTime);
+    });
+  });
+
+  const customColorInput = document.querySelector('[data-custom-color]');
+  if (customColorInput) {
+    customColorInput.addEventListener('input', () => {
+      state.customColor = customColorInput.value;
+      state.lineColor = 'custom';
+      subjectDirty = true;
+      syncControlsFromState();
+      renderStage(flowTime);
+    });
+  }
 
   document.querySelectorAll('[data-object]').forEach((btn) => {
     btn.addEventListener('click', () => {

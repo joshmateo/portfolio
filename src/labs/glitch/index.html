@@ -27,6 +27,22 @@ tags: ["Glitch","Skull","Optics","SVG"]
             </div>
 
             <button type="button" class="gl-burst-btn" data-action="trigger-burst">⚡ Pulse Burst</button>
+
+            <div class="gl-switch-box gl-swatch-box" role="group" aria-label="Line color swatch">
+              <span class="gl-switch-kicker">COLOR</span>
+              <div class="gl-swatch-opts">
+                <button type="button" class="gl-swatch is-active" data-line-color="plum" title="Personal Plum" aria-label="Personal Plum" aria-pressed="true" style="--swatch: var(--accent-plum)"></button>
+                <button type="button" class="gl-swatch" data-line-color="mono" title="Monochrome Ink" aria-label="Monochrome Ink" aria-pressed="false" style="--swatch: var(--ink)"></button>
+                <button type="button" class="gl-swatch" data-line-color="signal" title="Signal Red" aria-label="Signal Red" aria-pressed="false" style="--swatch: #e50914"></button>
+                <button type="button" class="gl-swatch" data-line-color="cobalt" title="Cobalt" aria-label="Cobalt" aria-pressed="false" style="--swatch: #0064f0"></button>
+                <button type="button" class="gl-swatch" data-line-color="emerald" title="Emerald" aria-label="Emerald" aria-pressed="false" style="--swatch: #1db954"></button>
+                <button type="button" class="gl-swatch" data-line-color="ochre" title="Ochre" aria-label="Ochre" aria-pressed="false" style="--swatch: #f37321"></button>
+                <label class="gl-swatch gl-swatch--custom" title="Custom color">
+                  <input type="color" class="gl-swatch-input" data-custom-color value="#c7568d" aria-label="Custom line color">
+                  <span class="gl-swatch-plus" aria-hidden="true">+</span>
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="gl-segmented gl-stage-size-group" role="group" aria-label="Stage aspect ratio">

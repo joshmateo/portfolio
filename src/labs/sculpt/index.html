@@ -25,6 +25,22 @@ tags: ["Sculpt","3D Contours","Glass","SVG"]
                 <button type="button" class="gs-btn" data-flow-toggle="pause" aria-pressed="false">❚❚ Pause</button>
               </div>
             </div>
+
+            <div class="gs-switch-box gs-swatch-box" role="group" aria-label="Line color swatch">
+              <span class="gs-switch-kicker">COLOR</span>
+              <div class="gs-swatch-opts">
+                <button type="button" class="gs-swatch is-active" data-line-color="plum" title="Personal Plum" aria-label="Personal Plum" aria-pressed="true" style="--swatch: var(--accent-plum)"></button>
+                <button type="button" class="gs-swatch" data-line-color="mono" title="Monochrome Ink" aria-label="Monochrome Ink" aria-pressed="false" style="--swatch: var(--ink)"></button>
+                <button type="button" class="gs-swatch" data-line-color="signal" title="Signal Red" aria-label="Signal Red" aria-pressed="false" style="--swatch: #e50914"></button>
+                <button type="button" class="gs-swatch" data-line-color="cobalt" title="Cobalt" aria-label="Cobalt" aria-pressed="false" style="--swatch: #0064f0"></button>
+                <button type="button" class="gs-swatch" data-line-color="emerald" title="Emerald" aria-label="Emerald" aria-pressed="false" style="--swatch: #1db954"></button>
+                <button type="button" class="gs-swatch" data-line-color="ochre" title="Ochre" aria-label="Ochre" aria-pressed="false" style="--swatch: #f37321"></button>
+                <label class="gs-swatch gs-swatch--custom" title="Custom color">
+                  <input type="color" class="gs-swatch-input" data-custom-color value="#c7568d" aria-label="Custom line color">
+                  <span class="gs-swatch-plus" aria-hidden="true">+</span>
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="gs-segmented gs-stage-size-group" role="group" aria-label="Stage aspect ratio">

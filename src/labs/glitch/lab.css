@@ -104,6 +104,92 @@ html:has(.gl-shell) {
   padding: 0 9px;
 }
 
+.gl-swatch-opts {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 3px;
+  gap: 0;
+}
+
+.gl-swatch {
+  position: relative;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease;
+}
+
+.gl-swatch::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--swatch, var(--accent-plum));
+  transition: border-color 140ms ease, outline-color 140ms ease;
+}
+
+.gl-swatch:hover::before {
+  border-color: var(--ink);
+}
+
+.gl-swatch:hover {
+  transform: scale(1.06);
+}
+
+.gl-swatch.is-active::before {
+  border-color: var(--bg);
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.gl-swatch:focus-visible,
+.gl-swatch--custom:has(.gl-swatch-input:focus-visible) {
+  outline: 1.5px solid var(--accent-plum);
+  outline-offset: -1px;
+}
+
+.gl-swatch--custom {
+  color: var(--ink-muted);
+  overflow: hidden;
+}
+
+.gl-swatch--custom::before {
+  background: color-mix(in srgb, var(--surface) 75%, var(--bg));
+}
+
+.gl-swatch--custom.is-active::before {
+  background: var(--swatch, var(--accent-plum));
+}
+
+.gl-swatch--custom.is-active {
+  color: var(--bg);
+}
+
+.gl-swatch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gl-swatch-plus {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .gl-burst-btn {
   appearance: none;
   height: 32px;
@@ -278,6 +364,11 @@ html:has(.gl-shell) {
 .gl-cross::after {
   content: "";
   position: absolute;
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+.gl-cross--tl::before,
+.gl-cross--tl::after {
   background: var(--accent-plum);
 }
 
@@ -355,39 +446,39 @@ html:has(.gl-shell) {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 2px;
-  border: 1px solid rgba(175, 246, 232, 0.32);
+  border-radius: 1px;
+  border: 1px solid rgba(242, 243, 245, 0.24);
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.10) 0%,
-      rgba(20, 34, 38, 0.24) 30%,
-      rgba(195, 252, 244, 0.06) 52%,
-      rgba(20, 34, 38, 0.22) 100%
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(16, 18, 21, 0.44) 30%,
+      rgba(242, 243, 245, 0.04) 52%,
+      rgba(16, 18, 21, 0.42) 100%
     );
   box-shadow:
-    inset 0 1px 0 rgba(200, 254, 244, 0.34),
-    inset 1px 0 0 rgba(200, 254, 244, 0.20),
-    inset 0 -1px 0 rgba(36, 138, 118, 0.28),
-    inset -1px 0 0 rgba(36, 138, 118, 0.20);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(242, 243, 245, 0.14),
+    inset -1px 0 0 rgba(242, 243, 245, 0.12);
   cursor: crosshair;
 }
 
 .gl-canvas-wrap[data-glass-plate="light"] {
-  border-color: rgba(20, 120, 104, 0.26);
+  border-color: rgba(20, 22, 26, 0.24);
   background:
     linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(234, 244, 242, 0.32) 34%,
-      rgba(255, 255, 255, 0.22) 56%,
-      rgba(224, 240, 236, 0.28) 100%
+      rgba(255, 255, 255, 0.50) 0%,
+      rgba(240, 238, 232, 0.36) 34%,
+      rgba(255, 255, 255, 0.24) 56%,
+      rgba(234, 232, 225, 0.32) 100%
     );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 1px 0 0 rgba(255, 255, 255, 0.56),
-    inset 0 -1px 0 rgba(20, 120, 104, 0.22),
-    inset -1px 0 0 rgba(20, 120, 104, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 1px 0 0 rgba(255, 255, 255, 0.60),
+    inset 0 -1px 0 rgba(20, 22, 26, 0.16),
+    inset -1px 0 0 rgba(20, 22, 26, 0.12);
 }
 
 .gl-canvas-wrap[data-glass-plate="solid"] {
@@ -402,9 +493,9 @@ html:has(.gl-shell) {
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.06) 0%,
     transparent 28%,
-    rgba(195, 252, 244, 0.05) 48%,
+    rgba(242, 243, 245, 0.03) 48%,
     transparent 62%
   );
 }
