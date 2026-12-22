@@ -934,14 +934,14 @@ ${headerAndMain}
   <footer>
     <div class="vinyl-bleed-clip">
       <div class="vinyl-bleed">
-        <svg class="vinyl-disc" viewBox="0 0 240 240" role="img" aria-label="Josh Mateo, Copyright ${site.fallbackYear}, Seattle, WA">
+        <svg class="vinyl-disc" viewBox="0 0 240 240" role="img" aria-label="Copyright Josh Mateo, ${site.fallbackYear}, Seattle, WA">
           <defs>
             <path id="vinyl-outer-track" d="M 120,120 m -98,0 a 98,98 0 1,1 196,0 a 98,98 0 1,1 -196,0" />
             <path id="vinyl-mid-track" d="M 120,120 m -74,0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0" />
           </defs>
           <g class="vinyl-ring-outer">
             <text class="vinyl-text-outer">
-              <textPath href="#vinyl-outer-track" startOffset="0%" textLength="602" lengthAdjust="spacing">JOSH MATEO · © ${site.fallbackYear} · SEATTLE, WA · JOSH MATEO · © ${site.fallbackYear} · SEATTLE, WA ·</textPath>
+              <textPath href="#vinyl-outer-track" startOffset="0%" textLength="602" lengthAdjust="spacing">© JOSH MATEO · ${site.fallbackYear} · SEATTLE, WA · © JOSH MATEO · ${site.fallbackYear} · SEATTLE, WA ·</textPath>
             </text>
           </g>
           <g class="vinyl-ring-mid">
@@ -954,7 +954,7 @@ ${headerAndMain}
     </div>
 
     <div class="frame grid-12">
-      <p class="footer-mobile-meta">Josh Mateo · © ${site.fallbackYear} · Seattle, WA</p>
+      <p class="footer-mobile-meta">© Josh Mateo · ${site.fallbackYear} · Seattle, WA</p>
       <div class="footer-col-left">
         <a class="footer-top-link" href="${topHref}">Top ↑</a>
       </div>
