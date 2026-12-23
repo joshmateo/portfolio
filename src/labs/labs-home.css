@@ -228,12 +228,35 @@ body:has(.dm-stage) footer .vinyl-bleed {
 }
 
 .dm-middle-bay {
+  position: relative;
   flex: 1 1 auto;
   min-height: 132px;
   display: grid;
   grid-template-rows: 1fr 1fr;
   pointer-events: none;
+  z-index: 4;
 }
+
+.dm-bay-cross {
+  position: absolute;
+  left: -4.5px;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.dm-bay-cross::before,
+.dm-bay-cross::after {
+  content: "";
+  position: absolute;
+  background: var(--accent-plum);
+}
+
+.dm-bay-cross::before { left: 0; right: 0; top: 4px; height: 1px; }
+.dm-bay-cross::after { top: 0; bottom: 0; left: 4px; width: 1px; }
+.dm-bay-cross--top { top: -4.5px; }
+.dm-bay-cross--bot { bottom: -4.5px; }
 
 .dm-middle-half {
   display: grid;

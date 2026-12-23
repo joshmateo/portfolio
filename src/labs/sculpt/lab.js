@@ -938,14 +938,14 @@ function renderGlassScene(plate, state, pal) {
 
       ribTracks[shIdx].push(frontPts);
 
-      const isCap = s === 0 || s === slices - 1;
-      const depthBell = slices <= 2 ? 1 : Math.sin(d * Math.PI * 0.92 + 0.12);
-      const op = isCap ? 0.96 : clamp(0.26 + 0.68 * depthBell, 0.24, 0.95);
+      const isCap = !isLineworkOnly && (s === 0 || s === slices - 1);
+      const depthBell = slices <= 2 ? 1 : Math.sin(d * Math.PI * 0.92 + 0.12) * Math.pow(1 - d * 0.55, 0.85);
+      const op = isCap ? 0.88 : clamp(0.16 + 0.74 * depthBell, 0.14, 0.88);
       const useAccent = pal.accent !== pal.fg && shIdx % 2 === 1;
       const stroke = isLineworkOnly
         ? (useAccent ? pal.accent : pal.fg)
         : (isCap ? pal.rimLight : (useAccent ? pal.accent : pal.fg));
-      const lw = isCap ? 1.6 : 1.05;
+      const lw = isCap ? 1.45 : (1.15 - d * 0.28);
 
       items.push({
         frontPts,
