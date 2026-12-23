@@ -420,6 +420,8 @@ main > section:has(+ .next-section) {
 .quote-plate-reg::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .quote-plate-reg::after  { top: 5px; left: 0; width: 11px; height: 1px; }
 .quote-plate-reg--tl { top: 12px; left: 12px; }
+.quote-plate-reg--tl::before,
+.quote-plate-reg--tl::after { background: var(--case-accent, var(--accent-plum)); }
 .quote-plate-reg--tr { top: 12px; right: 12px; }
 .quote-plate-reg--bl { bottom: 12px; left: 12px; }
 .quote-plate-reg--br { bottom: 12px; right: 12px; }

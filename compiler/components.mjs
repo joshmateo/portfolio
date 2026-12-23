@@ -1447,11 +1447,11 @@ ${headerAndMain}
       }
       return `<li>
               <a class="publication-card" href="${escapeHtml(attrs.href || '#')}"${extAttrs}>
-                <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                 <div class="publication-card-meta">
                   <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(attrs.glyph || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">
@@ -1482,11 +1482,11 @@ ${headerAndMain}
           }
           return `<li>
               <a class="publication-card" href="${escapeHtml(item.href || '#')}"${extAttrs}>
-                <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                 <div class="publication-card-meta">
                   <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(item.glyph || item.slug || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">

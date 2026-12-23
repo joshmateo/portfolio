@@ -1290,8 +1290,9 @@
 }
 
 .approach-row.is-active .pr-tl { --rc: var(--tenet-accent); }
-.editorial-plate-media, .editorial-scroll-plate, .article-spread-media, .about-intro-portrait, .publication-card, .editorial-principle-box, .sq-ed-plate, .sq-flow-plate { position: relative; overflow: visible; }
+.editorial-plate-media, .editorial-scroll-plate, .article-spread-media, .about-intro-portrait, .publication-card-graphic, .editorial-principle-box, .sq-ed-plate, .sq-flow-plate { position: relative; overflow: visible; }
 .editorial-plate-media .pr-tl, .editorial-scroll-plate .pr-tl, .article-spread-media .pr-tl, .about-intro-portrait .pr-tl, .editorial-principle-box .pr-tl, .sq-ed-plate .pr-tl, .sq-flow-plate .pr-tl { --rc: var(--case-accent, var(--accent-plum)); }
+a.publication-card:focus-visible .pr-tl { --rc: var(--accent-plum); }
 
 .approach-row.is-active .approach-illustration {
   border-color: color-mix(in srgb, var(--tenet-accent) 52%, var(--line));
@@ -1804,7 +1805,7 @@ a.publication-card:focus-visible .publication-card-dot {
   margin-bottom: clamp(22px, 2.4vw, 30px);
   background: color-mix(in srgb, var(--draft-bg) 68%, transparent);
   border: 1px solid var(--line);
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
