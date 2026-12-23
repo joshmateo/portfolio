@@ -954,19 +954,16 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       }
       ctx.closePath();
 
-      const isCap = s === 0 || s === slices - 1;
-      const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12);
-      const op = isCap ? 0.96 : Math.max(0.24, Math.min(0.95, 0.26 + 0.68 * depthBell));
+      const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12) * Math.pow(1 - d * 0.55, 0.85);
+      const op = Math.max(0.14, Math.min(0.88, 0.16 + 0.72 * depthBell));
       if (isMono) {
         ctx.strokeStyle = isDark ? `rgba(215, 220, 228, ${op * 0.78})` : `rgba(34, 38, 44, ${op * 0.72})`;
-      } else if (isCap) {
-        ctx.strokeStyle = isDark ? 'rgba(241, 146, 194, 0.96)' : 'rgba(133, 33, 82, 0.96)';
       } else {
         ctx.strokeStyle = isDark
           ? `rgba(199, 86, 141, ${op * 0.90})`
           : `rgba(133, 33, 82, ${op * 0.84})`;
       }
-      ctx.lineWidth = isCap ? 1.55 : 0.95;
+      ctx.lineWidth = 1.15 - d * 0.28;
       ctx.stroke();
     }
   } else if (study.art === 'skull') {
@@ -1377,18 +1374,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.lineTo(W, yMid);
     gCtx.stroke();
   }
-
-  gCtx.strokeStyle = theme.plum;
-  gCtx.beginPath();
-  const plumCrosses = [];
-  if (W > 1024) plumCrosses.push([rL, yTop1], [rL, yBot0]);
-  plumCrosses.forEach(([cx, cy]) => {
-    gCtx.moveTo(cx - 4, cy);
-    gCtx.lineTo(cx + 4, cy);
-    gCtx.moveTo(cx, cy - 4);
-    gCtx.lineTo(cx, cy + 4);
-  });
-  gCtx.stroke();
 
   gCtx.font = '500 9px "IBM Plex Mono", monospace';
   gCtx.fillStyle = metaColor;
