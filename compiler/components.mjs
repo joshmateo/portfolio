@@ -1104,10 +1104,6 @@ ${headerAndMain}
       return `<section class="${secClasses}">
       <div class="frame">
         <div class="quote-plate">
-          <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
-          <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
-          <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
-          <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
           <div class="quote-plate-rail">
             <p class="quote-plate-kicker">${kicker}</p>
             <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">
@@ -1447,11 +1443,11 @@ ${headerAndMain}
       }
       return `<li>
               <a class="publication-card" href="${escapeHtml(attrs.href || '#')}"${extAttrs}>
-                <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                 <div class="publication-card-meta">
                   <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(attrs.glyph || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">
@@ -1482,11 +1478,11 @@ ${headerAndMain}
           }
           return `<li>
               <a class="publication-card" href="${escapeHtml(item.href || '#')}"${extAttrs}>
-                <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                 <div class="publication-card-meta">
                   <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(item.glyph || item.slug || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">
@@ -1506,10 +1502,6 @@ ${headerAndMain}
       const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
       return `<div class="about-spine-quote-band">
             <div class="quote-plate quote-plate--career">
-              <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
-              <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
-              <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
-              <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
               <div class="quote-plate-rail">
                 <p class="quote-plate-kicker">${escapeHtml(attrs.kicker || 'Reflection')}</p>
                 <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">

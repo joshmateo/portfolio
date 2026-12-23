@@ -403,27 +403,6 @@ main > section:has(+ .next-section) {
   overflow: hidden;
 }
 
-.quote-plate-reg {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-}
-
-.quote-plate-reg::before,
-.quote-plate-reg::after {
-  content: '';
-  position: absolute;
-  background: var(--ink-muted);
-}
-
-.quote-plate-reg::before { left: 5px; top: 0; width: 1px; height: 11px; }
-.quote-plate-reg::after  { top: 5px; left: 0; width: 11px; height: 1px; }
-.quote-plate-reg--tl { top: 12px; left: 12px; }
-.quote-plate-reg--tr { top: 12px; right: 12px; }
-.quote-plate-reg--bl { bottom: 12px; left: 12px; }
-.quote-plate-reg--br { bottom: 12px; right: 12px; }
-
 .quote-plate-rail {
   grid-column: 1 / span 3;
   display: flex;
