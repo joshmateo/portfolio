@@ -1104,6 +1104,10 @@ ${headerAndMain}
       return `<section class="${secClasses}">
       <div class="frame">
         <div class="quote-plate">
+          <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
+          <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
           <div class="quote-plate-rail">
             <p class="quote-plate-kicker">${kicker}</p>
             <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">
@@ -1502,6 +1506,10 @@ ${headerAndMain}
       const cleaned = slot.trim().replace(/^[“"]/, '').replace(/[”"]$/, '').trim();
       return `<div class="about-spine-quote-band">
             <div class="quote-plate quote-plate--career">
+              <span class="quote-plate-reg quote-plate-reg--tl" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--tr" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--bl" aria-hidden="true"></span>
+              <span class="quote-plate-reg quote-plate-reg--br" aria-hidden="true"></span>
               <div class="quote-plate-rail">
                 <p class="quote-plate-kicker">${escapeHtml(attrs.kicker || 'Reflection')}</p>
                 <svg class="quote-plate-glyph" viewBox="0 0 116 92" fill="none" aria-hidden="true">
