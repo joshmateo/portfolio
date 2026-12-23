@@ -1600,13 +1600,15 @@ function bindEvents() {
 
   const customColorInput = document.querySelector('[data-custom-color]');
   if (customColorInput) {
-    customColorInput.addEventListener('input', () => {
+    const activateCustomColor = () => {
       state.customColor = customColorInput.value;
       state.lineColor = 'custom';
       subjectDirty = true;
       syncControlsFromState();
       renderStage(flowTime);
-    });
+    };
+    customColorInput.addEventListener('click', activateCustomColor);
+    customColorInput.addEventListener('input', activateCustomColor);
   }
 
   document.querySelectorAll('[data-object]').forEach((btn) => {
@@ -1740,6 +1742,8 @@ function bindEvents() {
         syncControlsFromState();
         requestRender();
       } else if (act === 'reset') {
+        state.lineColor = 'plum';
+        state.customColor = '#c7568d';
         applyPresetById('skull-rest-slice');
       } else if (act === 'export-png') {
         exportPngSnapshot();

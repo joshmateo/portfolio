@@ -1424,11 +1424,13 @@ function initGlassLab() {
 
   const customColorInput = document.querySelector('[data-custom-color]');
   if (customColorInput) {
-    customColorInput.addEventListener('input', () => {
+    const activateCustomColor = () => {
       state.customColor = customColorInput.value;
       state.lineColor = 'custom';
       syncUI();
-    });
+    };
+    customColorInput.addEventListener('click', activateCustomColor);
+    customColorInput.addEventListener('input', activateCustomColor);
   }
 
   document.querySelectorAll('[data-param]').forEach((input) => {
