@@ -1067,7 +1067,7 @@ ${headerAndMain}
       }
 
       const kickerHtml = attrs.kicker
-        ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n          `
+        ? `<p class="editorial-kicker">${escapeHtml(attrs.kicker)}</p>\n          `
         : '';
       const headingHtml = attrs.heading
         ? `<h3 class="editorial-spread-h3">${escapeHtml(attrs.heading)}</h3>\n          `
@@ -1128,7 +1128,7 @@ ${headerAndMain}
       const cols = attrs.cols === '4' ? 'editorial-index-grid editorial-index-grid--4' : attrs.cols === '2' ? 'editorial-index-grid editorial-index-grid--2' : 'editorial-index-grid';
       const gridCls = isPrinciples ? `${cols} editorial-principles-grid` : cols;
       const kickerHtml = attrs.kicker
-        ? `<p class="editorial-kicker">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p>\n        `
+        ? `<p class="editorial-kicker">${escapeHtml(attrs.kicker)}</p>\n        `
         : '';
       const isCarousel = attrs.cols === '4' || isPrinciples;
       const carouselAttr = isCarousel ? ' data-carousel="rail"' : '';
@@ -1307,9 +1307,10 @@ ${headerAndMain}
           </svg>`
       };
       const glyphHtml = attrs.glyph && glyphMap[attrs.glyph]
-        ? `<div class="editorial-principle-box">${glyphMap[attrs.glyph]}</div>\n          `
+        ? `<div class="editorial-principle-box"><span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>${glyphMap[attrs.glyph]}</div>\n          `
         : '';
-      const numHtml = attrs.num ? `<span class="editorial-index-num">${escapeHtml(attrs.num)}</span>\n          ` : '';
+      const cleanLabel = (attrs.num || '').replace(/^\d+(?:\.\d+)?\s*(?:\/\s*)?/, '').trim();
+      const numHtml = cleanLabel ? `<span class="editorial-index-num">${escapeHtml(cleanLabel)}</span>\n          ` : '';
       const titleHtml = attrs.title ? `<h3 class="editorial-index-title">${escapeHtml(attrs.title)}</h3>\n          ` : '';
       return `<div class="editorial-index-item">
           ${glyphHtml}${numHtml}${titleHtml}<p class="editorial-index-copy">${slot.trim()}</p>
@@ -1372,6 +1373,7 @@ ${headerAndMain}
         const scrollAria = escapeHtml(figNum ? `Scrollable specimen ${figNum}, click or press Enter to scroll` : 'Scrollable specimen, click or press Enter to scroll');
         const plateCls = ['editorial-scroll-plate', mobileCls].filter(Boolean).join(' ');
         const plate = `<figure class="${plateCls}"${scrollH}>
+          <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
           <div class="editorial-scroll-chrome">
             <span>${figLabel}</span>
             <span class="editorial-scroll-cue">Click to scroll ↓</span>
@@ -1392,7 +1394,7 @@ ${headerAndMain}
           : '';
         const plateCls = [isPaper ? 'editorial-plate editorial-plate--paper' : 'editorial-plate', mobileCls].filter(Boolean).join(' ');
         const plate = `<figure class="${plateCls}">
-          <div class="editorial-plate-media">${img}</div>${capBar}
+          <div class="editorial-plate-media"><span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>${img}</div>${capBar}
         </figure>`;
         if (attrs.variant === 'inline') return plate;
         const secClasses = ['editorial-band--media', extraCls].filter(Boolean).join(' ');
@@ -1423,7 +1425,7 @@ ${headerAndMain}
         </div>`;
       }
       const headerHtml = attrs.kicker
-        ? `<div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;">${attrs.num ? `<span>${escapeHtml(attrs.num)}</span>` : ''}${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="editorial-grid-head-main"><p class="editorial-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
+        ? `<div class="grid-12 editorial-grid-head"><div class="editorial-grid-head-rail"><p class="editorial-kicker" style="margin:0;">${escapeHtml(attrs.kicker)}</p></div>${attrs.intro ? `<div class="editorial-grid-head-main"><p class="editorial-grid-intro">${attrs.intro}</p></div>` : ''}</div>\n        `
         : '';
       return `<section class="${secClasses}">
       <div class="frame">
@@ -1436,13 +1438,20 @@ ${headerAndMain}
 
     'writing-card'(attrs) {
       const extAttrs = attrs.external === 'true' ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const rawMeta = (attrs.meta || '').trim();
+      const ym = rawMeta.match(/^(.*?)\s*·\s*(\d{4})$/);
+      let leftMeta = ym ? ym[1].trim() : rawMeta;
+      const yearMeta = ym ? ym[2] : '';
+      if (leftMeta && attrs.external !== 'true' && !/\b(article|keynote|talk)\b/i.test(leftMeta)) {
+        leftMeta = `${leftMeta} · Article`;
+      }
       return `<li>
               <a class="publication-card" href="${escapeHtml(attrs.href || '#')}"${extAttrs}>
                 <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(attrs.num || '')}</span>
-                  <span>${escapeHtml(attrs.meta || '')}</span>
+                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(attrs.glyph || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">
@@ -1462,16 +1471,22 @@ ${headerAndMain}
       const fallbackItems = writing.filter((item) => !item.featured && !item.noindex);
       const selected = [...featuredItems, ...fallbackItems].slice(0, limit);
       return selected
-        .map((item, idx) => {
-          const num = item.num || item.figure || `03.${idx + 1}`;
+        .map((item) => {
           const extAttrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          const rawMeta = (item.cardMeta || item.meta || '').trim();
+          const ym = rawMeta.match(/^(.*?)\s*·\s*(\d{4})$/);
+          let leftMeta = ym ? ym[1].trim() : rawMeta;
+          const yearMeta = ym ? ym[2] : '';
+          if (leftMeta && !item.external && !/\b(article|keynote|talk)\b/i.test(leftMeta)) {
+            leftMeta = `${leftMeta} · Article`;
+          }
           return `<li>
               <a class="publication-card" href="${escapeHtml(item.href || '#')}"${extAttrs}>
                 <div class="publication-card-meta">
-                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(num)}</span>
-                  <span>${escapeHtml(item.cardMeta || item.meta || '')}</span>
+                  <span class="publication-card-idx"><span class="publication-card-dot" aria-hidden="true"></span>${escapeHtml(leftMeta)}</span>${yearMeta ? `\n                  <span>${escapeHtml(yearMeta)}</span>` : ''}
                 </div>
                 <div class="publication-card-graphic" aria-hidden="true">
+                  <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
                   ${renderWritingGlyph(item.glyph || item.slug || '', 'publication-glyph')}
                 </div>
                 <div class="publication-card-body">
@@ -1528,6 +1543,7 @@ ${headerAndMain}
       const figNum = attrs.fig || 'FIG. 03';
       const capDesc = attrs.alt || 'Interactive exploration of four early WYSIWYG and in-page editor concepts';
       return `<figure class="editorial-plate sq-ed-plate" data-sq-editor>
+          <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
           <div class="sq-ed-tabs" role="tablist" aria-label="Editor UI concepts">
             <button type="button" class="sq-ed-tab is-active" role="tab" aria-selected="true" aria-controls="sq-ed-panel-1" id="sq-ed-tab-1" data-ed-tab="1"><span>01</span>Rail Popover</button>
             <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-2" id="sq-ed-tab-2" data-ed-tab="2"><span>02</span>Side Drawer</button>
@@ -1705,9 +1721,10 @@ ${headerAndMain}
       return `<section class="editorial-band--media mobile-asset-hide">
       <div class="frame">
         <figure class="editorial-plate sq-flow-plate">
+          <span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>
           <div class="sq-flow-head">
             <div class="sq-flow-head-left">
-              <span class="sq-flow-kicker">03.1 / Information Architecture</span>
+              <span class="sq-flow-kicker">Information Architecture</span>
               <h3 class="sq-flow-title">Onboarding &amp; Storefront Flow</h3>
             </div>
             <div class="sq-flow-legend" aria-label="Diagram legend">
@@ -1933,7 +1950,7 @@ ${headerAndMain}
       return `<div class="${bandCls}">
       <div class="frame">
         <figure class="article-spread-figure grid-12">
-          <div class="article-spread-media">${img}</div>
+          <div class="article-spread-media"><span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>${img}</div>
           <figcaption class="article-spread-cap">${descHtml}</figcaption>
         </figure>
       </div>
@@ -2239,7 +2256,7 @@ ${headerAndMain}
       return `<div class="article-figure-band">
       <div class="frame">
         <figure class="article-spread-figure grid-12">
-          <div class="article-spread-media article-spread-media--diagram">${body}</div>
+          <div class="article-spread-media article-spread-media--diagram"><span class="pr pr-tl" aria-hidden="true"></span><span class="pr pr-tr" aria-hidden="true"></span><span class="pr pr-bl" aria-hidden="true"></span><span class="pr pr-br" aria-hidden="true"></span>${body}</div>
           <figcaption class="article-spread-cap">${descHtml}</figcaption>
         </figure>
       </div>

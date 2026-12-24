@@ -420,6 +420,8 @@ main > section:has(+ .next-section) {
 .quote-plate-reg::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .quote-plate-reg::after  { top: 5px; left: 0; width: 11px; height: 1px; }
 .quote-plate-reg--tl { top: 12px; left: 12px; }
+.quote-plate-reg--tl::before,
+.quote-plate-reg--tl::after { background: var(--case-accent, var(--accent-plum)); }
 .quote-plate-reg--tr { top: 12px; right: 12px; }
 .quote-plate-reg--bl { bottom: 12px; left: 12px; }
 .quote-plate-reg--br { bottom: 12px; right: 12px; }
@@ -2201,11 +2203,6 @@ main > section:has(+ .next-section) {
   padding-block: clamp(16px, 3vh, 36px);
 }
 
-.about-exp-top {
-  display: flex;
-  align-items: center;
-}
-
 .about-exp-mid {
   display: flex;
   flex-direction: column;
@@ -2233,14 +2230,8 @@ main > section:has(+ .next-section) {
   text-wrap: pretty;
 }
 
-.about-exp-mid .resume-link {
-  margin-top: 8px;
-}
-
-.about-exp-right {
-  margin: 0;
-  width: 100%;
-}
+.about-exp-mid .resume-link { margin-top: 8px; }
+.about-exp-right { margin: 0; width: 100%; }
 
 .about-optics-stage {
   position: relative;
@@ -2265,18 +2256,8 @@ main > section:has(+ .next-section) {
   display: block;
 }
 
-.about-optics-stage.is-ready .about-optics-fallback {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.about-optics-stage canvas {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+.about-optics-stage.is-ready .about-optics-fallback { opacity: 0; pointer-events: none; }
+.about-optics-stage canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
 
 /* SIMPLIFIED MONOGRAPH SPINE — ALWAYS OPEN · EMBLEMS AS TIMELINE NODES */
 .about-spine-section {
@@ -2313,24 +2294,10 @@ main > section:has(+ .next-section) {
   pointer-events: none;
 }
 
-.about-spine > .quote-plate + .about-spine-item::after {
-  content: "";
-  position: absolute;
-  left: 28px;
-  top: calc(-1 * var(--spine-gap));
-  height: calc(var(--spine-gap) - 8px);
-  width: 1px;
-  background: var(--line);
-  pointer-events: none;
-}
-
 /* Continuous scroll-drawn vertical spine connecting nodes and quote plates */
-.about-spine.has-spine-wire .about-spine-item::before,
-.about-spine.has-spine-wire > .quote-plate + .about-spine-item::after {
-  display: none;
-}
+.about-spine.has-spine-wire .about-spine-item::before { display: none; }
 
-.about-spine.has-spine-wire .quote-plate-glyph .quote-plate-dot {
+.about-spine.has-spine-wire .quote-plate-dot {
   opacity: 0;
   transform: scale(0.2);
   transform-box: fill-box;
@@ -2338,34 +2305,11 @@ main > section:has(+ .next-section) {
   transition: opacity 280ms var(--ease), transform 360ms var(--ease);
 }
 
-.about-spine.has-spine-wire .quote-plate-glyph .quote-plate-dot.is-lit {
-  opacity: 1;
-  transform: scale(1);
-}
+.about-spine.has-spine-wire .quote-plate-dot.is-lit { opacity: 1; transform: scale(1); }
 
-.about-spine-wire {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  overflow: visible;
-}
-
-.about-spine-wire-guide {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1;
-  stroke-opacity: 0.4;
-}
-
-.about-spine-wire-ink {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
-  stroke-width: 1.15;
-  stroke-linecap: butt;
-}
+.about-spine-wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.about-spine-wire-guide { fill: none; stroke: var(--line); stroke-width: 1; stroke-opacity: 0.4; }
+.about-spine-wire-ink { fill: none; stroke: color-mix(in srgb, var(--ink) 38%, transparent); stroke-width: 1.15; stroke-linecap: butt; }
 
 /* Primary brand colors revealed strictly on hover (monochrome at rest); *-text variants stay >= 4.5:1 as text */
 .about-role--netflix   { --role-accent: var(--brand-netflix); --role-accent-text: var(--brand-netflix-text); }
@@ -3814,7 +3758,6 @@ main > section:has(+ .next-section) {
   }
 
   .about-spine-item::before,
-  .about-spine > .quote-plate + .about-spine-item::after,
   .about-spine-quote-rail { display: none; }
 
   .about-spine-item,
@@ -3942,8 +3885,6 @@ main > section:has(+ .next-section) {
   .editorial-lead,
   .editorial-heading,
   .quote-plate-body,
-  .about-intro-body .case-chapter-lead,
-  .about-spine-quote-text,
   .about-role-headline,
   .next-card-title,
   .article-title,

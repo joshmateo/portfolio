@@ -1,6 +1,77 @@
 const TAU = Math.PI * 2;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Real portrait topographic field for 03 Optics optical slide (matches /labs/optics/ aspect & 32-level styling 1:1)
+const OPTICS_PORTRAIT = (() => {
+  const state = { ready: false, w: 160, h: 100, field: null };
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const w = state.w;
+    const h = state.h;
+    const nw = img.naturalWidth || 682;
+    const nh = img.naturalHeight || 1024;
+    const boxAspect = w / h;
+    const natAspect = nw / nh;
+    let sx = 0, sy = 0, sw = nw, sh = nh;
+    if (boxAspect > natAspect) {
+      sh = nw / boxAspect;
+      sy = Math.max(0, Math.min(nh - sh, (nh - sh) * 0.06));
+    } else {
+      sw = nh * boxAspect;
+      sx = (nw - sw) * 0.5;
+    }
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    const raw = octx.getImageData(0, 0, w, h).data;
+    const lum = new Float32Array(w * h);
+    for (let y = 0; y < h; y += 1) {
+      const ny = y / h;
+      for (let x = 0; x < w; x += 1) {
+        const nx = x / w;
+        const i = (y * w + x) * 4;
+        let l = (0.299 * raw[i] + 0.587 * raw[i + 1] + 0.114 * raw[i + 2]) / 255;
+        const srcU = (sx + nx * sw) / nw;
+        const srcV = (sy + ny * sh) / nh;
+        const rightFade = srcU > 0.72 && srcV < 0.46 ? Math.max(0.04, 1 - ((srcU - 0.72) / 0.14)) : 1;
+        const leftFade = srcU < 0.22 && srcV < 0.44 ? Math.max(0.04, srcU / 0.22) : 1;
+        l *= rightFade * leftFade;
+        if (srcV < 0.45 && srcU > 0.24 && srcU < 0.72) l = Math.pow(l, 0.88) * 1.10;
+        else if (srcV >= 0.46) l *= 0.86;
+        l = Math.max(0, Math.min(1, (l - 0.5) * 1.2 + 0.5));
+        lum[y * w + x] = l;
+      }
+    }
+    // 3-pass Gaussian blur matching detail page Smooth: 3
+    const k = [0.06136, 0.24477, 0.38774, 0.24477, 0.06136];
+    let a = lum;
+    let b = new Float32Array(w * h);
+    for (let pass = 0; pass < 3; pass += 1) {
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          let s = 0;
+          for (let j = -2; j <= 2; j += 1) s += a[y * w + Math.max(0, Math.min(w - 1, x + j))] * k[j + 2];
+          b[y * w + x] = s;
+        }
+      }
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          let s = 0;
+          for (let j = -2; j <= 2; j += 1) s += b[Math.max(0, Math.min(h - 1, y + j)) * w + x] * k[j + 2];
+          a[y * w + x] = s;
+        }
+      }
+    }
+    state.field = a;
+    state.ready = true;
+  };
+  img.src = '/media/about/josh-portrait.webp';
+  return state;
+})();
+
 const HALFTONE_SKULL_DOTS = (() => {
   const dots = [];
   const step = 7.5;
@@ -84,6 +155,26 @@ const STUDIES = [
     specs: ['Halftone Matrix', 'Clip-Path SVG'],
     tools: ['Halftone skull', 'Image upload', 'Chromatic RGB', 'Save specimen'],
     art: 'skull',
+  },
+  {
+    id: '03',
+    name: 'Optics',
+    wordTop: 'Optics',
+    wordBot: 'Relief',
+    cat: 'PORTRAIT RELIEF',
+    domain: 'TOPOGRAPHY',
+    subtag: '',
+    status: 'ACTIVE',
+    draft: false,
+    href: '/labs/optics/',
+    ctaLabel: 'Enter Optics',
+    desc: 'Color dissolves through controlled distortion into 32-level topographic contours, blooming per-cell ASCII and halftone dots on hover.',
+    inquiry: 'Tune contour density, smoothing, and multi-layer hover bloom on any portrait or uploaded image.',
+    formula: 'iso(x,y) = MarchingSquares(Luma, 32) + Bloom(ASCII, Dots)',
+    fps: 'PER-CELL BLOOM',
+    specs: ['32 Iso-Levels', 'Per-Cell Bloom'],
+    tools: ['32-level contour', 'Multi-select hover', 'Image upload', 'PNG export'],
+    art: 'optics',
   },
 ];
 
@@ -416,11 +507,16 @@ function buildGlResources() {
     }
 
     vec3 spectrum(float t) {
-      vec3 c;
-      c.r = smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(0.55, 0.95, t));
-      c.g = smoothstep(0.12, 0.5, t) * (1.0 - smoothstep(0.6, 1.0, t));
-      c.b = smoothstep(0.4, 0.85, t);
-      return c + vec3(0.24);
+      // Achromatic optical core with subtle Personal Plum / cool-slate edge dispersion (no neon green)
+      float edge = abs(t - 0.5) * 2.0;
+      float plumBand = smoothstep(0.15, 0.95, t);
+      float coolBand = 1.0 - smoothstep(0.05, 0.85, t);
+      vec3 c = vec3(
+        0.74 + 0.18 * plumBand,
+        0.72 - 0.08 * edge,
+        0.76 + 0.12 * coolBand + 0.08 * plumBand
+      );
+      return c;
     }
 
     vec4 sampleTex(sampler2D tex, vec2 uv, float lod) {
@@ -557,18 +653,21 @@ function buildGlResources() {
 
       float raw = clamp((p.y - uBotStartNdc) / max(0.05, uBotEndNdc - uBotStartNdc), 0.0, 1.0);
       float deep = raw * raw * raw * (raw * (raw * 6.0 - 15.0) + 10.0);
-      float velBoost = 1.0 + uVel * 0.40;
-      float flareScale = mix(0.22, 0.50, uOpticalMix);
+      float velBoost = 1.0 + uVel * 0.28;
+      float flareScale = mix(0.12, 0.24, uOpticalMix);
       vec3 botRgb = compositeOpticalScene(
         baseCol,
         p,
         hash,
         flareScale * deep * velBoost,
-        0.15 * deep * velBoost,
-        0.64,
-        3.60 * deep,
-        0.48 * deep
+        0.075 * deep * velBoost,
+        0.38,
+        2.10 * deep,
+        0.10 * deep
       );
+      // Dissolve exiting optical refraction cleanly into substrate before the footer vinyl zone
+      float footerClear = smoothstep(0.18, 0.72, raw);
+      botRgb = mix(botRgb, uPaper, footerClear);
       fragColor = vec4(botRgb, 1.0);
     }
   `;
@@ -946,22 +1045,23 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       }
       ctx.closePath();
 
-      const isCap = s === 0 || s === slices - 1;
-      const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12);
-      const op = isCap ? 0.96 : Math.max(0.24, Math.min(0.95, 0.26 + 0.68 * depthBell));
+      const depthBell = Math.sin(d * Math.PI * 0.92 + 0.12) * Math.pow(1 - d * 0.55, 0.85);
+      const op = Math.max(0.14, Math.min(0.88, 0.16 + 0.72 * depthBell));
       if (isMono) {
-        ctx.strokeStyle = isDark ? `rgba(215, 224, 230, ${op * 0.85})` : `rgba(34, 42, 48, ${op * 0.78})`;
+        ctx.strokeStyle = isDark ? `rgba(215, 220, 228, ${op * 0.78})` : `rgba(34, 38, 44, ${op * 0.72})`;
       } else {
-        ctx.strokeStyle = isDark ? `rgba(143, 245, 217, ${op})` : `rgba(12, 110, 86, ${op * 0.92})`;
+        ctx.strokeStyle = isDark
+          ? `rgba(199, 86, 141, ${op * 0.90})`
+          : `rgba(133, 33, 82, ${op * 0.84})`;
       }
-      ctx.lineWidth = isCap ? 1.65 : 1.05;
+      ctx.lineWidth = 1.15 - d * 0.28;
       ctx.stroke();
     }
   } else if (study.art === 'skull') {
     const unit = (Math.min(w, h) * 0.78) / 200;
-    const fillMain = isMono ? monoFocal : (isDark ? 'rgba(240, 243, 250, 0.92)' : 'rgba(18, 20, 26, 0.88)');
+    const fillMain = isMono ? monoFocal : (isDark ? 'rgba(242, 243, 245, 0.92)' : 'rgba(18, 20, 24, 0.88)');
     const fillPlum = isMono ? monoFocal : theme.plum;
-    const fillCyan = isMono ? monoFocal : (isDark ? 'rgba(92, 230, 216, 0.78)' : 'rgba(12, 124, 114, 0.72)');
+    const fillCyan = isMono ? monoFocal : (isDark ? 'rgba(164, 172, 186, 0.72)' : 'rgba(84, 90, 102, 0.64)');
 
     const drawSkullPass = (dxShift, col, eyeCol, alpha) => {
       ctx.save();
@@ -1024,6 +1124,79 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       }
       drawSkullPass(shift, fillMain, fillPlum, 1);
       ctx.restore();
+    }
+  } else if (study.art === 'optics') {
+    const strokeMain = isMono ? monoFocal : (isDark ? 'rgba(242, 241, 237, 1)' : 'rgba(18, 19, 22, 1)');
+    if (OPTICS_PORTRAIT.ready && OPTICS_PORTRAIT.field) {
+      const fw = OPTICS_PORTRAIT.w;
+      const fh = OPTICS_PORTRAIT.h;
+      const field = OPTICS_PORTRAIT.field;
+      // Preserve exact field aspect ratio inside card (cover) so proportions NEVER skew!
+      const cardAspect = w / Math.max(1, h);
+      const fieldAspect = fw / fh;
+      let drawW = w, drawH = h, offX = 0, offY = 0;
+      if (cardAspect > fieldAspect) {
+        drawW = w;
+        drawH = w / fieldAspect;
+        offY = (h - drawH) * 0.1;
+      } else {
+        drawH = h;
+        drawW = h * fieldAspect;
+        offX = (w - drawW) * 0.5;
+      }
+
+      const numLevels = 26;
+      const step = 0.88 / (numLevels + 1);
+      const phase = t * 0.28;
+      const frac = ((phase % 1) + 1) % 1;
+      const whole = Math.floor(phase);
+
+      ctx.lineCap = 'round';
+      for (let li = 0; li <= numLevels + 1; li += 1) {
+        const thr = 0.045 + (li - 1 + frac) * step;
+        if (thr <= 0.035 || thr >= 0.94) continue;
+        const elev = Math.max(0, Math.min(1, (thr - 0.045) / 0.88));
+        const edgeFade = Math.min(1, (thr - 0.035) / 0.06, (0.94 - thr) / 0.06);
+        const wIdx = li - whole;
+        const isMajor = ((wIdx % 6) + 6) % 6 === 0;
+
+        ctx.beginPath();
+        for (let y = 0; y < fh - 1; y += 1) {
+          for (let x = 0; x < fw - 1; x += 1) {
+            const v0 = field[y * fw + x];
+            const v1 = field[y * fw + x + 1];
+            const v2 = field[(y + 1) * fw + x + 1];
+            const v3 = field[(y + 1) * fw + x];
+            const code = (v0 >= thr ? 8 : 0) | (v1 >= thr ? 4 : 0) | (v2 >= thr ? 2 : 0) | (v3 >= thr ? 1 : 0);
+            if (code === 0 || code === 15) continue;
+            const ip = (a, b) => (Math.abs(b - a) < 1e-5 ? 0.5 : (thr - a) / (b - a));
+            const top = [x + ip(v0, v1), y];
+            const right = [x + 1, y + ip(v1, v2)];
+            const bot = [x + ip(v3, v2), y + 1];
+            const left = [x, y + ip(v0, v3)];
+            const seg = (p, q) => {
+              ctx.moveTo(offX + (p[0] / (fw - 1)) * drawW, offY + (p[1] / (fh - 1)) * drawH);
+              ctx.lineTo(offX + (q[0] / (fw - 1)) * drawW, offY + (q[1] / (fh - 1)) * drawH);
+            };
+            switch (code) {
+              case 1: case 14: seg(left, bot); break;
+              case 2: case 13: seg(bot, right); break;
+              case 3: case 12: seg(left, right); break;
+              case 4: case 11: seg(top, right); break;
+              case 5: seg(left, top); seg(bot, right); break;
+              case 6: case 9: seg(top, bot); break;
+              case 7: case 8: seg(left, top); break;
+              case 10: seg(left, bot); seg(top, right); break;
+              default: break;
+            }
+          }
+        }
+        ctx.strokeStyle = strokeMain;
+        ctx.globalAlpha = (isMajor ? (0.36 + elev * 0.58) : (0.11 + elev * 0.46)) * edgeFade;
+        ctx.lineWidth = (isMajor ? (0.85 + elev * 0.45) : (0.45 + elev * 0.35)) * 1.4;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -1366,18 +1539,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.stroke();
   }
 
-  gCtx.strokeStyle = theme.plum;
-  gCtx.beginPath();
-  const plumCrosses = [];
-  if (W > 1024) plumCrosses.push([rL, yTop1], [rL, yBot0]);
-  plumCrosses.forEach(([cx, cy]) => {
-    gCtx.moveTo(cx - 4, cy);
-    gCtx.lineTo(cx + 4, cy);
-    gCtx.moveTo(cx, cy - 4);
-    gCtx.lineTo(cx, cy + 4);
-  });
-  gCtx.stroke();
-
   gCtx.font = '500 9px "IBM Plex Mono", monospace';
   gCtx.fillStyle = metaColor;
   gCtx.textBaseline = 'top';
@@ -1422,10 +1583,12 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.textBaseline = 'alphabetic';
     gCtx.textAlign = 'right';
     if (W > 760) {
-      const labelRightX = W > 1024 ? (layout.railLeft - 12) : layout.frameRight;
+      const labelRightX = W > 1024 ? Math.round(gridGeo.matrixRight) : layout.frameRight;
       const totalStr = String(STUDIES.length).padStart(2, '0');
       const scrollCue = gridGeo.maxScroll > 4 ? ' · SCROLL ↓' : '';
-      const labelY = layout.specBaselineY || (layout.topCardBot - 10);
+      const labelY = W > 1024
+        ? Math.round(layout.topCardTop + 14)
+        : Math.round(toggleBotY - 12);
       gCtx.fillText(
         `Z.02 · SPECIMEN GRID BAY · ${totalStr} STUDIES${scrollCue}`,
         labelRightX,
@@ -1433,7 +1596,7 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       );
     }
 
-    const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop)) : (toggleBotY + 1);
+    const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop + 26)) : (toggleBotY + 1);
     gCtx.save();
     gCtx.beginPath();
     gCtx.rect(0, clipTopY, W, H - clipTopY);
@@ -1584,7 +1747,7 @@ function ensureStaticBackdropBlur() {
   sbCtx.imageSmoothingQuality = 'high';
   sbCtx.fillStyle = theme.bg;
   sbCtx.fillRect(0, 0, dw, dh);
-  sbCtx.filter = 'blur(5.2px)';
+  sbCtx.filter = 'blur(2.6px)';
   sbCtx.drawImage(miniScratchCanvas, 0, 0);
   sbCtx.filter = 'none';
 
@@ -1660,6 +1823,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     axisX,
     axisY,
     sheenNx = smoothNx,
+    depthTier = 0,
   } = item;
   const { fov } = gz;
   const camCenterX = axisX !== undefined ? axisX : gz.camCenterX;
@@ -1714,6 +1878,65 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   const isDark = !theme.isPaper;
 
+  // Progressive wireframe deconstruction in depth:
+  // depthTier < 0.55 => crisp optical glass slide
+  // 0.55..1.55 => mid-depth translucent architectural frame
+  // >= 1.55 => farthest rear pure 1px wireframe frame (zero fill, zero blur)
+  const isWireframe = depthTier >= 1.55;
+  const isMidGlass = !isWireframe && depthTier >= 0.55;
+
+  if (isWireframe) {
+    const wireCol = isDark ? 'rgba(242, 243, 245, 0.24)' : 'rgba(20, 22, 26, 0.22)';
+    const backWireCol = isDark ? 'rgba(242, 243, 245, 0.11)' : 'rgba(20, 22, 26, 0.10)';
+    traceQuad(ctx, B[0], B[1], B[2], B[3]);
+    ctx.strokeStyle = backWireCol;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    for (let c = 0; c < 4; c += 1) {
+      ctx.beginPath();
+      ctx.moveTo(F[c].x, F[c].y);
+      ctx.lineTo(B[c].x, B[c].y);
+      ctx.strokeStyle = backWireCol;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    traceQuad(ctx, F[0], F[1], F[2], F[3]);
+    ctx.strokeStyle = wireCol;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+
+    // Minimal + corner registration marks on rear blueprint wireframe
+    const tick = 5;
+    ctx.strokeStyle = isDark ? 'rgba(242, 243, 245, 0.30)' : 'rgba(20, 22, 26, 0.26)';
+    ctx.lineWidth = 0.85;
+    for (let c = 0; c < 4; c += 1) {
+      ctx.beginPath();
+      ctx.moveTo(F[c].x - tick, F[c].y);
+      ctx.lineTo(F[c].x + tick, F[c].y);
+      ctx.moveTo(F[c].x, F[c].y - tick);
+      ctx.lineTo(F[c].x, F[c].y + tick);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    const xs = F.map((p) => p.x);
+    const ys = F.map((p) => p.y);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    return {
+      x: minX,
+      y: minY,
+      w: Math.max(...xs) - minX,
+      h: Math.max(...ys) - minY,
+      topLeftX: F[0].x,
+      topRightX: F[1].x,
+      topLeftY: Math.min(F[0].y, B[0].y),
+      topRightY: Math.min(F[1].y, B[1].y),
+    };
+  }
+
   const makeWallGrad = (fA, bA, lightFront, deepBack) => {
     const g = ctx.createLinearGradient(fA.x, fA.y, bA.x, bA.y);
     g.addColorStop(0, lightFront);
@@ -1722,34 +1945,35 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     return g;
   };
 
+  const wallAlphaScale = isMidGlass ? 0.52 : 1.0;
   const wallDefs = [
     {
       idx: 0,
       f0: F[0], f1: F[1], b1: B[1], b0: B[0], m0: M[0], m1: M[1],
       fill: isDark
-        ? makeWallGrad(F[0], B[0], 'rgba(200, 254, 244, 0.46)', 'rgba(22, 112, 98, 0.54)')
-        : makeWallGrad(F[0], B[0], 'rgba(255, 255, 255, 0.76)', 'rgba(20, 128, 108, 0.40)'),
+        ? makeWallGrad(F[0], B[0], `rgba(242, 243, 245, ${0.26 * wallAlphaScale})`, `rgba(26, 29, 34, ${0.44 * wallAlphaScale})`)
+        : makeWallGrad(F[0], B[0], `rgba(255, 255, 255, ${0.72 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.15 * wallAlphaScale})`),
     },
     {
       idx: 1,
       f0: F[1], f1: F[2], b1: B[2], b0: B[1], m0: M[1], m1: M[2],
       fill: isDark
-        ? makeWallGrad(F[1], B[1], 'rgba(140, 236, 222, 0.34)', 'rgba(14, 82, 72, 0.52)')
-        : makeWallGrad(F[1], B[1], 'rgba(224, 246, 242, 0.58)', 'rgba(18, 112, 94, 0.38)'),
+        ? makeWallGrad(F[1], B[1], `rgba(210, 214, 222, ${0.18 * wallAlphaScale})`, `rgba(19, 21, 24, ${0.46 * wallAlphaScale})`)
+        : makeWallGrad(F[1], B[1], `rgba(234, 232, 225, ${0.56 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.13 * wallAlphaScale})`),
     },
     {
       idx: 2,
       f0: F[2], f1: F[3], b1: B[3], b0: B[2], m0: M[2], m1: M[3],
       fill: isDark
-        ? makeWallGrad(F[2], B[2], 'rgba(104, 212, 198, 0.32)', 'rgba(10, 64, 58, 0.50)')
-        : makeWallGrad(F[2], B[2], 'rgba(196, 232, 226, 0.52)', 'rgba(16, 102, 88, 0.34)'),
+        ? makeWallGrad(F[2], B[2], `rgba(176, 182, 192, ${0.14 * wallAlphaScale})`, `rgba(12, 13, 15, ${0.54 * wallAlphaScale})`)
+        : makeWallGrad(F[2], B[2], `rgba(220, 218, 210, ${0.46 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.11 * wallAlphaScale})`),
     },
     {
       idx: 3,
       f0: F[3], f1: F[0], b1: B[0], b0: B[3], m0: M[3], m1: M[0],
       fill: isDark
-        ? makeWallGrad(F[3], B[3], 'rgba(140, 236, 222, 0.34)', 'rgba(14, 82, 72, 0.52)')
-        : makeWallGrad(F[3], B[3], 'rgba(224, 246, 242, 0.58)', 'rgba(18, 112, 94, 0.38)'),
+        ? makeWallGrad(F[3], B[3], `rgba(210, 214, 222, ${0.18 * wallAlphaScale})`, `rgba(19, 21, 24, ${0.46 * wallAlphaScale})`)
+        : makeWallGrad(F[3], B[3], `rgba(234, 232, 225, ${0.56 * wallAlphaScale})`, `rgba(24, 26, 30, ${0.13 * wallAlphaScale})`),
     },
   ].map((s) => {
     const ex = s.f1.x - s.f0.x;
@@ -1770,7 +1994,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
 
   const dw = diffCanvas.width;
   const dh = diffCanvas.height;
-  if (dw > 0 && dh > 0) {
+  if (!isMidGlass && dw > 0 && dh > 0) {
     let backdropSource = staticBlurCanvas;
     if (panelOrderIdx > 0 && blurBounds) {
       const colLeftCss = Math.max(0, Math.floor(blurBounds.left - 42));
@@ -1798,7 +2022,7 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       dCtx.clip();
       dCtx.filter = 'none';
       dCtx.drawImage(staticBlurCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
-      dCtx.filter = isFront ? 'blur(5.2px)' : 'blur(3.7px)';
+      dCtx.filter = isFront ? 'blur(2.6px)' : 'blur(1.6px)';
       dCtx.drawImage(miniScratchCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
       dCtx.filter = 'none';
       dCtx.restore();
@@ -1831,9 +2055,13 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
   fillQuad(
     ctx,
     B[0], B[1], B[2], B[3],
-    isDark ? 'rgba(16, 36, 34, 0.16)' : 'rgba(185, 214, 208, 0.14)',
-    isDark ? 'rgba(130, 232, 215, 0.18)' : 'rgba(18, 102, 88, 0.16)',
-    0.9,
+    isDark
+      ? `rgba(16, 18, 21, ${isMidGlass ? 0.08 : 0.18})`
+      : `rgba(226, 223, 215, ${isMidGlass ? 0.08 : 0.14})`,
+    isDark
+      ? `rgba(242, 243, 245, ${isMidGlass ? 0.08 : 0.12})`
+      : `rgba(20, 22, 26, ${isMidGlass ? 0.07 : 0.10})`,
+    0.85,
   );
 
   for (let wIdx = 0; wIdx < interiorWalls.length; wIdx += 1) {
@@ -1842,57 +2070,140 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       ctx,
       s.f0, s.f1, s.b1, s.b0,
       s.fill,
-      isDark ? 'rgba(185, 245, 236, 0.20)' : 'rgba(16, 98, 86, 0.16)',
-      0.85,
+      isDark ? 'rgba(242, 243, 245, 0.12)' : 'rgba(20, 22, 26, 0.10)',
+      0.8,
     );
   }
 
-  ctx.save();
-  ctx.globalAlpha = isDark ? 0.12 : 0.10;
-  const bux = (B[1].x - B[0].x) / artPixelW;
-  const buy = (B[1].y - B[0].y) / artPixelW;
-  const bvx = (B[3].x - B[0].x) / artPixelH;
-  const bvy = (B[3].y - B[0].y) / artPixelH;
-  ctx.transform(bux, buy, bvx, bvy, B[0].x, B[0].y);
-  ctx.drawImage(faceArt, 0, 0);
-  ctx.restore();
-
-  ctx.fillStyle = isDark ? 'rgba(20, 34, 38, 0.26)' : 'rgba(234, 244, 242, 0.34)';
-  traceQuad(ctx, F[0], F[1], F[2], F[3]);
-  ctx.fill();
-
-  if (!frostPatternCache) frostPatternCache = ctx.createPattern(frostTile, 'repeat');
-  if (frostPatternCache) {
+  if (!isMidGlass) {
     ctx.save();
-    ctx.globalAlpha = isDark ? 0.20 : 0.16;
-    ctx.fillStyle = frostPatternCache;
-    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = isDark ? 0.10 : 0.08;
+    const bux = (B[1].x - B[0].x) / artPixelW;
+    const buy = (B[1].y - B[0].y) / artPixelW;
+    const bvx = (B[3].x - B[0].x) / artPixelH;
+    const bvy = (B[3].y - B[0].y) / artPixelH;
+    ctx.transform(bux, buy, bvx, bvy, B[0].x, B[0].y);
+    ctx.drawImage(faceArt, 0, 0);
     ctx.restore();
   }
 
+  ctx.fillStyle = isDark
+    ? `rgba(16, 18, 21, ${isMidGlass ? 0.16 : 0.42})`
+    : `rgba(246, 244, 239, ${isMidGlass ? 0.18 : 0.46})`;
+  traceQuad(ctx, F[0], F[1], F[2], F[3]);
+  ctx.fill();
+
+  if (!isMidGlass) {
+    if (!frostPatternCache) frostPatternCache = ctx.createPattern(frostTile, 'repeat');
+    if (frostPatternCache) {
+      ctx.save();
+      ctx.globalAlpha = isDark ? 0.14 : 0.12;
+      ctx.fillStyle = frostPatternCache;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+
+  // Specimen artwork + etched Swiss drafting marks in front-face local coordinates
   ctx.save();
   const ux = (F[1].x - F[0].x) / artPixelW;
   const uy = (F[1].y - F[0].y) / artPixelW;
   const vx = (F[3].x - F[0].x) / artPixelH;
   const vy = (F[3].y - F[0].y) / artPixelH;
   ctx.transform(ux, uy, vx, vy, F[0].x, F[0].y);
+
+  if (isMidGlass) ctx.globalAlpha *= 0.42;
   ctx.drawImage(faceArt, 0, 0);
+
+  // Subtle fluted vertical refraction bands along the right edge of the active slide
+  const uiScale = artPixelW / 560;
+  if (isFront) {
+    const fluteCount = 7;
+    const fluteStep = 6 * uiScale;
+    for (let f = 0; f < fluteCount; f += 1) {
+      const fx = artPixelW - 10 * uiScale - f * fluteStep;
+      const fAlpha = (1 - f / fluteCount) * (isDark ? 0.13 : 0.10);
+      ctx.beginPath();
+      ctx.moveTo(fx, 0);
+      ctx.lineTo(fx, artPixelH);
+      ctx.strokeStyle = isDark
+        ? `rgba(242, 243, 245, ${fAlpha})`
+        : `rgba(18, 20, 24, ${fAlpha})`;
+      ctx.lineWidth = Math.max(1, uiScale);
+      ctx.stroke();
+    }
+  }
+
+  // Etched + corner registration crosshairs (scaled consistently with artPixelW/H)
+  const pad = 16 * uiScale;
+  const arm = 4.5 * uiScale;
+  const regCorners = [
+    [pad, pad],
+    [artPixelW - pad, pad],
+    [artPixelW - pad, artPixelH - pad],
+    [pad, artPixelH - pad],
+  ];
+  for (let c = 0; c < regCorners.length; c += 1) {
+    const [rxC, ryC] = regCorners[c];
+    ctx.beginPath();
+    ctx.moveTo(rxC - arm, ryC);
+    ctx.lineTo(rxC + arm, ryC);
+    ctx.moveTo(rxC, ryC - arm);
+    ctx.lineTo(rxC, ryC + arm);
+    ctx.strokeStyle = (c === 0 && isFront)
+      ? theme.plum
+      : (isDark ? 'rgba(242, 243, 245, 0.30)' : 'rgba(20, 22, 26, 0.26)');
+    ctx.lineWidth = ((c === 0 && isFront) ? 1.25 : 0.9) * uiScale;
+    ctx.stroke();
+  }
+
+  // Etched mono specimen telemetry on the front slide
+  if (isFront) {
+    const zVal = Math.round(worldZ);
+    const zText = `Z:${zVal < 0 ? '-' : ''}${String(Math.abs(zVal)).padStart(3, '0')}`;
+    const labelColor = isDark ? 'rgba(242, 243, 245, 0.62)' : 'rgba(20, 22, 26, 0.58)';
+    const mutedColor = isDark ? 'rgba(140, 145, 155, 0.76)' : 'rgba(92, 96, 106, 0.74)';
+
+    ctx.font = `500 ${(9.5 * uiScale).toFixed(1)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textBaseline = 'middle';
+
+    // Top-left: Personal Plum registration pip + SPEC. 01 // SCULPT
+    const pipSz = 4.5 * uiScale;
+    ctx.fillStyle = theme.plum;
+    ctx.fillRect(pad + 11 * uiScale, pad - pipSz * 0.5, pipSz, pipSz);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = labelColor;
+    ctx.fillText(`SPEC. ${study.id} // ${study.name.toUpperCase()}`, pad + 21 * uiScale, pad);
+
+    // Top-right: depth coordinate telemetry
+    ctx.textAlign = 'right';
+    ctx.fillStyle = mutedColor;
+    ctx.fillText(zText, artPixelW - pad - 11 * uiScale, pad);
+
+    // Bottom-left & Bottom-right micro stamps
+    ctx.textAlign = 'left';
+    ctx.fillText(study.cat, pad + 11 * uiScale, artPixelH - pad);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(study.domain, artPixelW - pad - 11 * uiScale, artPixelH - pad);
+  }
   ctx.restore();
 
   const sheenShift = sheenNx * 28;
   const grad = ctx.createLinearGradient(F[0].x + sheenShift, F[0].y, F[2].x + sheenShift, F[2].y);
   if (isDark) {
-    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.15)');
-    grad.addColorStop(0.26, 'rgba(255, 255, 255, 0.02)');
-    grad.addColorStop(0.48, 'rgba(195, 252, 244, 0.08)');
-    grad.addColorStop(0.58, 'rgba(255, 255, 255, 0.015)');
-    grad.addColorStop(1.0, 'rgba(165, 242, 232, 0.05)');
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.11)');
+    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.015)');
+    grad.addColorStop(0.50, 'rgba(242, 243, 245, 0.055)');
+    grad.addColorStop(0.62, 'rgba(255, 255, 255, 0.01)');
+    grad.addColorStop(1.0, 'rgba(242, 243, 245, 0.035)');
   } else {
-    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.56)');
-    grad.addColorStop(0.30, 'rgba(255, 255, 255, 0.08)');
-    grad.addColorStop(0.52, 'rgba(255, 255, 255, 0.30)');
-    grad.addColorStop(0.64, 'rgba(255, 255, 255, 0.04)');
-    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.24)');
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 0.52)');
+    grad.addColorStop(0.30, 'rgba(255, 255, 255, 0.06)');
+    grad.addColorStop(0.52, 'rgba(255, 255, 255, 0.24)');
+    grad.addColorStop(0.64, 'rgba(255, 255, 255, 0.03)');
+    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.18)');
   }
   ctx.fillStyle = grad;
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
@@ -1904,14 +2215,14 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
       ctx,
       s.f0, s.f1, s.b1, s.b0,
       s.fill,
-      isDark ? 'rgba(205, 252, 244, 0.48)' : 'rgba(16, 98, 86, 0.36)',
-      1.0,
+      isDark ? 'rgba(242, 243, 245, 0.28)' : 'rgba(20, 22, 26, 0.24)',
+      0.95,
     );
     ctx.beginPath();
     ctx.moveTo(s.m0.x, s.m0.y);
     ctx.lineTo(s.m1.x, s.m1.y);
-    ctx.strokeStyle = isDark ? 'rgba(175, 248, 236, 0.26)' : 'rgba(18, 108, 94, 0.22)';
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = isDark ? 'rgba(242, 243, 245, 0.14)' : 'rgba(20, 22, 26, 0.12)';
+    ctx.lineWidth = 0.8;
     ctx.stroke();
   });
 
@@ -1925,26 +2236,42 @@ function drawExtrudedGlassPanel(ctx, item, gz, time, panelOrderIdx = 0, blurBoun
     ctx.moveTo(F[c].x, F[c].y);
     ctx.lineTo(B[c].x, B[c].y);
     ctx.strokeStyle = cornerExposed[c]
-      ? (isDark ? 'rgba(232, 255, 250, 0.66)' : 'rgba(14, 92, 80, 0.48)')
-      : (isDark ? 'rgba(190, 244, 236, 0.22)' : 'rgba(14, 92, 80, 0.16)');
-    ctx.lineWidth = cornerExposed[c] ? 1.15 : 0.85;
+      ? (isDark ? 'rgba(242, 243, 245, 0.44)' : 'rgba(20, 22, 26, 0.34)')
+      : (isDark ? 'rgba(242, 243, 245, 0.14)' : 'rgba(20, 22, 26, 0.12)');
+    ctx.lineWidth = cornerExposed[c] ? 1.05 : 0.8;
     ctx.stroke();
   }
 
   traceQuad(ctx, F[0], F[1], F[2], F[3]);
   ctx.strokeStyle = isFront
-    ? (isDark ? 'rgba(225, 254, 248, 0.72)' : 'rgba(16, 92, 80, 0.48)')
-    : (isDark ? 'rgba(185, 240, 232, 0.38)' : 'rgba(16, 92, 80, 0.28)');
-  ctx.lineWidth = isFront ? 1.45 : 1.05;
+    ? (isDark ? 'rgba(242, 243, 245, 0.48)' : 'rgba(20, 22, 26, 0.36)')
+    : (isDark ? 'rgba(242, 243, 245, 0.24)' : 'rgba(20, 22, 26, 0.20)');
+  ctx.lineWidth = isFront ? 1.25 : 0.95;
   ctx.stroke();
 
+  // Crisp overhead specular rim (achromatic) + Personal Plum leading corner accent on active slide
   ctx.beginPath();
   ctx.moveTo(F[3].x, F[3].y);
   ctx.lineTo(F[0].x, F[0].y);
   ctx.lineTo(F[1].x, F[1].y);
-  ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.96)';
-  ctx.lineWidth = isFront ? 1.65 : 1.15;
+  ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = isFront ? 1.35 : 0.95;
   ctx.stroke();
+
+  if (isFront) {
+    // Precision Personal Plum accent along the top-left leading edge (18% span)
+    const plumTopX = F[0].x + (F[1].x - F[0].x) * 0.18;
+    const plumTopY = F[0].y + (F[1].y - F[0].y) * 0.18;
+    const plumLeftX = F[0].x + (F[3].x - F[0].x) * 0.14;
+    const plumLeftY = F[0].y + (F[3].y - F[0].y) * 0.14;
+    ctx.beginPath();
+    ctx.moveTo(plumLeftX, plumLeftY);
+    ctx.lineTo(F[0].x, F[0].y);
+    ctx.lineTo(plumTopX, plumTopY);
+    ctx.strokeStyle = theme.plum;
+    ctx.lineWidth = 1.75;
+    ctx.stroke();
+  }
 
   ctx.restore();
 
@@ -2206,6 +2533,7 @@ function renderScene2D(time, wordClock = time) {
       isFront,
       mono,
       faceTime,
+      depthTier: easeGrid > 0.35 ? 0 : Math.max(0, delta),
     });
   }
 

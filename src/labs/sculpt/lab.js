@@ -4,37 +4,40 @@ const SPECIMENS_URL = `/labs/${LAB_SLUG}/specimens.json`;
 
 const PALETTES = {
   'float-light': {
-    label: 'Float Glass',
-    bg: '#e7eae9',
-    fg: '#0b4f3e',
-    muted: '#4d7c70',
-    accent: '#188f70',
-    grid: 'rgba(11, 79, 62, 0.09)',
-    glassHi: [255, 255, 255, 0.30],
-    glassMid: [38, 158, 126, 0.14],
-    glassLo: [12, 90, 72, 0.24],
-    edgeSide: [12, 110, 86, 0.60],
-    edgeTop: [188, 242, 226, 0.82],
-    rimLight: 'rgba(225, 255, 246, 0.90)',
-    rimDark: 'rgba(8, 62, 48, 0.72)',
+    label: 'Paper Glass',
+    isLight: true,
+    bg: '#eae8e1',
+    fg: '#852152',
+    muted: '#7a7870',
+    accent: '#852152',
+    grid: 'rgba(20, 22, 26, 0.08)',
+    glassHi: [255, 255, 255, 0.44],
+    glassMid: [228, 225, 218, 0.16],
+    glassLo: [24, 26, 30, 0.12],
+    edgeSide: [24, 26, 30, 0.34],
+    edgeTop: [255, 255, 255, 0.80],
+    rimLight: 'rgba(255, 255, 255, 0.90)',
+    rimDark: 'rgba(20, 22, 26, 0.54)',
   },
   'float-dark': {
-    label: 'Jade Obsidian',
-    bg: '#0c0f10',
-    fg: '#8ff5d9',
-    muted: '#256b58',
-    accent: '#2fd0a6',
-    grid: 'rgba(45, 212, 168, 0.09)',
-    glassHi: [180, 255, 236, 0.15],
-    glassMid: [24, 148, 118, 0.12],
-    glassLo: [6, 54, 44, 0.26],
-    edgeSide: [26, 172, 136, 0.54],
-    edgeTop: [148, 252, 224, 0.52],
-    rimLight: 'rgba(175, 255, 235, 0.86)',
-    rimDark: 'rgba(22, 118, 94, 0.74)',
+    label: 'Obsidian Glass',
+    isLight: false,
+    bg: '#0c0d0f',
+    fg: '#c7568d',
+    muted: '#6f7480',
+    accent: '#c7568d',
+    grid: 'rgba(242, 243, 245, 0.075)',
+    glassHi: [255, 255, 255, 0.12],
+    glassMid: [210, 214, 222, 0.06],
+    glassLo: [12, 13, 15, 0.34],
+    edgeSide: [188, 194, 204, 0.34],
+    edgeTop: [242, 243, 245, 0.48],
+    rimLight: 'rgba(242, 243, 245, 0.84)',
+    rimDark: 'rgba(160, 166, 178, 0.48)',
   },
   ink: {
     label: 'Ink',
+    isLight: false,
     bg: '#0c0d0f',
     fg: '#f2f3f5',
     muted: '#555b66',
@@ -50,6 +53,7 @@ const PALETTES = {
   },
   paper: {
     label: 'Paper',
+    isLight: true,
     bg: '#f5f4f0',
     fg: '#0e1013',
     muted: '#8b8a84',
@@ -65,35 +69,79 @@ const PALETTES = {
   },
   'ink-plum': {
     label: 'Ink + Plum',
+    isLight: false,
     bg: '#0c0d0f',
     fg: '#f2f3f5',
     muted: '#6e527a',
-    accent: '#c96ae8',
-    grid: 'rgba(201, 106, 232, 0.11)',
-    glassHi: [236, 190, 255, 0.15],
-    glassMid: [201, 106, 232, 0.11],
-    glassLo: [92, 24, 118, 0.24],
-    edgeSide: [182, 82, 218, 0.50],
-    edgeTop: [235, 182, 252, 0.58],
-    rimLight: 'rgba(242, 212, 255, 0.88)',
-    rimDark: 'rgba(201, 106, 232, 0.62)',
+    accent: '#c7568d',
+    grid: 'rgba(199, 86, 141, 0.11)',
+    glassHi: [242, 212, 228, 0.15],
+    glassMid: [199, 86, 141, 0.11],
+    glassLo: [84, 24, 54, 0.24],
+    edgeSide: [199, 86, 141, 0.46],
+    edgeTop: [242, 206, 224, 0.54],
+    rimLight: 'rgba(246, 224, 236, 0.88)',
+    rimDark: 'rgba(199, 86, 141, 0.62)',
   },
   'paper-plum': {
     label: 'Paper + Plum',
-    bg: '#f5f4f0',
+    isLight: true,
+    bg: '#eae8e1',
     fg: '#1a1220',
     muted: '#8f6d9c',
-    accent: '#8e24aa',
-    grid: 'rgba(142, 36, 170, 0.10)',
+    accent: '#852152',
+    grid: 'rgba(133, 33, 82, 0.10)',
     glassHi: [255, 255, 255, 0.48],
-    glassMid: [142, 36, 170, 0.09],
-    glassLo: [106, 24, 132, 0.18],
-    edgeSide: [142, 36, 170, 0.44],
-    edgeTop: [238, 205, 248, 0.76],
-    rimLight: 'rgba(98, 18, 122, 0.82)',
-    rimDark: 'rgba(142, 36, 170, 0.56)',
+    glassMid: [133, 33, 82, 0.09],
+    glassLo: [94, 20, 56, 0.16],
+    edgeSide: [133, 33, 82, 0.40],
+    edgeTop: [244, 224, 234, 0.76],
+    rimLight: 'rgba(98, 18, 60, 0.82)',
+    rimDark: 'rgba(133, 33, 82, 0.56)',
   },
 };
+
+const LINE_SWATCHES = {
+  plum: { dark: '#c7568d', light: '#852152' },
+  mono: { dark: '#f2f3f5', light: '#141517' },
+  signal: { dark: '#e50914', light: '#c80812' },
+  cobalt: { dark: '#3b82f6', light: '#0064f0' },
+  emerald: { dark: '#1db954', light: '#15803d' },
+  ochre: { dark: '#f37321', light: '#c2410c' },
+};
+
+function hexToRgb(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return [199, 86, 141];
+  const n = parseInt(clean, 16);
+  if (Number.isNaN(n)) return [199, 86, 141];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function resolvePalette(cfg) {
+  const base = PALETTES[cfg.palette] || PALETTES['float-dark'];
+  const key = cfg.lineColor || 'plum';
+  const isLight = Boolean(base.isLight);
+  let lineHex;
+  if (key === 'custom') {
+    lineHex = cfg.customColor || '#c7568d';
+  } else {
+    const sw = LINE_SWATCHES[key] || LINE_SWATCHES.plum;
+    lineHex = isLight ? sw.light : sw.dark;
+  }
+  const [r, g, b] = hexToRgb(lineHex);
+  const isMono = key === 'mono';
+  return {
+    ...base,
+    fg: lineHex,
+    accent: lineHex,
+    rimLight: isMono
+      ? base.rimLight
+      : `rgba(${Math.min(255, r + 42)}, ${Math.min(255, g + 42)}, ${Math.min(255, b + 42)}, ${isLight ? 0.92 : 0.90})`,
+    rimDark: isMono ? base.rimDark : `rgba(${r}, ${g}, ${b}, 0.68)`,
+    edgeSide: isMono ? base.edgeSide : [r, g, b, isLight ? 0.34 : 0.38],
+  };
+}
 
 const SHAPE_LABELS = {
   organic: 'Organic',
@@ -890,14 +938,14 @@ function renderGlassScene(plate, state, pal) {
 
       ribTracks[shIdx].push(frontPts);
 
-      const isCap = s === 0 || s === slices - 1;
-      const depthBell = slices <= 2 ? 1 : Math.sin(d * Math.PI * 0.92 + 0.12);
-      const op = isCap ? 0.96 : clamp(0.26 + 0.68 * depthBell, 0.24, 0.95);
+      const isCap = !isLineworkOnly && (s === 0 || s === slices - 1);
+      const depthBell = slices <= 2 ? 1 : Math.sin(d * Math.PI * 0.92 + 0.12) * Math.pow(1 - d * 0.55, 0.85);
+      const op = isCap ? 0.88 : clamp(0.16 + 0.74 * depthBell, 0.14, 0.88);
       const useAccent = pal.accent !== pal.fg && shIdx % 2 === 1;
       const stroke = isLineworkOnly
         ? (useAccent ? pal.accent : pal.fg)
         : (isCap ? pal.rimLight : (useAccent ? pal.accent : pal.fg));
-      const lw = isCap ? 1.6 : 1.05;
+      const lw = isCap ? 1.45 : (1.15 - d * 0.28);
 
       items.push({
         frontPts,
@@ -1053,6 +1101,8 @@ function initGlassLab() {
     stageSize: '4-3',
     grid: false,
     guides: false,
+    lineColor: 'plum',
+    customColor: '#c7568d',
     seed: 1042,
     phase: 0.4,
     activeShapeIdx: 0,
@@ -1074,6 +1124,8 @@ function initGlassLab() {
   function snapshotParams() {
     return {
       palette: state.palette,
+      lineColor: state.lineColor,
+      customColor: state.customColor,
       glassMode: state.glassMode,
       shapeCount: state.shapeCount,
       shapeDepth: state.shapeDepth,
@@ -1105,6 +1157,8 @@ function initGlassLab() {
       state.palette = cfg.palette;
     }
     if (cfg.glassMode) state.glassMode = cfg.glassMode;
+    state.lineColor = cfg.lineColor || 'plum';
+    state.customColor = cfg.customColor || '#c7568d';
     const numericKeys = [
       'shapeCount', 'shapeDepth', 'panelDepth', 'stackSpread',
       'carveDepth', 'carveFlare', 'scale', 'scaleX', 'scaleY',
@@ -1154,7 +1208,7 @@ function initGlassLab() {
   }
 
   function render(isFlowFrame = false) {
-    const pal = PALETTES[state.palette] || PALETTES['float-dark'];
+    const pal = resolvePalette(state);
     const isGlassPlate = state.palette === 'float-dark' || state.palette === 'float-light';
     if (wrap) {
       wrap.dataset.glassPlate = state.palette === 'float-light'
@@ -1277,6 +1331,20 @@ function initGlassLab() {
         : (b.dataset.palette === state.palette);
       b.classList.toggle('is-active', isMatch);
     });
+    document.querySelectorAll('[data-line-color]').forEach((b) => {
+      const active = b.dataset.lineColor === state.lineColor;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const customInput = document.querySelector('[data-custom-color]');
+    if (customInput) {
+      customInput.value = state.customColor || '#c7568d';
+      const customWrap = customInput.closest('.gs-swatch--custom');
+      if (customWrap) {
+        customWrap.classList.toggle('is-active', state.lineColor === 'custom');
+        customWrap.style.setProperty('--swatch', state.customColor || '#c7568d');
+      }
+    }
     document.querySelectorAll('[data-stage-size]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.stageSize === state.stageSize);
     });
@@ -1346,6 +1414,24 @@ function initGlassLab() {
       syncUI();
     });
   });
+
+  document.querySelectorAll('[data-line-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lineColor = btn.dataset.lineColor;
+      syncUI();
+    });
+  });
+
+  const customColorInput = document.querySelector('[data-custom-color]');
+  if (customColorInput) {
+    const activateCustomColor = () => {
+      state.customColor = customColorInput.value;
+      state.lineColor = 'custom';
+      syncUI();
+    };
+    customColorInput.addEventListener('click', activateCustomColor);
+    customColorInput.addEventListener('input', activateCustomColor);
+  }
 
   document.querySelectorAll('[data-param]').forEach((input) => {
     input.addEventListener('input', () => {
@@ -1542,7 +1628,7 @@ function initGlassLab() {
     targetCanvas.width = Math.round(cssW * dpr);
     targetCanvas.height = Math.round(cssH * dpr);
     const tCtx = targetCanvas.getContext('2d');
-    const pal = PALETTES[specParams.palette] || PALETTES['float-dark'];
+    const pal = resolvePalette(specParams);
     const plate = new VectorPlate(cssW, cssH, pal.bg);
     renderGlassScene(plate, { ...specParams, guides: false }, pal);
     tCtx.save();
