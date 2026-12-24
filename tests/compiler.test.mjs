@@ -4,7 +4,7 @@ import { renderTemplate } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss } from '../compiler/tokens.mjs';
 import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
-import { buildRss, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
+import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 
 describe('renderTemplate()', () => {
   const registry = {
@@ -263,6 +263,16 @@ describe('buildRss(), buildSitemap(), and buildLlmsFullTxt()', () => {
     assert.ok(full.includes('Featured article body.'));
     assert.ok(!full.includes('Second article body.'));
     assert.ok(full.includes('Additional Writing (1 archived articles)'));
+  });
+
+  it('disallows machine-readable endpoints for Googlebot in robots.txt while keeping User-agent: * open', () => {
+    const robots = buildRobots(sampleSite);
+    assert.ok(robots.includes('User-agent: *\nAllow: /'));
+    assert.ok(robots.includes('User-agent: Googlebot\nAllow: /'));
+    assert.ok(robots.includes('Disallow: /llms.txt'));
+    assert.ok(robots.includes('Disallow: /llms-full.txt'));
+    assert.ok(robots.includes('Disallow: /writing/*.md'));
+    assert.ok(robots.includes('Disallow: /rss.xml'));
   });
 });
 
