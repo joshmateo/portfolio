@@ -1,0 +1,228 @@
+---
+title: "Optics"
+description: "An interactive portrait topography workbench. Color dissolves through distortion into 32-level contours with per-cell ASCII and halftone bloom."
+datePublished: "2026-12-23"
+draft: false
+order: 3
+status: "Interactive Tool"
+tags: ["Optics","Contour","ASCII","Halftone"]
+---
+<ui-layout page="lab:optics" mode="custom" active="labs">
+  <section class="op-shell" aria-label="Optics Portrait Workbench">
+    <div class="op-top-band">
+      <div class="frame op-top-band-inner">
+        <div class="op-top-bay" role="toolbar" aria-label="Optics playback and stage controls">
+          <div class="op-top-switches">
+            <a class="op-back-switch" href="/labs/">
+              <span class="op-back-arrow" aria-hidden="true">←</span>
+              <span>Archive</span>
+            </a>
+
+            <div class="op-switch-box" role="group" aria-label="Flow playback controls">
+              <span class="op-switch-kicker">FLOW</span>
+              <div class="op-switch-opts">
+                <button type="button" class="op-btn is-active" data-flow-toggle="play" aria-pressed="true">▶ Play</button>
+                <button type="button" class="op-btn" data-flow-toggle="pause" aria-pressed="false">❚❚ Pause</button>
+              </div>
+            </div>
+
+            <button type="button" class="op-btn op-btn-accent" data-action="replay-intro">↻ Replay Intro</button>
+            <button type="button" class="op-btn" data-action="upload-image">↑ Upload Image</button>
+            <input type="file" class="op-sr-only" data-upload-image accept="image/*" aria-label="Upload custom image">
+          </div>
+
+          <div class="op-segmented" role="group" aria-label="Stage aspect ratio">
+            <button type="button" class="op-btn is-active" data-stage-size="tall">Tall</button>
+            <button type="button" class="op-btn" data-stage-size="4-3">4:3</button>
+            <button type="button" class="op-btn" data-stage-size="16-9">16:9</button>
+            <button type="button" class="op-btn" data-stage-size="wide">Expand</button>
+          </div>
+        </div>
+
+        <div class="op-top-rail-head">
+          <div class="op-rail-cell op-big-num">03</div>
+          <div class="op-rail-head-meta">
+            <h1 class="op-panel-h1">OPTICS</h1>
+            <span class="op-top-domain">PORTRAIT RELIEF</span>
+          </div>
+          <div class="op-top-status">
+            <span class="op-status-line">
+              <span class="op-status-dot" aria-hidden="true"></span>
+              <span data-op-state>INTRO</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="op-grid-band">
+      <div class="frame op-main-grid" data-main-grid>
+        <div class="op-stage-bay">
+          <div class="op-stage-frame" data-stage-frame>
+            <span class="op-cross op-cross--tl" aria-hidden="true"></span>
+            <span class="op-cross op-cross--tr" aria-hidden="true"></span>
+            <span class="op-cross op-cross--bl" aria-hidden="true"></span>
+            <span class="op-cross op-cross--br" aria-hidden="true"></span>
+
+            <div class="op-canvas-wrap" data-canvas-wrap>
+              <canvas class="op-canvas" data-op-canvas width="760" height="960" aria-label="Interactive topographic contour portrait with per-cell ASCII and halftone dot hover bloom"></canvas>
+              <div class="op-canvas-hint" data-canvas-hint>Hover to bloom layers · Click to cycle base · Drop image to replace</div>
+            </div>
+
+            <div class="op-telemetry-bar">
+              <div class="op-telemetry-items">
+                <span class="op-stat"><span>SUBJECT</span><strong data-stat-subject>JOSH MATEO</strong></span>
+                <span class="op-stat"><span>LEVELS</span><strong data-stat-levels>32</strong></span>
+                <span class="op-stat"><span>ACTIVE</span><strong data-stat-cells>00</strong></span>
+              </div>
+              <div class="op-toolbar-actions">
+                <button type="button" class="op-btn" data-action="randomize">Randomize</button>
+                <button type="button" class="op-btn" data-action="reset">Reset</button>
+                <button type="button" class="op-btn" data-action="export-png">PNG ↓</button>
+                <button type="button" class="op-btn op-btn-accent" data-action="export-svg">Export SVG ↗</button>
+              </div>
+            </div>
+
+            <div class="op-save-bar" data-author-save hidden>
+              <span class="op-save-label">AUTHOR · SAVE TO REPO</span>
+              <input
+                type="text"
+                class="op-save-input"
+                data-save-name
+                maxlength="40"
+                placeholder="Name this optics study..."
+                aria-label="Custom optics specimen name"
+              >
+              <button type="button" class="op-btn op-btn-accent" data-action="save-specimen">+ Save Specimen</button>
+              <span class="op-save-feedback" data-save-feedback role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="op-dossier-rail" aria-label="Optics parameters">
+          <div class="op-dos-row">
+            <div class="op-rail-cell"><span>BASE</span></div>
+            <div class="op-dos-body">
+              <span class="op-micro-label">BASE LAYER</span>
+              <div class="op-btn-grid" role="group" aria-label="Base layer">
+                <button type="button" class="op-btn is-active" data-base="sculpt">Contour</button>
+                <button type="button" class="op-btn" data-base="contour">Engrave</button>
+                <button type="button" class="op-btn" data-base="ascii">ASCII</button>
+                <button type="button" class="op-btn" data-base="dots">Dots</button>
+                <button type="button" class="op-btn" data-base="photo">Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="op-dos-row">
+            <div class="op-rail-cell"><span>HOVER</span></div>
+            <div class="op-dos-body op-dos-stack">
+              <div>
+                <span class="op-micro-label">REVEAL LAYERS (MULTI-SELECT)</span>
+                <div class="op-btn-grid" role="group" aria-label="Hover reveal layers">
+                  <button type="button" class="op-btn" data-hover="all" aria-pressed="false">All</button>
+                  <button type="button" class="op-btn" data-hover="photo" aria-pressed="false">Photo</button>
+                  <button type="button" class="op-btn" data-hover="colorPhoto" aria-pressed="false">Color</button>
+                  <button type="button" class="op-btn is-active" data-hover="ascii" aria-pressed="true">ASCII</button>
+                  <button type="button" class="op-btn is-active" data-hover="dots" aria-pressed="true">Dots</button>
+                  <button type="button" class="op-btn" data-hover="contour" aria-pressed="false">Engrave</button>
+                  <button type="button" class="op-btn" data-hover="sculpt" aria-pressed="false">Contour</button>
+                </div>
+              </div>
+              <div class="op-inline-toggles">
+                <button type="button" class="op-btn is-active" data-toggle="curve">Coarse→Fine</button>
+                <button type="button" class="op-btn is-active" data-toggle="cv">CV Brackets: On</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="op-dos-row">
+            <div class="op-rail-cell"><span>LINES</span></div>
+            <div class="op-dos-body op-dos-stack">
+              <span class="op-micro-label">CONTOUR TOPOGRAPHY</span>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Levels</span>
+                <span class="op-slider-val" data-val="levels">32.0</span>
+                <input type="range" data-param="levels" min="8" max="56" step="2" value="32">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Smooth</span>
+                <span class="op-slider-val" data-val="smooth">3.0</span>
+                <input type="range" data-param="smooth" min="0" max="5" step="1" value="3">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Stroke</span>
+                <span class="op-slider-val" data-val="stroke">1.6</span>
+                <input type="range" data-param="stroke" min="0.3" max="2.2" step="0.1" value="1.6">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Contrast</span>
+                <span class="op-slider-val" data-val="contrast">1.2</span>
+                <input type="range" data-param="contrast" min="0.6" max="2.0" step="0.05" value="1.2">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Flow</span>
+                <span class="op-slider-val" data-val="flowSpeed">0.5</span>
+                <input type="range" data-param="flowSpeed" min="0" max="2.0" step="0.1" value="0.5">
+              </label>
+
+              <div class="op-inline-toggles">
+                <button type="button" class="op-btn" data-toggle="plum">Plum Accent: Off</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="op-dos-row">
+            <div class="op-rail-cell"><span>FIELD</span></div>
+            <div class="op-dos-body op-dos-stack">
+              <span class="op-micro-label">HOVER BLOOM FIELD</span>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Radius</span>
+                <span class="op-slider-val" data-val="radius">0.12</span>
+                <input type="range" data-param="radius" min="0.08" max="0.30" step="0.005" value="0.12">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Density</span>
+                <span class="op-slider-val" data-val="density">1.4</span>
+                <input type="range" data-param="density" min="0.4" max="1.8" step="0.05" value="1.4">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Slip</span>
+                <span class="op-slider-val" data-val="slip">0.0px</span>
+                <input type="range" data-param="slip" min="0" max="18" step="0.5" value="0">
+              </label>
+
+              <label class="op-slider-row">
+                <span class="op-slider-name">Cadence</span>
+                <span class="op-slider-val" data-val="cadence">95.0ms</span>
+                <input type="range" data-param="cadence" min="40" max="240" step="5" value="95">
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="op-gallery-band" data-gallery-band hidden aria-label="Saved optics specimens">
+      <div class="frame op-gallery-frame">
+        <div class="op-gallery-head">
+          <div class="op-gallery-head-left">
+            <span class="op-rail-tag-inline">Z.02 · SAVED SPECIMENS</span>
+            <h2 class="op-gallery-title">Saved Optics Specimens</h2>
+          </div>
+          <p class="op-gallery-sub">Click any saved specimen card to load its parameters into the live stage or export clean contour SVG vector output.</p>
+        </div>
+
+        <div class="op-gallery-grid" data-specimen-grid></div>
+      </div>
+    </div>
+  </section>
+</ui-layout>

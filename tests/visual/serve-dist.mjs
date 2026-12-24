@@ -7,7 +7,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const PORT = Number(process.env.PW_PORT || 4173);
 const HOST = '127.0.0.1';
 const DEV_AUTHOR = process.env.DEV_AUTHOR === '1';
-const AUTHOR_LAB_SLUGS = new Set(['sculpt', 'glitch']);
+const AUTHOR_LAB_SLUGS = new Set(['sculpt', 'glitch', 'optics']);
 const MAX_SPECIMEN_BYTES = 256 * 1024;
 
 const MIME = {
