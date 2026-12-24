@@ -583,6 +583,14 @@ html:has(.op-shell) {
   }
 }
 
+.op-notes-band { border-top: 1px solid var(--grid-line); padding: 28px 0 36px; }
+.op-notes-inner { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 16px 32px; align-items: start; }
+.op-notes-body { max-width: 64ch; display: flex; flex-direction: column; gap: 10px; }
+.op-notes-body p { margin: 0; font-size: 0.86rem; line-height: 1.62; color: var(--ink-soft); }
+.op-notes-body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--grid-line); text-underline-offset: 3px; }
+.op-notes-body a:hover { color: var(--accent-plum); text-decoration-color: var(--accent-plum); }
+@media (max-width: 720px) { .op-notes-inner { grid-template-columns: 1fr; } }
+
 @media (prefers-reduced-motion: reduce) {
   .op-shell *,
   .op-shell *::before,
