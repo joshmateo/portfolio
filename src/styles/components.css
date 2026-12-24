@@ -2735,21 +2735,13 @@ footer .grid-12 {
     display: none;
   }
 
-  /* About Experience: portrait intro, flush-left logos, full-bleed chapter rules */
-  .about-intro-grid {
-    row-gap: 20px;
-  }
-  .about-intro-portrait {
-    max-width: none;
-    aspect-ratio: 1;
-    order: 2;
-  }
-  .about-intro-rail {
-    order: 1;
-  }
-  .about-intro-body {
-    order: 3;
+  /* About Experience: flush-left logos, full-bleed chapter rules */
+  .about-exp-mid {
+    padding-block: 32px;
     gap: 16px;
+  }
+  .about-optics-stage {
+    min-height: 360px;
   }
   .about-spine {
     gap: 0;

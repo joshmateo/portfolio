@@ -469,4 +469,892 @@
       }
     });
   }
+
+  // 3. About Experience — Live Optics Portrait Relief (1.5s scroll-enter scramble -> 32-level contour + 5 CV callouts + ASCII/Dots hover)
+  var opStage = document.getElementById('about-optics-stage');
+  var opCanvas = document.getElementById('about-optics-canvas');
+  if (opStage && opCanvas) {
+    var opCtx = opCanvas.getContext('2d');
+    var ASCII_RAMP = ' .·:-=+*#%@';
+    var SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%+-/:';
+    var INTRO_HOLD = 1.50;
+    var INTRO_WAVE = 0.90;
+    var INTRO_TOTAL = INTRO_HOLD + INTRO_WAVE + 0.90;
+    var CV_ANCHORS = [
+      { id: 'OPTICS-01',  u: 0.47, v: 0.22, bw: 0.21, bh: 0.075, side: 'left',  dy: -0.045, delay: 0.00 },
+      { id: 'SIGNAL-02',  u: 0.42, v: 0.31, bw: 0.17, bh: 0.068, side: 'left',  dy:  0.035, delay: 0.10 },
+      { id: 'PROFILE-03', u: 0.66, v: 0.27, bw: 0.10, bh: 0.105, side: 'right', dy: -0.040, delay: 0.18 },
+      { id: 'CRAFT-04',   u: 0.66, v: 0.68, bw: 0.18, bh: 0.135, side: 'right', dy:  0.015, delay: 0.26 },
+      { id: 'INK-05',     u: 0.56, v: 0.88, bw: 0.15, bh: 0.110, side: 'left',  dy: -0.020, delay: 0.34 }
+    ];
+
+    function opHash2(c, r, seed) {
+      var n = Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(seed || 0, 1442695041);
+      n = (n ^ (n >>> 13)) * 1274126177;
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    }
+
+    function opDecode(target, progress, seed) {
+      if (progress >= 1) return target;
+      if (progress <= 0) return '';
+      var locked = Math.floor(progress * target.length);
+      var out = target.slice(0, locked);
+      var revealLen = Math.min(target.length, locked + 3);
+      for (var i = locked; i < revealLen; i++) {
+        var ch = target[i];
+        if (ch === ' ' || ch === '-' || ch === '.') { out += ch; continue; }
+        out += SCRAMBLE_CHARS[Math.floor(opHash2(i * 13, seed, 7) * SCRAMBLE_CHARS.length)];
+      }
+      return out;
+    }
+
+    function opPalette() {
+      var ink = document.documentElement.getAttribute('data-theme') !== 'paper';
+      var cs = window.getComputedStyle(document.documentElement);
+      var bgToken = (cs.getPropertyValue('--bg') || '').trim() || (ink ? '#0c0d0f' : '#e8e5dd');
+      return {
+        ink: ink,
+        bg: bgToken,
+        fgRgb: ink ? '241, 240, 236' : '17, 18, 20'
+      };
+    }
+
+    function opBlur(src, w, h, passes) {
+      var k = [0.06136, 0.24477, 0.38774, 0.24477, 0.06136];
+      var a = new Float32Array(src);
+      var b = new Float32Array(w * h);
+      for (var p = 0; p < passes; p++) {
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var s = 0;
+            for (var j = -2; j <= 2; j++) s += a[y * w + Math.max(0, Math.min(w - 1, x + j))] * k[j + 2];
+            b[y * w + x] = s;
+          }
+        }
+        for (var y2 = 0; y2 < h; y2++) {
+          for (var x2 = 0; x2 < w; x2++) {
+            var s2 = 0;
+            for (var j2 = -2; j2 <= 2; j2++) s2 += b[Math.max(0, Math.min(h - 1, y2 + j2)) * w + x2] * k[j2 + 2];
+            a[y2 * w + x2] = s2;
+          }
+        }
+      }
+      return a;
+    }
+
+    var opImg = new Image();
+    opImg.crossOrigin = 'anonymous';
+    var opDpr = Math.min(window.devicePixelRatio || 1, 2);
+    var opW = 0, opH = 0;
+    var opSW = 0, opSH = 0;
+    var opRaw = null, opSmooth = null;
+    var opCrop = { sx: 0, sy: 0, sw: 682, sh: 1024 };
+    var opColor = null, opPhoto = null, opAscii = null, opDots = null, opContour = null;
+    var opFlow = 0, opLastTs = 0, opSeed = 1, opLastScramble = 0;
+    var opPtrIn = false, opTU = 0.5, opTV = 0.4, opSU = 0.5, opSV = 0.4, opPull = 0;
+    var opArmed = !JM.isReduced();
+    var opIntro = false, opIntroStart = 0;
+    var opInView = false, opRaf = 0;
+    var opTiles = new Map();
+
+    function opBuildScrambleLayers() {
+      if (!opRaw || !opW || !opH) return;
+      var pal = opPalette();
+      var baseCols = 16;
+      var baseRows = Math.max(6, Math.round(baseCols * (opH / opW)));
+      var fineCols = baseCols * 4;
+      var fineRows = baseRows * 4;
+      var stepX = opW / fineCols;
+      var stepY = opH / fineRows;
+
+      // Grayscale photo layer
+      var cp = document.createElement('canvas');
+      cp.width = Math.round(opW * opDpr);
+      cp.height = Math.round(opH * opDpr);
+      var gp = cp.getContext('2d');
+      gp.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      gp.fillStyle = pal.bg;
+      gp.fillRect(0, 0, opW, opH);
+      gp.filter = pal.ink ? 'grayscale(100%) contrast(1.22) brightness(0.96)' : 'grayscale(100%) contrast(1.15)';
+      gp.drawImage(opImg, opCrop.sx, opCrop.sy, opCrop.sw, opCrop.sh, 0, 0, opW, opH);
+      gp.filter = 'none';
+      opPhoto = cp;
+
+      // ASCII layer
+      var ca = document.createElement('canvas');
+      ca.width = Math.round(opW * opDpr);
+      ca.height = Math.round(opH * opDpr);
+      var ga = ca.getContext('2d');
+      ga.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      ga.fillStyle = pal.bg;
+      ga.fillRect(0, 0, opW, opH);
+      var fs = Math.max(5, Math.min(stepX, stepY) * 0.84);
+      ga.font = '500 ' + fs.toFixed(1) + 'px "IBM Plex Mono", monospace';
+      ga.textAlign = 'center';
+      ga.textBaseline = 'middle';
+      for (var r = 0; r < fineRows; r++) {
+        var sy = Math.min(opSH - 1, Math.floor(((r + 0.5) / fineRows) * opSH));
+        for (var col = 0; col < fineCols; col++) {
+          var sx = Math.min(opSW - 1, Math.floor(((col + 0.5) / fineCols) * opSW));
+          var l = opRaw[sy * opSW + sx];
+          if (l < 0.09) continue;
+          var idx = Math.max(1, Math.min(ASCII_RAMP.length - 1, Math.floor(l * ASCII_RAMP.length)));
+          ga.fillStyle = 'rgba(' + pal.fgRgb + ', ' + (0.24 + l * 0.76).toFixed(2) + ')';
+          ga.fillText(ASCII_RAMP[idx], (col + 0.5) * stepX, (r + 0.5) * stepY);
+        }
+      }
+      opAscii = ca;
+
+      // Dots layer
+      var cd = document.createElement('canvas');
+      cd.width = Math.round(opW * opDpr);
+      cd.height = Math.round(opH * opDpr);
+      var gd = cd.getContext('2d');
+      gd.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      gd.fillStyle = pal.bg;
+      gd.fillRect(0, 0, opW, opH);
+      var maxR = Math.min(stepX, stepY) * 0.40;
+      for (var r2 = 0; r2 < fineRows; r2++) {
+        var sy2 = Math.min(opSH - 1, Math.floor(((r2 + 0.5) / fineRows) * opSH));
+        for (var col2 = 0; col2 < fineCols; col2++) {
+          var sx2 = Math.min(opSW - 1, Math.floor(((col2 + 0.5) / fineCols) * opSW));
+          var l2 = opRaw[sy2 * opSW + sx2];
+          if (l2 < 0.09) continue;
+          var rad = Math.max(0.7, Math.pow(l2, 0.92) * maxR);
+          gd.beginPath();
+          gd.arc((col2 + 0.5) * stepX, (r2 + 0.5) * stepY, rad, 0, Math.PI * 2);
+          gd.fillStyle = 'rgba(' + pal.fgRgb + ', ' + (0.24 + l2 * 0.76).toFixed(2) + ')';
+          gd.fill();
+        }
+      }
+      opDots = cd;
+    }
+
+    function opDrawContours() {
+      if (!opContour || !opSmooth) return;
+      var pal = opPalette();
+      var g = opContour.getContext('2d');
+      g.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      g.clearRect(0, 0, opW, opH);
+
+      var levels = 32;
+      var step = 0.88 / levels;
+      var phaseSteps = opFlow * 3.0;
+      var firstIdx = Math.floor((0.035 - phaseSteps * step) / step);
+      var lastIdx = Math.ceil((0.94 - phaseSteps * step) / step);
+      var cellW = opW / (opSW - 1);
+      var cellH = opH / (opSH - 1);
+
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+
+      for (var worldIdx = firstIdx; worldIdx <= lastIdx; worldIdx++) {
+        var thresh = (worldIdx + phaseSteps) * step;
+        if (thresh < 0.035 || thresh > 0.94) continue;
+        var tNorm = (thresh - 0.035) / (0.94 - 0.035);
+        var edgeFade = Math.min(1, Math.min(tNorm / 0.14, (1 - tNorm) / 0.14));
+        var isMajor = ((worldIdx % 4) + 4) % 4 === 0;
+        var alpha = (isMajor ? 0.82 : 0.24 + tNorm * 0.34) * edgeFade;
+        if (alpha < 0.02) continue;
+
+        g.strokeStyle = 'rgba(' + pal.fgRgb + ', ' + alpha.toFixed(2) + ')';
+        g.lineWidth = isMajor ? 1.6 : 0.72;
+        g.beginPath();
+
+        for (var y = 0; y < opSH - 1; y++) {
+          var row0 = y * opSW;
+          var row1 = (y + 1) * opSW;
+          var py = y * cellH;
+          for (var x = 0; x < opSW - 1; x++) {
+            var v0 = opSmooth[row0 + x];
+            var v1 = opSmooth[row0 + x + 1];
+            var v2 = opSmooth[row1 + x + 1];
+            var v3 = opSmooth[row1 + x];
+            var mask = 0;
+            if (v0 >= thresh) mask |= 8;
+            if (v1 >= thresh) mask |= 4;
+            if (v2 >= thresh) mask |= 2;
+            if (v3 >= thresh) mask |= 1;
+            if (mask === 0 || mask === 15) continue;
+
+            var px = x * cellW;
+            var pts = [];
+            if ((mask & 8) !== (mask & 4 ? 8 : 0)) pts.push([px + (Math.abs(v1 - v0) < 1e-5 ? 0.5 : (thresh - v0) / (v1 - v0)) * cellW, py]);
+            if ((mask & 4) !== (mask & 2 ? 4 : 0)) pts.push([px + cellW, py + (Math.abs(v2 - v1) < 1e-5 ? 0.5 : (thresh - v1) / (v2 - v1)) * cellH]);
+            if ((mask & 2) !== (mask & 1 ? 2 : 0)) pts.push([px + (Math.abs(v2 - v3) < 1e-5 ? 0.5 : (thresh - v3) / (v2 - v3)) * cellW, py + cellH]);
+            if ((mask & 1) !== (mask & 8 ? 1 : 0)) pts.push([px, py + (Math.abs(v3 - v0) < 1e-5 ? 0.5 : (thresh - v0) / (v3 - v0)) * cellH]);
+            if (pts.length >= 2) {
+              g.moveTo(pts[0][0], pts[0][1]);
+              g.lineTo(pts[1][0], pts[1][1]);
+            }
+            if (pts.length === 4) {
+              g.moveTo(pts[2][0], pts[2][1]);
+              g.lineTo(pts[3][0], pts[3][1]);
+            }
+          }
+        }
+        g.stroke();
+      }
+    }
+
+    function opBuildSamples() {
+      if (!opImg.complete || !opImg.naturalWidth || opW < 40 || opH < 40) return;
+      var nw = opImg.naturalWidth;
+      var nh = opImg.naturalHeight;
+      var boxAspect = opW / opH;
+      var natAspect = nw / nh;
+      var sx = 0, sy = 0, sw = nw, sh = nh;
+      if (boxAspect > natAspect) {
+        sh = nw / boxAspect;
+        sy = Math.max(0, Math.min(nh - sh, (nh - sh) * 0.06));
+      } else {
+        sw = nh * boxAspect;
+        sx = (nw - sw) * 0.5;
+      }
+      opCrop = { sx: sx, sy: sy, sw: sw, sh: sh };
+      opSW = Math.min(200, Math.max(96, Math.round(opW * 0.24)));
+      opSH = Math.max(64, Math.round(opSW * (opH / opW)));
+
+      var off = document.createElement('canvas');
+      off.width = opSW;
+      off.height = opSH;
+      var octx = off.getContext('2d');
+      octx.drawImage(opImg, sx, sy, sw, sh, 0, 0, opSW, opSH);
+      var data = octx.getImageData(0, 0, opSW, opSH).data;
+      opRaw = new Float32Array(opSW * opSH);
+
+      for (var y = 0; y < opSH; y++) {
+        var ny = y / opSH;
+        for (var x = 0; x < opSW; x++) {
+          var nx = x / opSW;
+          var i = (y * opSW + x) * 4;
+          var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          var srcU = (sx + nx * sw) / nw;
+          var srcV = (sy + ny * sh) / nh;
+          var rightFade = srcU > 0.72 && srcV < 0.46 ? Math.max(0.04, 1 - ((srcU - 0.72) / 0.14)) : 1;
+          var leftFade = srcU < 0.22 && srcV < 0.44 ? Math.max(0.04, srcU / 0.22) : 1;
+          l *= rightFade * leftFade;
+          if (srcV < 0.45 && srcU > 0.24 && srcU < 0.72) l = Math.pow(l, 0.88) * 1.10;
+          else if (srcV >= 0.46) l *= 0.86;
+          l = Math.max(0, Math.min(1, (l - 0.5) * 1.2 + 0.5));
+          opRaw[y * opSW + x] = l;
+        }
+      }
+      opSmooth = opBlur(opRaw, opSW, opSH, 3);
+
+      var cc = document.createElement('canvas');
+      cc.width = Math.round(opW * opDpr);
+      cc.height = Math.round(opH * opDpr);
+      var gc = cc.getContext('2d');
+      gc.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      gc.drawImage(opImg, sx, sy, sw, sh, 0, 0, opW, opH);
+      opColor = cc;
+
+      opContour = document.createElement('canvas');
+      opContour.width = Math.round(opW * opDpr);
+      opContour.height = Math.round(opH * opDpr);
+      opBuildScrambleLayers();
+      opDrawContours();
+      opStage.classList.add('is-ready');
+    }
+
+    function opDrawHover(g) {
+      var pal = opPalette();
+      var aspect = opW / opH;
+      var inv2Sig2 = 1 / (2 * 0.12 * 0.12);
+      var baseCols = 16;
+      var baseRows = Math.max(6, Math.round(baseCols * (opH / opW)));
+      var fineCols = baseCols * 4;
+      var fineRows = baseRows * 4;
+      var reduced = JM.isReduced();
+
+      opTiles.forEach(function (st) { st.target = 0; });
+
+      function activateCell(fc, fr, modePick) {
+        var u = (fc + 0.5) / fineCols;
+        var v = (fr + 0.5) / fineRows;
+        var sy = Math.min(opSH - 1, Math.floor(v * opSH));
+        var sx = Math.min(opSW - 1, Math.floor(u * opSW));
+        if (opSmooth[sy * opSW + sx] < 0.09) return;
+        var key = fc + ':' + fr;
+        var prev = opTiles.get(key);
+        if (prev) {
+          prev.target = 1;
+          prev.mode = modePick;
+        } else {
+          opTiles.set(key, {
+            scale: reduced ? 1 : 0.001,
+            target: 1,
+            mode: modePick,
+            fc: fc, fr: fr, fineCols: fineCols, fineRows: fineRows,
+            speedMul: 0.72 + opHash2(fc * 11, fr * 23, 71) * 0.66
+          });
+        }
+      }
+
+      function visit(c, r, depth, cols, rows) {
+        var u = (c + 0.5) / cols;
+        var v = (r + 0.5) / rows;
+        var du = (opSU - u) * aspect;
+        var dv = opSV - v;
+        var intensity = Math.exp(-(du * du + dv * dv) * inv2Sig2) * opPull;
+        if (intensity < 0.06) return;
+        var sizeJitter = opHash2(c + depth * 31, r + depth * 67, 42);
+        var wantSub = (depth === 0 && (intensity < 0.72 || sizeJitter > 0.38)) ||
+                      (depth === 1 && (intensity < 0.42 || sizeJitter > 0.45));
+        if (wantSub && depth < 2) {
+          var nc = cols * 2, nr = rows * 2;
+          visit(c * 2, r * 2, depth + 1, nc, nr);
+          visit(c * 2 + 1, r * 2, depth + 1, nc, nr);
+          visit(c * 2, r * 2 + 1, depth + 1, nc, nr);
+          visit(c * 2 + 1, r * 2 + 1, depth + 1, nc, nr);
+          return;
+        }
+        if (opHash2(c + depth * 97, r + depth * 53, 19) > Math.pow(intensity, 0.88) * 1.47) return;
+        var tick = Math.floor((opSeed + c * 3 + r * 7) / 3);
+        var modePick = opHash2(c + 19, r + 37 + depth * 11, tick) < 0.5 ? 'ascii' : 'dots';
+        var span = 1 << (2 - depth);
+        for (var dy = 0; dy < span; dy++) {
+          for (var dx = 0; dx < span; dx++) activateCell(c * span + dx, r * span + dy, modePick);
+        }
+      }
+
+      if (opPull > 0.02) {
+        for (var r = 0; r < baseRows; r++) {
+          for (var c = 0; c < baseCols; c++) visit(c, r, 0, baseCols, baseRows);
+        }
+      }
+
+      opTiles.forEach(function (st, key) {
+        var rate = (st.target > st.scale ? 0.13 : 0.10) * st.speedMul;
+        st.scale += (st.target - st.scale) * Math.min(1, rate);
+        if (st.target === 0 && st.scale < 0.015) { opTiles.delete(key); return; }
+        var eased = 1 - Math.pow(1 - Math.max(0, Math.min(1, st.scale)), 3);
+        var cw = opW / st.fineCols;
+        var ch = opH / st.fineRows;
+        var cx = (st.fc + 0.5) * cw;
+        var cy = (st.fr + 0.5) * ch;
+        var drawW = cw * eased;
+        var drawH = ch * eased;
+
+        var u = (st.fc + 0.5) / st.fineCols;
+        var v = (st.fr + 0.5) / st.fineRows;
+        var sy = Math.min(opSH - 1, Math.floor(v * opSH));
+        var sx = Math.min(opSW - 1, Math.floor(u * opSW));
+        var baseL = opSmooth[sy * opSW + sx];
+        if (baseL < 0.09) return;
+
+        g.clearRect(cx - drawW * 0.5 - 0.5, cy - drawH * 0.5 - 0.5, drawW + 1, drawH + 1);
+
+        var flowMod = !reduced ? Math.sin(opFlow * Math.PI * 2 - (u * 5.5 + v * 4.5)) * 0.12 : 0;
+        var l = Math.max(0.09, Math.min(1, baseL + flowMod));
+        g.fillStyle = 'rgba(' + pal.fgRgb + ', ' + ((0.24 + l * 0.76) * eased).toFixed(2) + ')';
+        if (st.mode === 'dots') {
+          var rad = Math.max(0.7, Math.pow(l, 0.92) * Math.min(cw, ch) * 0.40) * eased;
+          g.beginPath();
+          g.arc(cx, cy, rad, 0, Math.PI * 2);
+          g.fill();
+        } else {
+          var glyph = ASCII_RAMP[Math.max(1, Math.min(ASCII_RAMP.length - 1, Math.floor(l * ASCII_RAMP.length)))];
+          var fs = Math.max(5, Math.min(cw, ch) * 0.84) * eased;
+          g.font = '500 ' + fs.toFixed(1) + 'px "IBM Plex Mono", monospace';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(glyph, cx, cy);
+        }
+      });
+    }
+
+    function opDrawCv(g, elapsedSec) {
+      if (opW < 240 || opH < 220 || !opImg.naturalWidth) return;
+      var pal = opPalette();
+      var fg = 'rgba(' + pal.fgRgb + ',';
+      var tick = Math.floor(elapsedSec * 24);
+      var nw = opImg.naturalWidth || 682;
+      var nh = opImg.naturalHeight || 1024;
+
+      for (var i = 0; i < CV_ANCHORS.length; i++) {
+        var a = CV_ANCHORS[i];
+        var localP = opIntro
+          ? Math.max(0, Math.min(1, (elapsedSec - (INTRO_HOLD + INTRO_WAVE - 0.15 + a.delay)) / 0.52))
+          : 1;
+        if (localP <= 0) continue;
+
+        var cu = (a.u * nw - opCrop.sx) / Math.max(1, opCrop.sw);
+        var cv = (a.v * nh - opCrop.sy) / Math.max(1, opCrop.sh);
+        if (cu < -0.05 || cu > 1.05 || cv < -0.05 || cv > 1.05) continue;
+
+        var dist = Math.hypot((opSU - cu) * (opW / opH), opSV - cv);
+        var near = !opIntro && opPtrIn && dist < 0.20;
+
+        var bw = a.bw * (nw / Math.max(1, opCrop.sw)) * opW;
+        var bh = a.bh * (nh / Math.max(1, opCrop.sh)) * opH;
+        var bx = cu * opW - bw * 0.5;
+        var by = cv * opH - bh * 0.5;
+        var cLen = 7 * Math.min(1, localP * 2);
+
+        g.strokeStyle = fg + ((near ? 0.65 : 0.28) * localP).toFixed(2) + ')';
+        g.lineWidth = 1;
+        g.strokeRect(bx + 5, by + 5, Math.max(2, bw - 10), Math.max(2, bh - 10));
+
+        g.strokeStyle = fg + ((near ? 0.96 : 0.72) * Math.min(1, localP * 1.4)).toFixed(2) + ')';
+        g.lineWidth = 1.15;
+        g.beginPath();
+        g.moveTo(bx, by + cLen); g.lineTo(bx, by); g.lineTo(bx + cLen, by);
+        g.moveTo(bx + bw - cLen, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by + cLen);
+        g.moveTo(bx, by + bh - cLen); g.lineTo(bx, by + bh); g.lineTo(bx + cLen, by + bh);
+        g.moveTo(bx + bw - cLen, by + bh); g.lineTo(bx + bw, by + bh); g.lineTo(bx + bw, by + bh - cLen);
+        g.stroke();
+
+        var isLeft = a.side === 'left';
+        var lineP = Math.min(1, localP * 1.6);
+        var edgeX = isLeft ? bx : bx + bw;
+        var edgeY = by + bh * 0.5;
+        var lx = isLeft ? Math.max(88, Math.min(bx - 16, opW * 0.16)) : Math.min(opW - 88, Math.max(bx + bw + 16, opW * 0.84));
+        var ly = Math.max(24, Math.min(opH - 22, (cv + a.dy) * opH));
+        var curLx = edgeX + (lx - edgeX) * lineP;
+        var curLy = edgeY + (ly - edgeY) * Math.max(0, (lineP - 0.5) * 2);
+
+        g.strokeStyle = fg + ((near ? 0.55 : 0.30) * localP).toFixed(2) + ')';
+        g.lineWidth = 0.85;
+        g.beginPath();
+        g.moveTo(edgeX, edgeY);
+        g.lineTo(curLx, edgeY);
+        if (lineP > 0.5) g.lineTo(lx, curLy);
+        g.stroke();
+
+        var textP = Math.max(0, (localP - 0.15) / 0.85);
+        var labelTxt = opDecode(a.id, textP, tick);
+        var coordTxt = opDecode('X' + a.u.toFixed(3) + ' Y' + a.v.toFixed(3), textP, tick + 19);
+
+        if (textP > 0.05) {
+          g.save();
+          g.globalAlpha = 0.78 * localP;
+          g.fillStyle = pal.bg;
+          g.fillRect(isLeft ? lx - 80 : lx + 2, ly - 14, 78, 24);
+          g.restore();
+        }
+
+        g.font = '500 9.5px "IBM Plex Mono", monospace';
+        g.textAlign = isLeft ? 'right' : 'left';
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = fg + (near ? 0.96 : 0.82).toFixed(2) + ')';
+        g.fillText(labelTxt, lx + (isLeft ? -5 : 5), ly - 4);
+        g.font = '400 8px "IBM Plex Mono", monospace';
+        g.fillStyle = fg + '0.52)';
+        g.fillText(coordTxt, lx + (isLeft ? -5 : 5), ly + 6);
+      }
+    }
+
+    function opDrawIntro(g, elapsedSec) {
+      if (!opColor || !opContour || !opPhoto || !opAscii || !opDots) return;
+      if (elapsedSec < INTRO_HOLD) {
+        g.drawImage(opColor, 0, 0, opW, opH);
+        return;
+      }
+      var p = Math.min(1, (elapsedSec - INTRO_HOLD) / INTRO_WAVE);
+      var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      var waveY = eased;
+      var tick = Math.floor(elapsedSec * 22);
+      var splitPx = Math.round(waveY * opH);
+      if (splitPx > 0) g.drawImage(opContour, 0, 0, opContour.width, (splitPx / opH) * opContour.height, 0, 0, opW, splitPx);
+      if (splitPx < opH) {
+        var remH = opH - splitPx;
+        g.drawImage(opColor, 0, (splitPx / opH) * opColor.height, opColor.width, (remH / opH) * opColor.height, 0, splitPx, opW, remH);
+      }
+      if (p < 1) {
+        var bandH = 0.22, rows = 28, cols = 18;
+        var cw = opW / cols, ch = opH / rows;
+        for (var r = 0; r < rows; r++) {
+          var v = (r + 0.5) / rows;
+          var dist = Math.abs(v - waveY);
+          if (dist > bandH) continue;
+          var env = 1 - dist / bandH;
+          for (var c = 0; c < cols; c++) {
+            var u = (c + 0.5) / cols;
+            var sy = Math.min(opSH - 1, Math.floor(v * opSH));
+            var sx = Math.min(opSW - 1, Math.floor(u * opSW));
+            if (opRaw[sy * opSW + sx] < 0.06) continue;
+            var rnd = opHash2(c, r, tick);
+            if (rnd > env * 0.95) continue;
+            var pick = rnd < 0.34 ? opPhoto : (rnd < 0.66 ? opAscii : opDots);
+            var slip = (opHash2(c + 7, r + 3, tick) - 0.5) * 26 * env;
+            var span = rnd > 0.62 ? 2 : 1;
+            var sxPx = (c / cols) * pick.width;
+            var syPx = (r / rows) * pick.height;
+            var swPx = Math.min(pick.width - sxPx, (span / cols) * pick.width);
+            var shPx = (1 / rows) * pick.height;
+            g.drawImage(pick, sxPx, syPx, swPx, shPx, (c / cols) * opW + slip, (r / rows) * opH, cw * span, ch + 0.5);
+          }
+        }
+      }
+    }
+
+    function opFrame(ts) {
+      opRaf = 0;
+      if (!opInView || document.hidden) return;
+      var dt = opLastTs ? Math.min(0.05, (ts - opLastTs) / 1000) : 0.016;
+      opLastTs = ts;
+      var reduced = JM.isReduced();
+
+      if (!reduced) {
+        opFlow += dt * 0.5 * 0.35;
+        opDrawContours();
+      }
+      opPull += ((opPtrIn ? 1 : 0) - opPull) * 0.12;
+      opSU += (opTU - opSU) * 0.18;
+      opSV += (opTV - opSV) * 0.18;
+      if (opPtrIn && ts - opLastScramble > 95) {
+        opSeed += 1;
+        opLastScramble = ts;
+      }
+
+      opCtx.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+      opCtx.clearRect(0, 0, opW, opH);
+      if (opArmed && opColor) {
+        opStage.classList.remove('is-contour');
+        opCtx.drawImage(opColor, 0, 0, opW, opH);
+      } else if (opIntro && opColor && opContour) {
+        var el = (ts - opIntroStart) / 1000;
+        if (el < INTRO_TOTAL) {
+          if (el >= INTRO_HOLD + INTRO_WAVE) opStage.classList.add('is-contour');
+          else opStage.classList.remove('is-contour');
+          opDrawIntro(opCtx, el);
+          opDrawCv(opCtx, el);
+        } else {
+          opIntro = false;
+          opStage.classList.add('is-contour');
+          opCtx.drawImage(opContour, 0, 0, opW, opH);
+          opDrawHover(opCtx);
+          opDrawCv(opCtx, 99);
+        }
+      } else if (opContour) {
+        opStage.classList.add('is-contour');
+        opCtx.drawImage(opContour, 0, 0, opW, opH);
+        opDrawHover(opCtx);
+        opDrawCv(opCtx, 99);
+      }
+      if (!reduced) opRaf = window.requestAnimationFrame(opFrame);
+    }
+
+    function opStart() {
+      if (!opRaf && opInView && !document.hidden) {
+        opLastTs = 0;
+        opRaf = window.requestAnimationFrame(opFrame);
+      }
+    }
+
+    function opResize() {
+      var rect = opStage.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      opDpr = Math.min(window.devicePixelRatio || 1, 2);
+      opW = Math.round(rect.width);
+      opH = Math.round(rect.height);
+      opCanvas.width = Math.round(opW * opDpr);
+      opCanvas.height = Math.round(opH * opDpr);
+      opBuildSamples();
+      if (opInView && opArmed && opColor) {
+        opArmed = false;
+        opIntro = true;
+        opIntroStart = performance.now();
+      }
+      if (JM.isReduced() && opContour) {
+        opStage.classList.add('is-contour');
+        opCtx.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+        opCtx.clearRect(0, 0, opW, opH);
+        opCtx.drawImage(opContour, 0, 0, opW, opH);
+        opDrawCv(opCtx, 99);
+      } else {
+        opStart();
+      }
+    }
+
+    var opTouchHoldTimer = 0;
+    var opLastTapTs = 0;
+    function opSetPointer(e) {
+      var rect = opStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      opTU = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      opTV = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      opPtrIn = true;
+      opStart();
+    }
+
+    opStage.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') {
+        window.clearTimeout(opTouchHoldTimer);
+        var now = performance.now();
+        if (!JM.isReduced() && now - opLastTapTs < 340) {
+          opLastTapTs = 0;
+          opPtrIn = false;
+          opArmed = false;
+          opIntro = true;
+          opIntroStart = now;
+          opStart();
+          return;
+        }
+        opLastTapTs = now;
+        opSetPointer(e);
+      }
+    }, { passive: true });
+    opStage.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') window.clearTimeout(opTouchHoldTimer);
+      opSetPointer(e);
+    }, { passive: true });
+    opStage.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch') {
+        window.clearTimeout(opTouchHoldTimer);
+        opTouchHoldTimer = window.setTimeout(function () {
+          opPtrIn = false;
+        }, 650);
+      }
+    }, { passive: true });
+    opStage.addEventListener('pointercancel', function () {
+      window.clearTimeout(opTouchHoldTimer);
+      opPtrIn = false;
+    }, { passive: true });
+    opStage.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'touch') opPtrIn = false;
+    });
+    opStage.addEventListener('click', function (e) {
+      if (JM.isReduced() || (e.pointerType && e.pointerType === 'touch')) return;
+      if ('ontouchstart' in window && performance.now() - opLastTapTs < 500) return;
+      opArmed = false;
+      opIntro = true;
+      opIntroStart = performance.now();
+      opStart();
+    });
+
+    if ('IntersectionObserver' in window) {
+      var opIo = new IntersectionObserver(function (entries) {
+        var entry = entries[0];
+        opInView = entry.isIntersecting;
+        if (opInView) {
+          if (opArmed && entry.intersectionRatio >= 0.25 && opColor) {
+            opArmed = false;
+            opIntro = true;
+            opIntroStart = performance.now();
+          }
+          opStart();
+        }
+      }, { threshold: [0.02, 0.25] });
+      opIo.observe(opStage);
+    } else {
+      opInView = true;
+    }
+
+    var opThemeObs = new MutationObserver(function () {
+      opBuildScrambleLayers();
+      opDrawContours();
+      if (JM.isReduced() && opContour) {
+        opCtx.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+        opCtx.drawImage(opContour, 0, 0, opW, opH);
+        opDrawCv(opCtx, 99);
+      }
+    });
+    opThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && opInView) opStart();
+    });
+
+    window.addEventListener('resize', opResize);
+    opImg.onload = opResize;
+    opImg.src = '/media/about/josh-portrait.webp';
+  }
+
+  // 4. About Spine — Continuous Scroll-Drawn Vertical Spine + Independent Quote Glyph Draw-Reveal
+  var spineEl = document.querySelector('.about-spine');
+  if (spineEl) {
+    var spineChildren = Array.prototype.slice.call(spineEl.children).filter(function (el) {
+      return el.classList.contains('about-spine-item') || el.classList.contains('about-spine-quote-band');
+    });
+    if (spineChildren.length > 1) {
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var wireSvg = document.createElementNS(svgNS, 'svg');
+      wireSvg.setAttribute('class', 'about-spine-wire');
+      wireSvg.setAttribute('aria-hidden', 'true');
+      spineEl.insertBefore(wireSvg, spineEl.firstChild);
+
+      var segments = [];
+      var quoteGlyphs = [];
+      var wireRaf = 0;
+
+      function buildSpineWire() {
+        while (wireSvg.firstChild) wireSvg.removeChild(wireSvg.firstChild);
+        segments = [];
+        quoteGlyphs = [];
+        if (window.innerWidth <= 960) {
+          spineEl.classList.remove('has-spine-wire');
+          wireSvg.style.display = 'none';
+          return;
+        }
+        spineEl.classList.add('has-spine-wire');
+        wireSvg.style.display = '';
+
+        var spineRect = spineEl.getBoundingClientRect();
+        var sw = Math.max(1, Math.round(spineRect.width));
+        var sh = Math.max(1, Math.round(spineRect.height));
+        wireSvg.setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
+
+        var firstNode = spineEl.querySelector('.about-spine-node');
+        if (!firstNode) return;
+        var fnRect = firstNode.getBoundingClientRect();
+        var spineX = (fnRect.left - spineRect.left) + fnRect.width * 0.5;
+        var reduced = JM.isReduced();
+
+        // Build clean vertical connector segments between every consecutive node / quote plate border
+        for (var i = 0; i < spineChildren.length - 1; i++) {
+          var curEl = spineChildren[i];
+          var nextEl = spineChildren[i + 1];
+          var y1 = 0;
+          var y2 = 0;
+
+          if (curEl.classList.contains('about-spine-item')) {
+            var n1 = curEl.querySelector('.about-spine-node');
+            if (!n1) continue;
+            y1 = (n1.getBoundingClientRect().bottom - spineRect.top) + 8;
+          } else {
+            var pl1 = curEl.querySelector('.quote-plate');
+            if (!pl1) continue;
+            y1 = pl1.getBoundingClientRect().bottom - spineRect.top;
+          }
+
+          if (nextEl.classList.contains('about-spine-item')) {
+            var n2 = nextEl.querySelector('.about-spine-node');
+            if (!n2) continue;
+            y2 = (n2.getBoundingClientRect().top - spineRect.top) - 8;
+          } else {
+            var pl2 = nextEl.querySelector('.quote-plate');
+            if (!pl2) continue;
+            y2 = pl2.getBoundingClientRect().top - spineRect.top;
+          }
+
+          if (y2 <= y1 + 4) continue;
+          var d = 'M ' + spineX.toFixed(1) + ' ' + y1.toFixed(1) + ' L ' + spineX.toFixed(1) + ' ' + y2.toFixed(1);
+
+          var guide = document.createElementNS(svgNS, 'path');
+          guide.setAttribute('class', 'about-spine-wire-guide');
+          guide.setAttribute('d', d);
+          wireSvg.appendChild(guide);
+
+          var inkPath = document.createElementNS(svgNS, 'path');
+          inkPath.setAttribute('class', 'about-spine-wire-ink');
+          inkPath.setAttribute('d', d);
+          wireSvg.appendChild(inkPath);
+
+          var segLen = Math.max(1, y2 - y1);
+          inkPath.style.strokeDasharray = segLen.toFixed(1);
+          inkPath.style.strokeDashoffset = reduced ? '0' : segLen.toFixed(1);
+
+          segments.push({
+            y1: y1,
+            y2: y2,
+            len: segLen,
+            inkPath: inkPath,
+            cur: reduced ? 1 : 0,
+            target: reduced ? 1 : 0
+          });
+        }
+
+        // Independent scroll draw-reveal for each quote plate's own geometric glyph
+        var bands = spineEl.querySelectorAll('.about-spine-quote-band');
+        for (var j = 0; j < bands.length; j++) {
+          var band = bands[j];
+          var glyph = band.querySelector('.quote-plate-glyph');
+          if (!glyph) continue;
+          var strokes = Array.prototype.slice.call(glyph.querySelectorAll('.quote-plate-stroke'));
+          var dots = Array.prototype.slice.call(glyph.querySelectorAll('.quote-plate-dot'));
+          var strokeMeta = strokes.map(function (st) {
+            var slen = st.getTotalLength();
+            st.style.strokeDasharray = slen.toFixed(1);
+            st.style.strokeDashoffset = reduced ? '0' : slen.toFixed(1);
+            return { el: st, len: slen };
+          });
+          if (reduced) {
+            dots.forEach(function (dot) { dot.classList.add('is-lit'); });
+          }
+          quoteGlyphs.push({
+            band: band,
+            strokes: strokeMeta,
+            dots: dots,
+            cur: reduced ? 1 : 0,
+            target: reduced ? 1 : 0
+          });
+        }
+        updateSpineScroll();
+      }
+
+      function tickSpineWire() {
+        wireRaf = 0;
+        var stillMoving = false;
+        var reduced = JM.isReduced();
+
+        for (var i = 0; i < segments.length; i++) {
+          var seg = segments[i];
+          if (reduced) {
+            seg.cur = 1;
+          } else {
+            seg.cur += (seg.target - seg.cur) * 0.16;
+            if (Math.abs(seg.target - seg.cur) > 0.002) stillMoving = true;
+            else seg.cur = seg.target;
+          }
+          seg.inkPath.style.strokeDashoffset = (seg.len * (1 - seg.cur)).toFixed(1);
+        }
+
+        for (var j = 0; j < quoteGlyphs.length; j++) {
+          var qg = quoteGlyphs[j];
+          if (reduced) {
+            qg.cur = 1;
+          } else {
+            qg.cur += (qg.target - qg.cur) * 0.14;
+            if (Math.abs(qg.target - qg.cur) > 0.002) stillMoving = true;
+            else qg.cur = qg.target;
+          }
+          // Draw first quote mark across 0..0.65, second quote mark across 0.25..1.0
+          if (qg.strokes[0]) {
+            var p0 = Math.max(0, Math.min(1, qg.cur / 0.68));
+            qg.strokes[0].el.style.strokeDashoffset = (qg.strokes[0].len * (1 - p0)).toFixed(1);
+          }
+          if (qg.strokes[1]) {
+            var p1 = Math.max(0, Math.min(1, (qg.cur - 0.24) / 0.72));
+            qg.strokes[1].el.style.strokeDashoffset = (qg.strokes[1].len * (1 - p1)).toFixed(1);
+          }
+          if (qg.dots[0]) qg.dots[0].classList.toggle('is-lit', qg.cur > 0.52);
+          if (qg.dots[1]) qg.dots[1].classList.toggle('is-lit', qg.cur > 0.84);
+        }
+
+        if (stillMoving) wireRaf = window.requestAnimationFrame(tickSpineWire);
+      }
+
+      function updateSpineScroll() {
+        if (!segments.length && !quoteGlyphs.length) return;
+        var spineTop = spineEl.getBoundingClientRect().top;
+        var vh = window.innerHeight || 800;
+        var playheadY = vh * 0.68 - spineTop;
+
+        for (var i = 0; i < segments.length; i++) {
+          var seg = segments[i];
+          var p = (playheadY - seg.y1) / Math.max(1, seg.y2 - seg.y1);
+          seg.target = Math.max(0, Math.min(1, p));
+        }
+
+        for (var j = 0; j < quoteGlyphs.length; j++) {
+          var qg = quoteGlyphs[j];
+          var rect = qg.band.getBoundingClientRect();
+          var qp = (vh * 0.84 - rect.top) / Math.max(1, vh * 0.42);
+          qg.target = Math.max(0, Math.min(1, qp));
+        }
+
+        if (!wireRaf) wireRaf = window.requestAnimationFrame(tickSpineWire);
+      }
+
+      buildSpineWire();
+      window.addEventListener('scroll', updateSpineScroll, { passive: true });
+      window.addEventListener('resize', buildSpineWire);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(buildSpineWire);
+      }
+    }
+  }
 })();
