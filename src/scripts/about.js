@@ -1101,20 +1101,28 @@
       if (e.pointerType === 'touch') window.clearTimeout(opTouchHoldTimer);
       opSetPointer(e);
     }, { passive: true });
+    function opClearPointer() {
+      opPtrIn = false;
+      if (JM.isReduced() && opContour) {
+        opCtx.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+        opCtx.clearRect(0, 0, opW, opH);
+        opCtx.drawImage(opContour, 0, 0, opW, opH);
+        opDrawCv(opCtx, 99);
+      }
+    }
+
     opStage.addEventListener('pointerup', function (e) {
       if (e.pointerType === 'touch') {
         window.clearTimeout(opTouchHoldTimer);
-        opTouchHoldTimer = window.setTimeout(function () {
-          opPtrIn = false;
-        }, 650);
+        opTouchHoldTimer = window.setTimeout(opClearPointer, 650);
       }
     }, { passive: true });
     opStage.addEventListener('pointercancel', function () {
       window.clearTimeout(opTouchHoldTimer);
-      opPtrIn = false;
+      opClearPointer();
     }, { passive: true });
     opStage.addEventListener('pointerleave', function (e) {
-      if (e.pointerType !== 'touch') opPtrIn = false;
+      if (e.pointerType !== 'touch') opClearPointer();
     });
     opStage.addEventListener('click', function (e) {
       if (JM.isReduced() || (e.pointerType && e.pointerType === 'touch')) return;
@@ -1148,6 +1156,7 @@
       opDrawContours();
       if (JM.isReduced() && opContour) {
         opCtx.setTransform(opDpr, 0, 0, opDpr, 0, 0);
+        opCtx.clearRect(0, 0, opW, opH);
         opCtx.drawImage(opContour, 0, 0, opW, opH);
         opDrawCv(opCtx, 99);
       }
@@ -1184,7 +1193,7 @@
         while (wireSvg.firstChild) wireSvg.removeChild(wireSvg.firstChild);
         segments = [];
         quoteGlyphs = [];
-        if (window.innerWidth <= 960) {
+        if (window.innerWidth <= 1120) {
           spineEl.classList.remove('has-spine-wire');
           wireSvg.style.display = 'none';
           return;
