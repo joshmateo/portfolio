@@ -8,6 +8,7 @@ const CORE_ROUTES = [
   { name: 'labs', path: '/labs/' },
   { name: 'labs-sculpt', path: '/labs/sculpt/' },
   { name: 'labs-glitch', path: '/labs/glitch/' },
+  { name: 'labs-optics', path: '/labs/optics/' },
   { name: 'spotify-encore', path: '/work/spotify-encore.html' },
   { name: 'blending-brand-and-product', path: '/writing/blending-brand-and-product.html' },
   { name: '404', path: '/404.html' },

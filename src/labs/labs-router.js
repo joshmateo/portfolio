@@ -1,6 +1,6 @@
 // - Preloads HTML, @layer labs CSS, and target ES module BEFORE startViewTransition() so the
 
-const LAB_ROUTE_RE = /^\/labs\/(?:(?:sculpt|glitch)\/)?$/;
+const LAB_ROUTE_RE = /^\/labs\/(?:(?:sculpt|glitch|optics)\/)?$/;
 const STYLE_ID = 'labs-vt-styles';
 const htmlCache = new Map();
 let activeTransition = null;

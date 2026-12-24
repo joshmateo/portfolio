@@ -1,6 +1,77 @@
 const TAU = Math.PI * 2;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Real portrait topographic field for 03 Optics optical slide (matches /labs/optics/ aspect & 32-level styling 1:1)
+const OPTICS_PORTRAIT = (() => {
+  const state = { ready: false, w: 160, h: 100, field: null };
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const w = state.w;
+    const h = state.h;
+    const nw = img.naturalWidth || 682;
+    const nh = img.naturalHeight || 1024;
+    const boxAspect = w / h;
+    const natAspect = nw / nh;
+    let sx = 0, sy = 0, sw = nw, sh = nh;
+    if (boxAspect > natAspect) {
+      sh = nw / boxAspect;
+      sy = Math.max(0, Math.min(nh - sh, (nh - sh) * 0.06));
+    } else {
+      sw = nh * boxAspect;
+      sx = (nw - sw) * 0.5;
+    }
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    const raw = octx.getImageData(0, 0, w, h).data;
+    const lum = new Float32Array(w * h);
+    for (let y = 0; y < h; y += 1) {
+      const ny = y / h;
+      for (let x = 0; x < w; x += 1) {
+        const nx = x / w;
+        const i = (y * w + x) * 4;
+        let l = (0.299 * raw[i] + 0.587 * raw[i + 1] + 0.114 * raw[i + 2]) / 255;
+        const srcU = (sx + nx * sw) / nw;
+        const srcV = (sy + ny * sh) / nh;
+        const rightFade = srcU > 0.72 && srcV < 0.46 ? Math.max(0.04, 1 - ((srcU - 0.72) / 0.14)) : 1;
+        const leftFade = srcU < 0.22 && srcV < 0.44 ? Math.max(0.04, srcU / 0.22) : 1;
+        l *= rightFade * leftFade;
+        if (srcV < 0.45 && srcU > 0.24 && srcU < 0.72) l = Math.pow(l, 0.88) * 1.10;
+        else if (srcV >= 0.46) l *= 0.86;
+        l = Math.max(0, Math.min(1, (l - 0.5) * 1.2 + 0.5));
+        lum[y * w + x] = l;
+      }
+    }
+    // 3-pass Gaussian blur matching detail page Smooth: 3
+    const k = [0.06136, 0.24477, 0.38774, 0.24477, 0.06136];
+    let a = lum;
+    let b = new Float32Array(w * h);
+    for (let pass = 0; pass < 3; pass += 1) {
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          let s = 0;
+          for (let j = -2; j <= 2; j += 1) s += a[y * w + Math.max(0, Math.min(w - 1, x + j))] * k[j + 2];
+          b[y * w + x] = s;
+        }
+      }
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          let s = 0;
+          for (let j = -2; j <= 2; j += 1) s += b[Math.max(0, Math.min(h - 1, y + j)) * w + x] * k[j + 2];
+          a[y * w + x] = s;
+        }
+      }
+    }
+    state.field = a;
+    state.ready = true;
+  };
+  img.src = '/media/about/josh-portrait.webp';
+  return state;
+})();
+
 const HALFTONE_SKULL_DOTS = (() => {
   const dots = [];
   const step = 7.5;
@@ -84,6 +155,26 @@ const STUDIES = [
     specs: ['Halftone Matrix', 'Clip-Path SVG'],
     tools: ['Halftone skull', 'Image upload', 'Chromatic RGB', 'Save specimen'],
     art: 'skull',
+  },
+  {
+    id: '03',
+    name: 'Optics',
+    wordTop: 'Optics',
+    wordBot: 'Relief',
+    cat: 'PORTRAIT RELIEF',
+    domain: 'TOPOGRAPHY',
+    subtag: '',
+    status: 'ACTIVE',
+    draft: false,
+    href: '/labs/optics/',
+    ctaLabel: 'Enter Optics',
+    desc: 'Color dissolves through controlled distortion into 32-level topographic contours, blooming per-cell ASCII and halftone dots on hover.',
+    inquiry: 'Tune contour density, smoothing, and multi-layer hover bloom on any portrait or uploaded image.',
+    formula: 'iso(x,y) = MarchingSquares(Luma, 32) + Bloom(ASCII, Dots)',
+    fps: 'PER-CELL BLOOM',
+    specs: ['32 Iso-Levels', 'Per-Cell Bloom'],
+    tools: ['32-level contour', 'Multi-select hover', 'Image upload', 'PNG export'],
+    art: 'optics',
   },
 ];
 
@@ -1034,6 +1125,79 @@ function drawGraphicOnGlassFace(ctx, study, w, h, t, isMono = false) {
       drawSkullPass(shift, fillMain, fillPlum, 1);
       ctx.restore();
     }
+  } else if (study.art === 'optics') {
+    const strokeMain = isMono ? monoFocal : (isDark ? 'rgba(242, 241, 237, 1)' : 'rgba(18, 19, 22, 1)');
+    if (OPTICS_PORTRAIT.ready && OPTICS_PORTRAIT.field) {
+      const fw = OPTICS_PORTRAIT.w;
+      const fh = OPTICS_PORTRAIT.h;
+      const field = OPTICS_PORTRAIT.field;
+      // Preserve exact field aspect ratio inside card (cover) so proportions NEVER skew!
+      const cardAspect = w / Math.max(1, h);
+      const fieldAspect = fw / fh;
+      let drawW = w, drawH = h, offX = 0, offY = 0;
+      if (cardAspect > fieldAspect) {
+        drawW = w;
+        drawH = w / fieldAspect;
+        offY = (h - drawH) * 0.1;
+      } else {
+        drawH = h;
+        drawW = h * fieldAspect;
+        offX = (w - drawW) * 0.5;
+      }
+
+      const numLevels = 26;
+      const step = 0.88 / (numLevels + 1);
+      const phase = t * 0.28;
+      const frac = ((phase % 1) + 1) % 1;
+      const whole = Math.floor(phase);
+
+      ctx.lineCap = 'round';
+      for (let li = 0; li <= numLevels + 1; li += 1) {
+        const thr = 0.045 + (li - 1 + frac) * step;
+        if (thr <= 0.035 || thr >= 0.94) continue;
+        const elev = Math.max(0, Math.min(1, (thr - 0.045) / 0.88));
+        const edgeFade = Math.min(1, (thr - 0.035) / 0.06, (0.94 - thr) / 0.06);
+        const wIdx = li - whole;
+        const isMajor = ((wIdx % 6) + 6) % 6 === 0;
+
+        ctx.beginPath();
+        for (let y = 0; y < fh - 1; y += 1) {
+          for (let x = 0; x < fw - 1; x += 1) {
+            const v0 = field[y * fw + x];
+            const v1 = field[y * fw + x + 1];
+            const v2 = field[(y + 1) * fw + x + 1];
+            const v3 = field[(y + 1) * fw + x];
+            const code = (v0 >= thr ? 8 : 0) | (v1 >= thr ? 4 : 0) | (v2 >= thr ? 2 : 0) | (v3 >= thr ? 1 : 0);
+            if (code === 0 || code === 15) continue;
+            const ip = (a, b) => (Math.abs(b - a) < 1e-5 ? 0.5 : (thr - a) / (b - a));
+            const top = [x + ip(v0, v1), y];
+            const right = [x + 1, y + ip(v1, v2)];
+            const bot = [x + ip(v3, v2), y + 1];
+            const left = [x, y + ip(v0, v3)];
+            const seg = (p, q) => {
+              ctx.moveTo(offX + (p[0] / (fw - 1)) * drawW, offY + (p[1] / (fh - 1)) * drawH);
+              ctx.lineTo(offX + (q[0] / (fw - 1)) * drawW, offY + (q[1] / (fh - 1)) * drawH);
+            };
+            switch (code) {
+              case 1: case 14: seg(left, bot); break;
+              case 2: case 13: seg(bot, right); break;
+              case 3: case 12: seg(left, right); break;
+              case 4: case 11: seg(top, right); break;
+              case 5: seg(left, top); seg(bot, right); break;
+              case 6: case 9: seg(top, bot); break;
+              case 7: case 8: seg(left, top); break;
+              case 10: seg(left, bot); seg(top, right); break;
+              default: break;
+            }
+          }
+        }
+        ctx.strokeStyle = strokeMain;
+        ctx.globalAlpha = (isMajor ? (0.36 + elev * 0.58) : (0.11 + elev * 0.46)) * edgeFade;
+        ctx.lineWidth = (isMajor ? (0.85 + elev * 0.45) : (0.45 + elev * 0.35)) * 1.4;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
   ctx.restore();
@@ -1419,10 +1583,12 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.textBaseline = 'alphabetic';
     gCtx.textAlign = 'right';
     if (W > 760) {
-      const labelRightX = W > 1024 ? (layout.railLeft - 12) : layout.frameRight;
+      const labelRightX = W > 1024 ? Math.round(gridGeo.matrixRight) : layout.frameRight;
       const totalStr = String(STUDIES.length).padStart(2, '0');
       const scrollCue = gridGeo.maxScroll > 4 ? ' · SCROLL ↓' : '';
-      const labelY = layout.specBaselineY || (layout.topCardBot - 10);
+      const labelY = W > 1024
+        ? Math.round(layout.topCardTop + 14)
+        : Math.round(toggleBotY - 12);
       gCtx.fillText(
         `Z.02 · SPECIMEN GRID BAY · ${totalStr} STUDIES${scrollCue}`,
         labelRightX,
@@ -1430,7 +1596,7 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       );
     }
 
-    const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop)) : (toggleBotY + 1);
+    const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop + 26)) : (toggleBotY + 1);
     gCtx.save();
     gCtx.beginPath();
     gCtx.rect(0, clipTopY, W, H - clipTopY);
