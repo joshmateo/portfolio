@@ -23,6 +23,8 @@ import {
   validateNoEmDashes,
   validateVerbatimArticles,
   validateSocialMetadata,
+  validateLearnedConstraints,
+  LEARNED_CONSTRAINT_WARN_AT,
 } from './compiler/gates.mjs';
 
 const WRITING_PER_PAGE = 12;
@@ -780,6 +782,19 @@ function build({ dev = false, quiet = false } = {}) {
     console.log(
       `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}${routeCssSummary ? `, ${routeCssSummary}` : ''}, ${jsSummary}, media: ${mediaNote}.`
     );
+
+    // Non-failing hygiene warning (AGENTS.md section 6). The hard check lives in `npm test`.
+    {
+      const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
+      const lc = validateLearnedConstraints({
+        'AGENTS.md': read('AGENTS.md'),
+        '.agents/rules/design-system.md': read('.agents/rules/design-system.md'),
+      });
+      if (lc.errors.length || lc.total >= LEARNED_CONSTRAINT_WARN_AT) {
+        console.warn(`⚠ Learned Constraints: ${lc.total}/15 bullets. Graduate recurring patterns to Tier 1 or prune gated ones.`);
+        lc.errors.forEach((e) => console.warn(`  - ${e}`));
+      }
+    }
   }
   return { cssHash, routeCssHashes: Object.fromEntries(Object.entries(routeStyles).map(([k, v]) => [k, v.hash])), pageCount: pageEntries.length };
 }

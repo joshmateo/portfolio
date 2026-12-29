@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate, createRegistry } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata } from '../compiler/gates.mjs';
+import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
@@ -798,3 +798,18 @@ describe('Route-scoped CSS bundles & guardrails', () => {
   });
 });
 
+
+describe('Learned Constraints hygiene cap (AGENTS.md section 6)', () => {
+  it('repo files stay within the 15-bullet cap with dated bullets', () => {
+    const { errors } = validateLearnedConstraints({
+      'AGENTS.md': fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8'),
+      'design-system.md': fs.readFileSync(new URL('../.agents/rules/design-system.md', import.meta.url), 'utf8'),
+    });
+    assert.deepEqual(errors, []);
+  });
+  it('flags undated bullets and cap breaches', () => {
+    const many = Array.from({ length: 16 }, (_, i) => `- [2026-01-01] rule ${i}`).join('\n');
+    assert.equal(validateLearnedConstraints({ a: `### Learned Constraints\n${many}\n` }).errors.length, 1);
+    assert.equal(validateLearnedConstraints({ a: '### Learned Constraints\n- no date\n' }).errors.length, 1);
+  });
+});

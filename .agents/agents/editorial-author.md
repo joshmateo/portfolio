@@ -39,3 +39,9 @@ Consult `.agents/skills/portfolio-design-system/references/catalog.md` for canon
    - When renaming or moving any published route, add the old path to `legacyFrom` in `src/data/site.json` (never emit `noindex` on redirect stubs). Keep `title`, `description`, `ogTitle`, and `ogDescription` unique across indexed pages.
 6. **Return Format:**
    - Reply concisely with bullets covering: (1) *Files changed*, (2) *Template / copy summary*, and (3) *Metadata, verbatim-lock, or redirect impacts for `design-lead`*.
+
+# Mandatory Handoff: Mid-Flight Discoveries
+
+Every task report MUST end with a final `Discoveries:` line:
+- `Discoveries: None` (default when execution was straightforward), OR
+- 1–2 concise bullets describing any surprise, undocumented coupling, false assumption, or workaround you had to backtrack from, each tagged with its recommended promotion tier: `[Gate]` (catchable statically in `compiler/gates.mjs` or `tests/compiler.test.mjs`), `[Catalog]` (token, CSS layer, or `<ui-*>` prop inventory), or `[Rule]` (not statically catchable). See `AGENTS.md` §6.

@@ -447,7 +447,31 @@ function validateSocialMetadata(siteData) {
   }
 }
 
+const LEARNED_CONSTRAINT_CAP = 15;
+const LEARNED_CONSTRAINT_WARN_AT = 12; // soft warning at 80% of the cap
+
+// Counts dated bullets under any "### Learned ... Constraints" heading and
+// flags malformed bullets or a breach of the shared hygiene cap (AGENTS.md section 6).
+function validateLearnedConstraints(markdownFiles) {
+  const errors = [];
+  let total = 0;
+  for (const [label, md] of Object.entries(markdownFiles)) {
+    const m = md.match(/^### Learned (?:Visual )?Constraints\s*$([\s\S]*?)(?=^#{1,3} |\n---|(?![\s\S]))/gm) || [];
+    for (const block of m) {
+      for (const line of block.split('\n')) {
+        if (!/^\s*-\s/.test(line)) continue;
+        total++;
+        if (!/^\s*- \[\d{4}-\d{2}-\d{2}\] \S/.test(line)) errors.push(`${label}: Learned Constraints bullet must start with "- [YYYY-MM-DD] ": ${line.trim()}`);
+      }
+    }
+  }
+  if (total > LEARNED_CONSTRAINT_CAP) errors.push(`Learned Constraints has ${total} bullets (cap ${LEARNED_CONSTRAINT_CAP}); graduate to Tier 1 or prune.`);
+  return { total, errors };
+}
+
 export {
+  validateLearnedConstraints,
+  LEARNED_CONSTRAINT_WARN_AT,
   validateOutput,
   extractNowrapClasses,
   validateLabCss,
