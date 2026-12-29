@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { preparePage, gotoStable, VIEWPORTS } from './helpers.mjs';
+import {
+  preparePage,
+  gotoStable,
+  VIEWPORTS,
+  CRITICAL_VIEWPORTS,
+  collectViewportCollisions,
+} from './helpers.mjs';
 
 const CORE_ROUTES = [
   { name: 'home', path: '/' },
@@ -10,13 +16,14 @@ const CORE_ROUTES = [
   { name: 'labs-glitch', path: '/labs/glitch/' },
   { name: 'labs-optics', path: '/labs/optics/' },
   { name: 'spotify-encore', path: '/work/spotify-encore.html' },
+  { name: 'square-online-store', path: '/work/square-online-store.html' },
   { name: 'blending-brand-and-product', path: '/writing/blending-brand-and-product.html' },
   { name: '404', path: '/404.html' },
 ];
 
 for (const route of CORE_ROUTES) {
   test.describe(`Smoke & A11y — ${route.name} (${route.path})`, () => {
-    test('zero console/page errors and zero horizontal overflow at 320px, 375px, 1440px', async ({ page }) => {
+    test('zero console/page errors and zero collisions across 10 critical viewports', async ({ page }) => {
       const consoleErrors = [];
       const pageErrors = [];
       page.on('console', (msg) => {
@@ -29,17 +36,30 @@ for (const route of CORE_ROUTES) {
       await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop });
       await gotoStable(page, route.path);
 
-      for (const [label, vp] of Object.entries(VIEWPORTS)) {
+      for (const [label, vp] of Object.entries(CRITICAL_VIEWPORTS)) {
         await page.setViewportSize(vp);
-        await page.clock.runFor(120);
-        const metrics = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-        }));
+        await page.evaluate(() => {
+          void document.documentElement.offsetHeight;
+        });
+        await page.clock.runFor(60);
+        await page.clock.runFor(60);
+        const issues = await collectViewportCollisions(page, route.path);
         expect(
-          metrics.scrollWidth,
-          `${route.path} overflowed horizontally at ${label} (${vp.width}px): scrollWidth=${metrics.scrollWidth}, clientWidth=${metrics.clientWidth}`
-        ).toBeLessThanOrEqual(metrics.clientWidth);
+          issues,
+          `${route.path} viewport collisions at ${label} (${vp.width}x${vp.height}):\n${issues.map((i) => `  - ${i}`).join('\n')}`
+        ).toEqual([]);
+
+        if (route.path === '/labs/') {
+          await page.click('[data-dm-view="grid"]');
+          await page.clock.runFor(80);
+          const gridIssues = await collectViewportCollisions(page, route.path);
+          expect(
+            gridIssues,
+            `${route.path} (Grid view) viewport collisions at ${label} (${vp.width}x${vp.height}):\n${gridIssues.map((i) => `  - ${i}`).join('\n')}`
+          ).toEqual([]);
+          await page.click('[data-dm-view="optical"]');
+          await page.clock.runFor(40);
+        }
       }
 
       expect(consoleErrors, `console.error on ${route.path}`).toEqual([]);
@@ -104,4 +124,50 @@ test('Home keyboard flow: Tab to #architecture trigger, open modal, focus moves 
     () => page.evaluate(() => document.activeElement?.id === 'hero-arch-door'),
     { message: 'Expected focus to return to #hero-arch-door on Escape' }
   ).toBe(true);
+});
+
+test('#architecture modal: zero stage/control collisions across 10 critical viewports', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop });
+  await gotoStable(page, '/');
+
+  await page.click('#hero-arch-door');
+  await page.clock.runFor(450);
+  await expect(page.locator('#architecture')).toBeVisible();
+
+  for (const [label, vp] of Object.entries(CRITICAL_VIEWPORTS)) {
+    await page.setViewportSize(vp);
+    await page.clock.runFor(80);
+    const issues = await page.evaluate(() => {
+      const out = [];
+      const modal = document.getElementById('architecture');
+      if (!modal || modal.hidden) return ['modal not visible'];
+      if (modal.scrollWidth > modal.clientWidth + 1) {
+        out.push(`modal horizontal overflow: scrollWidth=${modal.scrollWidth} > clientWidth=${modal.clientWidth}`);
+      }
+      const svg = modal.querySelector('.cs-stack-svg');
+      const ctrls = modal.querySelector('.cs-stage-controls');
+      const vcol = modal.querySelector('.cs-visual-col');
+      const closeBtn = modal.querySelector('.cs-close-btn');
+      const h1 = modal.querySelector('.cs-h1');
+      if (svg && ctrls && vcol) {
+        const sr = svg.getBoundingClientRect();
+        const cr = ctrls.getBoundingClientRect();
+        const vr = vcol.getBoundingClientRect();
+        if (sr.bottom > cr.top + 2) out.push(`.cs-stack-svg overlaps .cs-stage-controls (${sr.bottom.toFixed(0)} > ${cr.top.toFixed(0)})`);
+        if (cr.bottom > vr.bottom + 2) out.push(`.cs-stage-controls clipped outside .cs-visual-col (${cr.bottom.toFixed(0)} > ${vr.bottom.toFixed(0)})`);
+      }
+      if (closeBtn && h1) {
+        const cbr = closeBtn.getBoundingClientRect();
+        const hr = h1.getBoundingClientRect();
+        if (cbr.left < hr.right - 2 && cbr.right > hr.left + 2 && cbr.top < hr.bottom - 2 && cbr.bottom > hr.top + 2) {
+          out.push('.cs-close-btn overlaps .cs-h1');
+        }
+      }
+      return out;
+    });
+    expect(
+      issues,
+      `#architecture modal collisions at ${label} (${vp.width}x${vp.height}):\n${issues.map((i) => `  - ${i}`).join('\n')}`
+    ).toEqual([]);
+  }
 });

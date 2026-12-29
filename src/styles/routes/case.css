@@ -352,10 +352,6 @@
     border-right: 0;
   }
 
-  .sq-ed-tab span {
-    opacity: 0.65;
-  }
-
   .sq-ed-tab:hover {
     color: var(--ink);
     background: color-mix(in srgb, var(--ink) 4%, transparent);
@@ -368,8 +364,7 @@
   }
 
   .sq-ed-tab.is-active span {
-    color: var(--case-accent, var(--accent-brass));
-    opacity: 1;
+    color: var(--case-accent-text, var(--accent-brass));
   }
 
   .sq-ed-stage {
@@ -436,12 +431,12 @@
   .sq-ed-ico--trigger,
   .sq-ed-ico--accent {
     border-color: var(--case-accent, var(--accent-brass));
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
   }
 
   .sq-ed-panel.is-open .sq-ed-ico--trigger {
     background: var(--case-accent, var(--accent-brass));
-    color: var(--bg);
+    color: var(--brand-square-ink);
   }
 
   .sq-ed-pill-mini {
@@ -620,7 +615,7 @@
   .sq-ed-card:hover,
   .sq-ed-card.is-selected {
     border-color: var(--case-accent, var(--accent-brass));
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
     background: color-mix(in srgb, var(--case-accent, var(--accent-brass)) 10%, var(--bg));
   }
 
@@ -730,7 +725,7 @@
   .sq-ed-tray-card:hover,
   .sq-ed-tray-card.is-selected {
     border-color: var(--case-accent, var(--accent-brass));
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
     background: color-mix(in srgb, var(--case-accent, var(--accent-brass)) 10%, var(--bg));
   }
 
@@ -884,7 +879,7 @@
     font-size: 0.58rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
     white-space: nowrap;
   }
 
@@ -1081,7 +1076,7 @@
   }
 
   .sq-flow-phase-label span {
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
     font-weight: 500;
   }
 
@@ -1150,7 +1145,7 @@
     font-family: var(--font-mono);
     font-size: 0.66rem;
     letter-spacing: 0.06em;
-    color: var(--case-accent, var(--accent-brass));
+    color: var(--case-accent-text, var(--accent-brass));
     flex-shrink: 0;
   }
 
