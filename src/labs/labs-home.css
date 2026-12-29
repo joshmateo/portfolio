@@ -130,7 +130,7 @@ body:has(.dm-stage) footer .vinyl-bleed {
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg));
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
   flex-shrink: 0;
@@ -213,7 +213,7 @@ body:has(.dm-stage) footer .vinyl-bleed {
   pointer-events: auto;
   user-select: text;
   border: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg));
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
 }
@@ -623,7 +623,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   font-family: var(--font-mono);
   font-size: 0.55rem;
   letter-spacing: 0.07em;
-  opacity: 0.85;
 }
 
 .dm-idx-arrow {

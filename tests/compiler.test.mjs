@@ -1,10 +1,12 @@
+import fs from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTemplate } from '../compiler/components.mjs';
-import { resolveThemeValue, contrastRatio, minifyCss } from '../compiler/tokens.mjs';
+import { renderTemplate, createRegistry } from '../compiler/components.mjs';
+import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
 import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
+import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
 
 describe('renderTemplate()', () => {
   const registry = {
@@ -105,6 +107,47 @@ describe('minifyCss()', () => {
     assert.throws(() => minifyCss('.a { color: var(--ink); }}'), /unbalanced braces/i);
     assert.throws(() => minifyCss('.a { width: calc(100% - 10px; }'), /unbalanced parentheses/i);
     assert.throws(() => minifyCss('.a { width: calc(100%)); }'), /unbalanced parentheses/i);
+  });
+});
+
+describe('validateCssCustomProperties()', () => {
+  const knownTokens = new Set(['ink', 'bg', 'bg-elevated']);
+
+  it('passes for known tokens, local declarations, and dynamic fallbacks', () => {
+    const css = `
+      .card {
+        --local-gap: 12px;
+        color: var(--ink);
+        gap: var(--local-gap);
+        max-height: var(--scroll-h, 520px);
+      }
+    `;
+    assert.doesNotThrow(() => validateCssCustomProperties(css, 'card.css', knownTokens));
+  });
+
+  it('throws with file name and line number on undefined tokens and nested undefined fallbacks', () => {
+    const badCss = `.a {\n  color: var(--does-not-exist);\n}\n`;
+    assert.throws(
+      () => validateCssCustomProperties(badCss, 'bad.css', knownTokens),
+      /bad\.css:2: undefined CSS custom property "--does-not-exist"/
+    );
+
+    const nestedBadCss = `.b {\n  height: var(--dynamic, var(--also-missing));\n}\n`;
+    assert.throws(
+      () => validateCssCustomProperties(nestedBadCss, 'nested.css', knownTokens),
+      /nested\.css:2: undefined CSS custom property "--also-missing"/
+    );
+  });
+
+  it('integrates with validateLabCss() and passes src/labs/_template/lab.css', () => {
+    assert.throws(
+      () => validateLabCss('.x { color: var(--missing); }', 'src/labs/demo/lab.css', knownTokens),
+      /src\/labs\/demo\/lab\.css:1: undefined CSS custom property "--missing"/
+    );
+
+    const { tokenNames } = buildCss(JSON.parse(fs.readFileSync('src/tokens.json', 'utf8')));
+    const rawTemplateCss = fs.readFileSync('src/labs/_template/lab.css', 'utf8');
+    assert.doesNotThrow(() => validateLabCss(rawTemplateCss, 'src/labs/_template/lab.css', tokenNames));
   });
 });
 
@@ -366,3 +409,392 @@ describe('Labs gate exemptions & shared OG fallback', () => {
     assert.throws(() => validateSocialMetadata(data), /duplicate title/);
   });
 });
+
+describe('Agent-only design system catalog', () => {
+  it('references/catalog.md stays in sync with tokens, components, and styles', () => {
+    const expected = buildSystemCatalog();
+    const actual = fs.readFileSync(CATALOG_PATH, 'utf8');
+    assert.equal(
+      actual,
+      expected,
+      'Design system catalog is out of sync. Run: node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs'
+    );
+  });
+});
+
+describe('Composable <ui-*> registry components', () => {
+  const minimalSite = {
+    site: {
+      name: 'Josh Mateo',
+      domain: 'https://joshmateo.com',
+      author: 'Josh Mateo',
+      defaultDescription: 'Product Design Leader.',
+      favicon: '/media/favicon.png',
+      gtagId: 'G-TEST1234',
+      fallbackYear: 2026,
+    },
+    nav: [
+      { id: 'work', label: 'Work', href: '/#work', homeHref: '#work' },
+      { id: 'writing', label: 'Writing', href: '/#writing', homeHref: '#writing' },
+      { id: 'about', label: 'About', href: '/about.html' },
+      { id: 'labs', label: 'Labs', href: '/labs/' },
+      { id: 'resume', label: 'Resume', href: '/media/JoshMateo-Resume.pdf', download: 'JoshMateo-Resume.pdf', slot: 'actions' },
+    ],
+    footerNav: [
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/joshmateo/', external: true },
+      { label: 'GitHub', href: 'https://github.com/joshmateo', external: true },
+      { label: 'RSS', href: '/rss.xml', external: false },
+    ],
+    writing: [
+      {
+        slug: 'blending-brand-and-product',
+        title: 'Blending Brand and Product',
+        meta: 'Medium · 2024',
+        glyph: 'blending-brand-and-product',
+        summary: 'Connecting brand systems with product foundations.',
+        href: '/writing/blending-brand-and-product.html',
+        external: false,
+        featured: true,
+        featuredOrder: 1,
+      },
+      {
+        slug: 'breaking-the-monotony',
+        title: 'Breaking the Monotony',
+        meta: 'DSW Day · Keynote · 2023',
+        glyph: 'breaking-the-monotony',
+        summary: 'Keeping design systems energized.',
+        href: 'https://example.com/keynote',
+        action: 'View keynote deck ↗',
+        external: true,
+        featured: true,
+        featuredOrder: 2,
+      },
+      {
+        slug: 'archived-note',
+        title: 'Archived Note',
+        meta: 'Blog · 2022',
+        summary: 'Should be excluded when limit is 2.',
+        href: '/writing/archived-note.html',
+        external: false,
+        featured: false,
+      },
+    ],
+    projects: [],
+    pages: {
+      test: {
+        url: '/test.html',
+        title: 'Test',
+        ogTitle: 'Test',
+        ogDescription: 'Test',
+        ogImage: '/media/cover.png',
+      },
+    },
+  };
+
+  const registry = createRegistry(minimalSite, 'csshash1', { core: 'jshash1' });
+
+  it('<ui-brand-glyph> renders all 6 brands, forwards attributes, and throws on unknown name', () => {
+    for (const brand of ['netflix', 'spotify', 'square', 'amplify', 'barbarian', 'home']) {
+      const svg = renderTemplate(`<ui-brand-glyph name="${brand}" />`, registry);
+      assert.match(svg, /^<svg class="case-hero-glyph" viewBox="0 0 88 88" fill="none" aria-hidden="true">[\s\S]+<\/svg>$/);
+    }
+
+    const forwarded = renderTemplate(
+      '<ui-brand-glyph name="spotify" class="hover-plate-glyph" data-brand="spotify" hidden />',
+      registry
+    );
+    assert.ok(forwarded.includes('class="hover-plate-glyph"'));
+    assert.ok(forwarded.includes('data-brand="spotify"'));
+    assert.ok(forwarded.includes(' hidden>'));
+
+    assert.throws(
+      () => renderTemplate('<ui-brand-glyph name="unknown" />', registry),
+      /Unknown <ui-brand-glyph name="unknown">/
+    );
+  });
+
+  it('<ui-quote variant="career"> matches <ui-career-quote> while default <ui-quote> emits .editorial-quote-band', () => {
+    const viaVariant = renderTemplate(
+      '<ui-quote variant="career" kicker="Reflection · Craft">Systems <em>scale</em> craft.</ui-quote>',
+      registry
+    );
+    const viaAlias = renderTemplate(
+      '<ui-career-quote kicker="Reflection · Craft">Systems <em>scale</em> craft.</ui-career-quote>',
+      registry
+    );
+    assert.equal(viaVariant, viaAlias);
+    assert.match(viaVariant, /^<div class="about-spine-quote-band">\s*<div class="quote-plate quote-plate--career">/);
+
+    const defaultQuote = renderTemplate('<ui-quote kicker="Principle">Craft endures.</ui-quote>', registry);
+    assert.match(defaultQuote, /^<section class="editorial-quote-band">/);
+    assert.ok(!defaultQuote.includes('quote-plate--career'));
+  });
+
+  it('<ui-featured-writing limit="2" /> delegates to <ui-writing-card> formatting', () => {
+    const html = renderTemplate('<ui-featured-writing limit="2" />', registry);
+    const expectedFirstCard = renderTemplate(
+      '<ui-writing-card meta="Medium · 2024" glyph="blending-brand-and-product" title="Blending Brand and Product" hook="Connecting brand systems with product foundations." href="/writing/blending-brand-and-product.html" external="false" />',
+      registry
+    );
+    const expectedSecondCard = renderTemplate(
+      '<ui-writing-card meta="DSW Day · Keynote · 2023" glyph="breaking-the-monotony" title="Breaking the Monotony" hook="Keeping design systems energized." href="https://example.com/keynote" action="View keynote deck ↗" external="true" />',
+      registry
+    );
+
+    assert.ok(html.includes(expectedFirstCard));
+    assert.ok(html.includes(expectedSecondCard));
+    assert.ok(html.includes('Medium · Article</span>'));
+    assert.ok(html.includes('<span>2024</span>'));
+    assert.ok(html.includes('DSW Day · Keynote</span>'));
+    assert.ok(html.includes('<span>2023</span>'));
+    assert.ok(!html.includes('Archived Note'));
+  });
+
+  it('<ui-layout> renders primary masthead links and external footerNav links from siteData', () => {
+    const page = renderTemplate('<ui-layout page="test" mode="custom" active="about"><p>Body</p></ui-layout>', registry);
+    assert.ok(page.includes('<a href="/#work">Work</a>'));
+    assert.ok(page.includes('<a href="/#writing">Writing</a>'));
+    assert.ok(page.includes('<a href="/about.html" aria-current="page">About</a>'));
+    assert.ok(page.includes('<a href="/labs/">Labs</a>'));
+    assert.ok(page.includes('class="mast-resume-link" href="/media/JoshMateo-Resume.pdf" download="JoshMateo-Resume.pdf"'));
+    assert.ok(page.includes('<li><a href="https://www.linkedin.com/in/joshmateo/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>'));
+    assert.ok(page.includes('<li><a href="https://github.com/joshmateo" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>'));
+    assert.ok(page.includes('<li><a href="/rss.xml">RSS</a></li>'));
+  });
+});
+
+describe('Route-scoped CSS bundles & guardrails', () => {
+  it('validateRouteCss() accepts valid layered rules and rejects hardcoded colors, undefined vars, and unlayered rules', () => {
+    const tokenNames = new Set(['ink', 'bg', 'line']);
+    const coreLocalDefs = new Set(['surface-card']);
+    const validCss = `
+      @layer tokens, base, layout, components, utilities, labs;
+      @layer layout {
+        .hero {
+          --local-gap: 12px;
+          color: var(--ink);
+          background: var(--surface-card);
+          gap: var(--local-gap);
+          max-height: var(--dynamic-h, 420px);
+          mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+        }
+      }
+      @layer components {
+        .card { border-color: var(--line); }
+      }
+    `;
+    assert.doesNotThrow(() => validateRouteCss(validCss, 'src/styles/routes/home.css', tokenNames, coreLocalDefs));
+
+    assert.throws(
+      () => validateRouteCss('@layer layout { .bad { color: #ff0000; } }', 'home.css', tokenNames, coreLocalDefs),
+      /Design token lint failed:[\s\S]*hardcoded color/
+    );
+    assert.throws(
+      () => validateRouteCss('@layer components { .bad { background: rgb(12, 13, 15); } }', 'home.css', tokenNames, coreLocalDefs),
+      /Design token lint failed:[\s\S]*hardcoded color/
+    );
+    assert.throws(
+      () => validateRouteCss('@layer layout { .bad { color: var(--missing); } }', 'home.css', tokenNames, coreLocalDefs),
+      /Design token lint failed:[\s\S]*undefined CSS custom property "--missing"/
+    );
+    assert.throws(
+      () => validateRouteCss('.unlayered { color: var(--ink); }', 'home.css', tokenNames, coreLocalDefs),
+      /Design token lint failed:[\s\S]*@layer layout/
+    );
+  });
+
+  it('buildCss() emits routeStyles for home, about, case, and article and keeps main.css <= 95KB', () => {
+    const tokens = JSON.parse(fs.readFileSync('src/tokens.json', 'utf8'));
+    const { compiled, hash, coreLocalDefs, routeStyles } = buildCss(tokens);
+
+    assert.match(hash, /^[0-9a-f]{8}$/);
+    assert.ok(Buffer.byteLength(compiled, 'utf8') <= 95 * 1024);
+    assert.ok(coreLocalDefs instanceof Set && coreLocalDefs.size > 0);
+
+    for (const route of ['home', 'about', 'case', 'article']) {
+      const entry = routeStyles[route];
+      assert.ok(entry, `expected routeStyles.${route} to be generated`);
+      assert.match(entry.hash, /^[0-9a-f]{8}$/);
+      assert.ok(entry.bytes > 0);
+      assert.ok(entry.compiled.includes('@layer tokens,base,layout,components,utilities,labs;'));
+    }
+  });
+
+  it('<ui-layout> emits matching route CSS links for object cssHash and stays backward compatible with string cssHash', () => {
+    const routeSite = {
+      site: {
+        name: 'Josh Mateo',
+        domain: 'https://joshmateo.com',
+        author: 'Josh Mateo',
+        defaultDescription: 'Product Design Leader.',
+        favicon: '/media/favicon.png',
+        gtagId: 'G-TEST1234',
+        fallbackYear: 2026,
+      },
+      nav: [],
+      footerNav: [],
+      projects: [
+        {
+          slug: 'spotify-encore',
+          label: 'Spotify Encore',
+          tag: 'Spotify',
+          role: 'Design Systems Lead',
+          scope: 'Design System',
+          href: '/work/spotify-encore.html',
+        },
+      ],
+      articles: [
+        {
+          slug: 'blending-brand-and-product',
+          title: 'Blending Brand and Product',
+          category: 'Article',
+          href: '/writing/blending-brand-and-product.html',
+        },
+      ],
+      pages: {
+        index: { url: '/', title: 'Home', ogTitle: 'Home', ogDescription: 'Home', ogImage: '/media/cover.png' },
+        about: { url: '/about.html', title: 'About', ogTitle: 'About', ogDescription: 'About', ogImage: '/media/cover.png' },
+        'spotify-encore': { url: '/work/spotify-encore.html', title: 'Spotify', ogTitle: 'Spotify', ogDescription: 'Spotify', ogImage: '/media/cover.png' },
+        'blending-brand-and-product': { url: '/writing/blending-brand-and-product.html', title: 'Blending', ogTitle: 'Blending', ogDescription: 'Blending', ogImage: '/media/cover.png' },
+        '404': { url: '/404.html', title: '404', ogTitle: '404', ogDescription: '404', ogImage: '/media/cover.png', noindex: true },
+        'writing-index': { url: '/writing/', title: 'Writing', ogTitle: 'Writing', ogDescription: 'Writing', ogImage: '/media/cover.png' },
+        'labs-index': { url: '/labs/', title: 'Labs', ogTitle: 'Labs', ogDescription: 'Labs', ogImage: '/media/cover.png' },
+      },
+    };
+
+    const objectRegistry = createRegistry(
+      routeSite,
+      { main: 'main1111', home: 'home2222', about: 'abou3333', case: 'case4444', article: 'arti5555' },
+      { core: 'core1111' }
+    );
+
+    const expectedByPage = [
+      { tmpl: '<ui-layout page="index" mode="custom"><p>Home</p></ui-layout>', routeHref: '/styles/home.css?v=home2222' },
+      { tmpl: '<ui-layout page="about" mode="custom"><p>About</p></ui-layout>', routeHref: '/styles/about.css?v=abou3333' },
+      { tmpl: '<ui-layout page="spotify-encore" mode="case" headline="Encore"><p>Case</p></ui-layout>', routeHref: '/styles/case.css?v=case4444' },
+      { tmpl: '<ui-layout page="blending-brand-and-product" mode="article"><p>Article</p></ui-layout>', routeHref: '/styles/article.css?v=arti5555' },
+    ];
+
+    for (const { tmpl, routeHref } of expectedByPage) {
+      const html = renderTemplate(tmpl, objectRegistry);
+      assert.ok(html.includes('<link rel="stylesheet" href="/styles/main.css?v=main1111">'));
+      assert.ok(html.includes(`<link rel="stylesheet" href="${routeHref}">`));
+    }
+
+    for (const customPage of ['404', 'writing-index', 'labs-index']) {
+      const html = renderTemplate(`<ui-layout page="${customPage}" mode="custom"><p>Custom</p></ui-layout>`, objectRegistry);
+      assert.ok(html.includes('<link rel="stylesheet" href="/styles/main.css?v=main1111">'));
+      assert.doesNotMatch(html, /\/styles\/(?:home|about|case|article)\.css/);
+    }
+
+    const legacyRegistry = createRegistry(routeSite, 'legacy12', { core: 'core1111' });
+    const legacyHome = renderTemplate('<ui-layout page="index" mode="custom"><p>Home</p></ui-layout>', legacyRegistry);
+    assert.ok(legacyHome.includes('<link rel="stylesheet" href="/styles/main.css?v=legacy12">'));
+    assert.doesNotMatch(legacyHome, /\/styles\/home\.css/);
+  });
+
+  it('validateOutput() verifies route stylesheets and enforces infinite hover ban on non-index pages', () => {
+    const validRoutes = new Set(['/', '/about.html']);
+    const aboutHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="/styles/main.css?v=m1">
+      <link rel="stylesheet" href="/styles/about.css?v=a1">
+      <script src="/scripts/core.js?v=c1" defer></script>
+    </head><body>
+      <main id="main"><h1>About</h1></main>
+    </body></html>`;
+
+    assert.doesNotThrow(() =>
+      validateOutput(
+        aboutHtml,
+        'about.html',
+        validRoutes,
+        ['/styles/main.css?v=m1', '/styles/about.css?v=a1'],
+        ['/scripts/core.js?v=c1'],
+        '.about-spine-item:hover { animation: lift 0.3s 1 forwards; }',
+        { isLab: false }
+      )
+    );
+
+    const htmlMissingRouteCss = aboutHtml.replace('<link rel="stylesheet" href="/styles/about.css?v=a1">', '');
+    assert.throws(
+      () =>
+        validateOutput(
+          htmlMissingRouteCss,
+          'about.html',
+          validRoutes,
+          ['/styles/main.css?v=m1', '/styles/about.css?v=a1'],
+          ['/scripts/core.js?v=c1'],
+          ''
+        ),
+      /missing compiled stylesheet import \/styles\/about\.css\?v=a1/
+    );
+
+    assert.throws(
+      () =>
+        validateOutput(
+          aboutHtml,
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          ''
+        ),
+      /missing file on disk for \/styles\/about\.css/
+    );
+
+    assert.throws(
+      () =>
+        validateOutput(
+          aboutHtml,
+          'about.html',
+          validRoutes,
+          ['/styles/main.css?v=m1', '/styles/about.css?v=a1'],
+          ['/scripts/core.js?v=c1'],
+          '.about-spine-item:hover { animation: spin 1s infinite; }',
+          { isLab: false }
+        ),
+      /infinite animation/i
+    );
+
+    assert.throws(
+      () =>
+        validateOutput(
+          aboutHtml,
+          'about.html',
+          validRoutes,
+          ['/styles/main.css?v=m1', '/styles/about.css?v=a1'],
+          ['/scripts/core.js?v=c1'],
+          '.next-card:is(:hover, :focus-visible) .next-glyph { animation: spin 1s infinite; }',
+          { isLab: false }
+        ),
+      /infinite animation/i
+    );
+  });
+
+  it('validateRouteCss() rejects @layer layout-custom, unclosed braces, and ignores color words or /* inside strings', () => {
+    const known = new Set(['ink']);
+    const safeCss = `
+      @layer components {
+        .tag::after { content: "red /* safe"; }
+        .mark { background-image: url('/media/white-mark.svg'); color: var(--ink); }
+      }
+    `;
+    assert.doesNotThrow(() => validateRouteCss(safeCss, 'src/styles/routes/home.css', known));
+
+    assert.throws(
+      () => validateRouteCss('@layer layout-custom { .a { color: var(--ink); } }', 'src/styles/routes/home.css', known),
+      /Design token lint failed:[\s\S]*@layer layout \{ \.\.\. \} or @layer components \{ \.\.\. \}/
+    );
+
+    assert.throws(
+      () => validateRouteCss('@layer layout { .a { color: var(--ink); }', 'src/styles/routes/home.css', known),
+      /unclosed "\{"/
+    );
+
+    assert.throws(
+      () => validateRouteCss('@layer components { .a { background: url("data:image/svg+xml;utf8,<svg fill=\'#ff0000\'/>"); } }', 'src/styles/routes/home.css', known),
+      /hardcoded color/
+    );
+  });
+});
+

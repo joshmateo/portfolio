@@ -102,7 +102,15 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let rel = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '');
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(reqUrl.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
+  let rel = decodedPath.replace(/^\/+/, '');
   if (!rel || rel.endsWith('/')) rel = path.join(rel, 'index.html');
 
   const candidate = path.resolve(distDir, rel);

@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import crypto from 'node:crypto';
-import { read } from './utils.mjs';
+import { SRC, read } from './utils.mjs';
 
 
 // ---------------------------------------------------------------------------
@@ -115,16 +117,24 @@ function validateWcagContrast(tokens) {
   }
 }
 
+function stripCommentsAndStrings(rawCss) {
+  return rawCss.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) =>
+    m.replace(/[^\n]/g, ' ')
+  );
+}
+
 function minifyCss(raw) {
   const placeholders = [];
   const stash = (m) => {
     placeholders.push(m);
     return `__STR${placeholders.length - 1}__`;
   };
+  // Single-pass alternation ensures "/*" inside quoted strings or URLs never swallows rules
   const masked = raw
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:[^)"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+)\s*\)/gi, stash)
-    .replace(/(["'])(?:\\.|(?!\1).)*\1/g, stash);
+    .replace(/\/\*[\s\S]*?\*\/|url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:[^)"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+)\s*\)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/gi, (m) => {
+      if (m.startsWith('/*')) return '';
+      return stash(m);
+    });
 
   const compacted = masked
     .replace(/\s+/g, ' ')
@@ -156,6 +166,147 @@ function minifyCss(raw) {
   return compacted.replace(/__STR(\d+)__/g, (_, i) => placeholders[Number(i)]);
 }
 
+function collectUndefinedCssVars(rawCss, fileLabel, knownTokens, extraLocalDefs = new Set()) {
+  const errors = [];
+  if (!rawCss || !rawCss.trim()) return errors;
+
+  // Blank block comments and quoted string interiors in one pass while preserving offsets/newlines
+  const cleaned = stripCommentsAndStrings(rawCss);
+
+  const localDefs = new Set();
+  for (const m of cleaned.matchAll(/--([a-zA-Z0-9_-]+)\s*:/g)) {
+    localDefs.add(m[1]);
+  }
+
+  const varRe = /\bvar\(\s*--([a-zA-Z0-9_-]+)\s*([,)])/g;
+  let match;
+  while ((match = varRe.exec(cleaned)) !== null) {
+    const [, name, delim] = match;
+    if (delim === ',') continue;
+    if (!knownTokens?.has(name) && !localDefs.has(name) && !extraLocalDefs?.has(name)) {
+      const line = cleaned.slice(0, match.index).split('\n').length;
+      errors.push(
+        `${fileLabel}:${line}: undefined CSS custom property "--${name}" (define in src/tokens.json, declare locally, or provide a var(--${name}, fallback) default)`
+      );
+    }
+  }
+  return errors;
+}
+
+function validateCssCustomProperties(rawCss, fileLabel, knownTokens, extraLocalDefs = new Set()) {
+  const errors = collectUndefinedCssVars(rawCss, fileLabel, knownTokens, extraLocalDefs);
+  if (errors.length > 0) {
+    throw new Error(`Undefined CSS custom property lint failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
+function collectLiteralColorErrors(css, fileLabel) {
+  const errors = [];
+  const reported = new Set();
+  const literalColor = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i;
+
+  // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
+  // Single-pass strip preserves newlines and keeps non-mask data: URIs visible for hex checks
+  // while blanking comments ("/*") and plain quoted strings ("red", "/media/white.svg").
+  const cleaned = css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) => {
+    if (m.startsWith('/*')) return m.replace(/[^\n]/g, ' ');
+    if (/^['"]\s*data:/i.test(m)) return m;
+    return `${m[0]}${m.slice(1, -1).replace(/[^\n]/g, ' ')}${m[m.length - 1]}`;
+  });
+
+  const declRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
+  let decl;
+  while ((decl = declRe.exec(cleaned)) !== null) {
+    const [, prop, value] = decl;
+    if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
+    if (literalColor.test(value)) {
+      const line = cleaned.slice(0, decl.index).split('\n').length;
+      const key = `${line}:${prop}`;
+      if (!reported.has(key)) {
+        reported.add(key);
+        errors.push(`${fileLabel}:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
+      }
+    }
+  }
+
+  // Catch embedded literal colors inside data: URIs containing ";" (e.g. data:image/svg+xml;utf8,...)
+  const dataDeclRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]*url\(\s*(['"])\s*data:(?:(?!\3)[\s\S])*\3\s*\)[^;{}]*)/gi;
+  while ((decl = dataDeclRe.exec(cleaned)) !== null) {
+    const [, prop, value] = decl;
+    if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
+    if (literalColor.test(value)) {
+      const line = cleaned.slice(0, decl.index).split('\n').length;
+      const key = `${line}:${prop}`;
+      if (!reported.has(key)) {
+        reported.add(key);
+        errors.push(`${fileLabel}:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
+      }
+    }
+  }
+  return errors;
+}
+
+function collectRouteLayerErrors(rawCss, fileLabel) {
+  const errors = [];
+  const cleaned = stripCommentsAndStrings(rawCss);
+  const lineAt = (idx) => cleaned.slice(0, idx).split('\n').length;
+
+  let depth = 0;
+  let buf = '';
+  let bufStart = 0;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '{') {
+      if (depth === 0) {
+        const header = buf.trim().replace(/\s+/g, ' ');
+        if (!/^@layer\s+(?:layout|components)$/.test(header)) {
+          errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${header.slice(0, 60)}")`);
+        }
+        buf = '';
+      }
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth < 0) {
+        errors.push(`${fileLabel}:${lineAt(i)}: unmatched closing "}"`);
+        break;
+      }
+      if (depth === 0) buf = '';
+    } else if (ch === ';' && depth === 0) {
+      const stmt = buf.trim().replace(/\s+/g, ' ');
+      if (stmt && !/^@layer\s+[a-z0-9_.,\s-]+$/i.test(stmt)) {
+        errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${stmt.slice(0, 60)}")`);
+      }
+      buf = '';
+    } else if (depth === 0) {
+      if (!buf.trim() && ch.trim()) bufStart = i;
+      buf += ch;
+    }
+  }
+  if (depth > 0) {
+    errors.push(`${fileLabel}:${lineAt(cleaned.length)}: unclosed "{" (${depth} open block${depth === 1 ? '' : 's'})`);
+  } else if (depth === 0 && buf.trim()) {
+    errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... }`);
+  }
+  return errors;
+}
+
+function collectRouteCssErrors(rawCss, fileLabel, tokenNames, extraLocalDefs = new Set()) {
+  if (!rawCss || !rawCss.trim()) return [];
+  return [
+    ...collectLiteralColorErrors(rawCss, fileLabel),
+    ...collectUndefinedCssVars(rawCss, fileLabel, tokenNames, extraLocalDefs),
+    ...collectRouteLayerErrors(rawCss, fileLabel),
+  ];
+}
+
+function validateRouteCss(rawCss, fileLabel, tokenNames, extraLocalDefs = new Set()) {
+  const errors = collectRouteCssErrors(rawCss, fileLabel, tokenNames, extraLocalDefs);
+  if (errors.length > 0) {
+    throw new Error(`Design token lint failed:\n- ${errors.join('\n- ')}`);
+  }
+}
+
 function buildCss(tokens) {
   const { primitives = {}, themes = {} } = tokens;
   if (!themes.ink || !themes.paper) {
@@ -168,6 +319,7 @@ function buildCss(tokens) {
     ...(primitives.layout || {}),
     ...Object.fromEntries(Object.entries(primitives.type || {}).map(([k, v]) => [`type-${k}`, v])),
     ...(primitives.space || {}),
+    ...(primitives.motion || {}),
   };
 
   const toVars = (obj) =>
@@ -176,27 +328,28 @@ function buildCss(tokens) {
       .join('\n');
 
   const inkVars = { ...sharedVars, ...themes.ink };
+  const tokenNames = new Set([...Object.keys(inkVars), ...Object.keys(themes.paper)]);
+  const themeColors = {
+    ink: resolveThemeValue('bg', themes.ink, primitives),
+    paper: resolveThemeValue('bg', { ...themes.ink, ...themes.paper }, primitives),
+  };
   const tokenCss = `:root {\n${toVars(inkVars)}\n}\n\n[data-theme="paper"] {\n${toVars(themes.paper)}\n}`;
 
   const layerNames = ['base', 'layout', 'components', 'utilities'];
-  const styleErrors = [];
-  const layerCss = layerNames.map((name) => {
-    const css = read(`src/styles/${name}.css`).trim();
-
-    // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
-    // Comments are blanked but their newlines kept so reported line numbers stay accurate.
-    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
-    const literalColor = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i;
-    const declRe = /(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
-    let decl;
-    while ((decl = declRe.exec(stripped)) !== null) {
-      const [, prop, value] = decl;
-      if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
-      if (literalColor.test(value)) {
-        const line = stripped.slice(0, decl.index).split('\n').length;
-        styleErrors.push(`src/styles/${name}.css:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
-      }
+  const layerSources = layerNames.map((name) => ({ name, css: read(`src/styles/${name}.css`).trim() }));
+  const coreLocalDefs = new Set();
+  for (const { css } of layerSources) {
+    const cleaned = stripCommentsAndStrings(css);
+    for (const m of cleaned.matchAll(/--([a-zA-Z0-9_-]+)\s*:/g)) {
+      coreLocalDefs.add(m[1]);
     }
+  }
+
+  const styleErrors = [];
+  const layerCss = layerSources.map(({ name, css }) => {
+    const fileLabel = `src/styles/${name}.css`;
+    styleErrors.push(...collectLiteralColorErrors(css, fileLabel));
+    styleErrors.push(...collectUndefinedCssVars(css, fileLabel, tokenNames, coreLocalDefs));
 
     const indented = css
       .split('\n')
@@ -205,20 +358,53 @@ function buildCss(tokens) {
     return `@layer ${name} {\n${indented}\n}`;
   });
 
+  const routeNames = ['home', 'about', 'case', 'article'];
+  const routeOrderDecl = '@layer tokens, base, layout, components, utilities, labs;';
+  const routeRawEntries = [];
+  for (const route of routeNames) {
+    const routeRel = `src/styles/routes/${route}.css`;
+    if (!fs.existsSync(path.join(SRC, 'styles', 'routes', `${route}.css`))) continue;
+    const rawRoute = read(routeRel).trim();
+    if (!rawRoute) continue;
+    styleErrors.push(...collectRouteCssErrors(rawRoute, routeRel, tokenNames, coreLocalDefs));
+    routeRawEntries.push({ route, rawRoute });
+  }
+
   if (styleErrors.length > 0) {
     throw new Error(`Design token lint failed:\n- ${styleErrors.join('\n- ')}`);
   }
 
   const banner = '/* GENERATED BY build.mjs — edit src/tokens.json or src/styles/ instead */\n';
   const rawCompiled = [
-    '@layer tokens, base, layout, components, utilities, labs;',
+    routeOrderDecl,
     `@layer tokens {${tokenCss}}`,
     ...layerCss,
   ].join('\n');
   const compiled = banner + minifyCss(rawCompiled) + '\n';
-
   const hash = crypto.createHash('sha256').update(compiled).digest('hex').slice(0, 8);
-  return { compiled, hash };
+
+  const routeStyles = {};
+  for (const { route, rawRoute } of routeRawEntries) {
+    const strippedOrder = rawRoute.replace(/^\s*@layer\s+tokens\s*,\s*base\s*,\s*layout\s*,\s*components\s*,\s*utilities\s*,\s*labs\s*;\s*/i, '');
+    const routeBanner = `/* GENERATED BY build.mjs — edit src/tokens.json or src/styles/routes/${route}.css instead */\n`;
+    const routeCompiled = routeBanner + minifyCss(`${routeOrderDecl}\n${strippedOrder}`) + '\n';
+    const routeHash = crypto.createHash('sha256').update(routeCompiled).digest('hex').slice(0, 8);
+    routeStyles[route] = {
+      compiled: routeCompiled,
+      hash: routeHash,
+      bytes: Buffer.byteLength(routeCompiled, 'utf8'),
+    };
+  }
+
+  return { compiled, hash, tokenNames, themeColors, coreLocalDefs, routeStyles };
 }
 
-export { resolveThemeValue, contrastRatio, validateWcagContrast, minifyCss, buildCss };
+export {
+  resolveThemeValue,
+  contrastRatio,
+  validateWcagContrast,
+  validateCssCustomProperties,
+  validateRouteCss,
+  minifyCss,
+  buildCss,
+};

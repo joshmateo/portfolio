@@ -56,9 +56,10 @@ function runDevBuild(trigger = 'initial') {
 
 runDevBuild('initial');
 
+const devAuthor = process.env.DEV_AUTHOR ?? '1';
 const server = spawn(process.execPath, [path.join(ROOT, 'tests', 'visual', 'serve-dist.mjs')], {
   stdio: 'inherit',
-  env: { ...process.env, PW_PORT: PORT, DEV_AUTHOR: '1' },
+  env: { ...process.env, PW_PORT: PORT, DEV_AUTHOR: devAuthor },
 });
 
 let timer = null;

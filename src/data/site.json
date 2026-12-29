@@ -42,10 +42,11 @@
     }
   },
   "nav": [
-    { "id": "work", "label": "Work", "href": "/" },
+    { "id": "work", "label": "Work", "href": "/#work", "homeHref": "#work" },
+    { "id": "writing", "label": "Writing", "href": "/#writing", "homeHref": "#writing" },
     { "id": "about", "label": "About", "href": "/about.html" },
     { "id": "labs", "label": "Labs", "href": "/labs/" },
-    { "id": "resume", "label": "Resume", "href": "/media/JoshMateo-Resume.pdf", "external": true }
+    { "id": "resume", "label": "Resume", "href": "/media/JoshMateo-Resume.pdf", "download": "JoshMateo-Resume.pdf", "slot": "actions" }
   ],
   "footerNav": [
     { "label": "LinkedIn", "href": "https://www.linkedin.com/in/joshmateo/", "external": true },
@@ -99,7 +100,7 @@
       "years": "2015–2016",
       "role": "Product Designer",
       "responsibilities": "Product design · Research",
-      "scope": "Oneline store · Retail POS · Square Dashboard",
+      "scope": "Online store · Retail POS · Square Dashboard",
       "accent": "var(--brand-square)",
       "accentText": "var(--brand-square-text)",
       "heroLead": "Online",

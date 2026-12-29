@@ -10,7 +10,7 @@
 
 .tpl-top-band {
   border-bottom: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 55%, var(--bg));
 }
 
 .tpl-top-band-inner {
@@ -44,7 +44,7 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg));
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.58rem;
@@ -64,7 +64,7 @@
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg));
 }
 
 .tpl-switch-kicker {
@@ -124,7 +124,7 @@
 .tpl-top-rail-head {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
-  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg));
 }
 
 .tpl-rail-cell {
@@ -233,7 +233,7 @@
 .tpl-stage-frame {
   position: relative;
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg));
 }
 
 .tpl-cross {
@@ -327,7 +327,7 @@
 .tpl-dossier-rail {
   display: flex;
   flex-direction: column;
-  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg));
 }
 
 .tpl-dos-row {

@@ -436,7 +436,7 @@ let theme = {
 function syncTheme() {
   const s = getComputedStyle(document.documentElement);
   const bg = s.getPropertyValue('--bg').trim() || '#0c0d0f';
-  const surface = s.getPropertyValue('--surface').trim() || '#131518';
+  const surface = s.getPropertyValue('--bg-elevated').trim() || '#131518';
   const ink = s.getPropertyValue('--ink').trim() || '#f2f3f5';
   const muted = s.getPropertyValue('--ink-muted').trim() || '#8c919b';
   const plum = s.getPropertyValue('--accent-plum').trim() || '#c96ae8';
