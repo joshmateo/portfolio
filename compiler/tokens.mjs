@@ -117,16 +117,24 @@ function validateWcagContrast(tokens) {
   }
 }
 
+function stripCommentsAndStrings(rawCss) {
+  return rawCss.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) =>
+    m.replace(/[^\n]/g, ' ')
+  );
+}
+
 function minifyCss(raw) {
   const placeholders = [];
   const stash = (m) => {
     placeholders.push(m);
     return `__STR${placeholders.length - 1}__`;
   };
+  // Single-pass alternation ensures "/*" inside quoted strings or URLs never swallows rules
   const masked = raw
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:[^)"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+)\s*\)/gi, stash)
-    .replace(/(["'])(?:\\.|(?!\1).)*\1/g, stash);
+    .replace(/\/\*[\s\S]*?\*\/|url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:[^)"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')+)\s*\)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/gi, (m) => {
+      if (m.startsWith('/*')) return '';
+      return stash(m);
+    });
 
   const compacted = masked
     .replace(/\s+/g, ' ')
@@ -162,10 +170,8 @@ function collectUndefinedCssVars(rawCss, fileLabel, knownTokens, extraLocalDefs 
   const errors = [];
   if (!rawCss || !rawCss.trim()) return errors;
 
-  // Blank block comments and quoted string interiors while preserving offsets/newlines
-  const cleaned = rawCss
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (m) => m.replace(/[^\n]/g, ' '));
+  // Blank block comments and quoted string interiors in one pass while preserving offsets/newlines
+  const cleaned = stripCommentsAndStrings(rawCss);
 
   const localDefs = new Set();
   for (const m of cleaned.matchAll(/--([a-zA-Z0-9_-]+)\s*:/g)) {
@@ -196,18 +202,45 @@ function validateCssCustomProperties(rawCss, fileLabel, knownTokens, extraLocalD
 
 function collectLiteralColorErrors(css, fileLabel) {
   const errors = [];
-  // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
-  // Comments are blanked but their newlines kept so reported line numbers stay accurate.
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  const reported = new Set();
   const literalColor = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i;
-  const declRe = /(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
+
+  // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
+  // Single-pass strip preserves newlines and keeps non-mask data: URIs visible for hex checks
+  // while blanking comments ("/*") and plain quoted strings ("red", "/media/white.svg").
+  const cleaned = css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) => {
+    if (m.startsWith('/*')) return m.replace(/[^\n]/g, ' ');
+    if (/^['"]\s*data:/i.test(m)) return m;
+    return `${m[0]}${m.slice(1, -1).replace(/[^\n]/g, ' ')}${m[m.length - 1]}`;
+  });
+
+  const declRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
   let decl;
-  while ((decl = declRe.exec(stripped)) !== null) {
+  while ((decl = declRe.exec(cleaned)) !== null) {
     const [, prop, value] = decl;
     if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
     if (literalColor.test(value)) {
-      const line = stripped.slice(0, decl.index).split('\n').length;
-      errors.push(`${fileLabel}:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
+      const line = cleaned.slice(0, decl.index).split('\n').length;
+      const key = `${line}:${prop}`;
+      if (!reported.has(key)) {
+        reported.add(key);
+        errors.push(`${fileLabel}:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
+      }
+    }
+  }
+
+  // Catch embedded literal colors inside data: URIs containing ";" (e.g. data:image/svg+xml;utf8,...)
+  const dataDeclRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]*url\(\s*(['"])\s*data:(?:(?!\3)[\s\S])*\3\s*\)[^;{}]*)/gi;
+  while ((decl = dataDeclRe.exec(cleaned)) !== null) {
+    const [, prop, value] = decl;
+    if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
+    if (literalColor.test(value)) {
+      const line = cleaned.slice(0, decl.index).split('\n').length;
+      const key = `${line}:${prop}`;
+      if (!reported.has(key)) {
+        reported.add(key);
+        errors.push(`${fileLabel}:${line}: hardcoded color in "${prop}: ${value.trim()}" (use a token from src/tokens.json)`);
+      }
     }
   }
   return errors;
@@ -215,19 +248,19 @@ function collectLiteralColorErrors(css, fileLabel) {
 
 function collectRouteLayerErrors(rawCss, fileLabel) {
   const errors = [];
-  const cleaned = rawCss
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (m) => m.replace(/[^\n]/g, ' '));
+  const cleaned = stripCommentsAndStrings(rawCss);
+  const lineAt = (idx) => cleaned.slice(0, idx).split('\n').length;
 
   let depth = 0;
   let buf = '';
+  let bufStart = 0;
   for (let i = 0; i < cleaned.length; i++) {
     const ch = cleaned[i];
     if (ch === '{') {
       if (depth === 0) {
         const header = buf.trim().replace(/\s+/g, ' ');
-        if (!/^@layer\s+(?:layout|components)\b/.test(header)) {
-          errors.push(`${fileLabel}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${header.slice(0, 60)}")`);
+        if (!/^@layer\s+(?:layout|components)$/.test(header)) {
+          errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${header.slice(0, 60)}")`);
         }
         buf = '';
       }
@@ -235,22 +268,25 @@ function collectRouteLayerErrors(rawCss, fileLabel) {
     } else if (ch === '}') {
       depth--;
       if (depth < 0) {
-        errors.push(`${fileLabel}: unmatched closing "}"`);
+        errors.push(`${fileLabel}:${lineAt(i)}: unmatched closing "}"`);
         break;
       }
       if (depth === 0) buf = '';
     } else if (ch === ';' && depth === 0) {
       const stmt = buf.trim().replace(/\s+/g, ' ');
       if (stmt && !/^@layer\s+[a-z0-9_.,\s-]+$/i.test(stmt)) {
-        errors.push(`${fileLabel}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${stmt.slice(0, 60)}")`);
+        errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... } (found "${stmt.slice(0, 60)}")`);
       }
       buf = '';
     } else if (depth === 0) {
+      if (!buf.trim() && ch.trim()) bufStart = i;
       buf += ch;
     }
   }
-  if (depth === 0 && buf.trim()) {
-    errors.push(`${fileLabel}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... }`);
+  if (depth > 0) {
+    errors.push(`${fileLabel}:${lineAt(cleaned.length)}: unclosed "{" (${depth} open block${depth === 1 ? '' : 's'})`);
+  } else if (depth === 0 && buf.trim()) {
+    errors.push(`${fileLabel}:${lineAt(bufStart)}: route styles must wrap all rules inside @layer layout { ... } or @layer components { ... }`);
   }
   return errors;
 }
@@ -303,9 +339,7 @@ function buildCss(tokens) {
   const layerSources = layerNames.map((name) => ({ name, css: read(`src/styles/${name}.css`).trim() }));
   const coreLocalDefs = new Set();
   for (const { css } of layerSources) {
-    const cleaned = css
-      .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-      .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (m) => m.replace(/[^\n]/g, ' '));
+    const cleaned = stripCommentsAndStrings(css);
     for (const m of cleaned.matchAll(/--([a-zA-Z0-9_-]+)\s*:/g)) {
       coreLocalDefs.add(m[1]);
     }

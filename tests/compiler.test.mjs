@@ -755,6 +755,46 @@ describe('Route-scoped CSS bundles & guardrails', () => {
         ),
       /infinite animation/i
     );
+
+    assert.throws(
+      () =>
+        validateOutput(
+          aboutHtml,
+          'about.html',
+          validRoutes,
+          ['/styles/main.css?v=m1', '/styles/about.css?v=a1'],
+          ['/scripts/core.js?v=c1'],
+          '.next-card:is(:hover, :focus-visible) .next-glyph { animation: spin 1s infinite; }',
+          { isLab: false }
+        ),
+      /infinite animation/i
+    );
+  });
+
+  it('validateRouteCss() rejects @layer layout-custom, unclosed braces, and ignores color words or /* inside strings', () => {
+    const known = new Set(['ink']);
+    const safeCss = `
+      @layer components {
+        .tag::after { content: "red /* safe"; }
+        .mark { background-image: url('/media/white-mark.svg'); color: var(--ink); }
+      }
+    `;
+    assert.doesNotThrow(() => validateRouteCss(safeCss, 'src/styles/routes/home.css', known));
+
+    assert.throws(
+      () => validateRouteCss('@layer layout-custom { .a { color: var(--ink); } }', 'src/styles/routes/home.css', known),
+      /Design token lint failed:[\s\S]*@layer layout \{ \.\.\. \} or @layer components \{ \.\.\. \}/
+    );
+
+    assert.throws(
+      () => validateRouteCss('@layer layout { .a { color: var(--ink); }', 'src/styles/routes/home.css', known),
+      /unclosed "\{"/
+    );
+
+    assert.throws(
+      () => validateRouteCss('@layer components { .a { background: url("data:image/svg+xml;utf8,<svg fill=\'#ff0000\'/>"); } }', 'src/styles/routes/home.css', known),
+      /hardcoded color/
+    );
   });
 });
 

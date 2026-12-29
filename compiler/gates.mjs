@@ -8,10 +8,11 @@ function validateLabCss(rawCss, fileLabel = 'lab.css', knownTokens = null) {
   const errors = [];
   if (!rawCss || !rawCss.trim()) return;
 
-  // Strip comments and quoted strings before syntax checks
-  const cleaned = rawCss
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '""');
+  // Strip comments and quoted strings in one pass before syntax checks
+  const cleaned = rawCss.replace(
+    /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+    (m) => (m.startsWith('/*') ? '' : '""')
+  );
 
   let braceDepth = 0;
   let parenDepth = 0;
@@ -254,7 +255,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
   // Scoped override: src/labs/** pages are exempt from this ban.
   if (!isLab && compiledCss) {
-    const hoverTargetRe = /(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover/i;
+    const hoverTargetRe = /(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item)(?:[^,{}]*:hover\b|:is\([^)]*:hover\b)/i;
     const lowerCss = compiledCss.toLowerCase();
     const cssLabel = opts.cssLabel || 'styles/main.css';
     let idx = 0;

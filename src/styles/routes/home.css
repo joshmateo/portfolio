@@ -9,20 +9,6 @@
     overflow: hidden;
   }
 
-  .masthead,
-  .nav-blur-stack {
-    transition:
-      opacity 260ms ease,
-      transform 420ms var(--ease-modal);
-  }
-
-  html.is-arch-open .masthead,
-  html.is-arch-open .nav-blur-stack {
-    opacity: 0 !important;
-    transform: translateY(-10px);
-    pointer-events: none;
-  }
-
   main,
   footer {
     transition:
@@ -2157,6 +2143,20 @@
 }
 
 @layer components {
+  .masthead,
+  .nav-blur-stack {
+    transition:
+      opacity 260ms ease,
+      transform 420ms var(--ease-modal);
+  }
+
+  html.is-arch-open .masthead,
+  html.is-arch-open .nav-blur-stack {
+    opacity: 0 !important;
+    transform: translateY(-10px);
+    pointer-events: none;
+  }
+
   /* Home Hero Doorway: Baseline-Locked Typographic Specimen (Rest Rand 2-3 Cell Flash -> Hover Full-Word Specimen Cell Flash) */
   .hero-arch-link {
     position: relative;

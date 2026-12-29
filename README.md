@@ -76,7 +76,7 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 1. **Build-Time Quality Gates ([`build.mjs`](build.mjs), [`compiler/gates.mjs`](compiler/gates.mjs), [`compiler/tokens.mjs`](compiler/tokens.mjs)):**
    - Token purity and undefined `var(--*)` linting across `src/styles/**/*.css` (with strict `@layer layout` / `@layer components` checks on route CSS), WCAG 2.2 AA contrast verification (23 pairs per theme across Ink and Paper), CSS brace/parenthesis balance checks, internal route and root-relative asset path checks, `verbatimSha256` article copy locks, mobile copy trimmer lint, zero em-dashes in UI copy, mid-word wrap protection, play-once hover (all non-lab routes) and carousel contracts, and hard byte budgets (`main.css` <= `95 KB`, combined route CSS <= `180 KB`, `core.js` <= `45 KB`, plus media size reporting).
 2. **Compiler Unit Tests (`npm test`):**
-   - 35 zero-dependency `node --test` tests across 13 suites in [`tests/compiler.test.mjs`](tests/compiler.test.mjs) covering composable `<ui-*>` registry components, token resolution, WCAG contrast math, CSS minification, undefined `var(--*)` linting, route-scoped CSS guardrails, verbatim article extraction, frontmatter parsing, RSS/sitemap generation, `llms-full.txt` article cap, relative path validation, Labs gate exemptions, and agent catalog sync.
+   - 36 zero-dependency `node --test` tests across 13 suites in [`tests/compiler.test.mjs`](tests/compiler.test.mjs) covering composable `<ui-*>` registry components, token resolution, WCAG contrast math, CSS minification, undefined `var(--*)` linting, route-scoped CSS guardrails, verbatim article extraction, frontmatter parsing, RSS/sitemap generation, `llms-full.txt` article cap, relative path validation, Labs gate exemptions, and agent catalog sync.
 3. **Visual Regression &amp; Accessibility (`@playwright/test` + `@axe-core/playwright`):**
    - 43 Chromium tests covering **15 deterministic visual snapshots** ([`tests/visual/snapshots.spec.mjs`](tests/visual/snapshots.spec.mjs): Ink/Paper, desktop `1440x900` and mobile `375x812`, frozen clock, `reducedMotion: 'reduce'`, stubbed third-party hosts) and **28 smoke, overflow, and Axe checks** ([`tests/visual/a11y-smoke.spec.mjs`](tests/visual/a11y-smoke.spec.mjs): zero console/page errors, zero horizontal overflow at `320px`, `375px`, and `1440px`, `#architecture` keyboard focus flow, and zero critical or serious WCAG 2.2 AA violations across all 9 core routes including `/labs/`; `npm run test:a11y` runs in CI).
 
@@ -142,7 +142,7 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 |---|---|
 | `node build.mjs` | Compile `dist/`, run all build-time quality gates, and print byte budgets (alias: `npm run build`) |
 | `npm run serve` | Preview `dist/` locally at `http://localhost:8000` |
-| `npm test` | Run 35 zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
+| `npm test` | Run 36 zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
 | `npm run test:a11y` | Run 28 Playwright smoke, overflow, keyboard, and Axe checks (runs in CI) |
 | `npm run test:visual` | Run the full 43-test Playwright visual snapshot and a11y suite locally |
 | `npm run test:visual:update` | Regenerate local Playwright visual baselines |

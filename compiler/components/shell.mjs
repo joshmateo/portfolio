@@ -761,7 +761,7 @@ ${slot.trim()}${renderNextBanner(pageKey)}
   <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="${escapeHtml(site.name)} · Writing">
   <meta name="theme-color" content="${escapeHtml(themeColors.ink)}" data-ink="${escapeHtml(themeColors.ink)}" data-paper="${escapeHtml(themeColors.paper)}">
   <script>
-    (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',m.getAttribute('data-paper')||'${escapeHtml(themeColors.paper)}');}}catch(e){}})();
+    (function(){try{var s=localStorage.getItem('jm-theme');var p=s==='paper'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(p){document.documentElement.setAttribute('data-theme','paper');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',m.getAttribute('data-paper')||${JSON.stringify(themeColors.paper).replace(/</g, '\\u003c')});}}catch(e){}})();
   </script>
   <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-serif-400i-latin.woff2" as="font" type="font/woff2" crossorigin>
