@@ -95,3 +95,20 @@ Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exporte
     - *Cross-cutting feature or multi-phase refactor* (system + templates/docs) → Leader locks contracts → parallel disjoint wave (**`system-builder`** + **`editorial-author`**, `flash`) → Leader runs `node build.mjs` + `sync-catalog.mjs` → **`quality-auditor`** (`flash_lite`) post-wave zero-drift & budget sweep → Leader runs Playwright gates for JS/architecture/pre-PR changes.
 - **Agent-Only Design System Catalog (`.agents/skills/portfolio-design-system/SKILL.md`):** Live token, theme, CSS layer, and `<ui-*>` prop inventory lives in `.agents/skills/portfolio-design-system/references/catalog.md` (auto-synced via `node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs`; verify with `--check` whenever tokens, styles, or `<ui-*>` components change).
 - Keep work on a local feature branch (e.g., `feat/*`, `fix/*`, `perf/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.
+
+---
+
+## 6. Self-Healing & Compound Learning Loop
+Surprises, undocumented couplings, and backtracking discovered during green builds must be baked back into the repo instead of evaporating in chat history. Promote each durable discovery using the highest reliable tier:
+1. **Tier 1 (`[Gate]` — Preferred):** If it can be caught statically (regex, DOM check, token/layer violation, missing attribute, budget), add a rule to `compiler/gates.mjs` or a regression test in `tests/compiler.test.mjs` (via `system-builder`).
+2. **Tier 2 (`[Catalog]`):** If a token, CSS layer, or `<ui-*>` prop changed, run `node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs` and verify with `--check`.
+3. **Tier 3 (`[Rule]` — Fallback):** Only if no static gate can catch it (e.g., browser rendering quirk, focus-trap timing, Remote VM preview gotcha), append a single dated bullet (`- [YYYY-MM-DD] ...`) under `### Learned Constraints` below (or under `### Learned Visual Constraints` in `.agents/rules/design-system.md` if purely visual).
+
+**Applies even to green builds:** a passing build does not mean nothing was learned. Capture backtracking, false assumptions, and workarounds before wrap-up (see `design-lead` Wrap-Up Gate).
+
+**Hygiene Cap:** `### Learned Constraints` plus `### Learned Visual Constraints` hold at most **15 bullets combined** (hard-enforced by `tests/compiler.test.mjs`; `node build.mjs` prints a non-failing warning from 12 bullets or on malformed bullets).
+
+**Escalation to a hard build gate:** promote the cap check into `build.mjs` as a failing gate only if (a) the cap is breached on a branch that passed the inner loop twice, (b) a PR reaches review with `npm test` skipped or red on this check, or (c) `Learned Constraints` bullets start going undated or unpruned across PRs. Until then the warning plus the test is enough. When adding past the cap, graduate recurring patterns into Tier 1 or prune rules already enforced by code.
+
+### Learned Constraints
+<!-- Tier 3 only. One dated line per bullet, max 15. Format: - [YYYY-MM-DD] constraint and why. -->

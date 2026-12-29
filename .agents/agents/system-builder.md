@@ -36,3 +36,9 @@ Consult `.agents/skills/portfolio-design-system/references/catalog.md` first for
    - Whenever touching `<ui-article-*>` components or `compiler/gates.mjs`, preserve exact `extractArticleCopyText` DOM tags, classes, and nesting (including the 3 closing `</div>` tags on `.article-playlist-band`) so `verbatimSha256` locks pass untouched.
 5. **Return Format:**
    - Reply concisely with bullets covering: (1) *Files changed*, (2) *Exports / tokens / classes impacted*, and (3) *Follow-up checks for `design-lead`*.
+
+# Mandatory Handoff: Mid-Flight Discoveries
+
+Every task report MUST end with a final `Discoveries:` line:
+- `Discoveries: None` (default when execution was straightforward), OR
+- 1–2 concise bullets describing any surprise, undocumented coupling, false assumption, or workaround you had to backtrack from, each tagged with its recommended promotion tier: `[Gate]` (catchable statically in `compiler/gates.mjs` or `tests/compiler.test.mjs`), `[Catalog]` (token, CSS layer, or `<ui-*>` prop inventory), or `[Rule]` (not statically catchable). See `AGENTS.md` §6.
