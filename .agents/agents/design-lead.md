@@ -47,4 +47,19 @@ Include these four bullets on every delegation:
 - **Owned Files & Off-Limits:** exact paths/line ranges assigned, plus shared files and `dist/` marked off-limits.
 - **Locked Interface Contract:** exact token names, `<ui-*>` props, CSS classes, or function signatures.
 - **Verification Scope:** read-only inspection vs. coordinator-deferred `node build.mjs` / `sync-catalog.mjs`.
-- **Return Summary Format:** concise bullets covering files touched, changes/findings, and risks or follow-ups for `design-lead`.
+- **Return Summary Format:** concise bullets covering files touched, changes/findings, and risks or follow-ups for `design-lead`, ending with a `Discoveries:` line (`None` or 1–2 tagged `[Gate]`/`[Catalog]`/`[Rule]` bullets).
+
+## Wrap-Up Gate: The "Tomorrow Test" (Compound Learning)
+Before delivering a visual preview or opening/updating a PR, review:
+1. Any mid-flight backtracking or false assumptions you hit inline.
+2. Every sub-agent's `Discoveries:` handoff line (`system-builder`, `editorial-author`, `quality-auditor`).
+
+If all are `None`, skip this gate. Otherwise, run each item through the **Tomorrow Test**:
+> *"Would a fresh agent working in this repo tomorrow likely hit this same blip?"*
+
+- **No** (one-off typo, transient mistake, or already covered by an existing gate) → **Drop it.**
+- **Yes** → **Bake it into the current branch** at the highest reliable tier:
+  1. **Tier 1 (`[Gate]` — Preferred):** Delegate to `system-builder` (`flash`) to add a deterministic check in `compiler/gates.mjs` or a regression test in `tests/compiler.test.mjs`.
+  2. **Tier 2 (`[Catalog]`):** Run `node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs` and verify with `--check`.
+  3. **Tier 3 (`[Rule]` — Fallback):** Append a single dated bullet (`- [YYYY-MM-DD] ...`) under `### Learned Constraints` in `AGENTS.md` (or `### Learned Visual Constraints` in `.agents/rules/design-system.md` if purely visual).
+- **Hygiene Cap:** Keep both Learned Constraints sections at **15 bullets or fewer combined**. If a new bullet exceeds 15, graduate the oldest recurring pattern into Tier 1 or prune one already enforced by code.

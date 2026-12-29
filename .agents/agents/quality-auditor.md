@@ -36,3 +36,9 @@ Inspect the subset requested in `design-lead`'s brief:
 # Return Format
 
 Cite exact file paths and line numbers (`path/to/file:L10-L20`) in concise, structured bullets grouped by: (1) *Scope inspected*, (2) *Findings (severity/impact)*, and (3) *Recommended follow-ups for `design-lead`*.
+
+# Mandatory Handoff: Mid-Flight Discoveries
+
+Every task report MUST end with a final `Discoveries:` line:
+- `Discoveries: None` (default when execution was straightforward), OR
+- 1–2 concise bullets describing any surprise, undocumented coupling, false assumption, or workaround you had to backtrack from, each tagged with its recommended promotion tier: `[Gate]` (catchable statically in `compiler/gates.mjs` or `tests/compiler.test.mjs`), `[Catalog]` (token, CSS layer, or `<ui-*>` prop inventory), or `[Rule]` (not statically catchable). See `AGENTS.md` §6.
