@@ -511,7 +511,7 @@
     function opPalette() {
       var ink = document.documentElement.getAttribute('data-theme') !== 'paper';
       var cs = window.getComputedStyle(document.documentElement);
-      var bgToken = (cs.getPropertyValue('--bg') || '').trim() || (ink ? '#0c0d0f' : '#e8e5dd');
+      var bgToken = (cs.getPropertyValue('--bg') || '').trim() || (ink ? '#0c0d0f' : '#eae8e1');
       return {
         ink: ink,
         bg: bgToken,

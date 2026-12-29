@@ -401,11 +401,11 @@
     if (isPaperTheme) {
       root.setAttribute('data-theme', 'paper');
       if (btn) btn.setAttribute('aria-pressed', 'true');
-      if (themeColorMeta) themeColorMeta.setAttribute('content', '#eae8e1');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', themeColorMeta.getAttribute('data-paper') || '#eae8e1');
     } else {
       root.removeAttribute('data-theme');
       if (btn) btn.setAttribute('aria-pressed', 'false');
-      if (themeColorMeta) themeColorMeta.setAttribute('content', '#0c0d0f');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', themeColorMeta.getAttribute('data-ink') || '#0c0d0f');
     }
     var pol = isPaperTheme ? 'paper' : 'ink';
     for (var i = 0; i < themeListeners.length; i++) themeListeners[i](pol);

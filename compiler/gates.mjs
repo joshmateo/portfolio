@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
+import { validateCssCustomProperties } from './tokens.mjs';
 
-function validateLabCss(rawCss, fileLabel = 'lab.css') {
+function validateLabCss(rawCss, fileLabel = 'lab.css', knownTokens = null) {
   const errors = [];
   if (!rawCss || !rawCss.trim()) return;
 
@@ -40,6 +41,14 @@ function validateLabCss(rawCss, fileLabel = 'lab.css') {
   const usesAnimation = /@keyframes\b|\banimation(?:-name)?\s*:/i.test(cleaned);
   if (usesAnimation && !/@media[^{]*prefers-reduced-motion\s*:\s*reduce/i.test(cleaned)) {
     errors.push(`${fileLabel}: defines CSS animations without a @media (prefers-reduced-motion: reduce) override`);
+  }
+
+  if (knownTokens) {
+    try {
+      validateCssCustomProperties(rawCss, fileLabel, knownTokens);
+    } catch (err) {
+      errors.push(...err.message.replace(/^Undefined CSS custom property lint failed:\n- /, '').split('\n- '));
+    }
   }
 
   if (errors.length > 0) {
@@ -85,6 +94,15 @@ function extractNowrapClasses(compiledCss) {
 function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '', opts = {}) {
   const errors = [];
   const isLab = Boolean(opts.isLab);
+  const expectedStyles = Array.isArray(cssHash)
+    ? cssHash
+    : cssHash
+      ? [`/styles/main.css?v=${cssHash}`]
+      : [];
+  const compiledStyleTargets = new Set([
+    '/styles/main.css',
+    ...expectedStyles.map((s) => s.split('?')[0]),
+  ]);
 
   // Single h1 per page
   const headers = [...html.matchAll(/<header\b[^>]*>[\s\S]*?<\/header>/g)].map((m) => m[0]).join('\n');
@@ -126,7 +144,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]*)(?:\?[^"#]*)?(?:#([^"]*))?"/g)) {
     const target = m[1];
     if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/fonts/') || target.startsWith('/scripts/')) {
-      if (target === '/styles/main.css') continue; // compiled in-memory and written to dist/styles/main.css
+      if (compiledStyleTargets.has(target)) continue; // compiled in-memory and written to dist/styles/
       const diskPath = target.startsWith('/scripts/')
         ? path.join(SRC, target.slice(1))
         : path.join(PUBLIC, target.slice(1));
@@ -177,8 +195,10 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
     }
   }
 
-  if (cssHash && !html.includes(`/styles/main.css?v=${cssHash}`)) {
-    errors.push(`${fileName}: missing compiled stylesheet import /styles/main.css?v=${cssHash}`);
+  for (const styleHref of expectedStyles) {
+    if (!html.includes(styleHref)) {
+      errors.push(`${fileName}: missing compiled stylesheet import ${styleHref}`);
+    }
   }
   const scriptList = Array.isArray(requiredScripts)
     ? requiredScripts
@@ -233,9 +253,10 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
 
   // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
   // Scoped override: src/labs/** pages are exempt from this ban.
-  if (!isLab && compiledCss && fileName === 'index.html') {
+  if (!isLab && compiledCss) {
     const hoverTargetRe = /(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item):hover/i;
     const lowerCss = compiledCss.toLowerCase();
+    const cssLabel = opts.cssLabel || 'styles/main.css';
     let idx = 0;
     while ((idx = lowerCss.indexOf('infinite', idx)) !== -1) {
       let openBrace = idx - 1;
@@ -247,7 +268,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
         const selector = compiledCss.slice(selStart + 1, openBrace).trim();
         const body = compiledCss.slice(openBrace + 1, closeBrace);
         if (hoverTargetRe.test(selector) && /\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(body)) {
-          errors.push(`styles/main.css: editorial hover rule "${selector}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
+          errors.push(`${cssLabel}: editorial hover rule "${selector}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
         }
       }
       idx += 8;

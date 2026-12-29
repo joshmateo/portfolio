@@ -51,18 +51,27 @@ function walkFiles(dir, base = dir) {
   return out;
 }
 
-function checkByteBudgets(compiledCss, jsBundles) {
-  const CSS_BUDGET_BYTES = 180 * 1024;
+function checkByteBudgets(compiledCss, routeStyles, jsBundles) {
+  const MAIN_CSS_BUDGET_BYTES = 95 * 1024;
+  const PAGE_CSS_BUDGET_BYTES = 180 * 1024;
   const CORE_JS_BUDGET_BYTES = 45 * 1024;
   const MEDIA_BUDGET_BYTES = 600 * 1024;
   const cssBytes = Buffer.byteLength(compiledCss, 'utf8');
   const coreJsBytes = jsBundles.core?.bytes || 0;
   const fmtKb = (b) => `${(b / 1024).toFixed(1)} KB`;
 
-  if (cssBytes > CSS_BUDGET_BYTES) {
+  if (cssBytes > MAIN_CSS_BUDGET_BYTES) {
     throw new Error(
-      `CSS byte budget exceeded: dist/styles/main.css is ${fmtKb(cssBytes)} (limit ${fmtKb(CSS_BUDGET_BYTES)})`
+      `CSS byte budget exceeded: dist/styles/main.css is ${fmtKb(cssBytes)} (limit ${fmtKb(MAIN_CSS_BUDGET_BYTES)})`
     );
+  }
+  for (const [route, bundle] of Object.entries(routeStyles || {})) {
+    const combined = cssBytes + (bundle?.bytes || 0);
+    if (combined > PAGE_CSS_BUDGET_BYTES) {
+      throw new Error(
+        `Route CSS byte budget exceeded: main.css + ${route}.css is ${fmtKb(combined)} (limit ${fmtKb(PAGE_CSS_BUDGET_BYTES)})`
+      );
+    }
   }
   if (coreJsBytes > CORE_JS_BUDGET_BYTES) {
     throw new Error(
@@ -77,8 +86,10 @@ function checkByteBudgets(compiledCss, jsBundles) {
 
   return {
     cssBytes,
+    routeStyles: routeStyles || {},
     jsBundles,
-    cssLimit: CSS_BUDGET_BYTES,
+    cssLimit: MAIN_CSS_BUDGET_BYTES,
+    pageCssLimit: PAGE_CSS_BUDGET_BYTES,
     coreJsLimit: CORE_JS_BUDGET_BYTES,
     mediaLimit: MEDIA_BUDGET_BYTES,
     mediaCount: mediaFiles.length,
@@ -91,6 +102,14 @@ function routeBundleForPage(key, projectSlugs) {
   if (key === 'index') return 'home';
   if (key === 'about') return 'about';
   if (projectSlugs.has(key)) return 'case';
+  return null;
+}
+
+function routeStyleForPage(key, projectSlugs, articleSlugs) {
+  if (key === 'index') return 'home';
+  if (key === 'about') return 'about';
+  if (projectSlugs.has(key)) return 'case';
+  if (articleSlugs.has(key)) return 'article';
   return null;
 }
 
@@ -149,179 +168,32 @@ function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, to
 </ui-layout>`;
 }
 
-function renderLabSpecimenSvg() {
-  return `<svg class="labs-plate-svg" viewBox="0 0 420 260" fill="none" aria-hidden="true">
-    <circle cx="210" cy="130" r="88" class="labs-svg-muted" />
-    <circle cx="210" cy="130" r="56" class="labs-svg-ink" stroke-dasharray="3 3" />
-    <rect x="174" y="94" width="72" height="72" class="labs-svg-ink" />
-    <line x1="90" y1="130" x2="330" y2="130" class="labs-svg-muted" stroke-dasharray="2 4" />
-    <line x1="210" y1="24" x2="210" y2="236" class="labs-svg-muted" stroke-dasharray="2 4" />
-    <circle cx="210" cy="130" r="7" class="labs-svg-accent-fill" />
-  </svg>`;
-}
-
 function buildLabsIndexTemplate(publicLabs) {
-  const totalCount = publicLabs.length;
-  const totalPad = String(totalCount).padStart(2, '0');
-
-  const platesHtml = totalCount > 0
+  const listHtml = publicLabs.length > 0
     ? publicLabs
-        .map((lab, idx) => {
-          const num = String(idx + 1).padStart(2, '0');
-          const cssKb = lab.hasCss ? `${(Buffer.byteLength(lab.rawCss, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
-          const jsKb = lab.hasJs ? `${(Buffer.byteLength(lab.rawJs, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
-          const tagsHtml = (lab.tags || [])
-            .slice(0, 4)
-            .map((t) => `<span class="labs-tag">${escapeHtml(t)}</span>`)
-            .join('');
-          return `<article class="labs-plate">
-          <div class="labs-plate-bar">
-            <span class="labs-plate-num">SPECIMEN ${num} / ${totalPad}</span>
-            <div class="labs-plate-tags">${tagsHtml}</div>
-            <span class="labs-plate-status">${escapeHtml(lab.status || 'Interactive Lab')}${lab.datePublished ? ` · ${escapeHtml(lab.datePublished.slice(0, 4))}` : ''}</span>
-          </div>
-          <div class="labs-plate-grid">
-            <a class="labs-plate-visual" href="${escapeHtml(lab.url)}" aria-label="Open ${escapeHtml(lab.title)}">
-              <span class="labs-reg labs-reg-tl" aria-hidden="true">+</span>
-              <span class="labs-reg labs-reg-tr" aria-hidden="true">+</span>
-              <span class="labs-reg labs-reg-bl" aria-hidden="true">+</span>
-              <span class="labs-reg labs-reg-br" aria-hidden="true">+</span>
-              ${renderLabSpecimenSvg(lab.slug)}
-              <span class="labs-plate-coord" aria-hidden="true">PLATE ${num} · 1U = 12 PX</span>
-            </a>
-            <div class="labs-plate-info">
-              <h3 class="labs-plate-title"><a href="${escapeHtml(lab.url)}">${escapeHtml(lab.title)}</a></h3>
-              <p class="labs-plate-desc">${escapeHtml(lab.description)}</p>
-              <dl class="labs-spec-mini">
-                <div class="labs-spec-mini-row"><dt>Route</dt><dd><code>${escapeHtml(lab.url)}</code></dd></div>
-                <div class="labs-spec-mini-row"><dt>Isolation</dt><dd>@layer labs · ES module</dd></div>
-                <div class="labs-spec-mini-row"><dt>Payload</dt><dd>${cssKb} CSS · ${jsKb} JS</dd></div>
-                <div class="labs-spec-mini-row"><dt>State</dt><dd>${escapeHtml(lab.status || 'Live')}</dd></div>
-              </dl>
-              <div class="labs-plate-foot">
-                <a class="labs-launch-btn" href="${escapeHtml(lab.url)}">Launch Specimen <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-          </div>
-        </article>`;
-        })
-        .join('\n        ')
-    : `<div class="labs-empty-plate">
-          <p class="editorial-lead">Interactive experiments in optical geometry, layout systems, and design engineering live here.</p>
-          <p class="editorial-body">Each specimen runs in an isolated CSS layer and ES module boundary so experiments never bleed into the main portfolio.</p>
-        </div>`;
-
-  const ledgerRows = publicLabs
-    .map((lab, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
-      const cssKb = lab.hasCss ? `${(Buffer.byteLength(lab.rawCss, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
-      const jsKb = lab.hasJs ? `${(Buffer.byteLength(lab.rawJs, 'utf8') / 1024).toFixed(1)} KB` : '0.0 KB';
-      return `<tr>
-              <td>${num}</td>
-              <td><a href="${escapeHtml(lab.url)}">${escapeHtml(lab.title)}</a></td>
-              <td>${escapeHtml(lab.status || 'Interactive Lab')}</td>
-              <td class="labs-num-col">${cssKb}</td>
-              <td class="labs-num-col">${jsKb}</td>
-              <td class="labs-route-col"><code>${escapeHtml(lab.url)}</code></td>
-            </tr>`;
-    })
-    .join('\n            ');
+        .map((lab) => `<li><a href="${escapeHtml(lab.url)}">${escapeHtml(lab.title)}</a></li>`)
+        .join('\n          ')
+    : '<li>No public specimens published yet.</li>';
 
   return `<ui-layout page="labs-index" mode="custom">
-  <header class="case-header labs-hero">
-    <div class="frame">
-      <div class="labs-rule-strip">
-        <span>00 / LABS · SPECIMEN CATALOGUE</span>
-        <span>BOUNDARY · @LAYER LABS</span>
-        <span>UNIT GRID · 1U = 12 PX</span>
-      </div>
-      <div class="labs-hero-grid">
-        <div class="labs-hero-lead">
-          <h1 class="case-display labs-display">Design <em>Labs</em></h1>
-          <p class="case-subhead labs-subhead">A working playground for generative geometry, optical glass studies, and design-engineering tools. Every plate is built from scratch in an isolated sandbox with zero leakage into the main portfolio.</p>
-        </div>
-        <dl class="labs-hero-specs" aria-label="Laboratory specifications">
-          <div class="labs-hero-spec-row"><dt>Published</dt><dd>${totalPad} Active</dd></div>
-          <div class="labs-hero-spec-row"><dt>Workbench</dt><dd>Draft Slots Queued</dd></div>
-          <div class="labs-hero-spec-row"><dt>Architecture</dt><dd>Zero-Dep Static + ES Modules</dd></div>
-          <div class="labs-hero-spec-row"><dt>Guardrails</dt><dd>WCAG 2.2 AA · Prefers-Reduced-Motion</dd></div>
-        </dl>
+  <header class="case-header">
+    <div class="frame grid-12">
+      <p class="case-header-eyebrow">Archive / Labs</p>
+      <div class="case-header-title">
+        <h1 class="case-display">Design <em>Labs</em></h1>
+        <p class="case-subhead">Interactive experiments in optical geometry, layout systems, and design engineering.</p>
       </div>
     </div>
   </header>
-
-  <section class="labs-plates-section" id="labs-archive" aria-label="Published Lab Specimens">
-    <div class="frame">
-      <div class="labs-section-bar">
-        <h2 class="section-num">01 / Specimen Plates</h2>
-        <span class="labs-section-meta">${totalPad} PUBLISHED · CLICK ANY PLATE TO OPEN</span>
-      </div>
-      <div class="labs-plates-stack">
-        ${platesHtml}
-      </div>
-    </div>
-  </section>
-
-  <section class="labs-workbench-slots" aria-label="Upcoming Lab Slots">
-    <div class="frame">
-      <div class="labs-section-bar">
-        <h2 class="section-num">02 / In The Workbench</h2>
-        <span class="labs-section-meta">LOCAL DRAFTS · UNPUBLISHED</span>
-      </div>
-      <div class="labs-slots-grid">
-        <div class="labs-slot-card">
-          <div class="labs-slot-head">
-            <span>SLOT 02</span>
-            <span class="labs-slot-pill">DRAFT</span>
-          </div>
-          <h3 class="labs-slot-title">Carved Float Glass &amp; Contours</h3>
-          <p class="labs-slot-desc">3D extruded float-glass monoliths, twirling Superformula contour sheets, zero-blur WebGL2 mercury SDFs, and optical slicing layers.</p>
-          <span class="labs-slot-foot">Canvas2D · WebGL2 · SVG Export</span>
-        </div>
-        <div class="labs-slot-card">
-          <div class="labs-slot-head">
-            <span>SLOT 03</span>
-            <span class="labs-slot-pill">SCAFFOLD</span>
-          </div>
-          <h3 class="labs-slot-title">Optical Counting &amp; Motion Studies</h3>
-          <p class="labs-slot-desc">Clock-driven mathematical plates exploring modular chords, Euclidean rhythms, and deterministic 1 Hz state transitions.</p>
-          <span class="labs-slot-foot">1 Hz Clock · Inline SVG · 1U Grid</span>
-        </div>
-        <div class="labs-slot-card">
-          <div class="labs-slot-head">
-            <span>SLOT 04</span>
-            <span class="labs-slot-pill">OPEN</span>
-          </div>
-          <h3 class="labs-slot-title">Next Experiment</h3>
-          <p class="labs-slot-desc">Reserved slot for upcoming typography, shader, or interactive design-systems prototypes built inside the isolated lab boundary.</p>
-          <span class="labs-slot-foot">src/labs/_template/</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="labs-colophon-section" aria-label="Laboratory Telemetry Ledger">
-    <div class="frame">
-      <div class="labs-section-bar">
-        <h2 class="section-num">03 / Telemetry &amp; Colophon</h2>
-        <span class="labs-section-meta">BUILD-TIME INVENTORY</span>
-      </div>
-      <div class="labs-ledger-wrap">
-        <table class="labs-ledger">
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Specimen</th>
-              <th>Status</th>
-              <th class="labs-num-col">CSS</th>
-              <th class="labs-num-col">JS</th>
-              <th class="labs-route-col">Route</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${ledgerRows || '<tr><td colspan="6">No public specimens published yet.</td></tr>'}
-          </tbody>
-        </table>
+  <section class="editorial-band" id="labs-archive">
+    <div class="frame grid-12">
+      <div class="split-rail"><p class="t-eyebrow">01 / Published</p></div>
+      <div class="split-main">
+        <p class="editorial-lead">Each specimen runs in an isolated CSS layer and ES module boundary.</p>
+        <p class="editorial-body">Browse published experiments below.</p>
+        <ul class="arrow-list">
+          ${listHtml}
+        </ul>
       </div>
     </div>
   </section>
@@ -601,8 +473,17 @@ function build({ dev = false, quiet = false } = {}) {
 
   validateSocialMetadata(siteData);
 
-  const { compiled: compiledCss, hash: cssHash } = buildCss(tokens);
-  const nowrapClasses = extractNowrapClasses(compiledCss);
+  const { compiled: compiledCss, hash: cssHash, tokenNames, themeColors, routeStyles = {} } = buildCss(tokens);
+  const cssHashes = {
+    main: cssHash,
+    ...Object.fromEntries(Object.entries(routeStyles).map(([k, v]) => [k, v.hash])),
+  };
+  const nowrapByStyle = {
+    main: extractNowrapClasses(compiledCss),
+    ...Object.fromEntries(
+      Object.entries(routeStyles).map(([k, v]) => [k, extractNowrapClasses(`${compiledCss}\n${v.compiled}`)])
+    ),
+  };
 
   const jsBundles = {};
   for (const name of ['core', 'home', 'about', 'case']) {
@@ -614,8 +495,9 @@ function build({ dev = false, quiet = false } = {}) {
   }
   const jsHashes = Object.fromEntries(Object.entries(jsBundles).map(([k, v]) => [k, v.hash]));
   const projectSlugs = new Set((siteData.projects || []).map((p) => p.slug));
+  const articleSlugs = new Set(discoveredArticles.map((a) => a.slug));
 
-  const registry = createRegistry(siteData, cssHash, jsHashes);
+  const registry = createRegistry(siteData, cssHashes, jsHashes, themeColors);
   const validRoutes = new Set(Object.values(siteData.pages).map((p) => p.url));
   for (const p of Object.values(siteData.pages)) {
     validRoutes.add(`/${p.output}`);
@@ -634,7 +516,10 @@ function build({ dev = false, quiet = false } = {}) {
   // Render and validate every page in memory before writing any output (atomic build)
   const pageEntries = Object.entries(siteData.pages);
   const compiledPages = {};
-  const pendingWrites = [['styles/main.css', compiledCss]];
+  const pendingWrites = [
+    ['styles/main.css', compiledCss],
+    ...Object.entries(routeStyles).map(([name, bundle]) => [`styles/${name}.css`, bundle.compiled]),
+  ];
   const allPageErrors = [];
   const activeOutputs = new Set(pageEntries.map(([, m]) => m.output));
   const seenLegacyPaths = new Set();
@@ -656,6 +541,14 @@ function build({ dev = false, quiet = false } = {}) {
     );
     const compiledHtml = injectMobileEnhancements(strippedHtml, key);
     const routeBundle = routeBundleForPage(key, projectSlugs);
+    const routeStyle = routeStyleForPage(key, projectSlugs, articleSlugs);
+    const expectedStyles = [`/styles/main.css?v=${cssHash}`];
+    if (routeStyle && routeStyles[routeStyle]) {
+      expectedStyles.push(`/styles/${routeStyle}.css?v=${routeStyles[routeStyle].hash}`);
+    }
+    const pageCompiledCss = routeStyle && routeStyles[routeStyle]
+      ? `${compiledCss}\n${routeStyles[routeStyle].compiled}`
+      : compiledCss;
     const expectedScripts = [`/scripts/core.js?v=${jsHashes.core}`];
     if (routeBundle) expectedScripts.push(`/scripts/${routeBundle}.js?v=${jsHashes[routeBundle]}`);
     if (meta.labRouterHref) expectedScripts.push(meta.labRouterHref);
@@ -668,7 +561,7 @@ function build({ dev = false, quiet = false } = {}) {
 
     if (srcInfo.isLab && srcInfo.lab?.hasCss) {
       try {
-        validateLabCss(srcInfo.lab.rawCss, `src/labs/${srcInfo.lab.slug}/lab.css`);
+        validateLabCss(srcInfo.lab.rawCss, `src/labs/${srcInfo.lab.slug}/lab.css`, tokenNames);
       } catch (err) {
         allPageErrors.push(err.message);
       }
@@ -679,7 +572,7 @@ function build({ dev = false, quiet = false } = {}) {
     }
     if (srcInfo.kind === 'labs-home' && srcInfo.labsHome?.hasCss) {
       try {
-        validateLabCss(srcInfo.labsHome.rawCss, 'src/labs/labs-home.css');
+        validateLabCss(srcInfo.labsHome.rawCss, 'src/labs/labs-home.css', tokenNames);
       } catch (err) {
         allPageErrors.push(err.message);
       }
@@ -690,9 +583,10 @@ function build({ dev = false, quiet = false } = {}) {
     }
 
     try {
-      validateOutput(compiledHtml, meta.output, validRoutes, cssHash, expectedScripts, compiledCss, {
+      validateOutput(compiledHtml, meta.output, validRoutes, expectedStyles, expectedScripts, pageCompiledCss, {
         isLab: srcInfo.isLab,
-        nowrapClasses,
+        nowrapClasses: nowrapByStyle[routeStyle || 'main'],
+        cssLabel: routeStyle && routeStyles[routeStyle] ? `styles/main.css + styles/${routeStyle}.css` : 'styles/main.css',
       });
     } catch (err) {
       allPageErrors.push(err.message);
@@ -785,7 +679,7 @@ function build({ dev = false, quiet = false } = {}) {
     }
   }
 
-  const budgets = checkByteBudgets(compiledCss, jsBundles);
+  const budgets = checkByteBudgets(compiledCss, routeStyles, jsBundles);
 
   if (dev) {
     // Fast dev inner-loop: symlink large static dirs (media/, fonts/) and write compiled files in-place
@@ -865,23 +759,29 @@ function build({ dev = false, quiet = false } = {}) {
   }
 
   if (!quiet) {
+    const routeCssLabel = Object.keys(routeStyles).length > 0
+      ? `, route CSS: ${Object.keys(routeStyles).map((k) => `${k}.css (v=${routeStyles[k].hash})`).join(', ')}`
+      : '';
     console.log(
-      `Built dist/ — styles/main.css (v=${cssHash}), ${pageEntries.length} HTML pages (${discoveredArticles.length} articles, ${discoveredLabs.length} labs), ${articleMdCount} article .md files, ${seenLegacyPaths.size} legacy redirects, rss.xml, sitemap.xml, robots.txt, llms.txt, and llms-full.txt (${budgets.fmtKb(Buffer.byteLength(llmsFullTxt, 'utf8'))}).`
+      `Built dist/ — styles/main.css (v=${cssHash})${routeCssLabel}, ${pageEntries.length} HTML pages (${discoveredArticles.length} articles, ${discoveredLabs.length} labs), ${articleMdCount} article .md files, ${seenLegacyPaths.size} legacy redirects, rss.xml, sitemap.xml, robots.txt, llms.txt, and llms-full.txt (${budgets.fmtKb(Buffer.byteLength(llmsFullTxt, 'utf8'))}).`
     );
     const largestMedia = budgets.overBudgetMedia[0];
     const mediaNote = budgets.overBudgetMedia.length > 0
       ? `${budgets.overBudgetMedia.length}/${budgets.mediaCount} public/media files > ${budgets.fmtKb(budgets.mediaLimit)} (largest: ${largestMedia.rel} at ${budgets.fmtKb(largestMedia.size)})`
       : `all ${budgets.mediaCount} public/media files <= ${budgets.fmtKb(budgets.mediaLimit)}`;
+    const routeCssSummary = Object.entries(budgets.routeStyles)
+      .map(([n, b]) => `${n}.css: ${budgets.fmtKb(b.bytes)} (${budgets.fmtKb(budgets.cssBytes + b.bytes)} / ${budgets.fmtKb(budgets.pageCssLimit)})`)
+      .join(', ');
     const jsSummary = ['core', 'home', 'about', 'case']
       .map((n) => (n === 'core'
         ? `core.js: ${budgets.fmtKb(budgets.jsBundles.core.bytes)} / ${budgets.fmtKb(budgets.coreJsLimit)}`
         : `${n}.js: ${budgets.fmtKb(budgets.jsBundles[n].bytes)}`))
       .join(', ');
     console.log(
-      `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}, ${jsSummary}, media: ${mediaNote}.`
+      `Budgets — main.css: ${budgets.fmtKb(budgets.cssBytes)} / ${budgets.fmtKb(budgets.cssLimit)}${routeCssSummary ? `, ${routeCssSummary}` : ''}, ${jsSummary}, media: ${mediaNote}.`
     );
   }
-  return { cssHash, pageCount: pageEntries.length };
+  return { cssHash, routeCssHashes: Object.fromEntries(Object.entries(routeStyles).map(([k, v]) => [k, v.hash])), pageCount: pageEntries.length };
 }
 
 export { build };

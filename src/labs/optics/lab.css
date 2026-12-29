@@ -59,7 +59,7 @@ html:has(.op-shell) {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg));
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.58rem;
@@ -82,7 +82,7 @@ html:has(.op-shell) {
   padding: 0 4px 0 10px;
   height: 32px;
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 85%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 85%, var(--bg));
 }
 
 .op-switch-kicker {
@@ -291,7 +291,7 @@ html:has(.op-shell) {
   gap: 10px;
   padding: 10px 14px;
   border-top: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 75%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 75%, var(--bg));
 }
 
 .op-telemetry-items {
@@ -329,7 +329,7 @@ html:has(.op-shell) {
   gap: 8px;
   padding: 10px 14px;
   border-top: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg));
 }
 
 .op-save-bar[hidden] {
@@ -413,7 +413,7 @@ html:has(.op-shell) {
 
 .op-specimen-card {
   border: 1px solid var(--grid-strong);
-  background: color-mix(in srgb, var(--surface) 72%, var(--bg));
+  background: color-mix(in srgb, var(--bg-elevated) 72%, var(--bg));
   padding: 14px;
   display: flex;
   flex-direction: column;

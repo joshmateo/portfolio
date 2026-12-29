@@ -1,27 +1,27 @@
 # Portfolio Design System & Engineering Rules (`joshmateo.com`)
 
-This repository is the source of truth for **joshmateo.com**. Never edit compiled files inside `dist/` (gitignored build output) directly — edit source files under `src/`, `public/`, `compiler/`, and `build.mjs`, then run `node build.mjs` (which compiles all HTML pages, folder-based articles and labs, paginated `/writing/` and `/labs/` indexes, legacy redirects, `styles/main.css`, `rss.xml`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, and per-article `/writing/<slug>.md`, plus copies `public/` (`CNAME`, `media/`, `fonts/`) and `src/scripts/` into `dist/`).
+This repository is the source of truth for **joshmateo.com**. Never edit compiled files inside `dist/` (gitignored build output) directly — edit source files under `src/`, `public/`, `compiler/`, and `build.mjs`, then run `node build.mjs` (which compiles all HTML pages, folder-based articles and labs, paginated `/writing/` and `/labs/` indexes, legacy redirects, `styles/main.css` plus route-scoped `styles/{home,about,case,article}.css`, `rss.xml`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, and per-article `/writing/<slug>.md`, plus copies `public/` (`CNAME`, `media/`, `fonts/`) and `src/scripts/` into `dist/`).
 
 ---
 
 ## 1. Authoritative Source Files
-- **Tokens:** `src/tokens.json` (33 primitive colors, 3 font stacks, Ink/Paper polarity themes, 23 WCAG 2.2 AA contrast pairs per theme).
-- **Site Metadata:** `src/data/site.json` (core routes, case studies, external talks, default writing OG card, `legacyFrom` redirect maps).
+- **Tokens:** `src/tokens.json` (33 primitive colors, 3 font stacks, typography/space/motion primitives, Ink/Paper polarity themes, 23 WCAG 2.2 AA contrast pairs per theme).
+- **Site Metadata:** `src/data/site.json` (core routes, `nav`/`footerNav`, case studies, external talks, default writing OG card, `legacyFrom` redirect maps).
 - **Folder-Based Writing:** `src/content/writing/<slug>/index.html` (single source of truth via frontmatter — metadata, `verbatimSha256` lock, tags, featured order — compiled to `/writing/<slug>.html`, `/writing/<slug>.md`, `/rss.xml`, and paginated `/writing/`).
-- **Isolated Labs:** `src/labs/<slug>/` (`index.html` with frontmatter + optional `lab.css` wrapped in `@layer labs` + optional route-scoped ES module `lab.js`, compiled to `/labs/<slug>/` with lightweight `/labs/index.html` loading `main.css` + `core.js` only).
-- **Styles:** `src/styles/*.css` compiled into strict `@layer tokens, base, layout, components, utilities, labs;` inside `styles/main.css?v=<hash>`.
-- **Page Templates:** `src/pages/**/*.html` using build-time `<ui-*>` components in `compiler/components.mjs`.
+- **Isolated Labs:** `src/labs/<slug>/` (`index.html` with frontmatter + optional `lab.css` wrapped in `@layer labs` + optional route-scoped ES module `lab.js`, compiled to `/labs/<slug>/` with `/labs/index.html` compiling its isolated `labs-home.css` + `labs-home.js`).
+- **Styles:** Core `src/styles/{base,layout,components,utilities}.css` compiled into `styles/main.css?v=<hash>` (`<= 95 KB`), plus route-scoped `src/styles/routes/{home,about,case,article}.css` compiled into `styles/{home,about,case,article}.css?v=<hash>` (`<= 180 KB` combined per route), all strictly layered under `@layer tokens, base, layout, components, utilities, labs;`.
+- **Page Templates:** `src/pages/**/*.html` using build-time `<ui-*>` components via the `compiler/components.mjs` barrel.
 - **Runtime:** `src/scripts/` (`core.js` shared everywhere + route-scoped `home.js`, `about.js`, `case.js`, copied to `dist/scripts/`).
 - **Static Assets:** `public/` (`CNAME`, `public/media/`, `public/fonts/`, copied verbatim to `dist/`).
-- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `content.mjs`, `components.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
+- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `content.mjs`, `components.mjs` barrel over `components/{parser,shell,editorial,specimens}.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
 
 ---
 
 ## 2. Design System Components (`<ui-*>`)
-Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead of copying raw HTML blocks across pages.
+Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exported by `compiler/components.mjs`) instead of copying raw HTML blocks across pages.
 
 ### Page & Layout
-- `<ui-layout page="..." mode="custom|case|article" active="...">` — page shell, `<head>`, JSON-LD, masthead, and footer.
+- `<ui-layout page="..." mode="custom|case|article" active="...">` — page shell, `<head>`, JSON-LD, masthead (`site.json` `nav`), route-scoped CSS/JS links, and footer (`site.json` `footerNav`).
 - `<ui-overview>` / `<ui-heading>` / `<ui-split>` / `<ui-col>` / `<ui-rail>` — broadsheet chapter headers and 12-column editorial grids.
 
 ### Editorial & Media
@@ -29,11 +29,12 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 - `<ui-media>` — figure plate with explicit `width`/`height`, `loading`/`fetchpriority`, optional scroll viewport, and mobile asset curation.
 - `<ui-media-grid cols="2|3" inline="true|false">` — responsive gallery that automatically emits `data-carousel="rail"` on mobile (unless reduced to a single visible asset via `.mobile-single-media`).
 - `<ui-index-grid cols="2|3|4" variant="principles">` + `<ui-index-item>` — key takeaways, principles, and structured index grids (`cols="4"` and `variant="principles"` automatically emit `data-carousel="rail"`).
-- `<ui-quote>` / `<ui-career-quote kicker="...">` / `<ui-arrow-list>` — editorial pull quotes, career reflections, and arrow lists.
+- `<ui-quote variant="career">` / `<ui-career-quote kicker="...">` / `<ui-arrow-list>` — editorial pull quotes, career reflections, and arrow lists.
 - `<ui-square-editor>` / `<ui-square-flow>` — interactive case study specimens.
 
 ### Home, Writing & Architecture Modal
 - `<ui-writing-card num="..." meta="..." glyph="..." title="..." hook="..." href="..." action="..." external="true|false" />` & `<ui-featured-writing limit="4" />` — publication & keynote cards.
+- `<ui-brand-glyph name="netflix|spotify|square|amplify|barbarian|home" />` — shared Swiss brand emblems for case study heroes, Home hover plates, and About spine nodes.
 - `<ui-writing-glyph name="..." />` — geometric writing emblems.
 - `<ui-article-section>` / `<ui-article-figure>` / `<ui-article-quote>` / `<ui-article-playlist>` / `<ui-article-diagram>` — syndicated article layouts (prose is SHA-256 locked).
 - `<ui-cs-token token="--..." well="..." label="..." />` & `<ui-cs-gate num="..." label="..." />` — `#architecture` modal token chips and guardrail switches.
@@ -56,7 +57,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 ---
 
 ## 4. Enforced Engineering, Layout & Accessibility Rules
-1. **Token Purity & Labs Isolation:** Never write raw hex or `rgb()`/`rgba()` literals in `src/styles/*.css` — use `var(--...)` and `color-mix(in srgb, ...)`. Enforced by `build.mjs` Gate 1. Experiments in `src/labs/<slug>/lab.css` are scoped inside `@layer labs` and exempt from literal-color and `infinite` hover-loop bans while still enforcing `alt`, `noopener`, broken-link, and `@media (prefers-reduced-motion: reduce)` checks.
+1. **Token Purity, Undefined-Var & Labs Isolation:** Never write raw hex or `rgb()`/`rgba()` literals or undefined `var(--*)` properties (without fallback) in `src/styles/**/*.css` — use tokens from `src/tokens.json` and `color-mix(in srgb, ...)`. Route files under `src/styles/routes/*.css` must wrap every rule inside `@layer layout { ... }` or `@layer components { ... }`. Enforced by `build.mjs` Gate 1 (`compiler/tokens.mjs`). Experiments in `src/labs/<slug>/lab.css` are scoped inside `@layer labs` and exempt from literal-color and `infinite` hover-loop bans while still enforcing undefined `var(--*)`, `alt`, `noopener`, broken-link, and `@media (prefers-reduced-motion: reduce)` checks.
 2. **WCAG 2.2 AA Contrast:** All 23 pairs per theme (16 text tokens, 1 focus ring `>= 3:1`, 6 brand fills `>= 4.5:1`) must pass in both Ink and Paper. Enforced by Gate 2.
 3. **No Mid-Word Line Breaks:** Any inline word split by inner `<span>`/`<i>` tags (e.g., `arch<span class="arch-i">i</span>tecture`) MUST have `white-space: nowrap` in CSS. Enforced by `build.mjs` Gate 5.
 4. **Mobile Horizontal Carousel Contract (`data-carousel="rail"`):**
@@ -66,12 +67,12 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
    - Controls MUST auto-hide (`hidden`) whenever the rail does not horizontally overflow (desktop).
 5. **Single-Seam Adjacent Sections (Zero Dead-Space Strips):** Never leave empty negative-space bands trapped between two parallel horizontal rules (e.g., an outgoing section's `border-bottom` plus `padding-bottom` stacked above `.next-section`'s `border-top` or `footer`). Adjacent sections must combine cleanly with **one single horizontal hairline divider** separating them.
 6. **Stable Range Sliders:** Any numeric readout placed before an `<input type="range">` must use fixed decimal formatting (`.toFixed(1)`) and a fixed `min-width` (`>= 7ch`) with `font-variant-numeric: tabular-nums` so the slider never shifts horizontally under pointer drag.
-6. **Copy & Voice Standards:**
+7. **Copy & Voice Standards:**
    - Write in Josh's warm, plain-English voice — grounded in craft and people, never compiler or whitepaper jargon.
    - Use **Article** (never "Essay") in all user-facing copy and metadata.
    - Zero em-dashes (`—`) in site UI copy (exempts verbatim SHA-256 locked syndicated articles). Enforced by Gate 5.
    - Mobile copy summaries on `about.html`, case studies, and `#architecture` must pass the deterministic grammar linter in `build.mjs`.
-7. **Canonical URLs, Permanent Redirect Registry & Robots Discipline:** Canonical case study slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`, and articles live under `/writing/*.html`. Never delete or rename a previously published URL without adding its old path to `legacyFrom` (array of historical paths) in `src/data/site.json` so `build.mjs` emits a static permanent redirect (`<link rel="canonical">` + `meta http-equiv="refresh" content="0"` + `window.location.replace`, **never** combined with `noindex` — enforced by `build.mjs`). Keep `robots.txt` open to AI crawlers (`User-agent: *`) while disallowing `/llms.txt`, `/llms-full.txt`, `/writing/*.md`, and `/rss.xml` for `User-agent: Googlebot` so machine-readable dumps and XML feeds do not trigger Search Console indexing warnings.
+8. **Canonical URLs, Permanent Redirect Registry & Robots Discipline:** Canonical case study slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`, and articles live under `/writing/*.html`. Never delete or rename a previously published URL without adding its old path to `legacyFrom` (array of historical paths) in `src/data/site.json` so `build.mjs` emits a static permanent redirect (`<link rel="canonical">` + `meta http-equiv="refresh" content="0"` + `window.location.replace`, **never** combined with `noindex` — enforced by `build.mjs`). Keep `robots.txt` open to AI crawlers (`User-agent: *`) while disallowing `/llms.txt`, `/llms-full.txt`, `/writing/*.md`, and `/rss.xml` for `User-agent: Googlebot` so machine-readable dumps and XML feeds do not trigger Search Console indexing warnings.
 
 ---
 
@@ -80,4 +81,15 @@ Always reuse or extend `<ui-*>` components in `compiler/components.mjs` instead 
 - **Fast-Path Inner Loop vs. Pre-PR Gate:**
   - **Inner loop (minor CSS, layout, or copy edits):** Rely on `node build.mjs` (or `npm run dev` watch mode) only and confirm all 6 build gates pass. Do **not** run `npm run test:visual` or `npm run test:a11y` on every minor tweak unless explicitly requested or touching JS/compiler/architecture.
   - **Pre-commit / Pre-PR gate:** Run `node build.mjs`, `npm test`, and `npm run test:visual` once before opening or updating a PR.
+  - **Automatic Live Preview Gate (Standing User Rule):** Whenever visual, CSS, token, `<ui-*>`, template, lab, or copy changes are ready for review — and **always before opening or updating a PR** — automatically provide a preview and pause for visual sign-off unless explicitly asked to open the PR immediately. **Local sessions:** start/reuse `npm run dev` (`http://127.0.0.1:8000/`). **Remote Antigravity sessions (cloud devbox — including iPad/mobile clients where `localhost` points to the client device rather than the remote VM):** keep `DEV_AUTHOR=0 node dev.mjs` (`IsDaemon: true`) running inside the VM, render fresh 2x Retina Chromium preview plates of affected routes (Desktop + Mobile, Ink + Paper) into the conversation's Artifact Directory, and surface a `visual_preview.md` carousel artifact (`UserFacing: true`) instead of a `localhost` `.url.json` card.
+- **Automatic Agent Routing & Profile Model (`.agents/agents/`):**
+  - **Continual Leader Default:** Any primary agent entering this repo operates automatically as the **Leader Agent** ([`.agents/agents/design-lead.md`](.agents/agents/design-lead.md), `pro`). In a default chat session (not launched via `/agents` → `design-lead`), read `.agents/agents/design-lead.md` once before orchestrating sub-agents so full Leader context is active.
+  - **Standing Model Authorization (User Rule):** The Leader is pre-authorized across all sessions to pass `Model: "flash"` for `system-builder`, `editorial-author`, and deep `quality-auditor` tasks, and `Model: "flash_lite"` for fast `quality-auditor` drift/hygiene sweeps — the user never needs to specify sub-agents or model tiers in their prompt.
+  - **Prompt-Intent Routing Matrix** (classify every user prompt automatically, delegating with disjoint `Workspace: "inherit"` ownership):
+    - *Quick tweak* (1–2 files: copy tweak, single CSS value, minor config edit) → Handle **inline on Leader (`pro`)** + `node build.mjs` fast-path.
+    - *Evaluate, audit, debug investigation, or pre-PR check* ("evaluate...", "audit...", "why is X broken/overflowing?", "check contrast/budgets/drift") → **`quality-auditor`** ([`.agents/agents/quality-auditor.md`](.agents/agents/quality-auditor.md), read-only; `flash` for deep line-level/a11y/snapshot analysis, `flash_lite` for quick undefined-var, budget, and doc-drift sweeps).
+    - *Design system, tokens, CSS layers/routes, `<ui-*>` components, lab CSS, or unit tests* ("refactor tokens/CSS", "add/update `<ui-*>`", "style a lab", "add compiler tests") → Leader locks shared contract (`src/tokens.json`, `build.mjs`, `compiler/tokens.mjs`, `compiler/gates.mjs`, `compiler/components.mjs` barrel) → **`system-builder`** ([`.agents/agents/system-builder.md`](.agents/agents/system-builder.md), `flash`) → Leader runs `node build.mjs`, `sync-catalog.mjs`, and `npm test`.
+    - *Case studies, articles, page templates, copy, or SEO/redirects* ("draft/refactor a case study or article", "update Home/About template or copy", "update `site.json` metadata or `legacyFrom`") → **`editorial-author`** ([`.agents/agents/editorial-author.md`](.agents/agents/editorial-author.md), `flash`) → Leader runs `node build.mjs` to validate `verbatimSha256`, mobile condenser, em-dash, and route gates.
+    - *Cross-cutting feature or multi-phase refactor* (system + templates/docs) → Leader locks contracts → parallel disjoint wave (**`system-builder`** + **`editorial-author`**, `flash`) → Leader runs `node build.mjs` + `sync-catalog.mjs` → **`quality-auditor`** (`flash_lite`) post-wave zero-drift & budget sweep → Leader runs Playwright gates for JS/architecture/pre-PR changes.
+- **Agent-Only Design System Catalog (`.agents/skills/portfolio-design-system/SKILL.md`):** Live token, theme, CSS layer, and `<ui-*>` prop inventory lives in `.agents/skills/portfolio-design-system/references/catalog.md` (auto-synced via `node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs`; verify with `--check` whenever tokens, styles, or `<ui-*>` components change).
 - Keep work on a local feature branch (e.g., `feat/*`, `fix/*`, `perf/*`); **never merge to `main` or push to `origin/main` unless the user explicitly asks to deploy**.
