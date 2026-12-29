@@ -191,8 +191,10 @@ const viewportEl = document.querySelector('[data-dm-viewport]');
 const frameOverlayEl = document.querySelector('.dm-frame-overlay');
 const railEl = document.querySelector('[data-dm-dossier]');
 const topCardEl = document.querySelector('.dm-float-card--top');
-const midStudyEl = document.querySelector('[data-dm-middle-study]');
 const botCardEl = document.querySelector('.dm-float-card--bottom');
+const viewSwitchEl = document.querySelector('.dm-view-switch');
+const stackedMql = window.matchMedia('(max-width: 1024px)');
+const isDesktopSplit = () => !stackedMql.matches;
 const indexListEl = document.querySelector('[data-dm-index]');
 let displayCanvas = document.querySelector('[data-dm-canvas]');
 const enterHitEl = document.querySelector('[data-dm-enter]');
@@ -201,15 +203,12 @@ const gridHitEls = [...document.querySelectorAll('[data-grid-hit]')];
 const viewBtns = [...document.querySelectorAll('[data-dm-view]')];
 const bigNumEl = document.querySelector('[data-dm-big-num]');
 const panelH1El = document.querySelector('[data-dm-panel-h1]');
-const ratioEl = document.querySelector('[data-dm-ratio]');
 const coordsEl = document.querySelector('[data-dm-coords]');
 const subtagEl = document.querySelector('[data-dm-subtag]');
 const statusEl = document.querySelector('[data-dm-status]');
 const dotEl = document.querySelector('[data-dm-dot]');
 const domainEl = document.querySelector('[data-dm-domain]');
-const titleEl = document.querySelector('[data-dm-title]');
 const descEl = document.querySelector('[data-dm-desc]');
-const inquiryEl = document.querySelector('[data-dm-inquiry]');
 const formulaEl = document.querySelector('[data-dm-formula]');
 const fpsEl = document.querySelector('[data-dm-fps]');
 const spec0El = document.querySelector('[data-dm-spec-0]');
@@ -314,6 +313,7 @@ let lastTagText = '';
 let lastTagVisible = false;
 
 let layout = {
+  desktopSplit: isDesktopSplit(),
   navH: 64,
   frameLeft: 32,
   frameRight: W - 32,
@@ -324,9 +324,11 @@ let layout = {
   stageCenterX: Math.round(W * 0.35),
   topCardTop: 80,
   topCardBot: 300,
-  midStudyBot: 398,
   botCardTop: 580,
   botCardBot: 750,
+  viewSwitchTop: 650,
+  viewSwitchBot: 684,
+  viewSwitchRight: 212,
   rowYs: [],
 };
 
@@ -897,14 +899,12 @@ function updateDossier(idx, immediate = false) {
   };
   setField(bigNumEl, study.id);
   setField(panelH1El, study.name.toUpperCase());
-  setField(ratioEl, `${study.id}/${totalStr}`);
   setField(statusEl, study.status);
   setField(domainEl, study.domain);
   if (subtagEl && study.subtag) setField(subtagEl, study.subtag);
   setField(fpsEl, study.fps);
   setField(spec0El, study.specs[0]);
   setField(spec1El, study.specs[1]);
-  setField(titleEl, study.name);
   setField(ctaCodeEl, `F.${study.id}`);
 
   if (dotEl) dotEl.classList.toggle('is-draft', study.draft);
@@ -913,7 +913,6 @@ function updateDossier(idx, immediate = false) {
   } else {
     setMaskedWords(descEl, study.desc);
   }
-  if (inquiryEl) inquiryEl.textContent = study.inquiry;
   if (formulaEl) formulaEl.textContent = study.formula;
 
   if (toolsEl) {
@@ -1238,16 +1237,21 @@ function getStudyFaceCanvas(studyIdx, study, mono, time) {
 }
 
 function computeGlassZoneGeometry() {
-  const stageSpan = Math.max(360, layout.railLeft - layout.frameLeft);
-  const zoneTop = layout.topCardTop;
-  const zoneBot = layout.botCardBot;
-  const zoneH = Math.max(340, zoneBot - zoneTop);
+  const stageSpan = Math.max(200, layout.stageRight - layout.stageLeft);
+  const zoneTop = layout.desktopSplit
+    ? Math.max(layout.navH + 10, layout.topCardTop)
+    : Math.max(layout.navH + 48, layout.viewSwitchBot + 14);
+  const zoneBot = layout.desktopSplit
+    ? Math.max(zoneTop + 180, Math.min(layout.botCardBot, layout.viewSwitchTop - 14))
+    : Math.max(zoneTop + 140, layout.botCardTop - 14);
+  const zoneH = Math.max(140, zoneBot - zoneTop);
 
-  const maxByWidth = Math.min(760, stageSpan * 0.74);
-  const maxByHeight = (zoneH * 0.82) / (0.60 * 1.46);
-  const baseW = Math.max(340, Math.min(maxByWidth, maxByHeight));
+  const widthRatio = layout.desktopSplit ? 0.78 : 0.92;
+  const maxByWidth = Math.min(680, (stageSpan * widthRatio) / 1.095);
+  const maxByHeight = (zoneH * 0.88) / 0.935;
+  const baseW = Math.max(180, Math.min(maxByWidth, maxByHeight));
   const baseH = baseW * 0.60;
-  const slabThickness = Math.max(22, Math.round(baseW * 0.048));
+  const slabThickness = Math.max(18, Math.round(baseW * 0.048));
 
   const fov = 1800;
   const settledW = baseW * 1.06;
@@ -1259,8 +1263,9 @@ function computeGlassZoneGeometry() {
   const stepY = baseH * 0.195;
   const totalPeekAbove = stepY * 2.35;
 
-  const zoneCenterY = (zoneTop + zoneBot) * 0.5;
-  const camCenterY = zoneCenterY + totalPeekAbove * 0.5;
+  const totalStackH = frontScreenH + totalPeekAbove;
+  const stackTop = zoneTop + (zoneH - totalStackH) * 0.5;
+  const camCenterY = stackTop + totalPeekAbove + frontScreenH * 0.5;
 
   return {
     baseW,
@@ -1274,17 +1279,17 @@ function computeGlassZoneGeometry() {
     frontRight: layout.stageCenterX + frontScreenW * 0.5,
     frontTop: camCenterY - frontScreenH * 0.5,
     frontBot: camCenterY + frontScreenH * 0.5,
-    stackTop: camCenterY - frontScreenH * 0.5 - totalPeekAbove,
+    stackTop,
     zoneTop,
     zoneBot,
   };
 }
 
 function computeGridZoneGeometry(gz, scrollY = 0) {
-  const isDesktopSplit = W > 1024;
+  const split = layout.desktopSplit;
   const bayLeft = layout.frameLeft;
-  const rawBayRight = isDesktopSplit ? layout.railLeft : layout.frameRight;
-  const railGap = isDesktopSplit
+  const rawBayRight = split ? layout.railLeft : layout.frameRight;
+  const railGap = split
     ? Math.min(32, Math.max(20, Math.round((rawBayRight - bayLeft) * 0.025)))
     : 0;
   const contentLeft = bayLeft;
@@ -1297,8 +1302,10 @@ function computeGridZoneGeometry(gz, scrollY = 0) {
   else cols = 3;
 
   const rows = Math.max(1, Math.ceil(STUDIES.length / cols));
-  const toggleBotY = isDesktopSplit ? (layout.topCardTop + 34) : (layout.navH + 46);
-  const optStartY = isDesktopSplit ? (layout.botCardBot + 2) : Math.max(toggleBotY + 240, layout.botCardTop - 16);
+  const toggleBotY = split ? (layout.topCardTop + 34) : Math.max(layout.navH + 48, layout.viewSwitchBot + 10);
+  const optStartY = split
+    ? Math.max(toggleBotY + 120, Math.min(layout.botCardBot + 2, layout.viewSwitchTop - 10))
+    : Math.max(toggleBotY + 120, layout.botCardTop - 10);
 
   const gutterX = Math.min(28, Math.max(14, Math.round(contentW * 0.022)));
   const cellScreenW = Math.max(130, (contentW - gutterX * (cols - 1)) / cols);
@@ -1306,7 +1313,7 @@ function computeGridZoneGeometry(gz, scrollY = 0) {
   const cellThick = Math.max(14, Math.round(cellScreenW * 0.045));
   const rowGapY = Math.round(Math.max(52, Math.min(72, cellScreenH * 0.34)));
 
-  const firstRowTopBase = isDesktopSplit ? layout.topCardBot : (toggleBotY + 52);
+  const firstRowTopBase = split ? layout.topCardBot : (toggleBotY + 52);
   const totalW = cellScreenW * cols + gutterX * (cols - 1);
   const totalH = cellScreenH * rows + rowGapY * (rows - 1);
   const lastRowBotBase = firstRowTopBase + totalH;
@@ -1487,12 +1494,10 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
   const gapTop = layout.topCardBot;
   const gapBot = layout.botCardTop;
   const gapH = Math.max(64, gapBot - gapTop);
-  const midBayY = (gapTop + gapBot) * 0.5;
 
   const isDark = !theme.isPaper;
   const linePrimary = isDark ? 'rgba(242, 243, 245, 0.105)' : 'rgba(12, 13, 15, 0.095)';
   const lineHorizontal = isDark ? 'rgba(242, 243, 245, 0.068)' : 'rgba(12, 13, 15, 0.062)';
-  const lineSubtle = isDark ? 'rgba(242, 243, 245, 0.038)' : 'rgba(12, 13, 15, 0.036)';
   const crossColor = isDark ? 'rgba(242, 243, 245, 0.28)' : 'rgba(12, 13, 15, 0.26)';
   const metaColor = isDark ? 'rgba(242, 243, 245, 0.34)' : 'rgba(12, 13, 15, 0.36)';
 
@@ -1508,7 +1513,6 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
   const yNav = snap(layout.navH);
   const yTop0 = snap(layout.topCardTop);
   const yTop1 = snap(layout.topCardBot);
-  const yMid = snap(midBayY);
   const yBot0 = snap(layout.botCardTop);
   const yBot1 = snap(layout.botCardBot);
 
@@ -1531,46 +1535,42 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
   });
   gCtx.stroke();
 
-  if (W > 1024) {
-    gCtx.strokeStyle = lineSubtle;
-    gCtx.beginPath();
-    gCtx.moveTo(0, yMid);
-    gCtx.lineTo(W, yMid);
-    gCtx.stroke();
-  }
-
   gCtx.font = '500 9px "IBM Plex Mono", monospace';
   gCtx.fillStyle = metaColor;
   gCtx.textBaseline = 'top';
   gCtx.textAlign = 'left';
 
-  if (W > 1024 && gapH >= 58) {
-    gCtx.fillText('01', layout.railLeft + 8, layout.topCardBot + 8);
-    gCtx.fillText('02', layout.railLeft + 8, midBayY + 8);
-  }
-
   if (optAlpha > 0.01) {
     gCtx.save();
     gCtx.globalAlpha = optAlpha;
-    if (W > 1024) {
+    if (layout.desktopSplit) {
       gCtx.font = '400 9px "IBM Plex Mono", monospace';
       gCtx.fillStyle = metaColor;
       gCtx.textBaseline = 'alphabetic';
       gCtx.textAlign = 'right';
-      const labelY = layout.specBaselineY || (layout.topCardBot - 10);
-      gCtx.fillText('Z.01 · OPTICAL STACK BAY', layout.railLeft - 12, labelY);
+      const labelText = 'Z.01 · OPTICAL STACK BAY';
+      const labelW = gCtx.measureText(labelText).width;
+      const labelRightX = layout.railLeft - 12;
+      const labelLeftX = labelRightX - labelW;
+      let labelY = layout.specBaselineY || (layout.topCardBot - 10);
+      if (labelLeftX < gz.frontRight + 16 && labelY > gz.stackTop - 8) {
+        labelY = Math.round(layout.topCardTop + 14);
+      }
+      if (gz.stackTop >= labelY + 8 || labelLeftX >= gz.frontRight + 16) {
+        gCtx.fillText(labelText, labelRightX, labelY);
+      }
     }
     gCtx.restore();
   }
 
   if (grdAlpha > 0.01 && gridGeo) {
     const toggleBotY = snap(gridGeo.toggleBotY);
-    const baySpanRight = W > 1024 ? rL : W;
+    const baySpanRight = layout.desktopSplit ? rL : W;
     const optFloorY = gridGeo.optStartY;
     gCtx.save();
     gCtx.globalAlpha = grdAlpha;
 
-    if (W <= 1024) {
+    if (!layout.desktopSplit) {
       gCtx.strokeStyle = lineHorizontal;
       gCtx.beginPath();
       gCtx.moveTo(0, toggleBotY);
@@ -1583,10 +1583,10 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     gCtx.textBaseline = 'alphabetic';
     gCtx.textAlign = 'right';
     if (W > 760) {
-      const labelRightX = W > 1024 ? Math.round(gridGeo.matrixRight) : layout.frameRight;
+      const labelRightX = layout.desktopSplit ? Math.round(gridGeo.matrixRight) : layout.frameRight;
       const totalStr = String(STUDIES.length).padStart(2, '0');
       const scrollCue = gridGeo.maxScroll > 4 ? ' · SCROLL ↓' : '';
-      const labelY = W > 1024
+      const labelY = layout.desktopSplit
         ? Math.round(layout.topCardTop + 14)
         : Math.round(toggleBotY - 12);
       gCtx.fillText(
@@ -1596,7 +1596,7 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
       );
     }
 
-    const clipTopY = W > 1024 ? Math.max(0, Math.round(layout.topCardTop + 26)) : (toggleBotY + 1);
+    const clipTopY = layout.desktopSplit ? Math.max(0, Math.round(layout.topCardTop + 26)) : (toggleBotY + 1);
     gCtx.save();
     gCtx.beginPath();
     gCtx.rect(0, clipTopY, W, H - clipTopY);
@@ -1658,13 +1658,13 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
     }
 
     const titleRest = isDark ? 'rgba(242, 243, 245, 0.78)' : 'rgba(12, 13, 15, 0.78)';
-    const fadeTopLimit = W > 1024 ? Math.round(layout.topCardTop) : (toggleBotY + 8);
+    const fadeTopLimit = layout.desktopSplit ? Math.round(layout.topCardTop) : (toggleBotY + 8);
     const captionFade = (yPos) => {
       const topFade = Math.max(0, Math.min(1, (yPos - fadeTopLimit) / 22));
       const botFade = Math.max(0, Math.min(1, (optFloorY - 4 - yPos) / 22));
       return topFade * botFade;
     };
-    const headOffset = (W > 1024 && layout.specBaselineY)
+    const headOffset = (layout.desktopSplit && layout.specBaselineY)
       ? Math.max(6, layout.topCardBot - layout.specBaselineY)
       : 10;
 
@@ -2558,11 +2558,14 @@ function renderScene2D(time, wordClock = time) {
   let bestFocusBox = null;
   const gridBoxes = Array(N).fill(null);
 
+  const gridFloorY = layout.desktopSplit
+    ? Math.max(gridGeo.toggleBotY + 48, Math.min(H - 4, layout.viewSwitchTop - 6))
+    : Math.max(gridGeo.toggleBotY + 48, layout.botCardTop - 6);
   const clipTopGrid = easeGrid > 0.55;
   if (clipTopGrid) {
     sCtx.save();
     sCtx.beginPath();
-    sCtx.rect(0, gridGeo.toggleBotY + 1, W, H - gridGeo.toggleBotY);
+    sCtx.rect(0, gridGeo.toggleBotY + 1, W, Math.max(0, gridFloorY - (gridGeo.toggleBotY + 1)));
     sCtx.clip();
   }
 
@@ -2630,7 +2633,7 @@ function renderScene2D(time, wordClock = time) {
       const cell = gridGeo.cells[i];
       const box = gridBoxes[i] || cell;
       if (!el || !box || !cell) continue;
-      const inBounds = cell.bottom > (gridGeo.toggleBotY + 24) && cell.top < H - 16;
+      const inBounds = cell.bottom > (gridGeo.toggleBotY + 24) && cell.top < (gridFloorY - 8);
       if (!inBounds) {
         if (lastGridHitKeys[i] !== 'hidden') {
           lastGridHitKeys[i] = 'hidden';
@@ -2640,8 +2643,15 @@ function renderScene2D(time, wordClock = time) {
       }
       const bx = box.x !== undefined ? box.x + box.w * 0.5 : box.cx;
       const rawTop = Math.max(gridGeo.toggleBotY + 4, (box.y !== undefined ? box.y : box.top) - 18);
-      const rawBot = Math.min(H - 4, (box.y !== undefined ? box.y + box.h : box.bottom) + 18);
-      const bh = Math.max(12, rawBot - rawTop);
+      const rawBot = Math.min(gridFloorY, (box.y !== undefined ? box.y + box.h : box.bottom) + 18);
+      if (rawBot <= rawTop + 8) {
+        if (lastGridHitKeys[i] !== 'hidden') {
+          lastGridHitKeys[i] = 'hidden';
+          el.style.display = 'none';
+        }
+        continue;
+      }
+      const bh = rawBot - rawTop;
       const by = (rawTop + rawBot) * 0.5;
       const bw = box.w !== undefined ? box.w : box.screenW;
       const key = `${bx.toFixed(1)}|${by.toFixed(1)}|${bw.toFixed(1)}|${bh.toFixed(1)}`;
@@ -2726,6 +2736,7 @@ function presentFrame() {
 
 function measureLayout() {
   const navH = 64;
+  const desktopSplit = isDesktopSplit();
   let frameLeft = 32;
   let frameRight = W - 32;
   if (frameOverlayEl) {
@@ -2737,9 +2748,15 @@ function measureLayout() {
     frameRight = fr.right - padR;
   }
 
+  const vswRect = viewSwitchEl ? viewSwitchEl.getBoundingClientRect() : null;
+  const hasVsw = Boolean(vswRect && vswRect.height > 0);
+  const viewSwitchTop = hasVsw ? vswRect.top : (desktopSplit ? (H - 120) : (navH + 12));
+  const viewSwitchBot = hasVsw ? vswRect.bottom : (desktopSplit ? (H - 86) : (navH + 46));
+  const viewSwitchRight = hasVsw ? vswRect.right : (frameLeft + 180);
+
   let railLeft = Math.round(W * 0.66);
   let railInnerX = railLeft + 52;
-  if (railEl && W > 1024) {
+  if (railEl && desktopSplit) {
     const isGridShifted = stageEl.classList.contains('is-grid-view');
     const railW = railEl.offsetWidth || railEl.getBoundingClientRect().width;
     railLeft = (!isGridShifted && topCardEl)
@@ -2753,32 +2770,36 @@ function measureLayout() {
     railInnerX = frameRight;
   }
 
-  const topRect = topCardEl ? topCardEl.getBoundingClientRect() : { top: 80, bottom: 300 };
-  const midStudyBot = (midStudyEl && W > 1024)
-    ? midStudyEl.getBoundingClientRect().bottom
-    : topRect.bottom;
   const botRect = botCardEl ? botCardEl.getBoundingClientRect() : { top: H - 290, bottom: H - 108 };
+  let topCardTop = viewSwitchBot + 14;
+  let topCardBot = viewSwitchBot + 14;
+  if (desktopSplit) {
+    const topRect = topCardEl ? topCardEl.getBoundingClientRect() : { top: 80, bottom: 300 };
+    topCardTop = topRect.top;
+    topCardBot = topRect.bottom;
+  }
 
   const rowYs = [];
-  if (railEl && W > 1024) {
+  if (railEl && desktopSplit) {
     railEl.querySelectorAll('.dm-grid-row').forEach((row) => {
       const r = row.getBoundingClientRect();
-      if (r.bottom > topRect.top + 4 && Math.abs(r.bottom - topRect.bottom) > 2 && Math.abs(r.bottom - botRect.bottom) > 2) {
+      if (r.bottom > topCardTop + 4 && Math.abs(r.bottom - topCardBot) > 2 && Math.abs(r.bottom - botRect.bottom) > 2) {
         rowYs.push(r.bottom);
       }
     });
   }
 
   const stageLeft = frameLeft;
-  const stageRight = W > 1024 ? railLeft : frameRight;
+  const stageRight = desktopSplit ? Math.max(frameLeft + 200, railLeft - 16) : frameRight;
   const stageCenterX = (stageLeft + stageRight) * 0.5;
 
-  const specRect = spec0El ? spec0El.getBoundingClientRect() : null;
+  const specRect = desktopSplit && spec0El ? spec0El.getBoundingClientRect() : null;
   const specBaselineY = (specRect && specRect.height > 0)
     ? (specRect.bottom - 2)
-    : (topRect.bottom - 10);
+    : (topCardBot - 10);
 
   layout = {
+    desktopSplit,
     navH,
     frameLeft,
     frameRight,
@@ -2787,12 +2808,14 @@ function measureLayout() {
     stageLeft,
     stageRight,
     stageCenterX,
-    topCardTop: topRect.top,
-    topCardBot: topRect.bottom,
+    topCardTop,
+    topCardBot,
     specBaselineY,
-    midStudyBot,
     botCardTop: botRect.top,
     botCardBot: botRect.bottom,
+    viewSwitchTop,
+    viewSwitchBot,
+    viewSwitchRight,
     rowYs,
   };
 }
@@ -3072,8 +3095,6 @@ window.addEventListener('pointermove', (e) => {
 
   const overChrome = Boolean(
     e.target.closest('.dm-float-card') ||
-    e.target.closest('.dm-middle-title-wrap') ||
-    e.target.closest('.dm-middle-desc-wrap') ||
     e.target.closest('.dm-view-switch'),
   );
 
@@ -3295,11 +3316,11 @@ enterHitEl?.addEventListener('click', (e) => {
 
 window.addEventListener('keydown', (e) => {
   if (viewMode === 'grid') {
-    const isDesktopSplit = W > 1024;
-    const rawBayRight = isDesktopSplit ? layout.railLeft : layout.frameRight;
-    const railGap = isDesktopSplit ? Math.min(32, Math.max(20, Math.round((rawBayRight - layout.frameLeft) * 0.025))) : 0;
+    const split = layout.desktopSplit;
+    const rawBayRight = split ? layout.railLeft : layout.frameRight;
+    const railGap = split ? Math.min(32, Math.max(20, Math.round((rawBayRight - layout.frameLeft) * 0.025))) : 0;
     const bayW = Math.max(240, rawBayRight - railGap - layout.frameLeft);
-    const cols = W < 560 ? 1 : (bayW < 640 ? 2 : 3);
+    const cols = W < 560 ? 1 : (bayW < 620 ? 2 : 3);
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       selectStudy(activeIdx + 1);
@@ -3388,8 +3409,8 @@ if (typeof ResizeObserver !== 'undefined') {
   });
   if (frameOverlayEl) ro.observe(frameOverlayEl);
   if (topCardEl) ro.observe(topCardEl);
-  if (midStudyEl) ro.observe(midStudyEl);
   if (botCardEl) ro.observe(botCardEl);
+  if (viewSwitchEl) ro.observe(viewSwitchEl);
 }
 
 let io = null;
@@ -3435,6 +3456,11 @@ mo.observe(document.documentElement, {
   attributeFilter: ['data-theme'],
 });
 window.addEventListener('resize', resize, { signal });
+if (stackedMql.addEventListener) {
+  stackedMql.addEventListener('change', resize, { signal });
+} else if (stackedMql.addListener) {
+  stackedMql.addListener(resize);
+}
 
 function computeAmbientSpeed(now) {
   if (reduced) return 0;

@@ -230,7 +230,7 @@ Compilation order: `@layer tokens, base, layout, components, utilities, labs;`.
 | `src/styles/layout.css` | 940 | 19.8 KB |
 | `src/styles/routes/about.css` | 1437 | 35.7 KB |
 | `src/styles/routes/article.css` | 860 | 19.7 KB |
-| `src/styles/routes/case.css` | 1443 | 36.2 KB |
+| `src/styles/routes/case.css` | 1438 | 36.2 KB |
 | `src/styles/routes/home.css` | 3284 | 77.4 KB |
 | `src/styles/utilities.css` | 166 | 3.8 KB |
-| **Total** | **9746** | **230.4 KB** |
+| **Total** | **9741** | **230.4 KB** |
