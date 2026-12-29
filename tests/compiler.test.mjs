@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate, createRegistry } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints } from '../compiler/gates.mjs';
+import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
@@ -811,5 +811,20 @@ describe('Learned Constraints hygiene cap (AGENTS.md section 6)', () => {
     const many = Array.from({ length: 16 }, (_, i) => `- [2026-01-01] rule ${i}`).join('\n');
     assert.equal(validateLearnedConstraints({ a: `### Learned Constraints\n${many}\n` }).errors.length, 1);
     assert.equal(validateLearnedConstraints({ a: '### Learned Constraints\n- no date\n' }).errors.length, 1);
+  });
+});
+
+describe('Retroactive-audit gates', () => {
+  it('flags root scrollbar styling but allows scoped rails', () => {
+    assert.equal(findRootScrollbarRules('html { scrollbar-width: thin; }').length, 1);
+    assert.equal(findRootScrollbarRules('body::-webkit-scrollbar { width: 4px; }').length, 1);
+    assert.equal(findRootScrollbarRules('::-webkit-scrollbar { width: 4px; }').length, 1);
+    assert.equal(findRootScrollbarRules('.media-grid--2 { scrollbar-width: thin; } .media-grid--2::-webkit-scrollbar { height: 2px; }').length, 0);
+    assert.equal(findRootScrollbarRules('/* html { scrollbar-width: thin; } */ html { color: red; }').length, 0);
+  });
+  it('requires modulepreload for lab modules', () => {
+    const script = '<script type="module" src="/labs/x/lab.js?v=1" data-lab-js></script>';
+    assert.deepEqual(findMissingLabPreloads(`<head>${script}</head>`), ['/labs/x/lab.js?v=1']);
+    assert.deepEqual(findMissingLabPreloads(`<head><link rel="modulepreload" href="/labs/x/lab.js?v=1">${script}</head>`), []);
   });
 });

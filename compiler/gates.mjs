@@ -92,6 +92,33 @@ function extractNowrapClasses(compiledCss) {
   return nowrapClasses;
 }
 
+// Root-level custom scrollbar styling flickers in macOS Chrome (fix a420f76).
+// Scoped rail scrollbars (e.g. .media-grid--2) stay allowed.
+function findRootScrollbarRules(css) {
+  const hits = [];
+  const cleaned = (css || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of cleaned.matchAll(/([^{}@][^{}]*)\{([^{}]*)\}/g)) {
+    const selectors = m[1].split(',').map((s) => s.trim());
+    const rootSel = selectors.some((s) => /^(?:html|body|:root)(?:::-webkit-scrollbar[\w-]*)?$/i.test(s));
+    const hasProp = /(?:^|[;\s])scrollbar-(?:width|color|gutter)\s*:/i.test(m[2]);
+    const webkitRoot = selectors.some((s) => /^(?:html|body|:root)?\s*::-webkit-scrollbar/i.test(s));
+    if ((rootSel && hasProp) || webkitRoot) hits.push(selectors.join(', '));
+  }
+  return hits;
+}
+
+// Lab pages must modulepreload the router/lab modules they load (fix 80453d3),
+// otherwise the canvas flashes empty on first paint.
+function findMissingLabPreloads(html) {
+  const missing = [];
+  for (const m of html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*data-lab-(?:router|js)[^>]*>/g)) {
+    const src = m[1];
+    const esc = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp(`<link\\b[^>]*rel="modulepreload"[^>]*href="${esc}"`).test(html)) missing.push(src);
+  }
+  return missing;
+}
+
 function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '', opts = {}) {
   const errors = [];
   const isLab = Boolean(opts.isLab);
@@ -104,6 +131,13 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
     '/styles/main.css',
     ...expectedStyles.map((s) => s.split('?')[0]),
   ]);
+
+  for (const src of findMissingLabPreloads(html)) {
+    errors.push(`${fileName}: lab module ${src} needs a matching <link rel="modulepreload"> in <head>`);
+  }
+  for (const sel of findRootScrollbarRules(compiledCss)) {
+    errors.push(`${fileName}: root-level custom scrollbar styling (${sel}) flickers in macOS Chrome; scope it to a rail`);
+  }
 
   // Single h1 per page
   const headers = [...html.matchAll(/<header\b[^>]*>[\s\S]*?<\/header>/g)].map((m) => m[0]).join('\n');
@@ -470,6 +504,8 @@ function validateLearnedConstraints(markdownFiles) {
 }
 
 export {
+  findRootScrollbarRules,
+  findMissingLabPreloads,
   validateLearnedConstraints,
   LEARNED_CONSTRAINT_WARN_AT,
   validateOutput,
