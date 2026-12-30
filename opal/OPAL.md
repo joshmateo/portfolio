@@ -48,6 +48,18 @@ Filter chips, view switchers, segmented controls (mode pressed) and tab strips (
 - Keys: Arrows per orientation, Home, End. Tab mode selects on arrow; pressed mode moves focus only.
 - Event: `opal:change { value, item } (bubbles)`
 
+### carousel-rail
+
+Horizontally scrolling rails (snap and overflow are site CSS) that need accessible prev/next buttons and a position counter. Items should hold focusable content.
+
+- Root: `[data-carousel="rail"]`
+- Module: `primitives/carousel-rail/carousel-rail.js`
+- Attributes, root: data-carousel="rail" (needs 2+ visible children), data-carousel-dock="<selector>" (put controls in a sibling-scope element, no counter), data-carousel-label="<noun>" (aria-label "Previous <noun>", default item)
+- Writes, root: data-state=overflow|fit, data-index, data-total, data-opal-ready
+- Writes, parts (created, style via [data-opal-part]): row, counter, controls, prev, next; dock target gets data-carousel-docked
+- Writes, controls: hidden until the rail overflows; prev/next: disabled at the ends
+- Keys: Native button keys (Enter, Space). Buttons scroll one item, smooth unless prefers-reduced-motion.
+
 ## Escape hatches
 
 - A site's labs/ routes and [data-unmanaged] subtrees are skipped by literal-color and infinite-hover checks only. They are never skipped for a11y, alt, noopener or reduced-motion.

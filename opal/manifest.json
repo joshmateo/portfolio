@@ -26,6 +26,22 @@
       ],
       "keys": "Arrows per orientation, Home, End. Tab mode selects on arrow; pressed mode moves focus only.",
       "events": ["opal:change { value, item } (bubbles)"]
+    },
+    {
+      "name": "carousel-rail",
+      "js": "primitives/carousel-rail/carousel-rail.js",
+      "root": "[data-carousel=\"rail\"]",
+      "use": "Horizontally scrolling rails (snap and overflow are site CSS) that need accessible prev/next buttons and a position counter. Items should hold focusable content.",
+      "attributes": [
+        "root: data-carousel=\"rail\" (needs 2+ visible children), data-carousel-dock=\"<selector>\" (put controls in a sibling-scope element, no counter), data-carousel-label=\"<noun>\" (aria-label \"Previous <noun>\", default item)"
+      ],
+      "writes": [
+        "root: data-state=overflow|fit, data-index, data-total, data-opal-ready",
+        "parts (created, style via [data-opal-part]): row, counter, controls, prev, next; dock target gets data-carousel-docked",
+        "controls: hidden until the rail overflows; prev/next: disabled at the ends"
+      ],
+      "keys": "Native button keys (Enter, Space). Buttons scroll one item, smooth unless prefers-reduced-motion.",
+      "events": []
     }
   ],
   "rules": [

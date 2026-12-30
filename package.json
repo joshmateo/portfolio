@@ -20,7 +20,8 @@
     "serve": "python3 -m http.server 8000 --directory dist",
     "opal:e2e": "playwright test -c opal/test/playwright.config.mjs",
     "opal:check": "node --test opal/test/opal.test.mjs && node opal/tools/headless-lint.mjs && node opal/tools/gen-doc.mjs --check && npm run opal:e2e",
-    "audit": "node opal/tools/audit.mjs"
+    "audit": "node opal/tools/audit.mjs",
+    "parity": "node tests/parity.mjs"
   },
   "engines": {
     "node": ">=20"

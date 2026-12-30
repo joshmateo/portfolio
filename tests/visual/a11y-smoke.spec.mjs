@@ -117,6 +117,28 @@ test('Square editor tabs: opal toggle-group gives roving arrow/Home/End keys and
   await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
 });
 
+test('Home mobile rails: opal carousel-rail shows controls only when overflowing and Next advances', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.mobile, freezeClock: false });
+  await gotoStable(page, '/', { clockFrozen: false });
+  await page.waitForSelector('[data-carousel="rail"][data-opal-ready]');
+
+  const rail = page.locator('[data-carousel="rail"][data-state="overflow"]').first();
+  await expect(rail).toBeVisible();
+  const controls = page.locator('[data-opal-part="controls"]:visible').first();
+  await expect(controls).toBeVisible();
+  const prev = controls.locator('[data-opal-part="prev"]');
+  const next = controls.locator('[data-opal-part="next"]');
+  await expect(prev).toHaveAttribute('aria-label', 'Previous item');
+  await expect(prev).toBeDisabled();
+  await next.scrollIntoViewIfNeeded();
+  await next.click();
+  await expect(prev).toBeEnabled();
+
+  // Desktop: the same rails fit, so no controls are visible.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await expect(page.locator('[data-opal-part="controls"]:visible')).toHaveCount(0);
+});
+
 test('Home keyboard flow: Tab to #architecture trigger, open modal, focus moves inside, Escape closes', async ({ page }) => {
   await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
   await gotoStable(page, '/', { clockFrozen: false });

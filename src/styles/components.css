@@ -1095,12 +1095,9 @@ footer .grid-12 {
   display: none;
 }
 
-/* Accessible carousel chevron controls aligned with section / spread eyebrows (auto-hidden when rail does not overflow) */
-.carousel-nav[hidden],
-.carousel-eyebrow-row[hidden] {
-  display: none;
-}
-.has-carousel-nav {
+/* Carousel controls: opal's carousel-rail creates the parts, this is the whole visual layer.
+   Chevrons are masks so they follow currentColor. Controls auto-hide (opal [hidden]) when the rail does not overflow. */
+[data-carousel-docked] {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1108,14 +1105,14 @@ footer .grid-12 {
   width: 100%;
   gap: 12px;
 }
-.carousel-eyebrow-row {
+[data-opal-part="row"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
 }
-.carousel-counter {
+[data-opal-part="counter"] {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
@@ -1123,13 +1120,14 @@ footer .grid-12 {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
-.carousel-nav {
+[data-opal-part="controls"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
 }
-.carousel-btn {
+[data-opal-part="prev"],
+[data-opal-part="next"] {
   width: 30px;
   height: 30px;
   padding: 0;
@@ -1143,23 +1141,36 @@ footer .grid-12 {
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
-.carousel-btn:hover:not(:disabled) {
-  border-color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-.carousel-btn:focus-visible {
-  outline: 1.5px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.carousel-btn:disabled {
-  opacity: 0.26;
-  cursor: default;
-}
-.carousel-btn svg {
+[data-opal-part="prev"]::before,
+[data-opal-part="next"]::before {
+  content: "";
   width: 13px;
   height: 13px;
   display: block;
+  background: currentColor;
+  mask: var(--carousel-chevron) center / 100% 100% no-repeat;
   pointer-events: none;
+}
+[data-opal-part="prev"] {
+  --carousel-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='10 3.5 5.5 8 10 12.5'/%3E%3C/svg%3E");
+}
+[data-opal-part="next"] {
+  --carousel-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
+}
+[data-opal-part="prev"]:hover:not(:disabled),
+[data-opal-part="next"]:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+[data-opal-part="prev"]:focus-visible,
+[data-opal-part="next"]:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+[data-opal-part="prev"]:disabled,
+[data-opal-part="next"]:disabled {
+  opacity: 0.26;
+  cursor: default;
 }
 
 @media (max-width: 680px) {
