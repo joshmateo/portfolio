@@ -100,7 +100,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exporte
 
 ## 6. Self-Healing & Compound Learning Loop
 Surprises, undocumented couplings, and backtracking discovered during green builds must be baked back into the repo instead of evaporating in chat history. Promote each durable discovery using the highest reliable tier:
-1. **Tier 1 (`[Gate]` — Preferred):** If it can be caught statically (regex, DOM check, token/layer violation, missing attribute, budget), add a rule to `compiler/gates.mjs` or a regression test in `tests/compiler.test.mjs` (via `system-builder`).
+1. **Tier 1 (`[Gate]` — Preferred):** If it can be caught statically (regex, DOM check, token/layer violation, missing attribute, budget), add a rule to `compiler/gates.mjs` or a regression test in `tests/compiler.test.mjs` (via `builder`, site mode).
 2. **Tier 2 (`[Catalog]`):** If a token, CSS layer, or `<ui-*>` prop changed, run `node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs` and verify with `--check`.
 3. **Tier 3 (`[Rule]` — Fallback):** Only if no static gate can catch it (e.g., browser rendering quirk, focus-trap timing, Remote VM preview gotcha), append a single dated bullet (`- [YYYY-MM-DD] ...`) under `### Learned Constraints` below (or under `### Learned Visual Constraints` in `.agents/rules/design-system.md` if purely visual).
 

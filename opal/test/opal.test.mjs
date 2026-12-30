@@ -24,7 +24,7 @@ describe('opal headless-lint', () => {
   });
   it('requires outline to use the focus ring token and limits var() reads', () => {
     assert.ok(lintCss(':focus-visible { outline: 2px solid red; }').some((e) => e.includes('--focus-ring')));
-    assert.ok(lintCss('.sr-only { width: var(--ink); }').some((e) => e.includes('--ink')));
+    assert.ok(lintCss('.sr-only { width: var(--brand-x); }').some((e) => e.includes('--brand-x')));
     assert.deepEqual(lintCss(':focus-visible { outline: 2px solid var(--focus-ring); }'), []);
   });
   it('rejects class, style and storage writes in JS but allows data/aria/role', () => {

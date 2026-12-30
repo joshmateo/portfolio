@@ -54,7 +54,7 @@ jobs:
           - opal:e2e: ${{ steps.opal.outcome }}
 
           Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          existing=$(gh issue list --label health-check --state open --json number --jq '.[0].number' || true)
+          existing=$(gh issue list --label health-check --state open --json number --jq '.[0].number // empty' || true)
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else

@@ -28,7 +28,7 @@ test('next/prev scroll the rail, update the counter and disable at the ends', as
   await expect(page.locator('#plain')).toHaveAttribute('data-index', '2');
   await page.evaluate(() => { const r = document.getElementById('plain'); r.scrollLeft = r.scrollWidth; });
   await expect.poll(() => next.isDisabled()).toBe(true);
-  await expect(row.locator('[data-opal-part="counter"]')).toHaveText(/^0[34] \/ 04$/);
+  await expect(row.locator('[data-opal-part="counter"]')).toHaveText('04 / 04');
   await prev.click();
   await expect(next).toBeEnabled();
 });
@@ -39,6 +39,15 @@ test('buttons are keyboard operable and show the shared focus ring', async ({ pa
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-opal-part="counter"]').first()).toHaveText('02 / 04');
   await expect.poll(() => next.evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(0, 80, 200)');
+});
+
+test('focus moves to Previous instead of dropping to body when Next disables at the end', async ({ page }) => {
+  const row = page.locator('[data-opal-part="row"]').first();
+  const next = row.locator('[data-opal-part="next"]');
+  await next.focus();
+  await page.evaluate(() => { const r = document.getElementById('plain'); r.scrollLeft = r.scrollWidth; });
+  await expect.poll(() => next.isDisabled()).toBe(true);
+  await expect(row.locator('[data-opal-part="prev"]')).toBeFocused();
 });
 
 test('dock mode moves controls into the target, no counter row', async ({ page }) => {

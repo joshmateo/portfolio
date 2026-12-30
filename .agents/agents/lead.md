@@ -48,7 +48,7 @@ Automatically classify every incoming user prompt and route work using the matri
 3. **Disjoint write ownership:** never assign overlapping target files to concurrent write sub-agents in the same wave.
 4. **No concurrent builds:** instruct write sub-agents not to run `node build.mjs` or `sync-catalog.mjs`. Run them once yourself after the wave finishes.
 5. **Reactive wakeup:** launch parallel sub-agents in one `invoke_subagent` call and wait for completion notifications rather than polling `manage_subagents`.
-6. **Surface-safe invocation:** custom `.agents/agents/*.md` profiles without `tools:` are provisioned strictly read-only by Antigravity (ideal for `auditor`, avoiding App/CLI tool-name mismatches). Invoke `TypeName: "auditor"` directly (`Model: "flash"` or `"flash_lite"`). For write waves (`builder` or `builder`), invoke `TypeName: "self"` with `Model: "flash"`, `Workspace: "inherit"`, and `Role: "builder — <task>"` (or `"builder — <task>"`), instructing the worker to follow `.agents/agents/<role>.md`.
+6. **Surface-safe invocation:** custom `.agents/agents/*.md` profiles without `tools:` are provisioned strictly read-only by Antigravity (ideal for `auditor`, avoiding App/CLI tool-name mismatches). Invoke `TypeName: "auditor"` directly (`Model: "flash"` or `"flash_lite"`). For write waves (`builder`, mode `opal` or `site`), invoke `TypeName: "self"` with `Model: "flash"`, `Workspace: "inherit"`, and `Role: "builder — <task>"`, instructing the worker to follow `.agents/agents/<role>.md`.
 
 ## 4-Line Task Brief Contract
 Include these four bullets on every delegation:

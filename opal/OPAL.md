@@ -6,7 +6,7 @@ Generated from `manifest.json`. Do not edit by hand.
 
 ## Rules
 
-- Opal core code never writes class or style. It only writes data-state, data-value, aria-*, role, hidden, inert and tabindex.
+- Opal core code never writes class or style. It only writes data-* (state, value, index, total, opal hooks), aria-*, role, hidden, inert, tabindex and disabled (on its own created buttons).
 - Opal CSS has no color, font, radius, shadow or filter values and no class selectors except .sr-only.
 - Opal CSS may only read tokens listed in contract.json. Opal has no accent: sites own all color.
 - Sites declare the layer order with opal first: @layer opal, tokens, base, layout, components, utilities;

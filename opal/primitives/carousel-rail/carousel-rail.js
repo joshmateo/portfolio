@@ -80,11 +80,21 @@ export function initCarouselRail(rail) {
     if (!overflow) return;
 
     const max = rail.scrollWidth - rail.clientWidth;
-    prev.disabled = rail.scrollLeft <= 2;
-    next.disabled = rail.scrollLeft >= max - 2;
+    const atStart = rail.scrollLeft <= 2;
+    const atEnd = rail.scrollLeft >= max - 2;
+    // Disabling a focused button would drop focus to <body>; enable the opposite button and
+    // hand focus to it first (a disabled button cannot take focus).
+    const focused = document.activeElement;
+    if (atEnd && focused === next && !atStart) { prev.disabled = false; prev.focus({ preventScroll: true }); }
+    if (atStart && focused === prev && !atEnd) { next.disabled = false; next.focus({ preventScroll: true }); }
+    prev.disabled = atStart;
+    next.disabled = atEnd;
 
     const items = visibleItems();
-    const index = Math.min(items.length, Math.max(1, Math.round(rail.scrollLeft / stride(items)) + 1));
+    // Clamp at the ends so the counter never disagrees with the disabled Prev/Next state.
+    const index = atEnd ? items.length
+      : atStart ? 1
+      : Math.min(items.length, Math.max(1, Math.round(rail.scrollLeft / stride(items)) + 1));
     rail.setAttribute('data-index', String(index));
     rail.setAttribute('data-total', String(items.length));
     if (counter) counter.textContent = `${pad2(index)} / ${pad2(items.length)}`;

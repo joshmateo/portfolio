@@ -125,7 +125,8 @@
     // come from opal's toggle-group (markup: data-opal="toggle-group" data-mode="tab").
     // Site CSS styles the active tab from [aria-selected="true"].
     import('/scripts/opal/toggle-group.js').then(function (m) {
-      m.initToggleGroup(root.querySelector('[data-opal="toggle-group"]'));
+      var group = root.querySelector('[data-opal="toggle-group"]');
+      if (group) m.initToggleGroup(group);
     }).catch(function (err) {
       console.warn('opal toggle-group failed to load', err);
     });

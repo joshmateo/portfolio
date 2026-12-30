@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
 
 const OPAL_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+// Opal CSS may read only tokens declared in contract.json (required or defaulted).
+const CONTRACT = JSON.parse(readFileSync(join(OPAL_DIR, 'contract.json'), 'utf8'));
+const CONTRACT_TOKENS = new Set([...CONTRACT.required, ...Object.keys(CONTRACT.defaulted)]);
+
 // Structural properties only. Anything visual is a leak.
 export const ALLOWED_PROPS = new Set([
   'box-sizing', 'display', 'position', 'inset', 'top', 'right', 'bottom', 'left',
@@ -79,7 +83,7 @@ export function lintCss(css, file = 'css') {
       if (prop === 'outline' && !/var\(--focus-ring\)/.test(value)) errors.push(`${file}: outline must use var(--focus-ring)`);
       if (prop === 'border' && value.trim() !== '0') errors.push(`${file}: border may only be 0 in opal (got "${value}")`);
       for (const v of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-        if (v[1] !== '--focus-ring') errors.push(`${file}: opal CSS may only read --focus-ring directly (got ${v[1]}); add it to the contract first`);
+        if (!CONTRACT_TOKENS.has(v[1])) errors.push(`${file}: opal CSS may only read contract tokens (got ${v[1]}); add it to contract.json first`);
       }
     }
   }

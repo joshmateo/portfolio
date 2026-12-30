@@ -20,7 +20,8 @@ const ROOT = '[data-opal="toggle-group"]';
 const ITEM = '[data-value]';
 
 function items(root) {
-  return [...root.querySelectorAll(ITEM)].filter((el) => el.closest(ROOT) === root);
+  return [...root.querySelectorAll(ITEM)].filter((el) =>
+    el.closest(ROOT) === root && !el.hidden && !el.disabled && el.getAttribute('aria-disabled') !== 'true');
 }
 
 function paint(root, mode, selected) {
