@@ -1239,16 +1239,17 @@ function computeGlassZoneGeometry() {
   const stageSpan = Math.max(200, layout.stageRight - layout.stageLeft);
   const zoneTop = layout.desktopSplit
     ? Math.max(layout.navH + 10, layout.topCardTop)
-    : Math.max(layout.navH + 48, layout.viewSwitchBot + 14);
+    : Math.max(layout.navH + 44, layout.viewSwitchBot + 12);
   const zoneBot = layout.desktopSplit
     ? Math.max(zoneTop + 180, Math.min(layout.botCardBot, layout.viewSwitchTop - 14))
-    : Math.max(zoneTop + 140, layout.botCardTop - 14);
-  const zoneH = Math.max(140, zoneBot - zoneTop);
+    : Math.max(zoneTop + 100, layout.botCardTop - 12);
+  const zoneH = Math.max(100, zoneBot - zoneTop);
 
   const widthRatio = layout.desktopSplit ? 0.78 : 0.92;
   const maxByWidth = Math.min(680, (stageSpan * widthRatio) / 1.095);
   const maxByHeight = (zoneH * 0.88) / 0.935;
-  const baseW = Math.max(180, Math.min(maxByWidth, maxByHeight));
+  const minBaseW = layout.desktopSplit ? 180 : 140;
+  const baseW = Math.max(minBaseW, Math.min(maxByWidth, maxByHeight));
   const baseH = baseW * 0.60;
   const slabThickness = Math.max(18, Math.round(baseW * 0.048));
 
@@ -1528,7 +1529,8 @@ function renderSwissGrid(gz, gridGeo, easeGrid) {
 
   gCtx.strokeStyle = lineHorizontal;
   gCtx.beginPath();
-  [yTop1, yBot0].forEach((y) => {
+  const hRules = layout.hasBotCard ? [yTop1, yBot0] : [yTop1];
+  hRules.forEach((y) => {
     gCtx.moveTo(0, y);
     gCtx.lineTo(W, y);
   });
@@ -2769,7 +2771,11 @@ function measureLayout() {
     railInnerX = frameRight;
   }
 
-  const botRect = botCardEl ? botCardEl.getBoundingClientRect() : { top: H - 290, bottom: H - 108 };
+  const rawBotRect = botCardEl ? botCardEl.getBoundingClientRect() : null;
+  const hasBotCard = Boolean(rawBotRect && rawBotRect.height > 0);
+  const botRect = hasBotCard
+    ? rawBotRect
+    : { top: H - 20, bottom: H - 12 };
   let topCardTop = viewSwitchBot + 14;
   let topCardBot = viewSwitchBot + 14;
   if (desktopSplit) {
@@ -2799,6 +2805,7 @@ function measureLayout() {
 
   layout = {
     desktopSplit,
+    hasBotCard,
     navH,
     frameLeft,
     frameRight,

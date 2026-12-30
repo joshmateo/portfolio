@@ -736,15 +736,15 @@ body:has(.dm-stage) footer .vinyl-bleed {
 @media (max-width: 1024px) {
   .dm-center-hit {
     left: 50%;
-    top: 30%;
-    width: min(84vw, 520px);
-    height: min(36vh, 320px);
+    top: 54%;
+    width: min(88vw, 520px);
+    height: min(56vh, 360px);
   }
 
   .dm-frame-overlay {
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding-bottom: 16px;
   }
 
@@ -753,15 +753,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   }
 
   .dm-float-rail {
-    width: 100%;
-    height: auto;
-    max-height: 46vh;
-    max-height: 46dvh;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  .dm-float-card--top {
     display: none;
   }
 
