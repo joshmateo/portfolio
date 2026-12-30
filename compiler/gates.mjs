@@ -503,10 +503,140 @@ function validateLearnedConstraints(markdownFiles) {
   return { total, errors };
 }
 
+// ---------------------------------------------------------------------------
+// Source gates promoted from Learned Constraints (AGENTS.md section 6, Tier 1)
+// ---------------------------------------------------------------------------
+function stripJsComments(js) {
+  return js.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+}
+
+function matchingClose(src, openIdx, open, close) {
+  let depth = 0;
+  for (let i = openIdx; i < src.length; i++) {
+    if (src[i] === open) depth++;
+    else if (src[i] === close) {
+      depth--;
+      if (!depth) return i;
+    }
+  }
+  return -1;
+}
+
+// Learned constraint: per-frame animation loops must not read layout (getBoundingClientRect).
+// Cache geometry in the resize handler instead, or heroes stutter and snap on load.
+// A loop is a requestAnimationFrame callback (inline, or a same-file named function) that both reads
+// layout and reschedules itself. Single-shot rAF throttles for scroll spies are fine and not flagged.
+function findRectReadsInRaf(js, label = 'script') {
+  const src = stripJsComments(js);
+  const errors = [];
+  const lineOf = (idx) => src.slice(0, idx).split('\n').length;
+  const reported = new Set();
+  const flagged = [];
+  const isLoop = (body) => /getBoundingClientRect/.test(body) && /requestAnimationFrame\s*\(/.test(body);
+  for (const m of src.matchAll(/requestAnimationFrame\s*\(/g)) {
+    const open = m.index + m[0].length - 1;
+    const close = matchingClose(src, open, '(', ')');
+    if (close === -1 || flagged.some(([a, b]) => m.index > a && m.index < b)) continue;
+    const args = src.slice(open + 1, close);
+    if (isLoop(args)) {
+      flagged.push([open, close]);
+      errors.push(`${label}:${lineOf(m.index)}: animation loop reads getBoundingClientRect every frame (cache geometry in the resize handler)`);
+      continue;
+    }
+    const named = args.match(/^\s*([A-Za-z_$][\w$]*)\s*$/);
+    if (!named) continue;
+    const name = named[1].replace(/\$/g, '\\$');
+    const decl = src.match(new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{|(?:const|let|var)\\s+${name}\\s*=\\s*(?:function\\s*\\w*\\s*\\([^)]*\\)|\\([^)]*\\)\\s*=>|[A-Za-z_$][\\w$]*\\s*=>)\\s*\\{`));
+    if (!decl || reported.has(named[1])) continue;
+    const bodyOpen = decl.index + decl[0].length - 1;
+    const bodyClose = matchingClose(src, bodyOpen, '{', '}');
+    if (bodyClose !== -1 && isLoop(src.slice(bodyOpen, bodyClose))) {
+      reported.add(named[1]);
+      flagged.push([bodyOpen, bodyClose]);
+      errors.push(`${label}:${lineOf(m.index)}: animation loop ${named[1]}() reads getBoundingClientRect every frame (cache geometry in the resize handler)`);
+    }
+  }
+  return errors;
+}
+
+// Class names that live on SVG child elements, collected from markup or JS template strings.
+function collectSvgClasses(markupSources) {
+  const classes = new Set();
+  for (const src of markupSources) {
+    for (const block of src.matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg>/gi)) {
+      for (const c of block[1].matchAll(/\bclass=["']([^"']+)["']/g)) {
+        c[1].split(/\s+/).filter(Boolean).forEach((n) => classes.add(n));
+      }
+    }
+  }
+  return classes;
+}
+
+// Learned constraint: SVG children that set transform-origin must also say which box it is
+// relative to. The implicit view-box default swings rotated/scaled shapes off-axis. Use
+// `transform-box: fill-box` for shape-local origins, or `view-box` when the viewport origin is intended.
+function findSvgTransformBoxGaps(css, svgClasses, label = 'css') {
+  const errors = [];
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(',').map((x) => x.trim()).filter(Boolean), body: m[2] }));
+  const split = (sel) => {
+    const parts = sel.split(/(\s*[\s>+~]\s*)/);
+    const last = parts.pop() || '';
+    return { prefix: parts.join('').trim(), last };
+  };
+  // Scopes that already set transform-box for a whole tag family (".glyph line") or for a specific class.
+  const boxTagScopes = new Set();
+  const boxClasses = new Set();
+  for (const r of rules) {
+    if (!/(^|[;\s])transform-box\s*:/.test(r.body)) continue;
+    for (const sel of r.selectors) {
+      const { prefix, last } = split(sel);
+      if (/^[a-z][\w-]*$/i.test(last)) boxTagScopes.add(prefix);
+      for (const c of last.matchAll(/\.([\w-]+)/g)) boxClasses.add(c[1]);
+    }
+  }
+  for (const r of rules) {
+    if (!/(^|[;\s])transform-origin\s*:/.test(r.body) || /(^|[;\s])transform-box\s*:/.test(r.body)) continue;
+    for (const sel of r.selectors) {
+      const { prefix, last } = split(sel);
+      const hit = [...last.matchAll(/\.([\w-]+)/g)].map((x) => x[1]).find((n) => svgClasses.has(n));
+      if (!hit || boxClasses.has(hit) || (prefix && boxTagScopes.has(prefix))) continue;
+      errors.push(`${label}: "${sel.replace(/\s+/g, ' ')}" sets transform-origin on an SVG element (.${hit}) without transform-box (use fill-box, or view-box if intended)`);
+    }
+  }
+  return errors;
+}
+
+// Walks src/ and applies the source-level gates above. `markupSources` are compiled pages.
+function validateSourceConstraints(srcRoot, markupSources = []) {
+  const errors = [];
+  const files = [];
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else files.push(full);
+    }
+  };
+  walk(srcRoot);
+  const rel = (f) => path.relative(path.dirname(srcRoot), f);
+  const js = files.filter((f) => f.endsWith('.js'));
+  const css = files.filter((f) => f.endsWith('.css'));
+  const jsText = js.map((f) => fs.readFileSync(f, 'utf8'));
+  js.forEach((f, i) => errors.push(...findRectReadsInRaf(jsText[i], rel(f))));
+  const svgClasses = collectSvgClasses([...markupSources, ...jsText]);
+  css.forEach((f) => errors.push(...findSvgTransformBoxGaps(fs.readFileSync(f, 'utf8'), svgClasses, rel(f))));
+  return errors;
+}
+
 export {
   findRootScrollbarRules,
   findMissingLabPreloads,
   validateLearnedConstraints,
+  findRectReadsInRaf,
+  collectSvgClasses,
+  findSvgTransformBoxGaps,
+  validateSourceConstraints,
   LEARNED_CONSTRAINT_WARN_AT,
   validateOutput,
   extractNowrapClasses,

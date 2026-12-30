@@ -116,7 +116,6 @@ Statically catchable → a gate (`opal/tools/` for primitive, contract, or gener
 ### Learned Constraints
 <!-- Tier 3 only. One dated line per bullet, max 15. Format: - [YYYY-MM-DD] constraint and why. -->
 - [2026-12-28] Hover-only motion needs touch parity: every `:hover` illustration must also fire on mobile tap (JS-driven), or phones get a dead card (9508f9f, 026e582).
-- [2026-12-28] Never call `getBoundingClientRect` inside `requestAnimationFrame` or before fonts/layout settle; cache geometry in the resize handler, or heroes stutter and snap to the wrong spot on load (7868782, b9782f8).
-- [2026-12-28] SVG children that rotate/scale need `transform-box` set alongside `transform-origin`; the default `view-box` origin makes shapes swing off-axis (7e503ed).
+- [2026-12-29] Functions handed to `registerCanvas` as `draw`/`tick` run every frame, so the no-`getBoundingClientRect`-per-frame rule applies to them too; the gate only sees explicit `requestAnimationFrame` loops.
 - [2026-12-28] Sticky mobile lab stages must sit inside `(max-width: 1080px) and (min-height: 560px)`; in landscape they swallow the viewport (3b87da8).
 - [2026-12-28] View Transitions: use `animation-duration: 0s`, not `animation: none`, on UA pseudo-elements (`none` drops group transforms), and skip stage morphs when `scrollY >= 16` (a6ba1e8).

@@ -958,6 +958,8 @@ footer .grid-12 {
 
 .vinyl-ring-outer,
 .vinyl-ring-mid {
+  /* The disc rotates around the viewBox center (120, 120), so the origin is deliberately viewport-relative. */
+  transform-box: view-box;
   transform-origin: 120px 120px;
 }
 

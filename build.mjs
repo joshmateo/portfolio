@@ -24,6 +24,7 @@ import {
   validateVerbatimArticles,
   validateSocialMetadata,
   validateLearnedConstraints,
+  validateSourceConstraints,
   LEARNED_CONSTRAINT_WARN_AT,
 } from './compiler/gates.mjs';
 
@@ -658,6 +659,8 @@ function build({ dev = false, quiet = false } = {}) {
       pendingWrites.push([legacyPath, redirectHtml]);
     }
   }
+
+  allPageErrors.push(...validateSourceConstraints(SRC, Object.values(compiledPages)));
 
   if (allPageErrors.length > 0) {
     throw new Error(allPageErrors.join('\n\n'));
