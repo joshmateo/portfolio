@@ -225,18 +225,34 @@ function copyTreeFast(src, dest) {
   }
 }
 
-// Ships each opal primitive module (opal/primitives/<name>/<name>.js) to <dest>/<name>.js,
-// loaded on demand by route scripts via dynamic import('/scripts/opal/<name>.js').
-function copyOpalPrimitives(dest) {
+function loadOpalPrimitives() {
   const dir = path.join(ROOT, 'opal', 'primitives');
-  if (!fs.existsSync(dir)) return;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const file = path.join(dir, entry.name, `${entry.name}.js`);
+  const out = {};
+  if (!fs.existsSync(dir)) return out;
+  const names = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+  for (const name of names) {
+    const file = path.join(dir, name, `${name}.js`);
     if (fs.existsSync(file)) {
-      fs.mkdirSync(dest, { recursive: true });
-      copyFileCow(file, path.join(dest, `${entry.name}.js`));
+      const content = fs.readFileSync(file, 'utf8');
+      out[name] = {
+        file,
+        bytes: Buffer.byteLength(content, 'utf8'),
+        hash: crypto.createHash('sha256').update(content).digest('hex').slice(0, 8),
+      };
     }
+  }
+  return out;
+}
+
+// Ships each opal primitive module (opal/primitives/<name>/<name>.js) to <dest>/<name>.js,
+// loaded on demand via hashed <script type="importmap"> + <link rel="modulepreload">.
+function copyOpalPrimitives(dest) {
+  for (const [name, info] of Object.entries(loadOpalPrimitives())) {
+    fs.mkdirSync(dest, { recursive: true });
+    copyFileCow(info.file, path.join(dest, `${name}.js`));
   }
 }
 
@@ -511,7 +527,12 @@ function build({ dev = false, quiet = false } = {}) {
       hash: crypto.createHash('sha256').update(content).digest('hex').slice(0, 8),
     };
   }
-  const jsHashes = Object.fromEntries(Object.entries(jsBundles).map(([k, v]) => [k, v.hash]));
+  const opalPrimitives = loadOpalPrimitives();
+  const opalHashes = Object.fromEntries(Object.entries(opalPrimitives).map(([k, v]) => [k, v.hash]));
+  const jsHashes = {
+    ...Object.fromEntries(Object.entries(jsBundles).map(([k, v]) => [k, v.hash])),
+    opal: opalHashes,
+  };
   const projectSlugs = new Set((siteData.projects || []).map((p) => p.slug));
   const articleSlugs = new Set(discoveredArticles.map((a) => a.slug));
 
@@ -605,6 +626,7 @@ function build({ dev = false, quiet = false } = {}) {
         isLab: srcInfo.isLab,
         nowrapClasses: nowrapByStyle[routeStyle || 'main'],
         cssLabel: routeStyle && routeStyles[routeStyle] ? `styles/main.css + styles/${routeStyle}.css` : 'styles/main.css',
+        opalHashes,
       });
     } catch (err) {
       allPageErrors.push(err.message);

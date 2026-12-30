@@ -36,16 +36,25 @@
     --cs-glass-alpha: 48%;
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 160;
+    background: transparent;
+    color: var(--ink);
     pointer-events: none;
   }
 
-  .cs-modal[hidden] {
-    display: none !important;
+  .cs-modal:not([open]) {
+    display: none;
   }
 
+  .cs-modal[open],
   .cs-modal.is-open {
     pointer-events: auto;
+  }
+
+  .cs-modal::backdrop {
+    background: transparent;
   }
 
   .cs-modal[data-cs-brand="netflix"] {

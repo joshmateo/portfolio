@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
+import { ROOT, SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
 import { validateCssCustomProperties } from './tokens.mjs';
 
 function validateLabCss(rawCss, fileLabel = 'lab.css', knownTokens = null) {
@@ -119,6 +119,76 @@ function findMissingLabPreloads(html) {
   return missing;
 }
 
+// Pages using Opal primitives must emit a content-hashed <script type="importmap">
+// before any <link rel="modulepreload"> or <script type="module">, plus a matching
+// hashed <link rel="modulepreload"> for each primitive present on the page.
+function findOpalPreloadIssues(html, opalHashes = null) {
+  const issues = [];
+  const importMapMatch = html.match(/<script\b[^>]*type="importmap"[^>]*>([\s\S]*?)<\/script>/i);
+  if (!opalHashes && !importMapMatch) return issues;
+
+  const knownNames = opalHashes
+    ? Object.keys(opalHashes).sort()
+    : fs.existsSync(path.join(ROOT, 'opal', 'primitives'))
+      ? fs.readdirSync(path.join(ROOT, 'opal', 'primitives'), { withFileTypes: true })
+        .filter((e) => e.isDirectory() && fs.existsSync(path.join(ROOT, 'opal', 'primitives', e.name, `${e.name}.js`)))
+        .map((e) => e.name)
+        .sort()
+      : [];
+
+  if (!knownNames.length) return issues;
+
+  if (!importMapMatch) {
+    issues.push('missing <script type="importmap"> for /scripts/opal/*.js cache-busting');
+    return issues;
+  }
+
+  const mapIdx = importMapMatch.index;
+  const firstPreload = html.search(/<link\b[^>]*rel="modulepreload"/i);
+  const firstModule = html.search(/<script\b[^>]*type="module"/i);
+  if (firstPreload !== -1 && mapIdx > firstPreload) {
+    issues.push('<script type="importmap"> must appear before every <link rel="modulepreload">');
+  }
+  if (firstModule !== -1 && mapIdx > firstModule) {
+    issues.push('<script type="importmap"> must appear before every <script type="module">');
+  }
+
+  let imports = {};
+  try {
+    const parsed = JSON.parse(importMapMatch[1]);
+    imports = (parsed && typeof parsed.imports === 'object' && parsed.imports) || {};
+  } catch {
+    issues.push('invalid JSON inside <script type="importmap">');
+    return issues;
+  }
+
+  for (const name of knownNames) {
+    const key = `/scripts/opal/${name}.js`;
+    const mapped = imports[key];
+    const expected = opalHashes?.[name] ? `${key}?v=${opalHashes[name]}` : null;
+    if (!mapped || (expected ? mapped !== expected : !new RegExp(`^${key.replace(/\./g, '\\.')}\\?v=[a-f0-9]+$`).test(mapped))) {
+      issues.push(`importmap missing hashed entry for ${key}${expected ? ` (expected ${expected})` : ''}`);
+    }
+  }
+
+  const bodyHtml = html.replace(/<head\b[\s\S]*?<\/head>/i, '');
+  const used = knownNames.filter((name) => (
+    name === 'carousel-rail'
+      ? /\bdata-carousel="rail"/.test(bodyHtml)
+      : new RegExp(`\\bdata-opal="${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(bodyHtml)
+  ));
+
+  for (const name of used) {
+    const href = imports[`/scripts/opal/${name}.js`] || `/scripts/opal/${name}.js`;
+    const esc = href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp(`<link\\b[^>]*rel="modulepreload"[^>]*href="${esc}"`).test(html)) {
+      issues.push(`missing <link rel="modulepreload" href="${href}"> for active opal primitive "${name}"`);
+    }
+  }
+
+  return issues;
+}
+
 function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, compiledCss = '', opts = {}) {
   const errors = [];
   const isLab = Boolean(opts.isLab);
@@ -134,6 +204,9 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
 
   for (const src of findMissingLabPreloads(html)) {
     errors.push(`${fileName}: lab module ${src} needs a matching <link rel="modulepreload"> in <head>`);
+  }
+  for (const issue of findOpalPreloadIssues(html, opts.opalHashes || null)) {
+    errors.push(`${fileName}: ${issue}`);
   }
   for (const sel of findRootScrollbarRules(compiledCss)) {
     errors.push(`${fileName}: root-level custom scrollbar styling (${sel}) flickers in macOS Chrome; scope it to a rail`);
@@ -180,9 +253,12 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
     const target = m[1];
     if (target.startsWith('/styles/') || target.startsWith('/media/') || target.startsWith('/fonts/') || target.startsWith('/scripts/')) {
       if (compiledStyleTargets.has(target)) continue; // compiled in-memory and written to dist/styles/
-      const diskPath = target.startsWith('/scripts/')
-        ? path.join(SRC, target.slice(1))
-        : path.join(PUBLIC, target.slice(1));
+      const opalMatch = target.match(/^\/scripts\/opal\/([a-z0-9-]+)\.js$/);
+      const diskPath = opalMatch
+        ? path.join(ROOT, 'opal', 'primitives', opalMatch[1], `${opalMatch[1]}.js`)
+        : target.startsWith('/scripts/')
+          ? path.join(SRC, target.slice(1))
+          : path.join(PUBLIC, target.slice(1));
       if (!fs.existsSync(diskPath)) {
         errors.push(`${fileName}: missing file on disk for ${target}`);
       }
@@ -632,6 +708,7 @@ function validateSourceConstraints(srcRoot, markupSources = []) {
 export {
   findRootScrollbarRules,
   findMissingLabPreloads,
+  findOpalPreloadIssues,
   validateLearnedConstraints,
   findRectReadsInRaf,
   collectSvgClasses,

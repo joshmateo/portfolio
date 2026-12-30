@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate, createRegistry } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads, findRectReadsInRaf, collectSvgClasses, findSvgTransformBoxGaps, validateSourceConstraints } from '../compiler/gates.mjs';
+import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads, findOpalPreloadIssues, findRectReadsInRaf, collectSvgClasses, findSvgTransformBoxGaps, validateSourceConstraints } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
@@ -831,6 +831,23 @@ describe('Retroactive-audit gates', () => {
     assert.deepEqual(findMissingLabPreloads(`<head>${script}</head>`), ['/labs/x/lab.js?v=1']);
     assert.deepEqual(findMissingLabPreloads(`<head><link rel="modulepreload" href="/labs/x/lab.js?v=1">${script}</head>`), []);
   });
+  it('requires hashed importmap before modulepreload and preloads active opal primitives', () => {
+    const hashes = { 'carousel-rail': 'aaaa1111', dialog: 'bbbb2222' };
+    const map = `<script type="importmap">{"imports":{"/scripts/opal/carousel-rail.js":"/scripts/opal/carousel-rail.js?v=aaaa1111","/scripts/opal/dialog.js":"/scripts/opal/dialog.js?v=bbbb2222"}}</script>`;
+    const preloadRail = '<link rel="modulepreload" href="/scripts/opal/carousel-rail.js?v=aaaa1111">';
+    assert.deepEqual(
+      findOpalPreloadIssues(`<head>${map}${preloadRail}</head><body><div data-carousel="rail"></div></body>`, hashes),
+      []
+    );
+    assert.ok(
+      findOpalPreloadIssues(`<head>${preloadRail}${map}</head><body><div data-carousel="rail"></div></body>`, hashes)
+        .some((e) => e.includes('before every <link rel="modulepreload">'))
+    );
+    assert.ok(
+      findOpalPreloadIssues(`<head>${map}</head><body><dialog data-opal="dialog"></dialog></body>`, hashes)
+        .some((e) => e.includes('missing <link rel="modulepreload"'))
+    );
+  });
 });
 
 describe('Learned-constraint gates (Tier 1)', () => {
@@ -854,7 +871,18 @@ describe('Learned-constraint gates (Tier 1)', () => {
     assert.deepEqual(findSvgTransformBoxGaps('.card { transform-origin: center; }', svg), []);
   });
   it('the real source tree satisfies both gates', async () => {
-    const { SRC } = await import('../compiler/utils.mjs');
-    assert.deepEqual(validateSourceConstraints(SRC, []), []);
+    const pathMod = await import('node:path');
+    const { ROOT, SRC } = await import('../compiler/utils.mjs');
+    const markupSources = [];
+    const walkMarkup = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = pathMod.join(dir, entry.name);
+        if (entry.isDirectory()) walkMarkup(full);
+        else if (entry.name.endsWith('.html') || entry.name.endsWith('.mjs')) markupSources.push(fs.readFileSync(full, 'utf8'));
+      }
+    };
+    walkMarkup(pathMod.join(SRC, 'pages'));
+    walkMarkup(pathMod.join(ROOT, 'compiler', 'components'));
+    assert.deepEqual(validateSourceConstraints(SRC, markupSources), []);
   });
 });

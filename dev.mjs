@@ -79,11 +79,20 @@ watchers.push(
     scheduleBuild(`src/${filename}`);
   })
 );
+const OPAL_DIR = path.join(ROOT, 'opal');
 if (fs.existsSync(COMPILER_DIR)) {
   watchers.push(
     fs.watch(COMPILER_DIR, { recursive: true }, (_event, filename) => {
       if (!filename || filename.endsWith('.DS_Store')) return;
       scheduleBuild(`compiler/${filename}`);
+    })
+  );
+}
+if (fs.existsSync(OPAL_DIR)) {
+  watchers.push(
+    fs.watch(OPAL_DIR, { recursive: true }, (_event, filename) => {
+      if (!filename || filename.endsWith('.DS_Store')) return;
+      scheduleBuild(`opal/${filename}`);
     })
   );
 }
@@ -95,7 +104,7 @@ if (fs.existsSync(BUILD_SCRIPT)) {
   );
 }
 
-console.log(`[dev] Watching src/, compiler/, and build.mjs — preview at http://127.0.0.1:${PORT}/`);
+console.log(`[dev] Watching src/, compiler/, opal/, and build.mjs — preview at http://127.0.0.1:${PORT}/`);
 
 function shutdown() {
   shuttingDown = true;

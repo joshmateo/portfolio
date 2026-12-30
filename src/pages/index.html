@@ -7,7 +7,7 @@
       <div class="frame hero-stepped-shell">
         <h1 class="hero-h1 hero-h1--stepped" id="hero-h1">
           <span class="hero-step hero-step--1">Shaping the</span>
-          <span class="hero-step hero-step--2"><a class="hero-arch-link" id="hero-arch-door" href="#architecture" aria-label="architecture" aria-haspopup="dialog" aria-controls="architecture" aria-expanded="false"><em class="serif-em">architecture</em></a></span>
+          <span class="hero-step hero-step--2"><a class="hero-arch-link" id="hero-arch-door" href="#architecture" data-opal-open="architecture" aria-label="architecture" aria-haspopup="dialog" aria-controls="architecture" aria-expanded="false"><em class="serif-em">architecture</em></a></span>
           <span class="hero-step hero-step--3">for quality.</span>
         </h1>
       </div>
@@ -246,12 +246,12 @@
          Hoisted to document.body at runtime so <main> & <footer> recede
          behind the modal with zero masthead breadcrumb.
          ===================================================================== -->
-    <div class="cs-modal" id="architecture" data-causal-stack data-cs-brand="plum" role="dialog" aria-modal="true" aria-labelledby="cs-modal-title" hidden>
+    <dialog class="cs-modal" id="architecture" data-opal="dialog" data-close-delay="380" data-causal-stack data-cs-brand="plum" aria-labelledby="cs-modal-title">
       <template id="cs-modal-tpl">
-      <div class="cs-modal-backdrop" data-cs-close aria-hidden="true"></div>
+      <div class="cs-modal-backdrop" data-opal-close aria-hidden="true"></div>
 
-      <div class="cs-modal-card" role="document">
-        <button type="button" class="cs-close-btn" id="cs-close-btn" data-cs-close aria-label="Close architecture view" title="Close (Esc)">
+      <div class="cs-modal-card">
+        <button type="button" class="cs-close-btn" id="cs-close-btn" data-opal-close aria-label="Close architecture view" title="Close (Esc)">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M2.25 2.25L11.75 11.75M11.75 2.25L2.25 11.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
           </svg>
@@ -440,7 +440,7 @@
             </div>
           </aside>
 
-          <div class="cs-chapters" id="cs-chapters-scroll" tabindex="0">
+          <div class="cs-chapters" id="cs-chapters-scroll" tabindex="0" autofocus>
             <header class="cs-intro">
               <span class="cs-eyebrow">Under the Hood</span>
               <h2 class="cs-h1" id="cs-modal-title">Anyone can <em class="serif-em">generate</em>, but not everyone can <em class="serif-em">create</em>.</h2>
@@ -595,5 +595,5 @@
         </div>
       </div>
       </template>
-    </div>
+    </dialog>
 </ui-layout>

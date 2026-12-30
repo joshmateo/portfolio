@@ -383,11 +383,37 @@
     });
   }, { passive: true });
 
-  // 1. Theme toggle (persisted across all pages, tabs & reloads)
+  // 1. Theme toggle (persisted across all pages, tabs & reloads; headless mechanics owned by opal theme-toggle)
   var btn = document.getElementById('theme-toggle');
   var themeColorMeta = document.querySelector('meta[name="theme-color"]');
   var themeTransitionTimer = null;
-  var applyTheme = function (theme, animate) {
+  var themeToggleCtrl = null;
+  var pendingAnimate = null;
+  var lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var getStoredTheme = function () {
+    try {
+      var val = localStorage.getItem('jm-theme');
+      if (val === 'paper') return 'paper';
+      if (val === 'ink' || val === 'obsidian') return '';
+    } catch (e) {}
+    return null;
+  };
+  var setStoredTheme = function (val, info) {
+    try {
+      if (info && info.matchesSystem) {
+        localStorage.removeItem('jm-theme');
+      } else {
+        localStorage.setItem('jm-theme', val === 'paper' ? 'paper' : 'ink');
+      }
+    } catch (e) {}
+  };
+  var resolveInitialPolarity = function () {
+    var stored = getStoredTheme();
+    if (stored === 'paper') return 'paper';
+    if (stored === '') return 'ink';
+    return (lightQuery && lightQuery.matches) ? 'paper' : 'ink';
+  };
+  var applyThemeVisuals = function (theme, animate) {
     var root = document.documentElement;
     if (animate !== false) {
       root.classList.add('theme-transitioning');
@@ -399,52 +425,68 @@
     }
     isPaperTheme = theme === 'paper';
     if (isPaperTheme) {
-      root.setAttribute('data-theme', 'paper');
-      if (btn) btn.setAttribute('aria-pressed', 'true');
+      if (root.getAttribute('data-theme') !== 'paper') root.setAttribute('data-theme', 'paper');
+      if (btn && !themeToggleCtrl) btn.setAttribute('aria-pressed', 'true');
       if (themeColorMeta) themeColorMeta.setAttribute('content', themeColorMeta.getAttribute('data-paper') || '#eae8e1');
     } else {
-      root.removeAttribute('data-theme');
-      if (btn) btn.setAttribute('aria-pressed', 'false');
+      if (root.hasAttribute('data-theme')) root.removeAttribute('data-theme');
+      if (btn && !themeToggleCtrl) btn.setAttribute('aria-pressed', 'false');
       if (themeColorMeta) themeColorMeta.setAttribute('content', themeColorMeta.getAttribute('data-ink') || '#0c0d0f');
     }
     var pol = isPaperTheme ? 'paper' : 'ink';
     for (var i = 0; i < themeListeners.length; i++) themeListeners[i](pol);
   };
-  var lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var isValidSavedTheme = function (val) {
-    return val === 'paper' || val === 'ink' || val === 'obsidian';
-  };
-  var resolveTheme = function (saved) {
-    if (isValidSavedTheme(saved)) return saved;
-    return (lightQuery && lightQuery.matches) ? 'paper' : 'ink';
-  };
-  var savedTheme = null;
-  try { savedTheme = localStorage.getItem('jm-theme'); } catch (e) {}
-  applyTheme(resolveTheme(savedTheme), false);
-  if (btn) {
-    btn.addEventListener('click', function () {
-      var next = isPaperTheme ? 'ink' : 'paper';
-      try { localStorage.setItem('jm-theme', next); } catch (e) {}
-      applyTheme(next);
-      repaintAllCanvases();
+  applyThemeVisuals(resolveInitialPolarity(), false);
+
+  document.documentElement.addEventListener('opal:theme', function (e) {
+    var detail = e.detail || {};
+    var pol = detail.isLight ? 'paper' : 'ink';
+    var anim = pendingAnimate !== null ? pendingAnimate : true;
+    pendingAnimate = null;
+    applyThemeVisuals(pol, anim);
+    repaintAllCanvases();
+  });
+
+  import('/scripts/opal/theme-toggle.js').then(function (m) {
+    themeToggleCtrl = m.initThemeToggle({
+      lightValue: 'paper',
+      darkValue: '',
+      getStored: getStoredTheme,
+      setStored: setStoredTheme
     });
-  }
-  if (lightQuery && lightQuery.addEventListener) {
-    lightQuery.addEventListener('change', function () {
-      var current = null;
-      try { current = localStorage.getItem('jm-theme'); } catch (e) {}
-      if (!isValidSavedTheme(current)) {
-        applyTheme(resolveTheme(null));
-        repaintAllCanvases();
-      }
-    });
-  }
+  }).catch(function (err) {
+    console.warn('opal theme-toggle failed to load', err);
+  });
+
   window.addEventListener('storage', function (e) {
     if (e.key === 'jm-theme') {
-      applyTheme(resolveTheme(e.newValue));
+      if (themeToggleCtrl) {
+        themeToggleCtrl.sync();
+        applyThemeVisuals(themeToggleCtrl.getTheme() === 'paper' ? 'paper' : 'ink', true);
+      } else {
+        applyThemeVisuals(resolveInitialPolarity(), true);
+      }
       repaintAllCanvases();
     }
   });
+
+  var applyTheme = function (theme, animate, persist) {
+    var pol = theme === 'paper' ? 'paper' : 'ink';
+    if (themeToggleCtrl) {
+      pendingAnimate = animate;
+      themeToggleCtrl.setTheme(pol === 'paper' ? 'paper' : '', {
+        persist: !!persist,
+        userInitiated: !!persist
+      });
+      pendingAnimate = null;
+    } else {
+      if (persist) {
+        var matchesSys = (pol === 'paper') === !!(lightQuery && lightQuery.matches);
+        setStoredTheme(pol === 'paper' ? 'paper' : '', { matchesSystem: matchesSys });
+      }
+      applyThemeVisuals(pol, animate);
+    }
+  };
 
   // Expose minimal runtime bridge for route-scoped bundles (home.js, about.js, case.js)
   window.__JM = {
