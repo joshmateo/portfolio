@@ -37,11 +37,20 @@ jobs:
       - name: Compile tokens, pages, and AI indexes into dist/
         run: node build.mjs
 
+      - name: Opal contract, headless lint, and doc sync (fails in CI)
+        run: |
+          node opal/tools/contract-check.mjs dist/styles/main.css
+          node opal/tools/headless-lint.mjs
+          node opal/tools/gen-doc.mjs --check
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright smoke & Axe accessibility suite
         run: npm run test:a11y
+
+      - name: Run opal fixture suite (keyboard, ARIA, Axe)
+        run: npm run opal:e2e
 
       - name: Setup Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

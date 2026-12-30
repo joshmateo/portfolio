@@ -142,8 +142,10 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 |---|---|
 | `node build.mjs` | Compile `dist/`, run all build-time quality gates, and print byte budgets (alias: `npm run build`) |
 | `npm run serve` | Preview `dist/` locally at `http://localhost:8000` |
-| `npm test` | Run 36 zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
+| `npm test` | Run zero-dependency compiler unit tests (`tests/compiler.test.mjs`) plus opal tooling tests (`opal/test/opal.test.mjs`) |
 | `npm run test:a11y` | Run 32 Playwright smoke, multi-viewport collision, keyboard, and Axe checks (runs in CI) |
+| `npm run opal:check` | Opal headless lint, `OPAL.md` sync, unit tests, and fixture keyboard/ARIA/Axe suite (`opal/`, the headless behavioral core) |
+| `npm run audit` | Deterministic audit: build gates, unit tests, Learned Constraints cap, opal lint, contract check, catalog parity (also runs weekly in `health.yml`) |
 | `npm run test:visual` | Run the full 47-test Playwright visual snapshot and a11y suite locally |
 | `npm run test:visual:update` | Regenerate local Playwright visual baselines |
 
