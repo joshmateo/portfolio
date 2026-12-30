@@ -31,10 +31,11 @@ export function initThemeToggle(options = {}) {
   const mql = win?.matchMedia?.('(prefers-color-scheme: light)') || null;
   const systemTheme = () => (mql?.matches ? lightValue : darkValue);
 
-  const resolveInitial = () => {
+  const resolveStoredOrSystem = () => {
     if (getStored) {
       const stored = getStored();
       if (stored === lightValue || stored === darkValue) return stored;
+      return systemTheme();
     }
     const attr = target.getAttribute('data-theme');
     if (attr === lightValue) return lightValue;
@@ -42,7 +43,7 @@ export function initThemeToggle(options = {}) {
     return systemTheme();
   };
 
-  let currentTheme = resolveInitial();
+  let currentTheme = resolveStoredOrSystem();
 
   const paint = (theme) => {
     if (theme !== '') target.setAttribute('data-theme', theme);
@@ -82,7 +83,7 @@ export function initThemeToggle(options = {}) {
   };
 
   const sync = () => {
-    currentTheme = resolveInitial();
+    currentTheme = resolveStoredOrSystem();
     paint(currentTheme);
   };
 

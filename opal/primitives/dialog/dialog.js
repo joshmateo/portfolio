@@ -62,6 +62,7 @@ export function initDialog(dialog, { scope = document } = {}) {
 
   const open = (trigger = null) => {
     clearCloseTimer();
+    if (dialog.open && dialog.getAttribute('data-state') === 'open') return;
     const candidate = trigger || doc.activeElement;
     if (trigger) {
       lastTrigger = trigger;

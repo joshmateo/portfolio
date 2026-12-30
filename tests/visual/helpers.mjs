@@ -85,7 +85,7 @@ export async function setViewportStable(page, vp, { clockFrozen = true } = {}) {
     const settled = await page.evaluate(async ({ width, height }) => {
       const probe = document.createElement('div');
       probe.style.cssText = 'position:fixed;inset:0;width:100%;height:100vh;height:100dvh;visibility:hidden;pointer-events:none;z-index:-1;';
-      document.body.appendChild(probe);
+      (document.body || document.documentElement).appendChild(probe);
       void document.documentElement.offsetHeight;
       const pr = probe.getBoundingClientRect();
       probe.remove();

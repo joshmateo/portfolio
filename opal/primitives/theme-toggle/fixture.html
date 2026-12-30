@@ -29,6 +29,7 @@
   <script type="module">
     import { init } from './theme-toggle.js';
     let stored = null;
+    window.__setStored = (val) => { stored = val; };
     window.__storedCalls = [];
     window.__themeEvents = [];
     document.documentElement.addEventListener('opal:theme', (e) => {

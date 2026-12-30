@@ -3402,9 +3402,13 @@ let ro = null;
 if (typeof ResizeObserver !== 'undefined') {
   ro = new ResizeObserver(() => {
     const rect = displayCanvas && displayCanvas.getBoundingClientRect();
-    if (rect && rect.width > 0 && (Math.abs(Math.round(rect.width) - W) >= 1 || Math.abs(Math.round(rect.height) - H) >= 1)) {
-      resize();
-      return;
+    if (rect && rect.width > 0) {
+      const nextW = Math.max(320, Math.round(rect.width));
+      const nextH = Math.max(320, Math.round(rect.height));
+      if (Math.abs(nextW - W) >= 1 || Math.abs(nextH - H) >= 1) {
+        resize();
+        return;
+      }
     }
     layoutDirty = true;
     sceneForceDirty = true;

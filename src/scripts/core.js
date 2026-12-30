@@ -447,6 +447,13 @@
     repaintAllCanvases();
   });
 
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (themeToggleCtrl) return;
+      applyTheme(isPaperTheme ? 'ink' : 'paper', true, true);
+    });
+  }
+
   import('/scripts/opal/theme-toggle.js').then(function (m) {
     themeToggleCtrl = m.initThemeToggle({
       lightValue: 'paper',
@@ -485,6 +492,7 @@
         setStoredTheme(pol === 'paper' ? 'paper' : '', { matchesSystem: matchesSys });
       }
       applyThemeVisuals(pol, animate);
+      repaintAllCanvases();
     }
   };
 

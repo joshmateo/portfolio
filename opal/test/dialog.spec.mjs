@@ -92,6 +92,40 @@ test('animated dialog enters data-state="closing" before closing to "closed"', a
   expect(events.at(-1).returnValue).toBe('dismissed');
 });
 
+test('duplicate open() is a no-op; reopen or double-Escape during closing resolves cleanly', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const dialog = page.locator('#animated-dialog');
+
+  // Calling open() twice while already open emits opal:open only once
+  await page.evaluate(() => {
+    const ctrl = window.__controllers.find((c) => c.dialog.id === 'animated-dialog');
+    ctrl.open();
+    ctrl.open();
+  });
+  await expect(dialog).toHaveAttribute('data-state', 'open');
+  const openCount = await page.evaluate(
+    () => window.__dialogEvents.filter((e) => e.id === 'animated-dialog' && e.type === 'opal:open').length
+  );
+  expect(openCount).toBe(1);
+
+  // Close enters closing; calling open() cancels the close timer and returns to open
+  await page.locator('#close-animated').click();
+  await expect(dialog).toHaveAttribute('data-state', 'closing');
+  await page.evaluate(() => {
+    const ctrl = window.__controllers.find((c) => c.dialog.id === 'animated-dialog');
+    ctrl.open();
+  });
+  await expect(dialog).toHaveAttribute('data-state', 'open');
+  await page.waitForTimeout(180);
+  await expect(dialog).toHaveAttribute('data-state', 'open');
+
+  // Double-Escape during closing closes immediately without waiting for delay
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAttribute('data-state', 'closing');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAttribute('data-state', 'closed');
+});
+
 test('zero Axe WCAG 2.2 AA violations when closed and when open', async ({ page }) => {
   const closedResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(closedResults.violations).toEqual([]);

@@ -2322,7 +2322,6 @@
           if (modalBody) modalBody.scrollTop = 0;
           if (chaptersScroll) {
             chaptersScroll.scrollTop = 0;
-            chaptersScroll.focus({ preventScroll: true });
           }
         });
       });
@@ -2473,7 +2472,6 @@
       pBtn.addEventListener('click', function () {
         var pol = pBtn.getAttribute('data-cs-pol');
         JM.applyTheme(pol, true, true);
-        JM.repaintAll();
         fireCsUpstream(2);
       });
     });
@@ -2650,7 +2648,8 @@
         e.preventDefault();
         var wasReady = !!dialogCtrl;
         ensureArchChamber();
-        if (!wasReady && !dialogCtrl) {
+        if (!wasReady) {
+          e.stopPropagation();
           openArchChamber(archDoor);
         }
       }, true);

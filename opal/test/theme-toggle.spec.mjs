@@ -66,6 +66,29 @@ test('keyboard Enter and Space operate the toggle and show --focus-ring outline'
   await expect(btn).toHaveAttribute('data-state', 'on');
 });
 
+test('sync() follows OS scheme when stored override is cleared to null (cross-tab unpin)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const html = page.locator('html');
+  const btn = page.locator('#theme-btn');
+
+  // Pin to paper while OS is dark
+  await page.evaluate(() => {
+    window.__setStored('paper');
+    window.__themeController.sync();
+  });
+  await expect(html).toHaveAttribute('data-theme', 'paper');
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+
+  // Simulate another tab clearing storage back to system (null)
+  await page.evaluate(() => {
+    window.__setStored(null);
+    window.__themeController.sync();
+  });
+  await expect(html).not.toHaveAttribute('data-theme', /.*/);
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await expect(btn).toHaveAttribute('data-state', 'off');
+});
+
 test('zero Axe WCAG 2.2 AA violations in both states', async ({ page }) => {
   const lightResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(lightResults.violations).toEqual([]);
