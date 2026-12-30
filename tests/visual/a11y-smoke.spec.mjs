@@ -50,14 +50,15 @@ for (const route of CORE_ROUTES) {
         ).toEqual([]);
 
         if (route.path === '/labs/') {
-          await page.click('[data-dm-view="grid"]');
+          await page.waitForSelector('.dm-view-switch[data-opal-ready]');
+          await page.click('.dm-view-switch [data-value="grid"]');
           await page.clock.runFor(80);
           const gridIssues = await collectViewportCollisions(page, route.path);
           expect(
             gridIssues,
             `${route.path} (Grid view) viewport collisions at ${label} (${vp.width}x${vp.height}):\n${gridIssues.map((i) => `  - ${i}`).join('\n')}`
           ).toEqual([]);
-          await page.click('[data-dm-view="optical"]');
+          await page.click('.dm-view-switch [data-value="optical"]');
           await page.clock.runFor(40);
         }
       }
@@ -115,6 +116,26 @@ test('Square editor tabs: opal toggle-group gives roving arrow/Home/End keys and
   await page.keyboard.press('Home');
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
+});
+
+test('Labs view switch: opal toggle-group exposes pressed state, arrows move focus, Enter switches view', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
+  await gotoStable(page, '/labs/', { clockFrozen: false });
+  await page.waitForSelector('.dm-view-switch[data-opal-ready]');
+
+  const btns = page.locator('.dm-view-switch [data-value]');
+  await expect(btns).toHaveCount(2);
+  await expect(btns.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(btns.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-dm-viewport]')).not.toHaveClass(/is-grid-view/);
+
+  await btns.nth(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(btns.nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(btns.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(btns.nth(1)).toHaveAttribute('data-state', 'on');
+  await expect(page.locator('[data-dm-viewport]')).toHaveClass(/is-grid-view/);
 });
 
 test('Home mobile rails: opal carousel-rail shows controls only when overflowing and Next advances', async ({ page }) => {

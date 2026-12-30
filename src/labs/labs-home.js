@@ -200,7 +200,6 @@ let displayCanvas = document.querySelector('[data-dm-canvas]');
 const enterHitEl = document.querySelector('[data-dm-enter]');
 const gridHitsWrapEl = document.querySelector('[data-dm-grid-hits]');
 const gridHitEls = [...document.querySelectorAll('[data-grid-hit]')];
-const viewBtns = [...document.querySelectorAll('[data-dm-view]')];
 const bigNumEl = document.querySelector('[data-dm-big-num]');
 const panelH1El = document.querySelector('[data-dm-panel-h1]');
 const coordsEl = document.querySelector('[data-dm-coords]');
@@ -2942,12 +2941,6 @@ function setViewMode(nextMode) {
   viewMode = nextMode;
   targetGridMix = viewMode === 'grid' ? 1 : 0;
 
-  viewBtns.forEach((btn) => {
-    const active = btn.getAttribute('data-dm-view') === viewMode;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-
   const isGrid = viewMode === 'grid';
   stageEl?.classList.toggle('is-grid-mode', isGrid);
   viewportEl?.classList.toggle('is-grid-view', isGrid);
@@ -2975,9 +2968,14 @@ function setViewMode(nextMode) {
   markGlassActivity();
 }
 
-viewBtns.forEach((btn) => {
-  btn.addEventListener('click', () => setViewMode(btn.getAttribute('data-dm-view')));
-});
+// Button state (data-state, aria-pressed, roving tabindex, arrow keys) comes from opal's
+// toggle-group; this module only reacts to the change.
+if (viewSwitchEl) {
+  viewSwitchEl.addEventListener('opal:change', (event) => setViewMode(event.detail.value));
+  import('/scripts/opal/toggle-group.js')
+    .then((m) => m.initToggleGroup(viewSwitchEl))
+    .catch((err) => console.warn('opal toggle-group failed to load', err));
+}
 
 function launchStudy(dest) {
   if (typeof window.__labsNavigate === 'function') {

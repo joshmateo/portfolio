@@ -61,14 +61,16 @@ if (svg) {
     }, 1000);
   }
 
-  document.querySelectorAll('[data-tpl-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      running = btn.dataset.tplMode === 'tick';
-      document.querySelectorAll('[data-tpl-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+  // Mode buttons are an opal toggle-group: it owns data-state, aria-pressed and arrow keys.
+  const modeGroup = document.querySelector('[data-opal="toggle-group"]');
+  if (modeGroup) {
+    modeGroup.addEventListener('opal:change', (e) => {
+      running = e.detail.value === 'tick';
       if (running) start();
       else clearInterval(timer);
     });
-  });
+    import('/scripts/opal/toggle-group.js').then((m) => m.initToggleGroup(modeGroup));
+  }
 
   document.querySelector('[data-tpl-grid]')?.addEventListener('click', (e) => {
     const active = viewport?.classList.toggle('has-grid');

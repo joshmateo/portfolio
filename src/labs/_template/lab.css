@@ -108,7 +108,8 @@
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
-.lab-sub-btn.is-active {
+.lab-sub-btn.is-active,
+.lab-sub-btn[data-state="on"] {
   background: var(--ink);
   color: var(--bg);
 }
