@@ -90,7 +90,6 @@
   var heroRestPulseIdx = [];
   var heroSpliceTiles = [];
   var lastArchActive = false;
-  var lastArchTrigger = null;
 
   // Progressive enhancement: proportional per-glyph Specimen Cell-Flash aligned to italic Serif + CAP/X/BASE guides
   var glyphSpans = [];
@@ -853,7 +852,7 @@
     var toastDismissed = false;
     var archModalEl = document.getElementById('architecture');
     var toastTimer = window.setTimeout(function () {
-      if (!toastDismissed && window.scrollY <= 4 && (!archModalEl || archModalEl.hidden)) {
+      if (!toastDismissed && window.scrollY <= 4 && (!archModalEl || !archModalEl.open)) {
         scrollToast.classList.add('is-visible');
       }
     }, 2000);
@@ -916,6 +915,16 @@
   if (csRoot) {
     var archDoor = document.getElementById('hero-arch-door');
     var archApi = null;
+    var dialogMod = null;
+    var dialogCtrl = null;
+    var dialogPromise = import('/scripts/opal/dialog.js').then(function (m) {
+      dialogMod = m;
+      if (archApi && !dialogCtrl) dialogCtrl = m.initDialog(csRoot);
+      return m;
+    }).catch(function (err) {
+      console.warn('opal dialog failed to load', err);
+      return null;
+    });
 
     function ensureArchChamber() {
       if (archApi) return archApi;
@@ -2241,8 +2250,7 @@
       }
     }
 
-    // Modal Open / Close Choreography
-    var closeTimer = null;
+    // Modal Open / Close Choreography (mechanics & top-layer focus owned by opal dialog)
     var explodeTimer = null;
 
     function updateDoorwayTransformOrigin() {
@@ -2258,29 +2266,29 @@
       modalCard.style.setProperty('--arch-origin-y', oy.toFixed(1) + '%');
     }
 
-    function setPageBackgroundInert(isInert) {
-      ['.masthead', 'main', 'footer'].forEach(function (sel) {
-        var el = document.querySelector(sel);
-        if (!el) return;
-        el.inert = isInert;
-        if (isInert) el.setAttribute('aria-hidden', 'true');
-        else el.removeAttribute('aria-hidden');
-      });
+    function runArchExitVisuals() {
+      csState.isOpen = false;
+      if (explodeTimer) { window.clearTimeout(explodeTimer); explodeTimer = null; }
+      if (vpTweenRaf) { window.cancelAnimationFrame(vpTweenRaf); vpTweenRaf = 0; }
+
+      updateDoorwayTransformOrigin();
+      if (csSvg && !JM.isReduced()) {
+        csSvg.classList.add('is-collapsed');
+      }
+      csRoot.classList.remove('is-visible');
+      document.documentElement.classList.remove('is-arch-open');
     }
 
-    function openArchChamber() {
+    csRoot.addEventListener('opal:open', function () {
       if (csState.isOpen) return;
       csState.isOpen = true;
       JM.setModalPaused(true);
-      if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
       if (explodeTimer) { window.clearTimeout(explodeTimer); explodeTimer = null; }
 
       updateDoorwayTransformOrigin();
       isArchHovered = false;
       isPlateHovered = false;
       setWordRest(true);
-      if (archDoor) archDoor.setAttribute('aria-expanded', 'true');
-      if (heroElevationPlate) heroElevationPlate.setAttribute('aria-expanded', 'true');
       setCsActiveLayer(1);
 
       if (csSvg && !JM.isReduced()) {
@@ -2293,10 +2301,8 @@
         explodeBtn.textContent = 'Collapse';
       }
 
-      csRoot.hidden = false;
       csRoot.classList.add('is-open');
       document.documentElement.classList.add('is-arch-open');
-      setPageBackgroundInert(true);
       if (chaptersScroll) {
         chaptersScroll.scrollTop = 0;
         chaptersScroll.focus({ preventScroll: true });
@@ -2316,60 +2322,49 @@
           if (modalBody) modalBody.scrollTop = 0;
           if (chaptersScroll) {
             chaptersScroll.scrollTop = 0;
-            chaptersScroll.focus({ preventScroll: true });
           }
         });
+      });
+    });
+
+    csRoot.addEventListener('opal:closing', function () {
+      runArchExitVisuals();
+    });
+
+    csRoot.addEventListener('opal:close', function () {
+      if (csState.isOpen) {
+        runArchExitVisuals();
+      }
+      csRoot.classList.remove('is-open');
+      if (window.location.hash === '#architecture') {
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      }
+      JM.setModalPaused(false);
+      JM.wake();
+    });
+
+    function openArchChamber(trigger) {
+      if (dialogCtrl) {
+        dialogCtrl.open(trigger || archDoor);
+        return;
+      }
+      dialogPromise.then(function (m) {
+        if (!m) return;
+        if (!dialogCtrl) dialogCtrl = m.initDialog(csRoot);
+        dialogCtrl.open(trigger || archDoor);
       });
     }
 
     function closeArchChamber() {
-      if (!csState.isOpen) return;
-      csState.isOpen = false;
-      if (explodeTimer) { window.clearTimeout(explodeTimer); explodeTimer = null; }
-      if (vpTweenRaf) { window.cancelAnimationFrame(vpTweenRaf); vpTweenRaf = 0; }
-
-      updateDoorwayTransformOrigin();
-      setPageBackgroundInert(false);
-      if (archDoor) archDoor.setAttribute('aria-expanded', 'false');
-      if (heroElevationPlate) heroElevationPlate.setAttribute('aria-expanded', 'false');
-
-      if (csSvg && !JM.isReduced()) {
-        csSvg.classList.add('is-collapsed');
+      if (dialogCtrl) {
+        dialogCtrl.close('');
       }
-      csRoot.classList.remove('is-visible');
-      document.documentElement.classList.remove('is-arch-open');
-
-      if (window.location.hash === '#architecture') {
-        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
-      }
-
-      closeTimer = window.setTimeout(function () {
-        csRoot.classList.remove('is-open');
-        csRoot.hidden = true;
-        JM.setModalPaused(false);
-        JM.wake();
-        var returnEl = lastArchTrigger || archDoor;
-        if (returnEl) returnEl.focus({ preventScroll: true });
-      }, JM.isReduced() ? 20 : 380);
     }
-
-    csRoot.querySelectorAll('[data-cs-close]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        closeArchChamber();
-      });
-    });
 
     document.querySelectorAll('.masthead a[href^="#"], .masthead .mast-brand a').forEach(function (navLink) {
       navLink.addEventListener('click', function () {
         if (csState.isOpen) closeArchChamber();
       });
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && csState.isOpen) {
-        e.preventDefault();
-        closeArchChamber();
-      }
     });
 
     // Layer Selection & Scroll Focus
@@ -2476,9 +2471,7 @@
     csRoot.querySelectorAll('#cs-polarity-tabs [data-cs-pol]').forEach(function (pBtn) {
       pBtn.addEventListener('click', function () {
         var pol = pBtn.getAttribute('data-cs-pol');
-        try { localStorage.setItem('jm-theme', pol); } catch (_) {}
-        JM.applyTheme(pol);
-        JM.repaintAll();
+        JM.applyTheme(pol, true, true);
         fireCsUpstream(2);
       });
     });
@@ -2643,6 +2636,7 @@
     });
 
       syncCsPolarityUI(document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'ink', false);
+      if (dialogMod && !dialogCtrl) dialogCtrl = dialogMod.initDialog(csRoot);
       archApi = { open: openArchChamber, close: closeArchChamber };
       return archApi;
     }
@@ -2652,17 +2646,20 @@
       archDoor.addEventListener('focus', function () { ensureArchChamber(); }, { once: true, passive: true });
       archDoor.addEventListener('click', function (e) {
         e.preventDefault();
-        lastArchTrigger = archDoor;
-        ensureArchChamber().open();
-      });
+        var wasReady = !!dialogCtrl;
+        ensureArchChamber();
+        if (!wasReady) {
+          e.stopPropagation();
+          openArchChamber(archDoor);
+        }
+      }, true);
     }
     if (heroElevationPlate) {
       heroElevationPlate.addEventListener('pointerenter', function () { ensureArchChamber(); }, { once: true, passive: true });
       heroElevationPlate.addEventListener('focus', function () { ensureArchChamber(); }, { once: true, passive: true });
       heroElevationPlate.addEventListener('click', function (e) {
         e.preventDefault();
-        lastArchTrigger = heroElevationPlate;
-        ensureArchChamber().open();
+        ensureArchChamber().open(heroElevationPlate);
       });
     }
 

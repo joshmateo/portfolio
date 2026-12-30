@@ -3401,10 +3401,21 @@ function requestWake(forceStatic = false) {
 let ro = null;
 if (typeof ResizeObserver !== 'undefined') {
   ro = new ResizeObserver(() => {
+    const rect = displayCanvas && displayCanvas.getBoundingClientRect();
+    if (rect && rect.width > 0) {
+      const nextW = Math.max(320, Math.round(rect.width));
+      const nextH = Math.max(320, Math.round(rect.height));
+      if (Math.abs(nextW - W) >= 1 || Math.abs(nextH - H) >= 1) {
+        resize();
+        return;
+      }
+    }
     layoutDirty = true;
     sceneForceDirty = true;
     requestWake(true);
   });
+  if (viewportEl) ro.observe(viewportEl);
+  if (displayCanvas && displayCanvas !== viewportEl) ro.observe(displayCanvas);
   if (frameOverlayEl) ro.observe(frameOverlayEl);
   if (topCardEl) ro.observe(topCardEl);
   if (botCardEl) ro.observe(botCardEl);

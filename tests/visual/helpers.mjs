@@ -75,6 +75,52 @@ export async function gotoStable(page, urlPath, { clockFrozen = true } = {}) {
 }
 
 /**
+ * Resize the Playwright viewport and wait in real Node wall-clock time until Chromium's
+ * compositor commits CSS `100dvh`/`@media` layout units (not just `window.innerHeight`),
+ * then drain ResizeObserver + rAF ticks (even when `page.clock` freezes page timers/rAF).
+ */
+export async function setViewportStable(page, vp, { clockFrozen = true } = {}) {
+  await page.setViewportSize(vp);
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const settled = await page.evaluate(async ({ width, height }) => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;inset:0;width:100%;height:100vh;height:100dvh;visibility:hidden;pointer-events:none;z-index:-1;';
+      (document.body || document.documentElement).appendChild(probe);
+      void document.documentElement.offsetHeight;
+      const pr = probe.getBoundingClientRect();
+      probe.remove();
+
+      const vwOk = window.innerWidth === width && window.innerHeight === height;
+      const mqOk = window.matchMedia(`(width: ${width}px) and (height: ${height}px)`).matches;
+      const cssVpOk = Math.abs(pr.height - height) <= 1.5
+        && Math.abs(pr.width - document.documentElement.clientWidth) <= 1.5;
+      if (!vwOk || !mqOk || !cssVpOk) return false;
+
+      // Yield two MessageChannel turns (not hijacked by page.clock) so pending resize & ResizeObserver tasks fire
+      for (let t = 0; t < 2; t += 1) {
+        await new Promise((r) => {
+          const mc = new MessageChannel();
+          mc.port1.onmessage = r;
+          mc.port2.postMessage(0);
+        });
+      }
+      void document.documentElement.offsetHeight;
+      return true;
+    }, vp);
+    if (settled) break;
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  if (clockFrozen) {
+    await page.clock.runFor(80);
+    await page.clock.runFor(80);
+  } else {
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    );
+  }
+}
+
+/**
  * Inspect the current page layout for horizontal overflow, masthead/footer collisions,
  * hero overlaps, clipped fixed-stage panels, sticky lab bays taller than the viewport,
  * and Square specimen internal overflow. Returns an array of violation strings.
@@ -115,13 +161,15 @@ export async function collectViewportCollisions(page, routePath) {
     );
 
     // 1. Masthead collisions & multi-line nav wrap
+    const mh = rect('.masthead');
+    const mastRightLimit = mh ? Math.min(cw, mh.right) : cw;
     const mb = rect('.mast-brand');
     const mc = rect('.mast-center') || rect('.mast-nav');
     const ma = rect('.mast-actions');
     if (ov(mb, mc)) out.push(`masthead brand overlaps nav (${mb.right.toFixed(0)} > ${mc.left.toFixed(0)})`);
     if (ov(mc, ma)) out.push(`masthead nav overlaps actions (${mc.right.toFixed(0)} > ${ma.left.toFixed(0)})`);
     if (ov(mb, ma)) out.push(`masthead brand overlaps actions (${mb.right.toFixed(0)} > ${ma.left.toFixed(0)})`);
-    if (ma && ma.right > cw + 1.5) out.push(`masthead actions overflow right (${ma.right.toFixed(0)} > ${cw})`);
+    if (ma && ma.right > mastRightLimit + 1.5) out.push(`masthead actions overflow right (${ma.right.toFixed(0)} > ${mastRightLimit.toFixed(0)})`);
     const navLinks = [...document.querySelectorAll('.mast-nav a')].filter(vis).map((a) => a.getBoundingClientRect());
     if (navLinks.length > 1) {
       const y0 = navLinks[0].top;

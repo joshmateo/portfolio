@@ -1452,3 +1452,15 @@ footer .grid-12 {
   .mast-brand a { font-size: 0.8rem; }
   .theme-opt { width: 20px; height: 19px; }
 }
+
+@media (max-width: 374px) {
+  :root { --pad-x: 14px; }
+  .masthead .grid-12 { gap: 8px; }
+  .mast-brand a { font-size: 0.75rem; }
+  .mast-nav { gap: 6px; }
+  .mast-nav a,
+  .mast-resume-link { font-size: 0.625rem; letter-spacing: 0.02em; }
+  .mast-dl-icon { display: none; }
+  .mast-actions { gap: 7px; }
+  .theme-opt { width: 18px; height: 17px; }
+}

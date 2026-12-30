@@ -39,6 +39,23 @@
     pointer-events: none !important;
   }
 
+  dialog[data-opal="dialog"] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog[data-opal="dialog"]:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog[data-opal="dialog"]::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;

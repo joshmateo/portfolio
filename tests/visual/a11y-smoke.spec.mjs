@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {
   preparePage,
   gotoStable,
+  setViewportStable,
   VIEWPORTS,
   CRITICAL_VIEWPORTS,
   collectViewportCollisions,
@@ -37,12 +38,7 @@ for (const route of CORE_ROUTES) {
       await gotoStable(page, route.path);
 
       for (const [label, vp] of Object.entries(CRITICAL_VIEWPORTS)) {
-        await page.setViewportSize(vp);
-        await page.evaluate(() => {
-          void document.documentElement.offsetHeight;
-        });
-        await page.clock.runFor(60);
-        await page.clock.runFor(60);
+        await setViewportStable(page, vp);
         const issues = await collectViewportCollisions(page, route.path);
         expect(
           issues,
@@ -187,6 +183,15 @@ test('Home keyboard flow: Tab to #architecture trigger, open modal, focus moves 
     { message: 'Expected focus to move inside #architecture modal on open' }
   ).toBe(true);
 
+  for (let i = 0; i < 18; i++) {
+    await page.keyboard.press('Tab');
+    const leaked = await page.evaluate(() => {
+      const active = document.activeElement;
+      return !!(active && active.closest('.masthead, main, footer'));
+    });
+    expect(leaked, `Expected Tab #${i + 1} to stay contained inside #architecture dialog`).toBe(false);
+  }
+
   await page.keyboard.press('Escape');
   await expect(page.locator('#architecture')).toBeHidden();
 
@@ -205,25 +210,26 @@ test('#architecture modal: zero stage/control collisions across 10 critical view
   await expect(page.locator('#architecture')).toBeVisible();
 
   for (const [label, vp] of Object.entries(CRITICAL_VIEWPORTS)) {
-    await page.setViewportSize(vp);
-    await page.clock.runFor(80);
+    await setViewportStable(page, vp);
     const issues = await page.evaluate(() => {
       const out = [];
       const modal = document.getElementById('architecture');
-      if (!modal || modal.hidden) return ['modal not visible'];
+      if (!modal || !modal.open) return ['modal not visible'];
       if (modal.scrollWidth > modal.clientWidth + 1) {
         out.push(`modal horizontal overflow: scrollWidth=${modal.scrollWidth} > clientWidth=${modal.clientWidth}`);
       }
-      const svg = modal.querySelector('.cs-stack-svg');
+      const svg = modal.querySelector('.cs-svg');
       const ctrls = modal.querySelector('.cs-stage-controls');
       const vcol = modal.querySelector('.cs-visual-col');
       const closeBtn = modal.querySelector('.cs-close-btn');
       const h1 = modal.querySelector('.cs-h1');
-      if (svg && ctrls && vcol) {
+      if (!svg || !ctrls || !vcol || !closeBtn || !h1) {
+        out.push('missing #architecture collision guard selector (.cs-svg / .cs-stage-controls / .cs-visual-col / .cs-close-btn / .cs-h1)');
+      } else {
         const sr = svg.getBoundingClientRect();
         const cr = ctrls.getBoundingClientRect();
         const vr = vcol.getBoundingClientRect();
-        if (sr.bottom > cr.top + 2) out.push(`.cs-stack-svg overlaps .cs-stage-controls (${sr.bottom.toFixed(0)} > ${cr.top.toFixed(0)})`);
+        if (sr.bottom > cr.top + 2) out.push(`.cs-svg overlaps .cs-stage-controls (${sr.bottom.toFixed(0)} > ${cr.top.toFixed(0)})`);
         if (cr.bottom > vr.bottom + 2) out.push(`.cs-stage-controls clipped outside .cs-visual-col (${cr.bottom.toFixed(0)} > ${vr.bottom.toFixed(0)})`);
       }
       if (closeBtn && h1) {
@@ -240,4 +246,32 @@ test('#architecture modal: zero stage/control collisions across 10 critical view
       `#architecture modal collisions at ${label} (${vp.width}x${vp.height}):\n${issues.map((i) => `  - ${i}`).join('\n')}`
     ).toEqual([]);
   }
+});
+
+test('Masthead theme toggle: opal theme-toggle flips data-theme, aria-pressed, and theme-color meta', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
+  await gotoStable(page, '/', { clockFrozen: false });
+
+  const toggle = page.locator('#theme-toggle[data-opal-ready]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute('data-state', 'off');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+
+  const meta = page.locator('meta[name="theme-color"]');
+  const inkColor = await meta.getAttribute('data-ink');
+  const paperColor = await meta.getAttribute('data-paper');
+  await expect(meta).toHaveAttribute('content', inkColor);
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveAttribute('data-state', 'on');
+  await expect(meta).toHaveAttribute('content', paperColor);
+
+  await toggle.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute('data-state', 'off');
+  await expect(meta).toHaveAttribute('content', inkColor);
 });
