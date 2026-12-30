@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opal theme-toggle fixture</title>
+  <style>
+    /* Test-only contract values. Real sites supply these from their own theme. */
+    :root {
+      --bg: #111111; --bg-elevated: #1c1c1c; --ink: #ffffff; --ink-secondary: #cccccc;
+      --ink-muted: #999999; --line: #333333; --line-strong: #666666; --focus-ring: #66aaff;
+    }
+    :root[data-theme="paper"] {
+      --bg: #ffffff; --bg-elevated: #f4f4f4; --ink: #111111; --ink-secondary: #333333;
+      --ink-muted: #555555; --line: #cccccc; --line-strong: #888888; --focus-ring: #0050c8;
+    }
+    body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; margin: 0; padding: 1rem; }
+    button { font: inherit; color: var(--ink); background: var(--bg-elevated); border: 1px solid var(--line-strong); padding: 0.5rem 1rem; }
+    [data-state="on"] { background: var(--ink); color: var(--bg); }
+  </style>
+  <link rel="stylesheet" href="../../structural.css">
+</head>
+<body>
+  <main>
+    <h1>Theme toggle fixture</h1>
+    <button id="theme-btn" type="button" data-opal="theme-toggle" data-light="paper" data-dark="">Paper theme</button>
+  </main>
+
+  <script type="module">
+    import { init } from './theme-toggle.js';
+    let stored = null;
+    window.__storedCalls = [];
+    window.__themeEvents = [];
+    document.documentElement.addEventListener('opal:theme', (e) => {
+      window.__themeEvents.push(e.detail);
+    });
+    window.__themeController = init(document, {
+      getStored: () => stored,
+      setStored: (theme, meta) => {
+        stored = theme;
+        window.__storedCalls.push({ theme, ...meta });
+      },
+    });
+  </script>
+</body>
+</html>

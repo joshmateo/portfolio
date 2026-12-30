@@ -20,7 +20,7 @@ export const ALLOWED_PROPS = new Set([
   'margin', 'padding', 'overflow', 'overflow-x', 'overflow-y', 'clip', 'clip-path',
   'white-space', 'border', 'pointer-events', 'user-select', 'outline', 'outline-offset',
   'z-index', 'flex', 'flex-direction', 'flex-wrap', 'gap', 'grid-template-columns',
-  'scroll-behavior', 'contain', 'visibility',
+  'scroll-behavior', 'overscroll-behavior', 'contain', 'visibility',
   'animation-duration', 'animation-delay', 'animation-iteration-count',
   'transition-duration', 'transition-delay',
 ]);

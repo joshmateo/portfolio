@@ -30,7 +30,7 @@ Defaulted (site may override):
 
 ## CSS
 
-- `structural.css` in `@layer opal`: box-sizing reset, .sr-only, [hidden], [inert], :focus-visible ring via --focus-ring, reduced-motion kill-switch
+- `structural.css` in `@layer opal`: box-sizing reset, .sr-only, [hidden], [inert], :focus-visible ring via --focus-ring, dialog[data-opal="dialog"] modal/backdrop defaults, reduced-motion kill-switch
 
 ## Primitives
 
@@ -59,6 +59,33 @@ Horizontally scrolling rails (snap and overflow are site CSS) that need accessib
 - Writes, parts (created, style via [data-opal-part]): row, counter, controls, prev, next; dock target gets data-carousel-docked
 - Writes, controls: hidden until the rail overflows; prev/next: disabled at the ends
 - Keys: Native button keys (Enter, Space). Buttons scroll one item, smooth unless prefers-reduced-motion.
+
+### dialog
+
+Native <dialog> modal wrapper using showModal() top-layer focus containment, animated close delay, trigger/closer bindings, and light-dismiss fallback.
+
+- Root: `dialog[data-opal="dialog"]`
+- Module: `primitives/dialog/dialog.js`
+- Attributes, root: id, data-close-delay="<ms>", closedby="any" (optional light-dismiss)
+- Attributes, triggers: [data-opal-open="<id>"] (outside), [data-opal-close="<returnValue>"] (inside)
+- Writes, root: data-state=open|closing|closed, data-opal-ready; resets dialog.returnValue to "" on close
+- Writes, open triggers: aria-haspopup=dialog, aria-expanded=true|false
+- Keys: Escape closes (honors data-close-delay once, second Escape closes immediately); native Tab trapping and focus restoration to trigger.
+- Event: `opal:open { trigger } (bubbles)`
+- Event: `opal:closing { returnValue } (bubbles)`
+- Event: `opal:close { returnValue } (bubbles)`
+
+### theme-toggle
+
+Scheme/polarity toggle syncing root data-theme, button aria-pressed/data-state, OS prefers-color-scheme, and injected storage callbacks.
+
+- Root: `[data-opal="theme-toggle"]`
+- Module: `primitives/theme-toggle/theme-toggle.js`
+- Attributes, button: data-light="<value>" (default "light"), data-dark="<value>" (default "dark"; "" removes data-theme)
+- Writes, target (<html>): data-theme (removed when active value is "")
+- Writes, button: aria-pressed=true|false, data-state=on|off, data-opal-ready
+- Keys: Native button keys (Enter, Space).
+- Event: `opal:theme { theme, isLight, matchesSystem, userInitiated } (bubbles on target)`
 
 ## Escape hatches
 

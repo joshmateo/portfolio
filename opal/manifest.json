@@ -6,7 +6,7 @@
     {
       "file": "structural.css",
       "layer": "opal",
-      "provides": ["box-sizing reset", ".sr-only", "[hidden]", "[inert]", ":focus-visible ring via --focus-ring", "reduced-motion kill-switch"]
+      "provides": ["box-sizing reset", ".sr-only", "[hidden]", "[inert]", ":focus-visible ring via --focus-ring", "dialog[data-opal=\"dialog\"] modal/backdrop defaults", "reduced-motion kill-switch"]
     }
   ],
   "primitives": [
@@ -42,6 +42,41 @@
       ],
       "keys": "Native button keys (Enter, Space). Buttons scroll one item, smooth unless prefers-reduced-motion.",
       "events": []
+    },
+    {
+      "name": "dialog",
+      "js": "primitives/dialog/dialog.js",
+      "root": "dialog[data-opal=\"dialog\"]",
+      "use": "Native <dialog> modal wrapper using showModal() top-layer focus containment, animated close delay, trigger/closer bindings, and light-dismiss fallback.",
+      "attributes": [
+        "root: id, data-close-delay=\"<ms>\", closedby=\"any\" (optional light-dismiss)",
+        "triggers: [data-opal-open=\"<id>\"] (outside), [data-opal-close=\"<returnValue>\"] (inside)"
+      ],
+      "writes": [
+        "root: data-state=open|closing|closed, data-opal-ready; resets dialog.returnValue to \"\" on close",
+        "open triggers: aria-haspopup=dialog, aria-expanded=true|false"
+      ],
+      "keys": "Escape closes (honors data-close-delay once, second Escape closes immediately); native Tab trapping and focus restoration to trigger.",
+      "events": [
+        "opal:open { trigger } (bubbles)",
+        "opal:closing { returnValue } (bubbles)",
+        "opal:close { returnValue } (bubbles)"
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "js": "primitives/theme-toggle/theme-toggle.js",
+      "root": "[data-opal=\"theme-toggle\"]",
+      "use": "Scheme/polarity toggle syncing root data-theme, button aria-pressed/data-state, OS prefers-color-scheme, and injected storage callbacks.",
+      "attributes": [
+        "button: data-light=\"<value>\" (default \"light\"), data-dark=\"<value>\" (default \"dark\"; \"\" removes data-theme)"
+      ],
+      "writes": [
+        "target (<html>): data-theme (removed when active value is \"\")",
+        "button: aria-pressed=true|false, data-state=on|off, data-opal-ready"
+      ],
+      "keys": "Native button keys (Enter, Space).",
+      "events": ["opal:theme { theme, isLight, matchesSystem, userInitiated } (bubbles on target)"]
     }
   ],
   "rules": [
