@@ -63,11 +63,7 @@
   line-gap-override: 0%;
 }
 
-/* Base reset, substrate grain, accessibility & reduced-motion defaults */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
+/* Site base: substrate grain and flavor. Reset, focus ring, sr-only/[hidden]/[inert] and the reduced-motion kill-switch come from opal/structural.css (@layer opal). */
 html {
   color-scheme: dark;
   background: var(--bg);
@@ -123,7 +119,6 @@ main {
 
 img {
   display: block;
-  max-width: 100%;
   height: auto;
 }
 
@@ -132,8 +127,8 @@ a {
   text-decoration: none;
 }
 
+/* Ring itself (2px solid var(--focus-ring)) comes from opal/structural.css; the offset is site flavor. */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -159,15 +154,4 @@ a {
 
 .skip-link:focus {
   top: 16px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
 }

@@ -10,7 +10,7 @@
     box-sizing: border-box;
   }
 
-  img, svg, video, canvas {
+  img, video {
     max-width: 100%;
   }
 

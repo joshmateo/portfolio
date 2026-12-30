@@ -90,6 +90,33 @@ for (const route of CORE_ROUTES) {
   });
 }
 
+test('Square editor tabs: opal toggle-group gives roving arrow/Home/End keys and swaps panels', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
+  await gotoStable(page, '/work/square-online-store.html', { clockFrozen: false });
+  await page.waitForSelector('.sq-ed-tabs[data-opal-ready]');
+
+  const tabs = page.locator('.sq-ed-tabs [role="tab"]');
+  await expect(tabs).toHaveCount(4);
+  await expect(page.locator('.sq-ed-tabs')).toHaveAttribute('role', 'tablist');
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
+
+  await tabs.nth(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-2')).toBeVisible();
+  await expect(page.locator('#sq-ed-panel-1')).toBeHidden();
+
+  await page.keyboard.press('End');
+  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-4')).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
+});
+
 test('Home keyboard flow: Tab to #architecture trigger, open modal, focus moves inside, Escape closes', async ({ page }) => {
   await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
   await gotoStable(page, '/', { clockFrozen: false });

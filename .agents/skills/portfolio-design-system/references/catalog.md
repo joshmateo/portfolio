@@ -221,16 +221,16 @@ ogImageAlt: "Alt text for OG image"
 
 ## 4. Stylesheet Layer & Source Footprint
 
-Compilation order: `@layer tokens, base, layout, components, utilities, labs;`.
+Compilation order: `@layer opal, tokens, base, layout, components, utilities, labs;`.
 
 | File | Lines | Raw Size |
 |---|---|---|
-| `src/styles/base.css` | 174 | 4.3 KB |
+| `src/styles/base.css` | 158 | 4.1 KB |
 | `src/styles/components.css` | 1442 | 33.4 KB |
 | `src/styles/layout.css` | 940 | 19.8 KB |
 | `src/styles/routes/about.css` | 1437 | 35.7 KB |
 | `src/styles/routes/article.css` | 860 | 19.7 KB |
-| `src/styles/routes/case.css` | 1438 | 36.2 KB |
+| `src/styles/routes/case.css` | 1434 | 36.2 KB |
 | `src/styles/routes/home.css` | 3284 | 77.4 KB |
 | `src/styles/utilities.css` | 166 | 3.8 KB |
-| **Total** | **9741** | **230.4 KB** |
+| **Total** | **9721** | **230.1 KB** |

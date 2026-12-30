@@ -39,7 +39,7 @@ Opal is headless: semantic HTML, ARIA, keyboard and focus mechanics, `data-*` st
    - Never edit `dist/` directly, never touch `main`, and **do not run `node build.mjs` or `sync-catalog.mjs`** during a parallel write wave unless explicitly instructed by `lead`.
 2. **Token Purity & CSS Layer Discipline:**
    - Zero raw hex or `rgb()`/`rgba()` literals in `src/styles/**/*.css` (except `mask`/`mask-image` alpha gradients); use `var(--...)` and `color-mix(in srgb, ...)`.
-   - Preserve `@layer tokens, base, layout, components, utilities, labs;` cascade order and exact visual parity across Ink and Paper themes.
+   - Preserve `@layer opal, tokens, base, layout, components, utilities, labs;` cascade order and exact visual parity across Ink and Paper themes.
    - Scope brand colors (`--brand-*`) strictly to their own case studies, hover plates, and `#architecture` impacted layers (`03 -> 04 -> 06`). Keep chrome neutral Ink/Paper + `--accent-plum`.
    - Keep sharp `0–3px` corners, calibrated frosted glass (`blur(2.5px) saturate(1.3)` at `48%`), and single-seam dividers between adjacent sections.
 3. **Motion & Accessibility:**

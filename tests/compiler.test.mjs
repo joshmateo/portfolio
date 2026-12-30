@@ -610,13 +610,17 @@ describe('Route-scoped CSS bundles & guardrails', () => {
     assert.match(hash, /^[0-9a-f]{8}$/);
     assert.ok(Buffer.byteLength(compiled, 'utf8') <= 95 * 1024);
     assert.ok(coreLocalDefs instanceof Set && coreLocalDefs.size > 0);
+    // Opal structural CSS ships first (lowest precedence) so site rules always override it.
+    assert.ok(compiled.includes('@layer opal,tokens,base,layout,components,utilities,labs;'));
+    assert.ok(compiled.includes('@layer opal{'), 'main.css should include opal/structural.css');
+    assert.ok(compiled.indexOf('@layer opal{') > 0 && compiled.includes('.sr-only'));
 
     for (const route of ['home', 'about', 'case', 'article']) {
       const entry = routeStyles[route];
       assert.ok(entry, `expected routeStyles.${route} to be generated`);
       assert.match(entry.hash, /^[0-9a-f]{8}$/);
       assert.ok(entry.bytes > 0);
-      assert.ok(entry.compiled.includes('@layer tokens,base,layout,components,utilities,labs;'));
+      assert.ok(entry.compiled.includes('@layer opal,tokens,base,layout,components,utilities,labs;'));
     }
   });
 

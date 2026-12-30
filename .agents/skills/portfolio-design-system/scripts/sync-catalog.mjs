@@ -253,7 +253,7 @@ ogImageAlt: "Alt text for OG image"
 
 ## 4. Stylesheet Layer & Source Footprint
 
-Compilation order: \`@layer tokens, base, layout, components, utilities, labs;\`.
+Compilation order: \`@layer opal, tokens, base, layout, components, utilities, labs;\`.
 
 | File | Lines | Raw Size |
 |---|---|---|
