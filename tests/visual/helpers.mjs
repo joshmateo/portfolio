@@ -161,13 +161,15 @@ export async function collectViewportCollisions(page, routePath) {
     );
 
     // 1. Masthead collisions & multi-line nav wrap
+    const mh = rect('.masthead');
+    const mastRightLimit = mh ? Math.min(cw, mh.right) : cw;
     const mb = rect('.mast-brand');
     const mc = rect('.mast-center') || rect('.mast-nav');
     const ma = rect('.mast-actions');
     if (ov(mb, mc)) out.push(`masthead brand overlaps nav (${mb.right.toFixed(0)} > ${mc.left.toFixed(0)})`);
     if (ov(mc, ma)) out.push(`masthead nav overlaps actions (${mc.right.toFixed(0)} > ${ma.left.toFixed(0)})`);
     if (ov(mb, ma)) out.push(`masthead brand overlaps actions (${mb.right.toFixed(0)} > ${ma.left.toFixed(0)})`);
-    if (ma && ma.right > cw + 1.5) out.push(`masthead actions overflow right (${ma.right.toFixed(0)} > ${cw})`);
+    if (ma && ma.right > mastRightLimit + 1.5) out.push(`masthead actions overflow right (${ma.right.toFixed(0)} > ${mastRightLimit.toFixed(0)})`);
     const navLinks = [...document.querySelectorAll('.mast-nav a')].filter(vis).map((a) => a.getBoundingClientRect());
     if (navLinks.length > 1) {
       const y0 = navLinks[0].top;
