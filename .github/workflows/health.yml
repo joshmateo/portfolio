@@ -1,0 +1,64 @@
+name: Weekly Health Check
+
+# Deterministic "self-heal": no LLM involved. Re-runs every gate on main weekly
+# and opens (or updates) a single issue when anything has drifted.
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    name: Gates, audit, and Playwright suites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Audit (build gates, unit tests, learned-constraints cap, opal lint, contract, catalog parity)
+        id: audit
+        run: npm run audit
+        continue-on-error: true
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Accessibility, collision, and Axe suite
+        id: a11y
+        run: npm run test:a11y
+        continue-on-error: true
+
+      - name: Opal fixture suite
+        id: opal
+        run: npm run opal:e2e
+        continue-on-error: true
+
+      - name: Open or update a health issue on failure
+        if: steps.audit.outcome == 'failure' || steps.a11y.outcome == 'failure' || steps.opal.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="Weekly health check failed on \`main\`.
+
+          - audit: ${{ steps.audit.outcome }}
+          - test:a11y: ${{ steps.a11y.outcome }}
+          - opal:e2e: ${{ steps.opal.outcome }}
+
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          existing=$(gh issue list --label health-check --state open --json number --jq '.[0].number // empty' || true)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh label create health-check --color D93F0B --description "Weekly health check failure" 2>/dev/null || true
+            gh issue create --title "Weekly health check failed" --label health-check --body "$body"
+          fi
+          exit 1

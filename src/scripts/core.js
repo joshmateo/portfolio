@@ -619,120 +619,13 @@
     });
   }
 
-  // 5. Accessible Prev/Next chevron controls driven by the design system's [data-carousel="rail"] contract
-  (function initMobileCarousels() {
-    var rails = document.querySelectorAll('[data-carousel="rail"]');
-    if (!rails.length) return;
-
-    var chevLeft = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5"/></svg>';
-    var chevRight = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>';
-
-    function pad2(n) { return n < 10 ? '0' + n : String(n); }
-
-    rails.forEach(function (rail) {
-      var children = Array.prototype.filter.call(rail.children, function (el) {
-        return el.nodeType === 1 && !el.hidden;
-      });
-      if (children.length < 2) return;
-
-      var nav = document.createElement('div');
-      nav.className = 'carousel-nav';
-      nav.hidden = true;
-
-      var prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.className = 'carousel-btn carousel-btn--prev';
-      prevBtn.setAttribute('aria-label', 'Previous item');
-      prevBtn.innerHTML = chevLeft;
-
-      var nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.className = 'carousel-btn carousel-btn--next';
-      nextBtn.setAttribute('aria-label', 'Next item');
-      nextBtn.innerHTML = chevRight;
-
-      nav.appendChild(prevBtn);
-      nav.appendChild(nextBtn);
-
-      var counterEl = null;
-      var standaloneRow = null;
-
-      var dockSel = rail.getAttribute('data-carousel-dock');
-      var dockTarget = dockSel && rail.parentElement ? rail.parentElement.querySelector(dockSel) : null;
-      if (dockTarget) {
-        dockTarget.classList.add('has-carousel-nav');
-        dockTarget.appendChild(nav);
-      } else {
-        standaloneRow = document.createElement('div');
-        standaloneRow.className = 'carousel-eyebrow-row';
-        standaloneRow.hidden = true;
-        counterEl = document.createElement('span');
-        counterEl.className = 'carousel-counter';
-        counterEl.textContent = '01 / ' + pad2(children.length);
-        standaloneRow.appendChild(counterEl);
-        standaloneRow.appendChild(nav);
-        rail.parentNode.insertBefore(standaloneRow, rail);
-      }
-
-      if (!nav.parentNode) return;
-
-      function getVisibleItems() {
-        return Array.prototype.filter.call(rail.children, function (el) {
-          return el.nodeType === 1 && el.offsetWidth > 0;
-        });
-      }
-
-      function getStride(items) {
-        if (items.length >= 2) {
-          var delta = items[1].offsetLeft - items[0].offsetLeft;
-          if (delta > 20) return delta;
-        }
-        return Math.max(200, Math.round(rail.clientWidth * 0.84));
-      }
-
-      function syncState() {
-        var isScrollable = rail.scrollWidth > rail.clientWidth + 6;
-        nav.hidden = !isScrollable;
-        if (standaloneRow) standaloneRow.hidden = !isScrollable;
-        if (!isScrollable) return;
-
-        var maxScroll = rail.scrollWidth - rail.clientWidth;
-        prevBtn.disabled = rail.scrollLeft <= 2;
-        nextBtn.disabled = rail.scrollLeft >= maxScroll - 2;
-
-        if (counterEl) {
-          var items = getVisibleItems();
-          var stride = getStride(items);
-          var idx = Math.min(items.length, Math.max(1, Math.round(rail.scrollLeft / stride) + 1));
-          counterEl.textContent = pad2(idx) + ' / ' + pad2(items.length);
-        }
-      }
-
-      function step(dir) {
-        var items = getVisibleItems();
-        var stride = getStride(items);
-        rail.scrollBy({ left: dir * stride, behavior: reduced ? 'auto' : 'smooth' });
-      }
-
-      prevBtn.addEventListener('click', function () { step(-1); });
-      nextBtn.addEventListener('click', function () { step(1); });
-
-      var rafPending = false;
-      rail.addEventListener('scroll', function () {
-        if (rafPending) return;
-        rafPending = true;
-        window.requestAnimationFrame(function () {
-          rafPending = false;
-          syncState();
-        });
-      }, { passive: true });
-
-      if (window.ResizeObserver) {
-        new ResizeObserver(syncState).observe(rail);
-      } else {
-        window.addEventListener('resize', syncState, { passive: true });
-      }
-      syncState();
+  // 5. Prev/Next controls and counter for every [data-carousel="rail"] come from opal's carousel-rail
+  // (headless, styled by site CSS via [data-opal-part]). Only fetched on pages that have a rail.
+  if (document.querySelector('[data-carousel="rail"]')) {
+    import('/scripts/opal/carousel-rail.js').then(function (m) {
+      m.init();
+    }).catch(function (err) {
+      console.warn('opal carousel-rail failed to load', err);
     });
-  })();
+  }
 })();

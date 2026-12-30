@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate, createRegistry } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads } from '../compiler/gates.mjs';
+import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads, findRectReadsInRaf, collectSvgClasses, findSvgTransformBoxGaps, validateSourceConstraints } from '../compiler/gates.mjs';
 import { parseFrontmatter } from '../compiler/content.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
@@ -610,13 +610,17 @@ describe('Route-scoped CSS bundles & guardrails', () => {
     assert.match(hash, /^[0-9a-f]{8}$/);
     assert.ok(Buffer.byteLength(compiled, 'utf8') <= 95 * 1024);
     assert.ok(coreLocalDefs instanceof Set && coreLocalDefs.size > 0);
+    // Opal structural CSS ships first (lowest precedence) so site rules always override it.
+    assert.ok(compiled.includes('@layer opal,tokens,base,layout,components,utilities,labs;'));
+    assert.ok(compiled.includes('@layer opal{'), 'main.css should include opal/structural.css');
+    assert.ok(compiled.indexOf('@layer opal{') > 0 && compiled.includes('.sr-only'));
 
     for (const route of ['home', 'about', 'case', 'article']) {
       const entry = routeStyles[route];
       assert.ok(entry, `expected routeStyles.${route} to be generated`);
       assert.match(entry.hash, /^[0-9a-f]{8}$/);
       assert.ok(entry.bytes > 0);
-      assert.ok(entry.compiled.includes('@layer tokens,base,layout,components,utilities,labs;'));
+      assert.ok(entry.compiled.includes('@layer opal,tokens,base,layout,components,utilities,labs;'));
     }
   });
 
@@ -826,5 +830,31 @@ describe('Retroactive-audit gates', () => {
     const script = '<script type="module" src="/labs/x/lab.js?v=1" data-lab-js></script>';
     assert.deepEqual(findMissingLabPreloads(`<head>${script}</head>`), ['/labs/x/lab.js?v=1']);
     assert.deepEqual(findMissingLabPreloads(`<head><link rel="modulepreload" href="/labs/x/lab.js?v=1">${script}</head>`), []);
+  });
+});
+
+describe('Learned-constraint gates (Tier 1)', () => {
+  it('flags animation loops that read getBoundingClientRect every frame, inline or named', () => {
+    assert.equal(findRectReadsInRaf('requestAnimationFrame(function loop() { const r = el.getBoundingClientRect(); requestAnimationFrame(loop); });').length, 1);
+    assert.equal(findRectReadsInRaf('function tick(t) { const r = el.getBoundingClientRect(); requestAnimationFrame(tick); }\nrequestAnimationFrame(tick);').length, 1);
+    assert.equal(findRectReadsInRaf('const tick = (t) => { const r = el.getBoundingClientRect(); requestAnimationFrame(tick); };\nrequestAnimationFrame(tick);').length, 1);
+  });
+  it('allows cached geometry, single-shot scroll throttles, and ignores comments', () => {
+    assert.deepEqual(findRectReadsInRaf('function measure() { box = el.getBoundingClientRect(); }\nwindow.addEventListener("resize", measure);\nrequestAnimationFrame(function (t) { draw(box, t); });'), []);
+    assert.deepEqual(findRectReadsInRaf('function spy() { top = el.getBoundingClientRect().top; }\nrequestAnimationFrame(spy);'), []);
+    assert.deepEqual(findRectReadsInRaf('// requestAnimationFrame(function l() { el.getBoundingClientRect(); requestAnimationFrame(l); })\nrequestAnimationFrame(() => draw());'), []);
+  });
+  it('requires transform-box next to transform-origin on SVG children', () => {
+    const svg = collectSvgClasses(['<div class="card"><svg class="root"><g class="ring"><rect class="bar"/></g></svg></div>']);
+    assert.deepEqual([...svg].sort(), ['bar', 'ring']);
+    assert.equal(findSvgTransformBoxGaps('.ring { transform-origin: 10px 10px; }', svg).length, 1);
+    assert.equal(findSvgTransformBoxGaps('.glyph .bar { transform-origin: left center; }', svg).length, 1);
+    assert.deepEqual(findSvgTransformBoxGaps('.ring { transform-box: view-box; transform-origin: 10px 10px; }', svg), []);
+    assert.deepEqual(findSvgTransformBoxGaps('.glyph rect { transform-box: fill-box; }\n.glyph .bar { transform-origin: left center; }', svg), []);
+    assert.deepEqual(findSvgTransformBoxGaps('.card { transform-origin: center; }', svg), []);
+  });
+  it('the real source tree satisfies both gates', async () => {
+    const { SRC } = await import('../compiler/utils.mjs');
+    assert.deepEqual(validateSourceConstraints(SRC, []), []);
   });
 });

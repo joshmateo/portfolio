@@ -1,0 +1,68 @@
+{
+  "name": "opal",
+  "version": "0.1.0",
+  "summary": "Headless behavioral primitives for personal sites: semantic HTML, ARIA, keyboard and focus mechanics, data-* state. No theme, no accent, no visual opinion.",
+  "css": [
+    {
+      "file": "structural.css",
+      "layer": "opal",
+      "provides": ["box-sizing reset", ".sr-only", "[hidden]", "[inert]", ":focus-visible ring via --focus-ring", "reduced-motion kill-switch"]
+    }
+  ],
+  "primitives": [
+    {
+      "name": "toggle-group",
+      "js": "primitives/toggle-group/toggle-group.js",
+      "root": "[data-opal=\"toggle-group\"]",
+      "use": "Filter chips, view switchers, segmented controls (mode pressed) and tab strips (mode tab).",
+      "attributes": [
+        "root: data-mode=\"pressed|tab\" (default pressed), data-orientation=\"horizontal|vertical\"",
+        "item: data-value (required), data-state=\"on\" for initial selection, aria-controls (tab mode panel id)"
+      ],
+      "writes": [
+        "item: data-state=on|off, tabindex (roving), aria-pressed (pressed) or aria-selected + role=tab (tab)",
+        "root: data-value, role=group|tablist, data-opal-ready",
+        "panel: hidden (tab mode)"
+      ],
+      "keys": "Arrows per orientation, Home, End. Tab mode selects on arrow; pressed mode moves focus only.",
+      "events": ["opal:change { value, item } (bubbles)"]
+    },
+    {
+      "name": "carousel-rail",
+      "js": "primitives/carousel-rail/carousel-rail.js",
+      "root": "[data-carousel=\"rail\"]",
+      "use": "Horizontally scrolling rails (snap and overflow are site CSS) that need accessible prev/next buttons and a position counter. Items should hold focusable content.",
+      "attributes": [
+        "root: data-carousel=\"rail\" (needs 2+ visible children), data-carousel-dock=\"<selector>\" (put controls in a sibling-scope element, no counter), data-carousel-label=\"<noun>\" (aria-label \"Previous <noun>\", default item)"
+      ],
+      "writes": [
+        "root: data-state=overflow|fit, data-index, data-total, data-opal-ready",
+        "parts (created, style via [data-opal-part]): row, counter, controls, prev, next; dock target gets data-carousel-docked",
+        "controls: hidden until the rail overflows; prev/next: disabled at the ends"
+      ],
+      "keys": "Native button keys (Enter, Space). Buttons scroll one item, smooth unless prefers-reduced-motion.",
+      "events": []
+    }
+  ],
+  "rules": [
+    "Opal core code never writes class or style. It only writes data-* (state, value, index, total, opal hooks), aria-*, role, hidden, inert, tabindex and disabled (on its own created buttons).",
+    "Opal CSS has no color, font, radius, shadow or filter values and no class selectors except .sr-only.",
+    "Opal CSS may only read tokens listed in contract.json. Opal has no accent: sites own all color.",
+    "Sites declare the layer order with opal first: @layer opal, tokens, base, layout, components, utilities;",
+    "Primitives are ESM. Load with <script type=\"module\"> and call the exported init(scope)."
+  ],
+  "escapeHatches": [
+    "A site's labs/ routes and [data-unmanaged] subtrees are skipped by literal-color and infinite-hover checks only. They are never skipped for a11y, alt, noopener or reduced-motion."
+  ],
+  "tools": [
+    "node opal/tools/headless-lint.mjs: leak check for opal/** CSS and JS",
+    "node opal/tools/contract-check.mjs <css...>: site tokens vs contract.json (warn in dev, fail when CI=true)",
+    "node opal/tools/scope-guard.mjs <opal|site|lead>: git diff must stay inside the role's owned paths",
+    "node opal/tools/gen-doc.mjs [--check]: regenerates OPAL.md from manifest.json, enforces under 200 lines",
+    "npm run opal:check: unit tests, lint, doc check, Playwright fixture + Axe",
+    "npm run audit: everything a quality audit needs, deterministically"
+  ],
+  "graduation": [
+    "1. Pattern proven on a site. 2. Add primitives/<name>/{name.js,fixture.html} and a spec. 3. Add it to manifest.json and run gen-doc. 4. Rewire the site to data-* hooks and delete the local copy. 5. Run opal:check plus the site's gates. 6. Tag a release and bump the site's pinned copy."
+  ]
+}

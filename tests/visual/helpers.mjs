@@ -1,3 +1,5 @@
+import { GUARD_SELECTORS } from './collisions.config.mjs';
+
 const FROZEN_TIME = new Date('2026-06-01T12:00:00Z');
 
 export const VIEWPORTS = {
@@ -78,8 +80,14 @@ export async function gotoStable(page, urlPath, { clockFrozen = true } = {}) {
  * and Square specimen internal overflow. Returns an array of violation strings.
  */
 export async function collectViewportCollisions(page, routePath) {
-  return page.evaluate((route) => {
+  const guards = [...(GUARD_SELECTORS['*'] || []), ...(GUARD_SELECTORS[routePath] || [])];
+  return page.evaluate(({ route, guards }) => {
     const out = [];
+
+    // Liveness: a guard whose selector matches nothing would pass vacuously.
+    for (const sel of guards) {
+      if (!document.querySelector(sel)) out.push(`dead collision guard: ${sel} matches nothing on ${route}`);
+    }
     const cw = document.documentElement.clientWidth;
     const sw = document.documentElement.scrollWidth;
     const vh = window.innerHeight;
@@ -152,11 +160,6 @@ export async function collectViewportCollisions(page, routePath) {
         out.push(`.dm-index-rows clipped with 3 items: scrollHeight=${idxRows.scrollHeight} > clientHeight=${idxRows.clientHeight}`);
       }
 
-      const midHalfTop = rect('.dm-middle-half--top');
-      const midHalfBot = rect('.dm-middle-half--bot');
-      const dosLead = rect('.dm-dos-lead');
-      const midRailBot = rect('.dm-middle-rail--bot');
-      const topCR = rect('.dm-float-card--top');
       const botC = rect('.dm-float-card--bottom');
       const hit = rect('.dm-center-hit');
       const vsw = rect('.dm-view-switch');
@@ -164,10 +167,6 @@ export async function collectViewportCollisions(page, routePath) {
       const foot = document.querySelector('footer');
       const vinyl = rect('.vinyl-bleed');
 
-      if (ov(midHalfTop, midHalfBot)) out.push('.dm-middle-half--top overlaps .dm-middle-half--bot');
-      if (ov(dosLead, botC)) out.push(`.dm-dos-lead overlaps .dm-float-card--bottom (${dosLead.bottom.toFixed(0)} > ${botC.top.toFixed(0)})`);
-      if (ov(midRailBot, botC)) out.push(`.dm-middle-rail--bot overlaps .dm-float-card--bottom (${midRailBot.bottom.toFixed(0)} > ${botC.top.toFixed(0)})`);
-      if (ov(topCR, midHalfTop)) out.push('.dm-float-card--top overlaps .dm-middle-half--top');
       if (ov(hit, vsw)) out.push(`.dm-center-hit overlaps .dm-view-switch (${hit.bottom.toFixed(0)} > ${vsw.top.toFixed(0)})`);
       if (ov(hit, botC)) out.push(`.dm-center-hit overlaps .dm-float-card--bottom (${hit.bottom.toFixed(0)} > ${botC.top.toFixed(0)})`);
       if (isDesktopSplit && ov(hit, rail)) out.push(`.dm-center-hit overlaps desktop right rail (${hit.right.toFixed(0)} > ${rail.left.toFixed(0)})`);
@@ -214,5 +213,5 @@ export async function collectViewportCollisions(page, routePath) {
     });
 
     return out;
-  }, routePath);
+  }, { route: routePath, guards });
 }

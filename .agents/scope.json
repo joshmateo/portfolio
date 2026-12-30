@@ -1,0 +1,18 @@
+{
+  "opal": ["opal/**"],
+  "site": [
+    "src/**",
+    "public/**",
+    "compiler/**",
+    "build.mjs",
+    "dev.mjs",
+    "tests/**",
+    "README.md",
+    "AGENTS.md",
+    "package.json",
+    "package-lock.json",
+    ".agents/**",
+    ".github/**"
+  ],
+  "lead": ["**"]
+}

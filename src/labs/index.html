@@ -21,13 +21,14 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
     </div>
 
     <div class="frame dm-frame-overlay">
-      <div class="dm-view-switch" role="group" aria-label="Laboratory view mode">
+      <div class="dm-view-switch" role="group" aria-label="Laboratory view mode" data-opal="toggle-group" data-mode="pressed">
         <span class="dm-view-kicker">VIEW</span>
         <div class="dm-view-opts">
           <button
             type="button"
-            class="dm-view-btn is-active"
-            data-dm-view="optical"
+            class="dm-view-btn"
+            data-value="optical"
+            data-state="on"
             aria-pressed="true"
             title="Optical stack list view"
           >
@@ -41,7 +42,7 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
           <button
             type="button"
             class="dm-view-btn"
-            data-dm-view="grid"
+            data-value="grid"
             aria-pressed="false"
             title="All panels 3-column grid view"
           >

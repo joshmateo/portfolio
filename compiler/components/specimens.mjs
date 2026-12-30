@@ -19,16 +19,16 @@ function createSpecimenComponents() {
       const capDesc = attrs.alt || 'Interactive exploration of four early WYSIWYG and in-page editor concepts';
       return `<figure class="editorial-plate sq-ed-plate" data-sq-editor>
           ${REG_MARKS_HTML}
-          <div class="sq-ed-tabs" role="tablist" aria-label="Editor UI concepts">
-            <button type="button" class="sq-ed-tab is-active" role="tab" aria-selected="true" aria-controls="sq-ed-panel-1" id="sq-ed-tab-1" data-ed-tab="1"><span>01</span>Rail Popover</button>
-            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-2" id="sq-ed-tab-2" data-ed-tab="2"><span>02</span>Side Drawer</button>
-            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-3" id="sq-ed-tab-3" data-ed-tab="3"><span>03</span>Top Carousel</button>
-            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-4" id="sq-ed-tab-4" data-ed-tab="4"><span>04</span>Drag &amp; Outline</button>
+          <div class="sq-ed-tabs" role="tablist" data-opal="toggle-group" data-mode="tab" aria-label="Editor UI concepts">
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="true" aria-controls="sq-ed-panel-1" id="sq-ed-tab-1" data-ed-tab="1" data-value="1" data-state="on"><span>01</span>Rail Popover</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-2" id="sq-ed-tab-2" data-ed-tab="2" data-value="2"><span>02</span>Side Drawer</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-3" id="sq-ed-tab-3" data-ed-tab="3" data-value="3"><span>03</span>Top Carousel</button>
+            <button type="button" class="sq-ed-tab" role="tab" aria-selected="false" aria-controls="sq-ed-panel-4" id="sq-ed-tab-4" data-ed-tab="4" data-value="4"><span>04</span>Drag &amp; Outline</button>
           </div>
 
           <div class="sq-ed-stage">
             <!-- Concept 01: Left Rail + Contextual Popover -->
-            <div class="sq-ed-panel is-active is-open" id="sq-ed-panel-1" role="tabpanel" aria-labelledby="sq-ed-tab-1" data-ed-panel="1">
+            <div class="sq-ed-panel is-open" id="sq-ed-panel-1" role="tabpanel" aria-labelledby="sq-ed-tab-1" data-ed-panel="1">
               <div class="sq-ed-frame sq-ed-frame--rail">
                 <div class="sq-ed-rail">
                   <div class="sq-ed-rail-group">

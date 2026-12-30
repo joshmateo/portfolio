@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs';
+import { ROOT, SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs';
 import { buildCss } from './compiler/tokens.mjs';
 import { renderTemplate, createRegistry } from './compiler/components.mjs';
 import { injectMobileEnhancements } from './compiler/condenser.mjs';
@@ -24,6 +24,7 @@ import {
   validateVerbatimArticles,
   validateSocialMetadata,
   validateLearnedConstraints,
+  validateSourceConstraints,
   LEARNED_CONSTRAINT_WARN_AT,
 } from './compiler/gates.mjs';
 
@@ -221,6 +222,21 @@ function copyTreeFast(src, dest) {
   } else {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     copyFileCow(src, dest);
+  }
+}
+
+// Ships each opal primitive module (opal/primitives/<name>/<name>.js) to <dest>/<name>.js,
+// loaded on demand by route scripts via dynamic import('/scripts/opal/<name>.js').
+function copyOpalPrimitives(dest) {
+  const dir = path.join(ROOT, 'opal', 'primitives');
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const file = path.join(dir, entry.name, `${entry.name}.js`);
+    if (fs.existsSync(file)) {
+      fs.mkdirSync(dest, { recursive: true });
+      copyFileCow(file, path.join(dest, `${entry.name}.js`));
+    }
   }
 }
 
@@ -644,6 +660,8 @@ function build({ dev = false, quiet = false } = {}) {
     }
   }
 
+  allPageErrors.push(...validateSourceConstraints(SRC, Object.values(compiledPages)));
+
   if (allPageErrors.length > 0) {
     throw new Error(allPageErrors.join('\n\n'));
   }
@@ -702,6 +720,7 @@ function build({ dev = false, quiet = false } = {}) {
     if (fs.existsSync(scriptsSrc)) {
       copyTreeFast(scriptsSrc, path.join(DIST, 'scripts'));
     }
+    copyOpalPrimitives(path.join(DIST, 'scripts', 'opal'));
     for (const lab of discoveredLabs) {
       if (!lab.lib) continue;
       const libSrc = path.join(SRC, 'lib', lab.lib);
@@ -730,6 +749,7 @@ function build({ dev = false, quiet = false } = {}) {
       if (fs.existsSync(scriptsSrc)) {
         copyTreeFast(scriptsSrc, path.join(distNext, 'scripts'));
       }
+      copyOpalPrimitives(path.join(distNext, 'scripts', 'opal'));
       for (const lab of discoveredLabs) {
         if (!lab.lib) continue;
         const libSrc = path.join(SRC, 'lib', lab.lib);

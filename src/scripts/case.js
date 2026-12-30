@@ -121,27 +121,14 @@
   // 3. Interactive Square WYSIWYG / In-Page Editor Concept Switcher
   var sqEditors = document.querySelectorAll('[data-sq-editor]');
   sqEditors.forEach(function (root) {
-    var tabs = root.querySelectorAll('[data-ed-tab]');
-    var panels = root.querySelectorAll('[data-ed-panel]');
-
-    function selectTab(id) {
-      tabs.forEach(function (t) {
-        var on = t.getAttribute('data-ed-tab') === id;
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      panels.forEach(function (p) {
-        var on = p.getAttribute('data-ed-panel') === id;
-        p.classList.toggle('is-active', on);
-        if (on) p.removeAttribute('hidden');
-        else p.setAttribute('hidden', '');
-      });
-    }
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        selectTab(tab.getAttribute('data-ed-tab'));
-      });
+    // Tab semantics (roles, aria-selected, roving tabindex, arrow/Home/End keys, panel hidden)
+    // come from opal's toggle-group (markup: data-opal="toggle-group" data-mode="tab").
+    // Site CSS styles the active tab from [aria-selected="true"].
+    import('/scripts/opal/toggle-group.js').then(function (m) {
+      var group = root.querySelector('[data-opal="toggle-group"]');
+      if (group) m.initToggleGroup(group);
+    }).catch(function (err) {
+      console.warn('opal toggle-group failed to load', err);
     });
 
     root.querySelectorAll('[data-ed-toggle]').forEach(function (btn) {

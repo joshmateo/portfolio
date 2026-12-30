@@ -189,7 +189,7 @@ body:has(.dm-stage) footer .vinyl-bleed {
   outline-offset: -1px;
 }
 
-.dm-view-btn.is-active {
+.dm-view-btn[data-state="on"] {
   background: var(--ink);
   color: var(--bg);
 }

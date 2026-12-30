@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opal toggle-group fixture</title>
+  <style>
+    /* Test-only contract values. Real sites supply these from their own theme. */
+    :root {
+      --bg: #ffffff; --bg-elevated: #f4f4f4; --ink: #111111; --ink-secondary: #333333;
+      --ink-muted: #555555; --line: #cccccc; --line-strong: #888888; --focus-ring: #0050c8;
+    }
+    body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; margin: 0; padding: 1rem; }
+    button { font: inherit; color: var(--ink); background: var(--bg-elevated); border: 1px solid var(--line-strong); padding: 0.5rem 1rem; }
+    [data-state="on"] { background: var(--ink); color: var(--bg); }
+  </style>
+  <link rel="stylesheet" href="../../structural.css">
+</head>
+<body>
+  <main>
+    <h1>Toggle group fixture</h1>
+
+    <div id="pressed" data-opal="toggle-group" aria-label="View">
+      <button type="button" data-value="list">List</button>
+      <button type="button" data-value="grid">Grid</button>
+      <button type="button" data-value="table">Table</button>
+    </div>
+
+    <div id="tabs" data-opal="toggle-group" data-mode="tab" aria-label="Sections">
+      <button type="button" data-value="one" id="tab-one" aria-controls="panel-one">One</button>
+      <button type="button" data-value="two" id="tab-two" aria-controls="panel-two">Two</button>
+      <button type="button" data-value="three" id="tab-three" aria-controls="panel-three">Three</button>
+    </div>
+    <div id="panel-one" role="tabpanel" aria-labelledby="tab-one"><p>Panel one</p></div>
+    <div id="panel-two" role="tabpanel" aria-labelledby="tab-two"><p>Panel two</p></div>
+    <div id="panel-three" role="tabpanel" aria-labelledby="tab-three"><p>Panel three</p></div>
+  </main>
+  <script type="module">
+    import { init } from './toggle-group.js';
+    init();
+    window.__events = [];
+    document.addEventListener('opal:change', (e) => window.__events.push(e.detail.value));
+  </script>
+</body>
+</html>

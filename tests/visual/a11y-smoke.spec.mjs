@@ -50,14 +50,15 @@ for (const route of CORE_ROUTES) {
         ).toEqual([]);
 
         if (route.path === '/labs/') {
-          await page.click('[data-dm-view="grid"]');
+          await page.waitForSelector('.dm-view-switch[data-opal-ready]');
+          await page.click('.dm-view-switch [data-value="grid"]');
           await page.clock.runFor(80);
           const gridIssues = await collectViewportCollisions(page, route.path);
           expect(
             gridIssues,
             `${route.path} (Grid view) viewport collisions at ${label} (${vp.width}x${vp.height}):\n${gridIssues.map((i) => `  - ${i}`).join('\n')}`
           ).toEqual([]);
-          await page.click('[data-dm-view="optical"]');
+          await page.click('.dm-view-switch [data-value="optical"]');
           await page.clock.runFor(40);
         }
       }
@@ -89,6 +90,75 @@ for (const route of CORE_ROUTES) {
     }
   });
 }
+
+test('Square editor tabs: opal toggle-group gives roving arrow/Home/End keys and swaps panels', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
+  await gotoStable(page, '/work/square-online-store.html', { clockFrozen: false });
+  await page.waitForSelector('.sq-ed-tabs[data-opal-ready]');
+
+  const tabs = page.locator('.sq-ed-tabs [role="tab"]');
+  await expect(tabs).toHaveCount(4);
+  await expect(page.locator('.sq-ed-tabs')).toHaveAttribute('role', 'tablist');
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
+
+  await tabs.nth(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-2')).toBeVisible();
+  await expect(page.locator('#sq-ed-panel-1')).toBeHidden();
+
+  await page.keyboard.press('End');
+  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-4')).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sq-ed-panel-1')).toBeVisible();
+});
+
+test('Labs view switch: opal toggle-group exposes pressed state, arrows move focus, Enter switches view', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });
+  await gotoStable(page, '/labs/', { clockFrozen: false });
+  await page.waitForSelector('.dm-view-switch[data-opal-ready]');
+
+  const btns = page.locator('.dm-view-switch [data-value]');
+  await expect(btns).toHaveCount(2);
+  await expect(btns.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(btns.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-dm-viewport]')).not.toHaveClass(/is-grid-view/);
+
+  await btns.nth(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(btns.nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(btns.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(btns.nth(1)).toHaveAttribute('data-state', 'on');
+  await expect(page.locator('[data-dm-viewport]')).toHaveClass(/is-grid-view/);
+});
+
+test('Home mobile rails: opal carousel-rail shows controls only when overflowing and Next advances', async ({ page }) => {
+  await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.mobile, freezeClock: false });
+  await gotoStable(page, '/', { clockFrozen: false });
+  await page.waitForSelector('[data-carousel="rail"][data-opal-ready]');
+
+  const rail = page.locator('[data-carousel="rail"][data-state="overflow"]').first();
+  await expect(rail).toBeVisible();
+  const controls = page.locator('[data-opal-part="controls"]:visible').first();
+  await expect(controls).toBeVisible();
+  const prev = controls.locator('[data-opal-part="prev"]');
+  const next = controls.locator('[data-opal-part="next"]');
+  await expect(prev).toHaveAttribute('aria-label', 'Previous item');
+  await expect(prev).toBeDisabled();
+  await next.scrollIntoViewIfNeeded();
+  await next.click();
+  await expect(prev).toBeEnabled();
+
+  // Desktop: the same rails fit, so no controls are visible.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await expect(page.locator('[data-opal-part="controls"]:visible')).toHaveCount(0);
+});
 
 test('Home keyboard flow: Tab to #architecture trigger, open modal, focus moves inside, Escape closes', async ({ page }) => {
   await preparePage(page, { theme: 'ink', viewport: VIEWPORTS.desktop, freezeClock: false });

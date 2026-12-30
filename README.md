@@ -76,9 +76,9 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 1. **Build-Time Quality Gates ([`build.mjs`](build.mjs), [`compiler/gates.mjs`](compiler/gates.mjs), [`compiler/tokens.mjs`](compiler/tokens.mjs)):**
    - Token purity and undefined `var(--*)` linting across `src/styles/**/*.css` (with strict `@layer layout` / `@layer components` checks on route CSS), WCAG 2.2 AA contrast verification (23 pairs per theme across Ink and Paper), CSS brace/parenthesis balance checks, internal route and root-relative asset path checks, `verbatimSha256` article copy locks, mobile copy trimmer lint, zero em-dashes in UI copy, mid-word wrap protection, play-once hover (all non-lab routes) and carousel contracts, and hard byte budgets (`main.css` <= `95 KB`, combined route CSS <= `180 KB`, `core.js` <= `45 KB`, plus media size reporting).
 2. **Compiler Unit Tests (`npm test`):**
-   - 36 zero-dependency `node --test` tests across 13 suites in [`tests/compiler.test.mjs`](tests/compiler.test.mjs) covering composable `<ui-*>` registry components, token resolution, WCAG contrast math, CSS minification, undefined `var(--*)` linting, route-scoped CSS guardrails, verbatim article extraction, frontmatter parsing, RSS/sitemap generation, `llms-full.txt` article cap, relative path validation, Labs gate exemptions, and agent catalog sync.
+   - 44 zero-dependency `node --test` tests across 16 suites in [`tests/compiler.test.mjs`](tests/compiler.test.mjs) covering composable `<ui-*>` registry components, token resolution, WCAG contrast math, CSS minification, undefined `var(--*)` linting, route-scoped CSS guardrails, verbatim article extraction, frontmatter parsing, RSS/sitemap generation, `llms-full.txt` article cap, relative path validation, Labs gate exemptions, and agent catalog sync.
 3. **Visual Regression &amp; Accessibility (`@playwright/test` + `@axe-core/playwright`):**
-   - 47 Chromium tests covering **15 deterministic visual snapshots** ([`tests/visual/snapshots.spec.mjs`](tests/visual/snapshots.spec.mjs): Ink/Paper, desktop `1440x900` and mobile `375x812`, frozen clock, `reducedMotion: 'reduce'`, stubbed third-party hosts) and **32 smoke, multi-viewport collision, keyboard, and Axe checks** ([`tests/visual/a11y-smoke.spec.mjs`](tests/visual/a11y-smoke.spec.mjs): zero console/page errors, zero overlaps/clipping/overflow across all 10 `CRITICAL_VIEWPORTS` from `1440x900` down to `320x568` including compact laptop `1280x720`, iPad landscape `1180x700` / `1024x660`, iPad portrait `820x1180` / `768x1024`, and `1025px`/`680px` breakpoint seams, `#architecture` keyboard focus and multi-viewport stage checks, `/labs/` List + Grid view checks, and zero critical or serious WCAG 2.2 AA violations across all 10 core routes including `/labs/` and `/work/square-online-store.html`; `npm run test:a11y` runs in CI).
+   - 50 Chromium tests covering **15 deterministic visual snapshots** ([`tests/visual/snapshots.spec.mjs`](tests/visual/snapshots.spec.mjs): Ink/Paper, desktop `1440x900` and mobile `375x812`, frozen clock, `reducedMotion: 'reduce'`, stubbed third-party hosts) and **35 smoke, multi-viewport collision, keyboard, and Axe checks** ([`tests/visual/a11y-smoke.spec.mjs`](tests/visual/a11y-smoke.spec.mjs): zero console/page errors, zero overlaps/clipping/overflow across all 10 `CRITICAL_VIEWPORTS` from `1440x900` down to `320x568` including compact laptop `1280x720`, iPad landscape `1180x700` / `1024x660`, iPad portrait `820x1180` / `768x1024`, and `1025px`/`680px` breakpoint seams, `#architecture` keyboard focus and multi-viewport stage checks, `/labs/` List + Grid view checks, and zero critical or serious WCAG 2.2 AA violations across all 10 core routes including `/labs/` and `/work/square-online-store.html`; `npm run test:a11y` runs in CI).
 
 ---
 
@@ -94,7 +94,7 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
     <td width="50%" valign="top">
       <sub><samp>02 · </samp><a href="src/styles"><code>src/styles/</code></a></sub><br>
       <strong>Layered &amp; Route-Scoped Styles</strong><br>
-      <sub>Core <code>base</code>/<code>layout</code>/<code>components</code>/<code>utilities</code> (<code>main.css</code>) plus <code>routes/{home,about,case,article}.css</code> compiled under <code>@layer tokens, base, layout, components, utilities, labs;</code>.</sub>
+      <sub>Core <code>base</code>/<code>layout</code>/<code>components</code>/<code>utilities</code> (<code>main.css</code>) plus <code>routes/{home,about,case,article}.css</code> compiled under <code>@layer opal, tokens, base, layout, components, utilities, labs;</code>.</sub>
     </td>
   </tr>
   <tr>
@@ -142,8 +142,11 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 |---|---|
 | `node build.mjs` | Compile `dist/`, run all build-time quality gates, and print byte budgets (alias: `npm run build`) |
 | `npm run serve` | Preview `dist/` locally at `http://localhost:8000` |
-| `npm test` | Run 36 zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
+| `npm test` | Run zero-dependency compiler unit tests (`tests/compiler.test.mjs`) plus opal tooling tests (`opal/test/opal.test.mjs`) |
 | `npm run test:a11y` | Run 32 Playwright smoke, multi-viewport collision, keyboard, and Axe checks (runs in CI) |
+| `npm run opal:check` | Opal headless lint, `OPAL.md` sync, unit tests, and fixture keyboard/ARIA/Axe suite (`opal/`, the headless behavioral core) |
+| `npm run audit` | Deterministic audit: build gates, unit tests, Learned Constraints cap, opal lint, contract check, catalog parity (also runs weekly in `health.yml`) |
+| `npm run parity` | Pixel-diffs the working tree against `main` (override with `-- --base=<ref>`) across 11 routes, 4 viewports, Ink/Paper. For refactors that must not change a pixel; builds twice, takes a few minutes. Supports `--route= --vp= --theme=`. Pairs that differ from themselves are reported as UNSTABLE noise, not failures |
 | `npm run test:visual` | Run the full 47-test Playwright visual snapshot and a11y suite locally |
 | `npm run test:visual:update` | Regenerate local Playwright visual baselines |
 
