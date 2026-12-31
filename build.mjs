@@ -594,7 +594,7 @@ function build({ dev = false, quiet = false } = {}) {
     if (meta.labJsHref) expectedScripts.push(meta.labJsHref);
 
     // Guarantee zero lab JS/CSS bleed onto any non-lab page (core pages and /labs/ index)
-    if (!srcInfo.isLab && /\/labs\/[^"']+\/lab\.(?:css|js)/i.test(compiledHtml)) {
+    if (srcInfo.kind !== 'lab' && /\/labs\/[^"']+\/lab\.(?:css|js)/i.test(compiledHtml)) {
       allPageErrors.push(`${meta.output}: lab JS/CSS leaked onto non-lab page`);
     }
 

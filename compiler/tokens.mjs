@@ -200,6 +200,20 @@ function validateCssCustomProperties(rawCss, fileLabel, knownTokens, extraLocalD
   }
 }
 
+function stripParens(str) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0) out += ch;
+  }
+  return out;
+}
+
+const UNMANAGED_ATTR_RE = /\[data-unmanaged(?:\s*[~|^$*]?=|\s*\])/i;
+
 function isUnmanagedSelector(selector) {
   const parts = [];
   let depth = 0;
@@ -215,7 +229,7 @@ function isUnmanagedSelector(selector) {
   }
   parts.push(selector.slice(start));
   const nonEmpty = parts.map((p) => p.trim()).filter(Boolean);
-  return nonEmpty.length > 0 && nonEmpty.every((p) => /\[data-unmanaged(?:\b|=|\])/i.test(p));
+  return nonEmpty.length > 0 && nonEmpty.every((p) => UNMANAGED_ATTR_RE.test(stripParens(p)));
 }
 
 function isInsideUnmanagedBlock(cleaned, index) {
@@ -251,6 +265,8 @@ function collectLiteralColorErrors(css, fileLabel) {
     if (/^['"]\s*data:/i.test(m)) return m;
     return `${m[0]}${m.slice(1, -1).replace(/[^\n]/g, ' ')}${m[m.length - 1]}`;
   });
+  // Separate fully stripped view with identical offsets so braces inside data: URIs cannot skew block walks.
+  const strippedForBlocks = stripCommentsAndStrings(css);
 
   const declRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
   let decl;
@@ -258,7 +274,7 @@ function collectLiteralColorErrors(css, fileLabel) {
     const [, prop, value] = decl;
     if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
     const propOffset = decl.index + decl[0].indexOf(prop);
-    if (literalColor.test(value) && !isInsideUnmanagedBlock(cleaned, propOffset)) {
+    if (literalColor.test(value) && !isInsideUnmanagedBlock(strippedForBlocks, propOffset)) {
       const line = cleaned.slice(0, propOffset).split('\n').length;
       const key = `${line}:${prop}`;
       if (!reported.has(key)) {
@@ -274,7 +290,7 @@ function collectLiteralColorErrors(css, fileLabel) {
     const [, prop, value] = decl;
     if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
     const propOffset = decl.index + decl[0].indexOf(prop);
-    if (literalColor.test(value) && !isInsideUnmanagedBlock(cleaned, propOffset)) {
+    if (literalColor.test(value) && !isInsideUnmanagedBlock(strippedForBlocks, propOffset)) {
       const line = cleaned.slice(0, propOffset).split('\n').length;
       const key = `${line}:${prop}`;
       if (!reported.has(key)) {
@@ -450,6 +466,7 @@ export {
   validateWcagContrast,
   validateCssCustomProperties,
   validateRouteCss,
+  stripCommentsAndStrings,
   isInsideUnmanagedBlock,
   minifyCss,
   buildCss,
