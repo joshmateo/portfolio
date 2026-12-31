@@ -120,10 +120,8 @@ function routeStyleForPage(key, projectSlugs, articleSlugs) {
 function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, totalItems) {
   const startIdx = (pageNum - 1) * WRITING_PER_PAGE;
   const cards = pageItems
-    .map((item, idx) => {
-      const num = String(startIdx + idx + 1).padStart(2, '0');
+    .map((item) => {
       return `<ui-writing-card
-              num="${escapeHtml(num)}"
               meta="${escapeHtml(item.cardMeta || item.meta || 'Article')}"
               glyph="${escapeHtml(item.glyph || item.slug || '')}"
               title="${escapeHtml(item.title)}"

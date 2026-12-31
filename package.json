@@ -30,6 +30,6 @@
     "@playwright/test": "^1.66.1"
   },
   "dependencies": {
-    "@joshmateo/opal": "^0.1.0"
+    "@joshmateo/opal": "^0.1.1"
   }
 }

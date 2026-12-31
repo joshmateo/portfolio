@@ -18,6 +18,7 @@
   var abRestPulseIdx = [];
   var abRestCooldown = 2.2;
   var abSpliceTiles = [];
+  var abSkullCx = 0, abSkullCy = 0, abSkullPosValid = false;
   var abPeekTimer = 0;
   var abBufX = new Float64Array(120);
   var abBufY = new Float64Array(120);
@@ -95,11 +96,9 @@
   function runAbRestPeek() {
     if (JM.isReduced() || abGlitchHovered || !abSkull || abSkull.classList.contains('is-barfing')) return;
     clearAbSkullPeek();
-    if (abSpliceTiles.length && abCanvas) {
-      var scRect = abCanvas.getBoundingClientRect();
-      var sRect = abSkull.getBoundingClientRect();
-      var sx = ((sRect.left + sRect.right) * 0.5) - scRect.left;
-      var sy = ((sRect.top + sRect.bottom) * 0.5) - scRect.top;
+    if (abSpliceTiles.length && abSkullPosValid) {
+      var sx = abSkullCx;
+      var sy = abSkullCy;
       var candidates = [];
       for (var ti = 0; ti < abSpliceTiles.length; ti++) {
         var bt = abSpliceTiles[ti];
@@ -171,6 +170,14 @@
     }
     abRestPulse = 0;
     abRestPulseIdx = [];
+    if (abSkull) {
+      var sRect = abSkull.getBoundingClientRect();
+      abSkullCx = ((sRect.left + sRect.right) * 0.5) - r.left;
+      abSkullCy = ((sRect.top + sRect.bottom) * 0.5) - r.top;
+      abSkullPosValid = sRect.width > 0 && sRect.height > 0;
+    } else {
+      abSkullPosValid = false;
+    }
     buildAbSpliceTiles();
   }
 

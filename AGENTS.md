@@ -26,7 +26,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exporte
 - `<ui-overview>` / `<ui-heading>` / `<ui-split>` / `<ui-col>` / `<ui-rail>` — broadsheet chapter headers and 12-column editorial grids.
 
 ### Editorial & Media
-- `<ui-spread align="left|right" num="..." kicker="..." heading="...">` with `<ui-spread-text>` and `<ui-spread-media>` — case study and About spreads (auto-condenses multi-paragraph prose for mobile).
+- `<ui-spread align="left|right" kicker="..." heading="...">` with `<ui-spread-text>` and `<ui-spread-media>` — case study and About spreads (auto-condenses multi-paragraph prose for mobile).
 - `<ui-media>` — figure plate with explicit `width`/`height`, `loading`/`fetchpriority`, optional scroll viewport, and mobile asset curation.
 - `<ui-media-grid cols="2|3" inline="true|false">` — responsive gallery that automatically emits `data-carousel="rail"` on mobile (unless reduced to a single visible asset via `.mobile-single-media`).
 - `<ui-index-grid cols="2|3|4" variant="principles">` + `<ui-index-item>` — key takeaways, principles, and structured index grids (`cols="4"` and `variant="principles"` automatically emit `data-carousel="rail"`).
@@ -34,7 +34,7 @@ Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exporte
 - `<ui-square-editor>` / `<ui-square-flow>` — interactive case study specimens.
 
 ### Home, Writing & Architecture Modal
-- `<ui-writing-card num="..." meta="..." glyph="..." title="..." hook="..." href="..." action="..." external="true|false" />` & `<ui-featured-writing limit="4" />` — publication & keynote cards.
+- `<ui-writing-card meta="..." glyph="..." title="..." hook="..." href="..." action="..." external="true|false" />` & `<ui-featured-writing limit="4" />` — publication & keynote cards.
 - `<ui-brand-glyph name="netflix|spotify|square|amplify|barbarian|home" />` — shared Swiss brand emblems for case study heroes, Home hover plates, and About spine nodes.
 - `<ui-writing-glyph name="..." />` — geometric writing emblems.
 - `<ui-article-section>` / `<ui-article-figure>` / `<ui-article-quote>` / `<ui-article-playlist>` / `<ui-article-diagram>` — syndicated article layouts (prose is SHA-256 locked).
