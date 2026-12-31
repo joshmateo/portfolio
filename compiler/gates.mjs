@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { ROOT, SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
 import { validateCssCustomProperties, stripCommentsAndStrings, isInsideUnmanagedBlock } from './tokens.mjs';
+
+const OPAL_PKG_DIR = path.dirname(fileURLToPath(import.meta.resolve('@joshmateo/opal/package.json')));
 
 function validateLabCss(rawCss, fileLabel = 'lab.css', knownTokens = null) {
   const errors = [];
@@ -255,7 +258,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
       if (compiledStyleTargets.has(target)) continue; // compiled in-memory and written to dist/styles/
       const opalMatch = target.match(/^\/scripts\/opal\/([a-z0-9-]+)\.js$/);
       const diskPath = opalMatch
-        ? path.join(ROOT, 'opal', 'primitives', opalMatch[1], `${opalMatch[1]}.js`)
+        ? path.join(OPAL_PKG_DIR, 'primitives', opalMatch[1], `${opalMatch[1]}.js`)
         : target.startsWith('/scripts/')
           ? path.join(SRC, target.slice(1))
           : path.join(PUBLIC, target.slice(1));

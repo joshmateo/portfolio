@@ -13,14 +13,13 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node dev.mjs",
-    "test": "node --test tests/compiler.test.mjs opal/test/opal.test.mjs",
+    "test": "node --test tests/compiler.test.mjs",
     "test:a11y": "playwright test tests/visual/a11y-smoke.spec.mjs",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "serve": "python3 -m http.server 8000 --directory dist",
-    "opal:e2e": "playwright test -c opal/test/playwright.config.mjs",
-    "opal:check": "node --test opal/test/opal.test.mjs && node opal/tools/headless-lint.mjs && node opal/tools/gen-doc.mjs --check && npm run opal:e2e",
-    "audit": "node opal/tools/audit.mjs",
+    "opal:check": "node node_modules/@joshmateo/opal/tools/headless-lint.mjs && node node_modules/@joshmateo/opal/tools/contract-check.mjs --strict dist/styles/main.css",
+    "audit": "node compiler/audit.mjs",
     "parity": "node tests/parity.mjs"
   },
   "engines": {
@@ -29,5 +28,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1"
+  },
+  "dependencies": {
+    "@joshmateo/opal": "^0.1.0"
   }
 }
