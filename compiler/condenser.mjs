@@ -75,7 +75,7 @@ const MOBILE_TRAILING_TAIL_RE = /,\s+(?:art directing|whether|including|usually 
 const MOBILE_LEADERSHIP_RE = /\b(?:system|systems|lead|leader|leadership|architecture|infrastructure|platform|organization|standards|guidelines|strategy|scale|structural|encore|hawkins|formalize|conviction|craft)\b/gi;
 const MOBILE_ORPHAN_OPENER_RE = /^(?:That|This|It)\s+(?:proved|meant|became|created|pushed|was|were)\b/i;
 const MOBILE_DANGLING_END_RE = /\b(?:and|or|but|so|the|a|an|to|of|for|with|in|on|at|by|from|into|across|about)\s*[.!?]$/i;
-const MOBILE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became|shares|pulls|gives|keeps|makes|make|stays|stay|adapt|adapts|flip|encodes|compiles|verify|verifies|requires|scales|produces|shifts|moves|stops|brings|holds|carries|works|work|runs|sets|flows|checks|leaves)\b/i;
+const MOBILE_FINITE_VERB_RE = /\b(?:led|shipped|designed|built|shaped|trained|taught|pushed|meant|began|created|defined|pioneered|united|helped|proved|gave|was|were|is|are|have|has|had|felt|lived|worked|became|shares|pulls|gives|keep|keeps|makes|make|stays|stay|adapt|adapts|flip|encodes|compiles|verify|verifies|requires|scales|produces|shifts|moves|stops|brings|holds|carries|works|work|runs|set|sets|flows|check|checks|catch|catches|ships|talk|leaves|[a-z]{3,}ed)\b/i;
 
 function stripSafeTrailingTail(sentence) {
   let s = sentence.replace(/\s+/g, ' ').trim();
