@@ -778,11 +778,6 @@ html:has(.gs-shell) {
   margin-bottom: 0;
 }
 
-.gs-save-bar[hidden],
-.gs-gallery-band[hidden] {
-  display: none;
-}
-
 .gs-save-bar {
   display: flex;
   flex-wrap: wrap;

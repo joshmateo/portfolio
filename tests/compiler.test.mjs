@@ -886,3 +886,134 @@ describe('Learned-constraint gates (Tier 1)', () => {
     assert.deepEqual(validateSourceConstraints(SRC, markupSources), []);
   });
 });
+
+describe('[data-unmanaged] escape hatch', () => {
+  const tokenNames = new Set(['ink', 'bg']);
+  const validRoutes = new Set(['/']);
+
+  it('exempts flat, nested, and @media-wrapped [data-unmanaged] CSS while blocking prefix, pseudo-class, and comma smuggling', () => {
+    const allowedCss = `
+      @layer components {
+        [data-unmanaged] .swatch { color: #ff00aa; background: rgba(10, 20, 30, 0.5); }
+        [data-unmanaged="sandbox"] {
+          .badge { border-color: orange; }
+          @media (max-width: 680px) { .badge { color: #00ff88; } }
+        }
+        @media (max-width: 680px) {
+          [data-unmanaged] .pill:is(:hover, :focus) { background: #112233; }
+        }
+      }
+    `;
+    assert.doesNotThrow(() => validateRouteCss(allowedCss, 'src/styles/routes/home.css', tokenNames));
+
+    // Unrelated data-unmanaged-* attribute prefixes must not bypass literal-color lint
+    assert.throws(
+      () => validateRouteCss('@layer components { [data-unmanaged-other] .swatch { color: #ff00aa; } }', 'home.css', tokenNames),
+      /hardcoded color/
+    );
+
+    // Functional pseudo-classes (:is, :not) cannot smuggle global selectors past lint
+    assert.throws(
+      () => validateRouteCss('@layer components { :is([data-unmanaged] .ok, .leaked) { color: #ff00aa; } }', 'home.css', tokenNames),
+      /hardcoded color/
+    );
+    assert.throws(
+      () => validateRouteCss('@layer components { :not([data-unmanaged]) { color: #ff00aa; } }', 'home.css', tokenNames),
+      /hardcoded color/
+    );
+
+    // Comma-mixed selector cannot smuggle a non-unmanaged branch past literal-color lint
+    assert.throws(
+      () => validateRouteCss('@layer components { [data-unmanaged] .ok, .leaked { color: #ff00aa; } }', 'home.css', tokenNames),
+      /hardcoded color/
+    );
+
+    // Undefined CSS custom properties still fail inside [data-unmanaged]
+    assert.throws(
+      () => validateRouteCss('@layer components { [data-unmanaged] .swatch { color: var(--nope); } }', 'home.css', tokenNames),
+      /undefined CSS custom property "--nope"/
+    );
+  });
+
+  it('exempts [data-unmanaged] selectors from infinite hover bans, ignores comments/strings, and enforces alt/noopener', () => {
+    const baseHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="/styles/main.css?v=m1">
+      <style>
+        /* .commented:hover { animation: spin 1s infinite; } */
+        [data-unmanaged] .demo:hover { content: "}"; animation: spin 1s infinite; }
+      </style>
+      <script src="/scripts/core.js?v=c1" defer></script>
+    </head><body>
+      <main id="main">
+        <h1>Home</h1>
+        <div data-unmanaged>
+          <img src="/media/cover.png" alt="Demo" width="100" height="100" loading="lazy" decoding="async">
+          <a href="https://example.com" target="_blank" rel="noopener noreferrer">Ext</a>
+        </div>
+      </main>
+    </body></html>`;
+
+    // Both inline <style> and compiledCss [data-unmanaged] hover rules (including braces inside quoted strings) are allowed
+    assert.doesNotThrow(() =>
+      validateOutput(
+        baseHtml,
+        'index.html',
+        validRoutes,
+        ['/styles/main.css?v=m1'],
+        ['/scripts/core.js?v=c1'],
+        '[data-unmanaged] .approach-row:hover { content: "}"; animation: spin 1s infinite; }',
+        { isLab: false }
+      )
+    );
+
+    // Comma-mixed, prefix, and :not() compiledCss selectors still fail
+    for (const badRule of [
+      '[data-unmanaged] .approach-row:hover, .approach-row:hover { animation: spin 1s infinite; }',
+      '[data-unmanaged-other] .approach-row:hover { animation: spin 1s infinite; }',
+      ':not([data-unmanaged]) .approach-row:hover { animation: spin 1s infinite; }',
+    ]) {
+      assert.throws(
+        () =>
+          validateOutput(
+            baseHtml,
+            'index.html',
+            validRoutes,
+            ['/styles/main.css?v=m1'],
+            ['/scripts/core.js?v=c1'],
+            badRule,
+            { isLab: false }
+          ),
+        /infinite animation/i
+      );
+    }
+
+    // A11y/security checks (alt, noopener) are never exempted inside [data-unmanaged]
+    assert.throws(
+      () =>
+        validateOutput(
+          baseHtml.replace('alt="Demo"', ''),
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          '',
+          { isLab: false }
+        ),
+      /empty alt/i
+    );
+    assert.throws(
+      () =>
+        validateOutput(
+          baseHtml.replace('rel="noopener noreferrer"', ''),
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          '',
+          { isLab: false }
+        ),
+      /missing rel="noopener noreferrer"/i
+    );
+  });
+});
+

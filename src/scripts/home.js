@@ -50,8 +50,6 @@
   var heroStage = document.getElementById('hero-stage');
   var heroH1 = document.getElementById('hero-h1');
   var heroArchDoor = document.getElementById('hero-arch-door');
-  var heroElevationPlate = document.getElementById('hero-elevation-plate');
-  var heroSpecState = document.getElementById('hero-spec-state');
   var sculptCanvas = document.getElementById('hero-sculpture');
   var sculptCtx = sculptCanvas ? sculptCanvas.getContext('2d') : null;
   var sculptBuf = null;
@@ -84,7 +82,7 @@
   var targetPtrX = 0, targetPtrY = 0, smoothPtrX = 0, smoothPtrY = 0;
   var ptrActive = 0, ptrTargetActive = 0;
   var heroMouseClientX = -9999, heroMouseClientY = -9999;
-  var isArchHovered = false, isPlateHovered = false;
+  var isArchHovered = false;
   var heroSplice = 0;
   var heroRestPulse = 0;
   var heroRestPulseIdx = [];
@@ -135,7 +133,6 @@
 
   function setWordRest(instant) {
     clearWordTimers();
-    if (heroSpecState) heroSpecState.textContent = 'CALM · ORGANIC';
     if (instant || JM.isReduced() || !glyphSpans.length) {
       for (var i = 0; i < glyphSpans.length; i++) {
         clearCellClasses(i);
@@ -151,12 +148,12 @@
     for (var k = 0; k < total; k++) {
       (function (idx, step) {
         wordTimers.push(setTimeout(function () {
-          if (!isArchHovered && !isPlateHovered && glyphSpans[idx]) {
+          if (!isArchHovered && glyphSpans[idx]) {
             glyphSpans[idx].classList.add('is-peek');
           }
         }, step * 24));
         wordTimers.push(setTimeout(function () {
-          if (!isArchHovered && !isPlateHovered) {
+          if (!isArchHovered) {
             clearCellClasses(idx);
           }
         }, step * 24 + 100));
@@ -166,7 +163,6 @@
 
   function startHoverDecode() {
     clearWordTimers();
-    if (heroSpecState) heroSpecState.textContent = 'SPECIMEN · GRID';
     if (JM.isReduced()) {
       if (heroStage) {
         heroStage.classList.add('is-arch-active');
@@ -180,12 +176,12 @@
     for (var c = 0; c < glyphSpans.length; c++) clearCellClasses(c);
     glyphSpans.forEach(function (sp, i) {
       wordTimers.push(setTimeout(function () {
-        if (isArchHovered || isPlateHovered) {
+        if (isArchHovered) {
           sp.classList.add('is-peek', 'is-peek-cell', 'is-hover-cell');
         }
       }, i * 24));
       wordTimers.push(setTimeout(function () {
-        if (isArchHovered || isPlateHovered) {
+        if (isArchHovered) {
           sp.classList.remove('is-peek');
         }
       }, i * 24 + 140));
@@ -193,7 +189,7 @@
   }
 
   function runRestPeek() {
-    if (JM.isReduced() || isArchHovered || isPlateHovered || isPageScrolling || !glyphSpans.length) return;
+    if (JM.isReduced() || isArchHovered || isPageScrolling || !glyphSpans.length) return;
     clearWordTimers();
 
     // Pick 2-3 random glyphs for subtle Cell Flash at rest (Split 60%, 400ms hold, 100ms stagger)
@@ -231,11 +227,10 @@
     }
 
     for (var c = 0; c < glyphSpans.length; c++) clearCellClasses(c);
-    if (heroSpecState) heroSpecState.textContent = 'SIGNAL · 60%';
 
     indices.forEach(function (idx, k) {
       wordTimers.push(setTimeout(function () {
-        if (!isArchHovered && !isPlateHovered) {
+        if (!isArchHovered) {
           glyphSpans[idx].classList.add('is-peek', 'is-peek-cell');
         }
       }, k * 100));
@@ -243,13 +238,6 @@
         clearCellClasses(idx);
       }, k * 100 + 400));
     });
-
-    var totalMs = (indices.length - 1) * 100 + 460;
-    wordTimers.push(setTimeout(function () {
-      if (!isArchHovered && !isPlateHovered && heroSpecState) {
-        heroSpecState.textContent = 'CALM · ORGANIC';
-      }
-    }, totalMs));
   }
 
   function makeSpliceRng(seed) {
@@ -359,7 +347,7 @@
     });
     heroArchDoor.addEventListener('mouseleave', function () {
       isArchHovered = false;
-      if (!isPlateHovered) setWordRest();
+      setWordRest();
     });
     heroArchDoor.addEventListener('focus', function () {
       try { if (!heroArchDoor.matches(':focus-visible')) return; } catch (_) {}
@@ -369,28 +357,7 @@
     });
     heroArchDoor.addEventListener('blur', function () {
       isArchHovered = false;
-      if (!isPlateHovered) setWordRest();
-    });
-  }
-  if (heroElevationPlate) {
-    heroElevationPlate.addEventListener('mouseenter', function () {
-      isPlateHovered = true;
-      startHoverDecode();
-      updateSpliceDelaysFromMouse();
-    });
-    heroElevationPlate.addEventListener('mouseleave', function () {
-      isPlateHovered = false;
-      if (!isArchHovered) setWordRest();
-    });
-    heroElevationPlate.addEventListener('focus', function () {
-      try { if (!heroElevationPlate.matches(':focus-visible')) return; } catch (_) {}
-      isPlateHovered = true;
-      startHoverDecode();
-      updateSpliceDelaysFromMouse();
-    });
-    heroElevationPlate.addEventListener('blur', function () {
-      isPlateHovered = false;
-      if (!isArchHovered) setWordRest();
+      setWordRest();
     });
   }
 
@@ -692,7 +659,7 @@
         smoothH1CenterY += (h1CenterY - smoothH1CenterY) * kGeo;
         smoothBaseRadius += (targetBaseRadius - smoothBaseRadius) * kGeo;
         var dtSec = dt * 0.001;
-        var spliceTarget = (isArchHovered || isPlateHovered) ? 1 : 0;
+        var spliceTarget = isArchHovered ? 1 : 0;
         if (spliceTarget > heroSplice) {
           heroSplice = Math.min(1, heroSplice + dtSec / 0.52);
         } else if (spliceTarget < heroSplice) {
@@ -706,7 +673,7 @@
         if (heroRestPulse > 0) {
           heroRestPulse = Math.max(0, heroRestPulse - dtSec * 0.85);
         }
-        if (archFontsReady && !isArchHovered && !isPlateHovered && glyphSpans.length) {
+        if (archFontsReady && !isArchHovered && glyphSpans.length) {
           restPeekCooldown -= dtSec;
           if (restPeekCooldown <= 0) {
             runRestPeek();
@@ -2287,7 +2254,6 @@
 
       updateDoorwayTransformOrigin();
       isArchHovered = false;
-      isPlateHovered = false;
       setWordRest(true);
       setCsActiveLayer(1);
 
@@ -2383,7 +2349,7 @@
     function syncActiveChapterFromScroll() {
       scrollTick = false;
       if (!csState.isOpen || !observedChapters.length) return;
-      var scroller = (window.innerWidth <= 1120 && modalBody) ? modalBody : chaptersScroll;
+      var scroller = (window.matchMedia('(max-width: 1120px)').matches && modalBody) ? modalBody : chaptersScroll;
       if (!scroller) return;
       var sRect = scroller.getBoundingClientRect();
       var probeY = sRect.top + sRect.height * 0.36;
@@ -2653,14 +2619,6 @@
           openArchChamber(archDoor);
         }
       }, true);
-    }
-    if (heroElevationPlate) {
-      heroElevationPlate.addEventListener('pointerenter', function () { ensureArchChamber(); }, { once: true, passive: true });
-      heroElevationPlate.addEventListener('focus', function () { ensureArchChamber(); }, { once: true, passive: true });
-      heroElevationPlate.addEventListener('click', function (e) {
-        e.preventDefault();
-        ensureArchChamber().open(heroElevationPlate);
-      });
     }
 
     // Never auto-open on page reload; clear any stale #architecture hash cleanly

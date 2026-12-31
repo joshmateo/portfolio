@@ -81,11 +81,6 @@ body:has(.dm-stage) footer .vinyl-bleed {
   -webkit-user-drag: none;
 }
 
-.dm-center-hit[hidden],
-.dm-grid-hits[hidden] {
-  display: none;
-}
-
 .dm-center-hit:focus-visible,
 .dm-grid-hit:focus-visible {
   outline: 1px dashed var(--accent-plum);

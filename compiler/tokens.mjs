@@ -200,12 +200,64 @@ function validateCssCustomProperties(rawCss, fileLabel, knownTokens, extraLocalD
   }
 }
 
+function stripParens(str) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0) out += ch;
+  }
+  return out;
+}
+
+const UNMANAGED_ATTR_RE = /\[data-unmanaged(?:\s*[~|^$*]?=|\s*\])/i;
+
+function isUnmanagedSelector(selector) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) {
+      parts.push(selector.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start));
+  const nonEmpty = parts.map((p) => p.trim()).filter(Boolean);
+  return nonEmpty.length > 0 && nonEmpty.every((p) => UNMANAGED_ATTR_RE.test(stripParens(p)));
+}
+
+function isInsideUnmanagedBlock(cleaned, index) {
+  let depth = 0;
+  for (let i = index - 1; i >= 0; i--) {
+    const ch = cleaned[i];
+    if (ch === '}') depth++;
+    else if (ch === '{') {
+      if (depth === 0) {
+        let selStart = i - 1;
+        while (selStart >= 0 && cleaned[selStart] !== '}' && cleaned[selStart] !== '{' && cleaned[selStart] !== ';') selStart--;
+        const selector = cleaned.slice(selStart + 1, i);
+        if (isUnmanagedSelector(selector)) return true;
+      } else {
+        depth--;
+      }
+    }
+  }
+  return false;
+}
+
 function collectLiteralColorErrors(css, fileLabel) {
   const errors = [];
   const reported = new Set();
   const literalColor = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\s*\(|\b(?:white|black|red|green|blue|gray|grey|orange|yellow|purple|pink)\b/i;
 
-  // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients are exempt).
+  // Token discipline: no literal colors in declarations (mask/mask-image alpha gradients
+  // and explicit [data-unmanaged] escape-hatch subtrees are exempt).
   // Single-pass strip preserves newlines and keeps non-mask data: URIs visible for hex checks
   // while blanking comments ("/*") and plain quoted strings ("red", "/media/white.svg").
   const cleaned = css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) => {
@@ -213,14 +265,17 @@ function collectLiteralColorErrors(css, fileLabel) {
     if (/^['"]\s*data:/i.test(m)) return m;
     return `${m[0]}${m.slice(1, -1).replace(/[^\n]/g, ' ')}${m[m.length - 1]}`;
   });
+  // Separate fully stripped view with identical offsets so braces inside data: URIs cannot skew block walks.
+  const strippedForBlocks = stripCommentsAndStrings(css);
 
   const declRe = /(?:^|[;{])\s*(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/gi;
   let decl;
   while ((decl = declRe.exec(cleaned)) !== null) {
     const [, prop, value] = decl;
     if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
-    if (literalColor.test(value)) {
-      const line = cleaned.slice(0, decl.index).split('\n').length;
+    const propOffset = decl.index + decl[0].indexOf(prop);
+    if (literalColor.test(value) && !isInsideUnmanagedBlock(strippedForBlocks, propOffset)) {
+      const line = cleaned.slice(0, propOffset).split('\n').length;
       const key = `${line}:${prop}`;
       if (!reported.has(key)) {
         reported.add(key);
@@ -234,8 +289,9 @@ function collectLiteralColorErrors(css, fileLabel) {
   while ((decl = dataDeclRe.exec(cleaned)) !== null) {
     const [, prop, value] = decl;
     if (/^(?:-webkit-)?mask(?:-image)?$/i.test(prop)) continue;
-    if (literalColor.test(value)) {
-      const line = cleaned.slice(0, decl.index).split('\n').length;
+    const propOffset = decl.index + decl[0].indexOf(prop);
+    if (literalColor.test(value) && !isInsideUnmanagedBlock(strippedForBlocks, propOffset)) {
+      const line = cleaned.slice(0, propOffset).split('\n').length;
       const key = `${line}:${prop}`;
       if (!reported.has(key)) {
         reported.add(key);
@@ -410,6 +466,8 @@ export {
   validateWcagContrast,
   validateCssCustomProperties,
   validateRouteCss,
+  stripCommentsAndStrings,
+  isInsideUnmanagedBlock,
   minifyCss,
   buildCss,
 };
