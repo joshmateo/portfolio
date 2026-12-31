@@ -1029,6 +1029,11 @@
     color: var(--ink-secondary);
   }
 
+  .cs-lead.cs-copy-desktop ~ .cs-lead.cs-copy-desktop,
+  .cs-lead.cs-mobile-summary ~ .cs-lead.cs-mobile-summary {
+    margin-top: 0.95em;
+  }
+
   /* Simplified Chapters */
   .cs-chapter {
     padding: clamp(32px, 4.4vh, 46px) 0;
