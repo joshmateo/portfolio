@@ -144,9 +144,8 @@ Every local build and GitHub Actions run ([`.github/workflows/deploy.yml`](.gith
 | `npm run serve` | Preview `dist/` locally at `http://localhost:8000` |
 | `npm test` | Run zero-dependency compiler unit tests (`tests/compiler.test.mjs`) |
 | `npm run test:a11y` | Run 36 Playwright smoke, multi-viewport collision, keyboard, and Axe checks (runs in CI) |
-| `npm run opal:sync -- <tag>` | Vendor a pinned release tag from [`joshmateo/opal`](https://github.com/joshmateo/opal) into `opal/` and stamp `opal/.upstream.json` |
-| `npm run opal:check` | Verify `opal/` upstream SHA-256 sync (zero local drift), headless lint, `OPAL.md` parity, and strict contract against `dist/styles/main.css` |
-| `npm run audit` | Deterministic audit: build gates, unit tests, Learned Constraints cap, opal upstream sync/lint/contract, and catalog parity (also runs weekly in `health.yml`) |
+| `npm run opal:check` | Verify `@joshmateo/opal` headless lint and strict contract against `dist/styles/main.css` |
+| `npm run audit` | Deterministic audit: build gates, unit tests, Learned Constraints cap, `@joshmateo/opal` lint/contract, and catalog parity (also runs weekly in `health.yml`) |
 | `npm run parity` | Pixel-diffs the working tree against `main` (override with `-- --base=<ref>`) across 11 routes, 4 viewports, Ink/Paper. For refactors that must not change a pixel; builds twice, takes a few minutes. Supports `--route= --vp= --theme=`. Pairs that differ from themselves are reported as UNSTABLE noise, not failures |
 | `npm run test:visual` | Run the full 51-test Playwright visual snapshot and a11y suite locally |
 | `npm run test:visual:update` | Regenerate local Playwright visual baselines |

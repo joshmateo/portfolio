@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 import { ROOT, SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/utils.mjs';
 import { buildCss } from './compiler/tokens.mjs';
@@ -226,7 +227,8 @@ function copyTreeFast(src, dest) {
 }
 
 function loadOpalPrimitives() {
-  const dir = path.join(ROOT, 'opal', 'primitives');
+  const pkgDir = path.dirname(fileURLToPath(import.meta.resolve('@joshmateo/opal/package.json')));
+  const dir = path.join(pkgDir, 'primitives');
   const out = {};
   if (!fs.existsSync(dir)) return out;
   const names = fs.readdirSync(dir, { withFileTypes: true })
@@ -247,7 +249,7 @@ function loadOpalPrimitives() {
   return out;
 }
 
-// Ships each opal primitive module (opal/primitives/<name>/<name>.js) to <dest>/<name>.js,
+// Ships each @joshmateo/opal primitive module to <dest>/<name>.js,
 // loaded on demand via hashed <script type="importmap"> + <link rel="modulepreload">.
 function copyOpalPrimitives(dest) {
   for (const [name, info] of Object.entries(loadOpalPrimitives())) {

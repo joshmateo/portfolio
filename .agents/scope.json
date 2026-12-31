@@ -1,5 +1,4 @@
 {
-  "opal": ["opal/**"],
   "site": [
     "src/**",
     "public/**",

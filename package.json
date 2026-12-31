@@ -18,8 +18,7 @@
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "serve": "python3 -m http.server 8000 --directory dist",
-    "opal:sync": "node opal/tools/sync.mjs",
-    "opal:check": "node opal/tools/sync.mjs --check && node opal/tools/headless-lint.mjs && node opal/tools/gen-doc.mjs --check && node opal/tools/contract-check.mjs --strict dist/styles/main.css",
+    "opal:check": "node node_modules/@joshmateo/opal/tools/headless-lint.mjs && node node_modules/@joshmateo/opal/tools/contract-check.mjs --strict dist/styles/main.css",
     "audit": "node compiler/audit.mjs",
     "parity": "node tests/parity.mjs"
   },
@@ -29,5 +28,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1"
+  },
+  "dependencies": {
+    "@joshmateo/opal": "^0.1.0"
   }
 }
