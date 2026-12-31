@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * One deterministic command for the auditor role: `npm run audit`.
- * Build gates, unit tests (includes the Learned Constraints cap), opal headless lint,
- * OPAL.md sync, contract check, catalog parity, and an exemption count (info only).
- * Playwright suites stay separate (npm run test:a11y, npm run opal:e2e) because they are slow.
+ * Build gates, unit tests (includes the Learned Constraints cap), opal upstream sync,
+ * opal headless lint, OPAL.md sync, contract check, catalog parity, and exemption count.
+ * Playwright suites stay separate (`npm run test:a11y`) because they are slow.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,7 +11,8 @@ import { join } from 'node:path';
 
 const steps = [
   ['build + gates', 'node', ['build.mjs']],
-  ['unit tests + learned-constraints cap', 'node', ['--test', 'tests/compiler.test.mjs', 'opal/test/opal.test.mjs']],
+  ['unit tests + learned-constraints cap', 'node', ['--test', 'tests/compiler.test.mjs']],
+  ['opal upstream sync (no local drift)', 'node', ['opal/tools/sync.mjs', '--check']],
   ['opal headless lint', 'node', ['opal/tools/headless-lint.mjs']],
   ['OPAL.md in sync', 'node', ['opal/tools/gen-doc.mjs', '--check']],
   ['site satisfies opal contract', 'node', ['opal/tools/contract-check.mjs', 'dist/styles/main.css']],

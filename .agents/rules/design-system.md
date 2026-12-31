@@ -14,7 +14,7 @@ trigger: always_on
 6. **Copy:** warm plain-English voice, **Article** (never "Essay"), zero em-dashes in site UI copy.
 7. **Routes:** never rename or remove a published URL without `legacyFrom`; keep `robots.txt` rules as specified.
 8. **Viewports:** `100dvh` with `100vh` fallback on full-viewport stages, `matchMedia` (not `clientWidth`) for JS breakpoints, and clean across all 10 `CRITICAL_VIEWPORTS` (`npm run test:a11y`).
-9. **Opal boundary:** headless behavior lives in `opal/` (read `opal/OPAL.md` first); no visual CSS in `opal/**`; opal has no theme or accent.
+9. **Opal boundary:** headless behavior is vendored from `joshmateo/opal` into `opal/` (`opal/.upstream.json`; read `opal/OPAL.md` first, never edit `opal/` locally — edit upstream in `joshmateo/opal` and bump via `npm run opal:sync -- <tag>`); no visual CSS in `opal/**`; opal has no theme or accent.
 10. **Roles:** every primary agent acts as `lead` and routes to `builder` (modes `opal` / `site`) and `auditor` per `AGENTS.md` §5. Never touch `main` or push to `origin/main` unless the user says `deploy`.
 11. **Preview gate:** check host and client first. On the Remote VM never emit `localhost` cards; deliver 2x Retina plates in `visual_preview.md` and pause for sign-off before any PR.
 12. **Learning loop:** follow `AGENTS.md` §6 (gate, then catalog, then rule) and end every sub-agent report with `Discoveries:`.

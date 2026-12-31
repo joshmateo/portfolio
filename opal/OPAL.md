@@ -93,13 +93,13 @@ Scheme/polarity toggle syncing root data-theme, button aria-pressed/data-state, 
 
 ## Tools
 
-- node opal/tools/headless-lint.mjs: leak check for opal/** CSS and JS
-- node opal/tools/contract-check.mjs <css...>: site tokens vs contract.json (warn in dev, fail when CI=true)
-- node opal/tools/scope-guard.mjs <opal|site|lead>: git diff must stay inside the role's owned paths
-- node opal/tools/gen-doc.mjs [--check]: regenerates OPAL.md from manifest.json, enforces under 200 lines
-- npm run opal:check: unit tests, lint, doc check, Playwright fixture + Axe
-- npm run audit: everything a quality audit needs, deterministically
+- node opal/tools/sync.mjs <tag> | --check: vendor a pinned release from joshmateo/opal and verify zero local drift
+- node opal/tools/headless-lint.mjs: leak check for opal CSS and JS
+- node opal/tools/contract-check.mjs <css...>: site tokens vs contract.json (warn in dev, fail when CI=true or --strict)
+- node opal/tools/scope-guard.mjs <role>: git diff must stay inside the role's owned paths from .agents/scope.json
+- node tools/gen-doc.mjs [--check]: regenerates OPAL.md from manifest.json, enforces under 200 lines
+- npm run check: unit tests, headless lint, OPAL.md sync, Playwright fixture + Axe
 
 ## Graduating a pattern from a site into opal
 
-1. Pattern proven on a site. 2. Add primitives/<name>/{name.js,fixture.html} and a spec. 3. Add it to manifest.json and run gen-doc. 4. Rewire the site to data-* hooks and delete the local copy. 5. Run opal:check plus the site's gates. 6. Tag a release and bump the site's pinned copy.
+1. Pattern proven on a site. 2. Add primitives/<name>/{name.js,fixture.html} and a spec in joshmateo/opal. 3. Add it to manifest.json and run npm run doc. 4. Tag a release (e.g. v0.2.0) and run node opal/tools/sync.mjs v0.2.0 in consuming sites. 5. Rewire sites to data-* hooks, delete local copies, and run each site's gates.

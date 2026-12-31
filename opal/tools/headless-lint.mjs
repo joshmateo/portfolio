@@ -3,7 +3,7 @@
  * Headless leak check for opal/**. Opal must stay unstyled.
  *   node opal/tools/headless-lint.mjs [dir]
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -111,7 +111,7 @@ function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) {
-      if (['test', 'tools', 'node_modules'].includes(name)) continue;
+      if (name.startsWith('.') || ['test', 'tools', 'node_modules'].includes(name)) continue;
       walk(full, files);
     } else files.push(full);
   }
@@ -128,7 +128,7 @@ export function lintTree(dir = OPAL_DIR) {
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const errors = lintTree(process.argv[2] || OPAL_DIR);
   if (errors.length) {
     errors.forEach((e) => console.error(`headless-lint: ${e}`));

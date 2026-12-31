@@ -5,7 +5,7 @@
  * Missing required tokens: warning in dev, failure when CI=true (or --strict).
  * Missing defaulted tokens: informational only (opal has fallbacks).
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,7 +25,7 @@ export function checkContract(css, contract) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const files = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   if (!files.length) {
     console.error('usage: contract-check.mjs <built.css> [...]');

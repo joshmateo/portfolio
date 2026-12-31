@@ -18,6 +18,7 @@
  */
 const ROOT = '[data-opal="toggle-group"]';
 const ITEM = '[data-value]';
+const selectors = new WeakMap();
 
 function items(root) {
   return [...root.querySelectorAll(ITEM)].filter((el) =>
@@ -67,6 +68,7 @@ export function initToggleGroup(root) {
       }));
     }
   };
+  selectors.set(root, select);
 
   const initial = list.find((el) => el.getAttribute('data-state') === 'on') || list[0];
   select(initial, { silent: true });
@@ -103,6 +105,21 @@ export function initToggleGroup(root) {
 
   root.setAttribute('data-opal-ready', '');
   return root;
+}
+
+export function setToggleValue(root, value, { silent = true, focus = false } = {}) {
+  if (!root) return false;
+  const target = items(root).find((el) => el.getAttribute('data-value') === value);
+  if (!target) return false;
+  const select = selectors.get(root);
+  if (select) {
+    select(target, { silent, focus });
+  } else {
+    const mode = root.getAttribute('data-mode') === 'tab' ? 'tab' : 'pressed';
+    paint(root, mode, target);
+    if (focus) target.focus();
+  }
+  return true;
 }
 
 export function init(scope = document) {

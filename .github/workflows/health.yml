@@ -37,13 +37,8 @@ jobs:
         run: npm run test:a11y
         continue-on-error: true
 
-      - name: Opal fixture suite
-        id: opal
-        run: npm run opal:e2e
-        continue-on-error: true
-
       - name: Open or update a health issue on failure
-        if: steps.audit.outcome == 'failure' || steps.a11y.outcome == 'failure' || steps.opal.outcome == 'failure'
+        if: steps.audit.outcome == 'failure' || steps.a11y.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -51,7 +46,6 @@ jobs:
 
           - audit: ${{ steps.audit.outcome }}
           - test:a11y: ${{ steps.a11y.outcome }}
-          - opal:e2e: ${{ steps.opal.outcome }}
 
           Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           existing=$(gh issue list --label health-check --state open --json number --jq '.[0].number // empty' || true)

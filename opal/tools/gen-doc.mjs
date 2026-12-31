@@ -4,7 +4,7 @@
  *   node opal/tools/gen-doc.mjs          write OPAL.md
  *   node opal/tools/gen-doc.mjs --check  fail if OPAL.md is stale or >= 200 lines
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,7 +48,7 @@ function load() {
   return { manifest, contract };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const { manifest, contract } = load();
   const doc = renderDoc(manifest, contract);
   const target = join(OPAL_DIR, 'OPAL.md');

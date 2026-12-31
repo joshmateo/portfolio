@@ -6,7 +6,8 @@
  *   { "opal": ["opal/**"], "site": ["src/**", "AGENTS.md"], "lead": ["**"] }
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 export function globToRegExp(glob) {
   let re = '';
@@ -37,7 +38,7 @@ function changedFiles(base) {
   ])];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const [role, base = 'main'] = process.argv.slice(2);
   const scope = JSON.parse(readFileSync('.agents/scope.json', 'utf8'));
   if (!role || !scope[role]) {
