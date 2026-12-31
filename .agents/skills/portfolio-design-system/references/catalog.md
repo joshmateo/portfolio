@@ -34,7 +34,6 @@ node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs
 | `--type-heading` | `clamp(1.5rem, 2.5vw, 2.35rem)` |
 | `--type-subheading` | `clamp(1.3rem, 2.1vw, 1.8rem)` |
 | `--type-body` | `1.06rem` |
-| `--type-body-sm` | `0.94rem` |
 | `--type-meta` | `0.78rem` |
 | `--type-eyebrow` | `0.72rem` |
 | `--type-micro` | `0.66rem` |
@@ -43,12 +42,6 @@ node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs
 
 | CSS Variable | Value |
 |---|---|
-| `--space-1` | `4px` |
-| `--space-2` | `8px` |
-| `--space-3` | `12px` |
-| `--space-4` | `16px` |
-| `--space-6` | `24px` |
-| `--space-8` | `32px` |
 | `--space-chapter` | `clamp(104px, 13.5vh, 156px)` |
 | `--space-chapter-after` | `clamp(48px, 6vh, 72px)` |
 | `--space-band` | `clamp(84px, 11vh, 128px)` |
@@ -59,9 +52,7 @@ node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs
 |---|---|
 | `--ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | `--ease-modal` | `cubic-bezier(0.16, 1, 0.3, 1)` |
-| `--dur-fast` | `160ms` |
 | `--dur-base` | `280ms` |
-| `--dur-slow` | `420ms` |
 
 ### `primitives.color` (33 primitives)
 
@@ -226,11 +217,11 @@ Compilation order: `@layer opal, tokens, base, layout, components, utilities, la
 | File | Lines | Raw Size |
 |---|---|---|
 | `src/styles/base.css` | 158 | 4.1 KB |
-| `src/styles/components.css` | 1467 | 34.8 KB |
+| `src/styles/components.css` | 1437 | 34.0 KB |
 | `src/styles/layout.css` | 940 | 19.8 KB |
-| `src/styles/routes/about.css` | 1437 | 35.7 KB |
+| `src/styles/routes/about.css` | 1288 | 32.5 KB |
 | `src/styles/routes/article.css` | 860 | 19.7 KB |
 | `src/styles/routes/case.css` | 1434 | 36.2 KB |
-| `src/styles/routes/home.css` | 3295 | 77.6 KB |
+| `src/styles/routes/home.css` | 3261 | 76.8 KB |
 | `src/styles/utilities.css` | 166 | 3.8 KB |
-| **Total** | **9757** | **231.7 KB** |
+| **Total** | **9544** | **226.9 KB** |

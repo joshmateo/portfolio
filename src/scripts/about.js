@@ -1193,7 +1193,7 @@
         while (wireSvg.firstChild) wireSvg.removeChild(wireSvg.firstChild);
         segments = [];
         quoteGlyphs = [];
-        if (window.innerWidth <= 1120) {
+        if (window.matchMedia('(max-width: 1120px)').matches) {
           spineEl.classList.remove('has-spine-wire');
           wireSvg.style.display = 'none';
           return;

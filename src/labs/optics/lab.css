@@ -14,18 +14,6 @@ html:has(.op-shell) {
   padding-bottom: 0 !important;
 }
 
-.op-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .op-top-band {
   border-bottom: 1px solid var(--grid-line);
 }
@@ -333,10 +321,6 @@ html:has(.op-shell) {
   background: color-mix(in srgb, var(--bg-elevated) 88%, var(--bg));
 }
 
-.op-save-bar[hidden] {
-  display: none;
-}
-
 .op-save-label {
   font-family: var(--font-mono);
   font-size: 0.54rem;
@@ -366,10 +350,6 @@ html:has(.op-shell) {
 .op-gallery-band {
   border-top: 1px solid var(--grid-line);
   padding: 40px 0 64px;
-}
-
-.op-gallery-band[hidden] {
-  display: none;
 }
 
 .op-gallery-head {

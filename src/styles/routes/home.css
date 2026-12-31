@@ -1613,10 +1613,6 @@
     cursor: pointer;
   }
 
-  .cs-gate-reset-link[hidden] {
-    display: none !important;
-  }
-
   /* 06 / Clean Miniature joshmateo.com Window */
   .cs-out-preview {
     border: 1px solid var(--line-strong);
@@ -2928,10 +2924,6 @@
     filter: drop-shadow(0 0 22px color-mix(in srgb, var(--plate-accent) 32%, transparent));
   }
 
-  .hover-plate-glyph[hidden] {
-    display: none;
-  }
-
   .hover-plate-glyph .g-base {
     stroke: var(--ink);
     stroke-opacity: 0.42;
@@ -3075,33 +3067,6 @@
     .work-head-wrap {
       margin: 0 0 20px;
       padding-block: 0;
-    }
-
-    /* Integrated hairline horizontal scrollbars for all mobile rails */
-    .approach-cols,
-    .poster-list {
-      scrollbar-width: thin;
-      scrollbar-color: var(--ink-muted) transparent;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .approach-cols::-webkit-scrollbar,
-    .poster-list::-webkit-scrollbar {
-      height: 3px;
-      background: transparent;
-    }
-
-    .approach-cols::-webkit-scrollbar-track,
-    .poster-list::-webkit-scrollbar-track {
-      background: var(--line);
-      margin-inline: var(--pad-x);
-      border-radius: 999px;
-    }
-
-    .approach-cols::-webkit-scrollbar-thumb,
-    .poster-list::-webkit-scrollbar-thumb {
-      background: var(--ink-muted);
-      border-radius: 999px;
     }
 
       /* Approach tenets (Home): CSS Subgrid horizontal rail, borderless, baseline-aligned */
@@ -3283,6 +3248,7 @@
     .poster-list {
       scrollbar-width: none;
       -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
       padding-bottom: 4px;
     }
 

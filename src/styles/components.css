@@ -1248,37 +1248,6 @@ footer .grid-12 {
     padding-block: 0;
   }
 
-  /* Integrated hairline horizontal scrollbars for all mobile rails */
-  .media-grid--3,
-  .media-grid--2,
-  .editorial-index-grid--4 {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ink-muted) transparent;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .media-grid--3::-webkit-scrollbar,
-  .media-grid--2::-webkit-scrollbar,
-  .editorial-index-grid--4::-webkit-scrollbar {
-    height: 3px;
-    background: transparent;
-  }
-
-  .media-grid--3::-webkit-scrollbar-track,
-  .media-grid--2::-webkit-scrollbar-track,
-  .editorial-index-grid--4::-webkit-scrollbar-track {
-    background: var(--line);
-    margin-inline: var(--pad-x);
-    border-radius: 999px;
-  }
-
-  .media-grid--3::-webkit-scrollbar-thumb,
-  .media-grid--2::-webkit-scrollbar-thumb,
-  .editorial-index-grid--4::-webkit-scrollbar-thumb {
-    background: var(--ink-muted);
-    border-radius: 999px;
-  }
-
     /* Writing & Speaking (Home): clean full-bleed editorial list view */
     .publication-grid {
       display: flex;
@@ -1373,6 +1342,7 @@ footer .grid-12 {
   .editorial-index-grid--4 {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 4px;
   }
 

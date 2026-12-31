@@ -660,11 +660,6 @@ html:has(.gl-shell) {
   font-size: 0.55rem;
 }
 
-.gl-save-bar[hidden],
-.gl-gallery-band[hidden] {
-  display: none;
-}
-
 .gl-save-bar {
   display: flex;
   flex-wrap: wrap;

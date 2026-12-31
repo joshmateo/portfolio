@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { ROOT, SRC, PUBLIC, read, escapeHtml } from './utils.mjs';
-import { validateCssCustomProperties } from './tokens.mjs';
+import { validateCssCustomProperties, isInsideUnmanagedBlock } from './tokens.mjs';
 
 function validateLabCss(rawCss, fileLabel = 'lab.css', knownTokens = null) {
   const errors = [];
@@ -363,7 +363,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   }
 
   // Guardrail: editorial illustration hover animations must play once and settle (never use `infinite` looping on hover).
-  // Scoped override: src/labs/** pages are exempt from this ban.
+  // Scoped overrides: src/labs/** pages and explicit [data-unmanaged] selectors are exempt from this ban only.
   if (!isLab && compiledCss) {
     const hoverTargetRe = /(?:approach-row|publication-card|about-spine-item|next-card|case-mono-right|editorial-index-item)(?:[^,{}]*:hover\b|:is\([^)]*:hover\b)/i;
     const lowerCss = compiledCss.toLowerCase();
@@ -378,7 +378,7 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
         while (selStart >= 0 && compiledCss[selStart] !== '}' && compiledCss[selStart] !== '{' && compiledCss[selStart] !== ';') selStart--;
         const selector = compiledCss.slice(selStart + 1, openBrace).trim();
         const body = compiledCss.slice(openBrace + 1, closeBrace);
-        if (hoverTargetRe.test(selector) && /\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(body)) {
+        if (!isInsideUnmanagedBlock(compiledCss, idx) && hoverTargetRe.test(selector) && /\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(body)) {
           errors.push(`${cssLabel}: editorial hover rule "${selector}" uses infinite animation (hover illustrations must play once and settle with "1 forwards")`);
         }
       }
@@ -387,9 +387,12 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
   }
   if (!isLab) {
     for (const styleBlock of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
-      for (const m of styleBlock[1].matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/gi)) {
-        if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
-          errors.push(`${fileName}: hover rule "${m[1].trim()}" uses infinite animation (only src/labs/** is exempt)`);
+      const styleCss = styleBlock[1];
+      for (const m of styleCss.matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/gi)) {
+        const selector = m[1].trim();
+        const bodyIdx = m.index + m[0].indexOf('{') + 1;
+        if (!isInsideUnmanagedBlock(styleCss, bodyIdx) && /\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(m[2])) {
+          errors.push(`${fileName}: hover rule "${selector}" uses infinite animation (only src/labs/** and [data-unmanaged] are exempt)`);
         }
       }
     }

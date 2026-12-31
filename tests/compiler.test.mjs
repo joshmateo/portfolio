@@ -886,3 +886,105 @@ describe('Learned-constraint gates (Tier 1)', () => {
     assert.deepEqual(validateSourceConstraints(SRC, markupSources), []);
   });
 });
+
+describe('[data-unmanaged] escape hatch', () => {
+  const tokenNames = new Set(['ink', 'bg']);
+  const validRoutes = new Set(['/']);
+
+  it('exempts flat and nested [data-unmanaged] CSS from literal colors while keeping undefined vars and comma-mixed selectors strict', () => {
+    const allowedCss = `
+      @layer components {
+        [data-unmanaged] .swatch { color: #ff00aa; background: rgba(10, 20, 30, 0.5); }
+        [data-unmanaged="sandbox"] {
+          .badge { border-color: orange; }
+        }
+      }
+    `;
+    assert.doesNotThrow(() => validateRouteCss(allowedCss, 'src/styles/routes/home.css', tokenNames));
+
+    // Comma-mixed selector cannot smuggle a non-unmanaged branch past literal-color lint
+    assert.throws(
+      () => validateRouteCss('@layer components { [data-unmanaged] .ok, .leaked { color: #ff00aa; } }', 'home.css', tokenNames),
+      /hardcoded color/
+    );
+
+    // Undefined CSS custom properties still fail inside [data-unmanaged]
+    assert.throws(
+      () => validateRouteCss('@layer components { [data-unmanaged] .swatch { color: var(--nope); } }', 'home.css', tokenNames),
+      /undefined CSS custom property "--nope"/
+    );
+  });
+
+  it('exempts [data-unmanaged] selectors from infinite hover bans while still enforcing alt and noopener', () => {
+    const baseHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="/styles/main.css?v=m1">
+      <style>[data-unmanaged] .demo:hover { animation: spin 1s infinite; }</style>
+      <script src="/scripts/core.js?v=c1" defer></script>
+    </head><body>
+      <main id="main">
+        <h1>Home</h1>
+        <div data-unmanaged>
+          <img src="/media/cover.png" alt="Demo" width="100" height="100" loading="lazy" decoding="async">
+          <a href="https://example.com" target="_blank" rel="noopener noreferrer">Ext</a>
+        </div>
+      </main>
+    </body></html>`;
+
+    // Both inline <style> and compiledCss [data-unmanaged] hover rules are allowed
+    assert.doesNotThrow(() =>
+      validateOutput(
+        baseHtml,
+        'index.html',
+        validRoutes,
+        ['/styles/main.css?v=m1'],
+        ['/scripts/core.js?v=c1'],
+        '[data-unmanaged] .approach-row:hover { animation: spin 1s infinite; }',
+        { isLab: false }
+      )
+    );
+
+    // Comma-mixed compiledCss selector still fails
+    assert.throws(
+      () =>
+        validateOutput(
+          baseHtml,
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          '[data-unmanaged] .approach-row:hover, .approach-row:hover { animation: spin 1s infinite; }',
+          { isLab: false }
+        ),
+      /infinite animation/i
+    );
+
+    // A11y/security checks (alt, noopener) are never exempted inside [data-unmanaged]
+    assert.throws(
+      () =>
+        validateOutput(
+          baseHtml.replace('alt="Demo"', ''),
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          '',
+          { isLab: false }
+        ),
+      /empty alt/i
+    );
+    assert.throws(
+      () =>
+        validateOutput(
+          baseHtml.replace('rel="noopener noreferrer"', ''),
+          'index.html',
+          validRoutes,
+          ['/styles/main.css?v=m1'],
+          ['/scripts/core.js?v=c1'],
+          '',
+          { isLab: false }
+        ),
+      /missing rel="noopener noreferrer"/i
+    );
+  });
+});
+

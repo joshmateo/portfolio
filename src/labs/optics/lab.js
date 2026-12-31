@@ -188,6 +188,7 @@ export function mount() {
   let introActive = false;
   let rafId = 0;
   let destroyed = false;
+  let canvasInView = true;
 
   function isInkTheme() {
     return document.documentElement.getAttribute('data-theme') !== 'paper';
@@ -905,7 +906,7 @@ export function mount() {
     if (statCells) statCells.textContent = String(activeCells).padStart(2, '0');
 
     const flowLoop =
-      !introActive && state.playing && state.flowSpeed > 0 && !reducedMotion && !document.hidden &&
+      !introActive && state.playing && state.flowSpeed > 0 && !reducedMotion && !document.hidden && canvasInView &&
       (state.baseMode === 'sculpt' || pullStrength > 0.02 || tileAnim.size > 0);
     const moving =
       flowLoop ||
@@ -945,27 +946,7 @@ export function mount() {
   }
 
   function syncUiFromState() {
-    document.querySelectorAll('[data-flow-toggle]').forEach((b) => {
-    b.addEventListener('click', () => {
-      state.playing = b.getAttribute('data-flow-toggle') === 'play';
-      lastFlowTime = 0;
-      if (!state.playing) {
-        extractCurrentContours(flowPhase);
-        renderContourBuffer();
-      }
-      syncUiFromState();
-      requestDraw();
-    }, { signal });
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.playing) {
-      lastFlowTime = 0;
-      requestDraw();
-    }
-  }, { signal });
-
-  document.querySelectorAll('[data-base]').forEach((b) => {
+    document.querySelectorAll('[data-base]').forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-base') === state.baseMode);
     });
     document.querySelectorAll('[data-hover]').forEach((b) => {
@@ -1257,7 +1238,7 @@ export function mount() {
         renderContourBuffer();
         syncUiFromState();
         requestDraw();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
       }, { signal });
       const delBtn = card.querySelector('[data-del-sp]');
       if (delBtn) {
@@ -1382,6 +1363,16 @@ export function mount() {
   });
   ro.observe(canvasWrap);
 
+  const io = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    canvasInView = entry ? entry.isIntersecting : true;
+    if (canvasInView && !document.hidden && state.playing && imgReady && !destroyed) {
+      lastFlowTime = 0;
+      requestDraw();
+    }
+  });
+  io.observe(canvasWrap);
+
   const themeMo = new MutationObserver(() => {
     if (!imgReady || destroyed) return;
     rebuildLayers();
@@ -1393,6 +1384,7 @@ export function mount() {
     destroyed = true;
     ac.abort();
     ro.disconnect();
+    io.disconnect();
     themeMo.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
   };
