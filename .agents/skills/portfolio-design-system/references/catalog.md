@@ -222,6 +222,6 @@ Compilation order: `@layer opal, tokens, base, layout, components, utilities, la
 | `src/styles/routes/about.css` | 1288 | 32.5 KB |
 | `src/styles/routes/article.css` | 860 | 19.7 KB |
 | `src/styles/routes/case.css` | 1434 | 36.2 KB |
-| `src/styles/routes/home.css` | 3261 | 76.8 KB |
+| `src/styles/routes/home.css` | 3266 | 77.0 KB |
 | `src/styles/utilities.css` | 166 | 3.8 KB |
-| **Total** | **9544** | **226.9 KB** |
+| **Total** | **9549** | **227.1 KB** |
