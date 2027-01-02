@@ -8,7 +8,7 @@ trigger: always_on
 
 1. **Source-only repo:** edit `src/`, `public/`, `compiler/`, `opal/`, `build.mjs`; never edit or commit `dist/`. Run `node build.mjs` to validate all gates.
 2. **Component-first HTML:** reuse `<ui-*>` components instead of copying raw markup.
-3. **Token purity and layers:** no raw hex, `rgb()`, or undefined `var(--*)` in `src/styles/**`; route CSS inside `@layer layout` / `@layer components`; brand colors only inside their own case studies and `#architecture` layers `03 -> 04 -> 06`; sharp `0-3px` corners.
+3. **Token purity and layers:** no raw hex, `rgb()`, or undefined `var(--*)` in `src/styles/**`; route CSS inside `@layer layout` / `@layer components`; brand colors only inside their own case studies and `#architecture` layers `02 -> 03 -> 05`; sharp `0-3px` corners.
 4. **Motion:** hover choreography plays once and settles (never `infinite` on hover); canvases pause off-screen; honor `prefers-reduced-motion`.
 5. **Mobile carousels** declare `data-carousel="rail"`; split words use `white-space: nowrap`; adjacent sections share a single seam.
 6. **Copy:** warm plain-English voice, **Article** (never "Essay"), zero em-dashes in site UI copy.

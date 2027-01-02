@@ -42,7 +42,7 @@ test.describe('Visual regression snapshots', () => {
     await page.clock.runFor(450);
     await page.click('#cs-global-vp [data-cs-vp="llms"]');
     await page.clock.runFor(450);
-    await expect(page.locator('#layer-5 .cs-chap-num')).toHaveText('01 / Guardrails');
+    await expect(page.locator('#layer-4 .cs-chap-num')).toHaveText('01 / Guardrails');
     await expect(page).toHaveScreenshot('home-modal-llms.png');
   });
 

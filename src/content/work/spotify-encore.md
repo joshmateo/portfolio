@@ -19,7 +19,7 @@ heroLogoW: 512
 heroLogoH: 123
 label: "Spotify Encore"
 posterName: "Encore"
-posterDesc: "Building a case for infrastructure that creates scalable cohesion between brand and product."
+posterDesc: "Shared infrastructure connecting brand and product across surfaces."
 posterLogoW: 512
 posterLogoH: 123
 logoInk: "dark"

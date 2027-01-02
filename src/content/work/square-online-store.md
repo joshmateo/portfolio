@@ -19,7 +19,7 @@ heroLogoW: 88
 heroLogoH: 22
 label: "Square Online Store"
 posterName: "Online Store"
-posterDesc: "Extending a Square merchant's capabilities beyond brick & mortar."
+posterDesc: "Taking a merchant's storefront online."
 posterLogoW: 88
 posterLogoH: 22
 plateLabel: "FIG. 02 / SQUARE · ONLINE STORE"

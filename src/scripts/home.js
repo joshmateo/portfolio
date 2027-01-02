@@ -989,7 +989,7 @@
       return list;
     }
 
-    var CS_CY = { 1: 680, 2: 562, 3: 440, 4: 310, 5: 192, 6: 72 };
+    var CS_CY = { 1: 660, 2: 516, 3: 372, 4: 228, 5: 84 };
 
     function csIsoPt(u, v, cy, lift) {
       var l = lift || 0;
@@ -1006,8 +1006,8 @@
       return el;
     }
 
-    // Build persistent 3-lane x 5-stage conduit DOM nodes once so CSS animations never reset on state updates
-    var CONDUIT_IDS = ['cs-conduit-1-2', 'cs-conduit-2-3', 'cs-conduit-3-4', 'cs-conduit-4-5', 'cs-conduit-5-6'];
+    // Build persistent 3-lane x 4-stage conduit DOM nodes once so CSS animations never reset on state updates
+    var CONDUIT_IDS = ['cs-conduit-1-2', 'cs-conduit-2-3', 'cs-conduit-3-4', 'cs-conduit-4-5'];
     var conduitPool = [];
     (function buildConduitsOnce() {
       CONDUIT_IDS.forEach(function (cid, stageIdx) {
@@ -1046,9 +1046,9 @@
       slot.wrap.setAttribute('class', extraCls || '');
     }
 
-    // Build 3 clickable pass-through gate slit groups on Layer 05 once (geometry reshaped dynamically per view)
+    // Build 3 clickable pass-through gate slit groups on Layer 04 once (geometry reshaped dynamically per view)
     (function buildGateSlotsOnce() {
-      var gatesG = document.getElementById('cs-l5-gates');
+      var gatesG = document.getElementById('cs-l4-gates');
       if (!gatesG) return;
       GATE_LANES.forEach(function (lane, idx) {
         var slot = csEl('g', { class: 'cs-gate-slot', 'data-cs-gate-lane': idx });
@@ -1067,121 +1067,13 @@
           } else {
             toggleGateChannel(gA);
           }
-          setCsActiveLayer(5);
+          setCsActiveLayer(4);
         });
         gatesG.appendChild(slot);
       });
     })();
 
-    // Persistent pooled 5-node extruded micro-prism token lattice on Layer 02 (zero DOM churn during view tweens)
-    var TOK_ROLES = [
-      { tu: 0.22, tv: 0.22, role: 'surface' },
-      { tu: 0.78, tv: 0.22, role: 'line' },
-      { tu: 0.50, tv: 0.50, role: 'type' },
-      { tu: 0.22, tv: 0.78, role: 'brand' },
-      { tu: 0.78, tv: 0.78, role: 'glass' }
-    ];
-    var TOK_PAIRS = [[0, 1], [1, 4], [4, 3], [3, 0], [0, 2], [1, 2], [3, 2], [4, 2]];
-    var tokPool = { linksG: null, lines: [], nodes: [], trunk: null };
-
-    (function buildTokenLatticeOnce() {
-      var g = document.getElementById('cs-l2-constellation');
-      if (!g) return;
-      g.innerHTML = '';
-      var linksG = csEl('g', { class: 'cs-tok-cluster', 'data-tok-role': 'links' });
-      TOK_PAIRS.forEach(function () {
-        var ln = csEl('line', {
-          stroke: 'var(--cs-accent)',
-          'stroke-opacity': '0.34',
-          'stroke-width': '0.8'
-        });
-        linksG.appendChild(ln);
-        tokPool.lines.push(ln);
-      });
-      g.appendChild(linksG);
-      tokPool.linksG = linksG;
-
-      // Back-to-front painter's order: [1] back-top -> [0,2,4] mid -> [3] front-bottom
-      [1, 0, 2, 4, 3].forEach(function (nIdx) {
-        var n = TOK_ROLES[nIdx];
-        var cg = csEl('g', { class: 'cs-tok-cluster', 'data-tok-role': n.role });
-        var bevL = csEl('polygon', { class: 'cs-micro-bevel-l' });
-        var bevR = csEl('polygon', { class: 'cs-micro-bevel-r' });
-        var face = csEl('polygon', { class: 'cs-ui-rail' });
-        var pin = csEl('rect', { width: '4', height: '4', fill: 'var(--cs-accent)' });
-        cg.appendChild(bevL);
-        cg.appendChild(bevR);
-        cg.appendChild(face);
-        cg.appendChild(pin);
-        g.appendChild(cg);
-        tokPool.nodes.push({ idx: nIdx, spec: n, cg: cg, bevL: bevL, bevR: bevR, face: face, pin: pin });
-      });
-
-      var trunk = csEl('line', { id: 'cs-tok-trunk', class: 'cs-tok-trunk', opacity: '0' });
-      g.appendChild(trunk);
-      tokPool.trunk = trunk;
-    })();
-
-    function updateTokenLattice(mapU, mapV, flatMix, vp) {
-      if (!tokPool.linksG) return;
-      var cy = CS_CY[2];
-      var halfU = (mapU(1) - mapU(0)) * 0.052;
-      var halfV = (mapV(1) - mapV(0)) * 0.048;
-      var nodeLift = 3.5 * (1 - flatMix);
-      var mapped = TOK_ROLES.map(function (r) { return [mapU(r.tu), mapV(r.tv)]; });
-
-      tokPool.linksG.classList.toggle('is-dimmed', vp === 'llms');
-      TOK_PAIRS.forEach(function (pair, i) {
-        var p0 = csIsoPt(mapped[pair[0]][0], mapped[pair[0]][1], cy, 0);
-        var p1 = csIsoPt(mapped[pair[1]][0], mapped[pair[1]][1], cy, 0);
-        var ln = tokPool.lines[i];
-        ln.setAttribute('x1', p0[0].toFixed(1));
-        ln.setAttribute('y1', p0[1].toFixed(1));
-        ln.setAttribute('x2', p1[0].toFixed(1));
-        ln.setAttribute('y2', p1[1].toFixed(1));
-      });
-
-      function fp(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
-      tokPool.nodes.forEach(function (entry) {
-        var u = mapped[entry.idx][0];
-        var v = mapped[entry.idx][1];
-        var role = entry.spec.role;
-        var dim = vp === 'llms' ||
-                  (vp === 'essay' && (role === 'brand' || role === 'glass')) ||
-                  (vp === 'mobile' && role === 'glass');
-        entry.cg.classList.toggle('is-dimmed', dim);
-
-        var pBL = csIsoPt(u - halfU, v - halfV, cy, nodeLift);
-        var pBT = csIsoPt(u + halfU, v - halfV, cy, nodeLift);
-        var pFR = csIsoPt(u + halfU, v + halfV, cy, nodeLift);
-        var pFB = csIsoPt(u - halfU, v + halfV, cy, nodeLift);
-        entry.face.setAttribute('points', fp([pBL, pBT, pFR, pFB]));
-        if (nodeLift <= 0.1) {
-          entry.bevL.setAttribute('opacity', '0');
-          entry.bevR.setAttribute('opacity', '0');
-        } else {
-          entry.bevL.setAttribute('opacity', '1');
-          entry.bevR.setAttribute('opacity', '1');
-          entry.bevL.setAttribute('points', fp([pBL, pFB, [pFB[0], pFB[1] + nodeLift], [pBL[0], pBL[1] + nodeLift]]));
-          entry.bevR.setAttribute('points', fp([pFB, pFR, [pFR[0], pFR[1] + nodeLift], [pFB[0], pFB[1] + nodeLift]]));
-        }
-        var pC = csIsoPt(u, v, cy, nodeLift);
-        entry.pin.setAttribute('x', (pC[0] - 2.0).toFixed(1));
-        entry.pin.setAttribute('y', (pC[1] - 2.0).toFixed(1));
-      });
-
-      if (tokPool.trunk) {
-        var t0 = csIsoPt(mapU(0.50), mapV(0.12), cy, 0);
-        var t1 = csIsoPt(mapU(0.50), mapV(0.88), cy, 0);
-        tokPool.trunk.setAttribute('x1', t0[0].toFixed(1));
-        tokPool.trunk.setAttribute('y1', t0[1].toFixed(1));
-        tokPool.trunk.setAttribute('x2', t1[0].toFixed(1));
-        tokPool.trunk.setAttribute('y2', t1[1].toFixed(1));
-        tokPool.trunk.setAttribute('opacity', flatMix.toFixed(2));
-      }
-    }
-
-    // Render clean collision-free miniature joshmateo.com specimen in Chapter 06
+    // Render clean collision-free miniature joshmateo.com specimen in Chapter 05
     function renderLiveSiteWindow() {
       var preview = document.getElementById('cs-out-preview');
       if (!preview) return;
@@ -1414,18 +1306,18 @@
     var lastBuiltVp = null;
     var dynamicUpdaters = [];
 
-    // Build normalized [0..1] inner wireframes for Layers 01, 04, 06 ONCE per view change; tween updates attributes only
+    // Build normalized [0..1] inner wireframes for Layers 01, 03, 05 ONCE per view change; tween updates attributes only
     function buildInnerSilhouettes(vp, pulseFade) {
       lastBuiltVp = vp;
       dynamicUpdaters = [];
       var g1 = document.getElementById('cs-l1-grid');
       var g1Ticks = document.getElementById('cs-l1-bevel-ticks');
-      var g4 = document.getElementById('cs-l4-skeleton');
-      var g6 = document.getElementById('cs-l6-site');
+      var g3 = document.getElementById('cs-l3-skeleton');
+      var g5 = document.getElementById('cs-l5-site');
       if (g1) g1.innerHTML = '';
       if (g1Ticks) g1Ticks.innerHTML = '';
-      if (g4) g4.innerHTML = '';
-      if (g6) g6.innerHTML = '';
+      if (g3) g3.innerHTML = '';
+      if (g5) g5.innerHTML = '';
 
       function fmtPts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
 
@@ -1534,7 +1426,7 @@
         });
       }
 
-      var cy1 = CS_CY[1], cy4 = CS_CY[4], cy6 = CS_CY[6];
+      var cy1 = CS_CY[1], cy3 = CS_CY[3], cy5 = CS_CY[5];
 
       if (vp === 'mobile') {
         addPoly(g1, cy1, 'cs-ui-rail', function () { return [0.07, 0.04, 0.93, 0.96]; });
@@ -1545,42 +1437,42 @@
         addCheekTick(function () { return [0.07, 1]; }, function () { return true; });
         addCheekTick(function () { return [0.93, 1]; }, function () { return true; });
 
-        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.09, 0.06, 0.91, 0.27]; });
-        addPoly(g4, cy4, 'cs-chunk', function () { return [0.09, 0.33, 0.91, 0.67]; });
-        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.09, 0.73, 0.91, 0.93]; });
+        addPoly(g3, cy3, 'cs-ui-rail', function () { return [0.09, 0.06, 0.91, 0.27]; });
+        addPoly(g3, cy3, 'cs-chunk', function () { return [0.09, 0.33, 0.91, 0.67]; });
+        addPoly(g3, cy3, 'cs-ui-rail', function () { return [0.09, 0.73, 0.91, 0.93]; });
 
-        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.09, 0.04, 0.91, 0.10]; });
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.11, 0.16, 0.46, 0.20]; });
-        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.50, 0.16, 0.86, 0.20]; });
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.11, 0.22, 0.77, 0.26]; });
+        addPoly(g5, cy5, 'cs-ui-nav', function () { return [0.09, 0.04, 0.91, 0.10]; });
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.11, 0.16, 0.46, 0.20]; });
+        addPoly(g5, cy5, 'cs-ui-accent', function () { return [0.50, 0.16, 0.86, 0.20]; });
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.11, 0.22, 0.77, 0.26]; });
         [0.54, 0.62, 0.70].forEach(function (tv, idx) {
-          addPoly(g6, cy6, 'cs-ui-row', function () { return [0.11, tv, 0.89, tv + 0.052]; });
-          addPoly(g6, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function () { return [0.18, tv + 0.015, 0.50, tv + 0.036]; });
+          addPoly(g5, cy5, 'cs-ui-row', function () { return [0.11, tv, 0.89, tv + 0.052]; });
+          addPoly(g5, cy5, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function () { return [0.18, tv + 0.015, 0.50, tv + 0.036]; });
         });
         var mFloat = csEl('g', { class: 'cs-float-card' });
-        if (g6) g6.appendChild(mFloat);
-        addBlock(mFloat, cy6, 4.5, 2.2, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.32, 0.89, 0.48]; });
-        addBlock(mFloat, cy6, 5.2, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.79, 0.89, 0.93]; });
+        if (g5) g5.appendChild(mFloat);
+        addBlock(mFloat, cy5, 4.5, 2.2, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.32, 0.89, 0.48]; });
+        addBlock(mFloat, cy5, 5.2, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.11, 0.79, 0.89, 0.93]; });
       } else if (vp === 'essay') {
         addPoly(g1, cy1, 'cs-chunk', function () { return [0.04, 0.04, 0.68, 0.96]; });
         addPoly(g1, cy1, 'cs-ui-rail', function () { return [0.72, 0.04, 0.96, 0.96]; });
         addCheekTick(function () { return [0.70, 1]; }, function () { return true; });
         [0.33, 0.66].forEach(function (tv) { addCheekTick(function () { return [1, tv]; }, function () { return false; }); });
 
-        addPoly(g4, cy4, 'cs-chunk', function () { return [0.05, 0.08, 0.68, 0.48]; });
-        addPoly(g4, cy4, 'cs-ui-rail', function () { return [0.72, 0.08, 0.96, 0.48]; });
-        addPoly(g4, cy4, 'cs-chunk', function () { return [0.18, 0.55, 0.79, 0.91]; });
+        addPoly(g3, cy3, 'cs-chunk', function () { return [0.05, 0.08, 0.68, 0.48]; });
+        addPoly(g3, cy3, 'cs-ui-rail', function () { return [0.72, 0.08, 0.96, 0.48]; });
+        addPoly(g3, cy3, 'cs-chunk', function () { return [0.18, 0.55, 0.79, 0.91]; });
 
-        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.04, 0.03, 0.96, 0.08]; });
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.13, 0.60, 0.17]; });
-        addPoly(g6, cy6, 'cs-card-shadow', function () { return [0.05, 0.22, 0.68, 0.50]; });
+        addPoly(g5, cy5, 'cs-ui-nav', function () { return [0.04, 0.03, 0.96, 0.08]; });
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.05, 0.13, 0.60, 0.17]; });
+        addPoly(g5, cy5, 'cs-card-shadow', function () { return [0.05, 0.22, 0.68, 0.50]; });
         var eFloat = csEl('g', { class: 'cs-float-card' });
-        if (g6) g6.appendChild(eFloat);
-        addBlock(eFloat, cy6, 5.5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.05, 0.22, 0.68, 0.50]; });
-        addCurve(eFloat, cy6, 'cs-ui-contour', function () { return [0.11, 0.36, 0.37, 0.27, 0.62, 0.36]; }, 5.5);
-        addPoly(g6, cy6, 'cs-ui-rail', function () { return [0.72, 0.22, 0.96, 0.50]; });
+        if (g5) g5.appendChild(eFloat);
+        addBlock(eFloat, cy5, 5.5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function () { return [0.05, 0.22, 0.68, 0.50]; });
+        addCurve(eFloat, cy5, 'cs-ui-contour', function () { return [0.11, 0.36, 0.37, 0.27, 0.62, 0.36]; }, 5.5);
+        addPoly(g5, cy5, 'cs-ui-rail', function () { return [0.72, 0.22, 0.96, 0.50]; });
         [0.58, 0.66, 0.74, 0.82].forEach(function (tv, idx) {
-          addPoly(g6, cy6, 'cs-ui-ink-soft', function () { return [0.18, tv, idx === 3 ? 0.57 : 0.79, tv + 0.036]; });
+          addPoly(g5, cy5, 'cs-ui-ink-soft', function () { return [0.18, tv, idx === 3 ? 0.57 : 0.79, tv + 0.036]; });
         });
       } else if (vp === 'llms') {
         addLine(g1, cy1, { stroke: 'var(--cs-accent)', 'stroke-width': '1' }, function () { return [0.09, 0.06, 0.09, 0.94]; });
@@ -1588,12 +1480,12 @@
           addLine(g1, cy1, { stroke: 'var(--line-strong)', 'stroke-dasharray': '3 3', 'stroke-width': '0.65' }, function () { return [0.16, tv, 0.93, tv]; });
         });
         [0.21, 0.41, 0.61, 0.81].forEach(function (tv) {
-          addLine(g4, cy4, { stroke: 'var(--line-strong)', 'stroke-dasharray': '4 3', 'stroke-width': '0.75' }, function () { return [0.09, tv, 0.91, tv]; });
+          addLine(g3, cy3, { stroke: 'var(--line-strong)', 'stroke-dasharray': '4 3', 'stroke-width': '0.75' }, function () { return [0.09, tv, 0.91, tv]; });
         });
-        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.06, 0.08, 0.50, 0.13]; });
+        addPoly(g5, cy5, 'cs-ui-accent', function () { return [0.06, 0.08, 0.50, 0.13]; });
         [0.24, 0.34, 0.44, 0.58, 0.68, 0.78].forEach(function (tv, idx) {
           var isHead = idx === 0 || idx === 3;
-          addPoly(g6, cy6, isHead ? 'cs-ui-ink' : 'cs-ui-ink-soft', function () { return [isHead ? 0.06 : 0.13, tv, isHead ? 0.41 : 0.91, tv + 0.035]; });
+          addPoly(g5, cy5, isHead ? 'cs-ui-ink' : 'cs-ui-ink-soft', function () { return [isHead ? 0.06 : 0.13, tv, isHead ? 0.41 : 0.91, tv + 0.035]; });
         });
       } else {
         // Desktop 12-Col Broadsheet (smoothly responds to interpolated rF rail fraction too!)
@@ -1621,27 +1513,27 @@
           addCheekTick(function () { return [1, tv]; }, function () { return false; });
         });
 
-        addPoly(g4, cy4, 'cs-chunk', function () { return [0.05, 0.08, 0.95, 0.30]; });
-        addPoly(g4, cy4, 'cs-ui-rail', function (rF) { return [0.05, 0.36, Math.max(0.055, rF - 0.01), 0.90]; }, 0, function (rF) { return rF > 0.02; });
-        addPoly(g4, cy4, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.36, 0.95, 0.60]; });
-        addPoly(g4, cy4, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.66, 0.95, 0.90]; });
+        addPoly(g3, cy3, 'cs-chunk', function () { return [0.05, 0.08, 0.95, 0.30]; });
+        addPoly(g3, cy3, 'cs-ui-rail', function (rF) { return [0.05, 0.36, Math.max(0.055, rF - 0.01), 0.90]; }, 0, function (rF) { return rF > 0.02; });
+        addPoly(g3, cy3, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.36, 0.95, 0.60]; });
+        addPoly(g3, cy3, 'cs-chunk', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, 0.66, 0.95, 0.90]; });
 
-        addPoly(g6, cy6, 'cs-ui-nav', function () { return [0.04, 0.04, 0.96, 0.09]; });
-        addCurve(g6, cy6, 'cs-ui-contour', function () { return [0.32, 0.12, 0.70, 0.10, 0.94, 0.26]; }, 0);
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.14, 0.27, 0.18]; });
-        addPoly(g6, cy6, 'cs-ui-accent', function () { return [0.29, 0.14, 0.50, 0.18]; });
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.52, 0.14, 0.74, 0.18]; });
-        addPoly(g6, cy6, 'cs-ui-ink', function () { return [0.05, 0.21, 0.62, 0.25]; });
-        addPoly(g6, cy6, 'cs-ui-rail', function (rF) { return [0.04, 0.33, Math.max(0.045, rF - 0.01), 0.91]; }, 0, function (rF) { return rF > 0.02; });
+        addPoly(g5, cy5, 'cs-ui-nav', function () { return [0.04, 0.04, 0.96, 0.09]; });
+        addCurve(g5, cy5, 'cs-ui-contour', function () { return [0.32, 0.12, 0.70, 0.10, 0.94, 0.26]; }, 0);
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.05, 0.14, 0.27, 0.18]; });
+        addPoly(g5, cy5, 'cs-ui-accent', function () { return [0.29, 0.14, 0.50, 0.18]; });
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.52, 0.14, 0.74, 0.18]; });
+        addPoly(g5, cy5, 'cs-ui-ink', function () { return [0.05, 0.21, 0.62, 0.25]; });
+        addPoly(g5, cy5, 'cs-ui-rail', function (rF) { return [0.04, 0.33, Math.max(0.045, rF - 0.01), 0.91]; }, 0, function (rF) { return rF > 0.02; });
 
         [0, 1, 2].forEach(function (i) {
-          addPoly(g6, cy6, 'cs-ui-row', function (rF) {
+          addPoly(g5, cy5, 'cs-ui-row', function (rF) {
             var ss = rF > 0.015 ? rF + 0.03 : 0.04;
             var cw = (0.96 - ss - 0.04) / 3;
             var u0 = ss + i * (cw + 0.02);
             return [u0, 0.33, u0 + cw, 0.49];
           });
-          addPoly(g6, cy6, 'cs-ui-ink', function (rF) {
+          addPoly(g5, cy5, 'cs-ui-ink', function (rF) {
             var ss = rF > 0.015 ? rF + 0.03 : 0.04;
             var cw = (0.96 - ss - 0.04) / 3;
             var u0 = ss + i * (cw + 0.02);
@@ -1650,30 +1542,30 @@
         });
 
         [0.54, 0.61, 0.68].forEach(function (tv, idx) {
-          addPoly(g6, cy6, 'cs-ui-row', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, tv, 0.96, tv + 0.046]; });
-          addPoly(g6, cy6, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss + 0.10, tv + 0.013, ss + 0.28, tv + 0.032]; });
+          addPoly(g5, cy5, 'cs-ui-row', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss, tv, 0.96, tv + 0.046]; });
+          addPoly(g5, cy5, idx === 0 ? 'cs-ui-accent' : 'cs-ui-ink', function (rF) { var ss = rF > 0.015 ? rF + 0.03 : 0.04; return [ss + 0.10, tv + 0.013, ss + 0.28, tv + 0.032]; });
         });
 
         var dFloat = csEl('g', { class: 'cs-float-card' });
         [0, 1, 2].forEach(function (i) {
-          addPoly(g6, cy6, 'cs-card-shadow', function (rF) {
+          addPoly(g5, cy5, 'cs-card-shadow', function (rF) {
             var ss = rF > 0.015 ? rF + 0.03 : 0.04;
             var wcw = (0.96 - ss - 0.04) / 3;
             var wu0 = ss + i * (wcw + 0.02);
             return [wu0, 0.77, wu0 + wcw, 0.91];
           });
-          addBlock(dFloat, cy6, 5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function (rF) {
+          addBlock(dFloat, cy5, 5, 2.4, 'cs-ui-card', 'cs-card-bevel-l', 'cs-card-bevel-r', function (rF) {
             var ss = rF > 0.015 ? rF + 0.03 : 0.04;
             var wcw = (0.96 - ss - 0.04) / 3;
             var wu0 = ss + i * (wcw + 0.02);
             return [wu0, 0.77, wu0 + wcw, 0.91];
           });
         });
-        if (g6) g6.appendChild(dFloat);
+        if (g5) g5.appendChild(dFloat);
       }
 
       if (pulseFade && !JM.isReduced()) {
-        [g1, g4, g6].forEach(function (grp) {
+        [g1, g3, g5].forEach(function (grp) {
           if (!grp) return;
           grp.classList.remove('cs-inner-morphing');
           void grp.offsetWidth;
@@ -1682,7 +1574,7 @@
       }
     }
 
-    // Apply an arbitrary interpolated pose { u0, u1, v0, v1, flat, rail } across all 6 SVG strata with zero DOM allocations
+    // Apply an arbitrary interpolated pose { u0, u1, v0, v1, flat, rail } across all 5 SVG strata with zero DOM allocations
     function applyStackGeometry(pose) {
       var vp = csState.vpMode;
       var flatMix = pose.flat;
@@ -1691,11 +1583,10 @@
       var featuredGates = TARGET_FEATURED_GATES[vp] || [1, 2];
 
       var bev1 = 15 - 12.5 * flatMix;
-      var bev2 = 2 * (1 - flatMix);
-      var bev3 = 7.5 * (1 - flatMix);
-      var bev4 = 10 - 8.5 * flatMix;
-      var bev5 = 1.5;
-      var bev6 = 4.5 - 3.0 * flatMix;
+      var bev2 = 7.5 * (1 - flatMix);
+      var bev3 = 10 - 8.5 * flatMix;
+      var bev4 = 1.5;
+      var bev5 = 4.5 - 3.0 * flatMix;
 
       var uSpan = pose.u1 - pose.u0;
       var vSpan = pose.v1 - pose.v0;
@@ -1704,9 +1595,8 @@
       function fmtPts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
 
       reshapeLayerSlab(1, CS_CY[1], pose.u0, pose.u1, pose.v0, pose.v1, bev1);
-      reshapeLayerSlab(2, CS_CY[2], pose.u0, pose.u1, pose.v0, pose.v1, bev2);
-      reshapeLayerSlab(4, CS_CY[4], pose.u0, pose.u1, pose.v0, pose.v1, bev4);
-      reshapeLayerSlab(6, CS_CY[6], pose.u0, pose.u1, pose.v0, pose.v1, bev6);
+      reshapeLayerSlab(3, CS_CY[3], pose.u0, pose.u1, pose.v0, pose.v1, bev3);
+      reshapeLayerSlab(5, CS_CY[5], pose.u0, pose.u1, pose.v0, pose.v1, bev5);
 
       var l1Shadow = document.getElementById('cs-l1-shadow');
       if (l1Shadow) {
@@ -1720,40 +1610,40 @@
         l1Shadow.style.opacity = (0.55 * (1 - flatMix)).toFixed(2);
       }
 
-      var l4Refract = document.getElementById('cs-l4-refract');
-      if (l4Refract) {
-        l4Refract.setAttribute('opacity', (1 - flatMix).toFixed(2));
-        var rBL = csIsoPt(pose.u0, pose.v0, CS_CY[4], 0);
-        var rBT = csIsoPt(pose.u1, pose.v0, CS_CY[4], 0);
-        var rFR = csIsoPt(pose.u1, pose.v1, CS_CY[4], 0);
-        l4Refract.setAttribute('points', fmtPts([
+      var l3Refract = document.getElementById('cs-l3-refract');
+      if (l3Refract) {
+        l3Refract.setAttribute('opacity', (1 - flatMix).toFixed(2));
+        var rBL = csIsoPt(pose.u0, pose.v0, CS_CY[3], 0);
+        var rBT = csIsoPt(pose.u1, pose.v0, CS_CY[3], 0);
+        var rFR = csIsoPt(pose.u1, pose.v1, CS_CY[3], 0);
+        l3Refract.setAttribute('points', fmtPts([
           [rBL[0] + 2, rBL[1]],
-          [rBT[0], rBT[1] + bev4],
+          [rBT[0], rBT[1] + bev3],
           [rFR[0] - 2, rFR[1]]
         ]));
       }
 
-      var l4Waves = document.getElementById('cs-l4-waves');
-      if (l4Waves) {
-        l4Waves.classList.toggle('is-off', !csState.wavesOn || vp === 'llms');
-        var wavePaths = l4Waves.querySelectorAll('.cs-contour');
+      var l3Waves = document.getElementById('cs-l3-waves');
+      if (l3Waves) {
+        l3Waves.classList.toggle('is-off', !csState.wavesOn || vp === 'llms');
+        var wavePaths = l3Waves.querySelectorAll('.cs-contour');
         if (wavePaths[0]) {
-          var a0 = csIsoPt(mapU(0.11), mapV(0.22), CS_CY[4], 0);
-          var am = csIsoPt(mapU(0.50), mapV(0.09), CS_CY[4], 0);
-          var a1 = csIsoPt(mapU(0.89), mapV(0.25), CS_CY[4], 0);
+          var a0 = csIsoPt(mapU(0.11), mapV(0.22), CS_CY[3], 0);
+          var am = csIsoPt(mapU(0.50), mapV(0.09), CS_CY[3], 0);
+          var a1 = csIsoPt(mapU(0.89), mapV(0.25), CS_CY[3], 0);
           wavePaths[0].setAttribute('d', 'M ' + a0[0].toFixed(1) + ' ' + a0[1].toFixed(1) + ' Q ' + am[0].toFixed(1) + ' ' + am[1].toFixed(1) + ' ' + a1[0].toFixed(1) + ' ' + a1[1].toFixed(1));
         }
         if (wavePaths[1]) {
-          var b0 = csIsoPt(mapU(0.12), mapV(0.78), CS_CY[4], 0);
-          var bm = csIsoPt(mapU(0.54), mapV(0.63), CS_CY[4], 0);
-          var b1 = csIsoPt(mapU(0.90), mapV(0.79), CS_CY[4], 0);
+          var b0 = csIsoPt(mapU(0.12), mapV(0.78), CS_CY[3], 0);
+          var bm = csIsoPt(mapU(0.54), mapV(0.63), CS_CY[3], 0);
+          var b1 = csIsoPt(mapU(0.90), mapV(0.79), CS_CY[3], 0);
           wavePaths[1].setAttribute('d', 'M ' + b0[0].toFixed(1) + ' ' + b0[1].toFixed(1) + ' Q ' + bm[0].toFixed(1) + ' ' + bm[1].toFixed(1) + ' ' + b1[0].toFixed(1) + ' ' + b1[1].toFixed(1));
         }
       }
 
       if (csSvg) {
-        var l3El = csSvg.querySelector('.cs-layer[data-cs-layer="3"]');
-        var cy3 = CS_CY[3];
+        var l2El = csSvg.querySelector('.cs-layer[data-cs-layer="2"]');
+        var cy2 = CS_CY[2];
         var tileSpecs = {
           amplify: [0.76, 0.01, 0.99, 0.24],
           netflix: [0.01, 0.01, 0.24, 0.24],
@@ -1761,15 +1651,15 @@
           spotify: [0.76, 0.76, 0.99, 0.99],
           square:  [0.01, 0.76, 0.24, 0.99]
         };
-        var tBev = bev3;
+        var tBev = bev2;
         Object.keys(tileSpecs).forEach(function (bKey) {
           var tileG = csSvg.querySelector('[data-cs-brand-tile="' + bKey + '"]');
           if (!tileG) return;
           var ts = tileSpecs[bKey];
-          var pBL = csIsoPt(mapU(ts[0]), mapV(ts[1]), cy3, 0);
-          var pBT = csIsoPt(mapU(ts[2]), mapV(ts[1]), cy3, 0);
-          var pFR = csIsoPt(mapU(ts[2]), mapV(ts[3]), cy3, 0);
-          var pFB = csIsoPt(mapU(ts[0]), mapV(ts[3]), cy3, 0);
+          var pBL = csIsoPt(mapU(ts[0]), mapV(ts[1]), cy2, 0);
+          var pBT = csIsoPt(mapU(ts[2]), mapV(ts[1]), cy2, 0);
+          var pFR = csIsoPt(mapU(ts[2]), mapV(ts[3]), cy2, 0);
+          var pFB = csIsoPt(mapU(ts[0]), mapV(ts[3]), cy2, 0);
           var sub = tileG.querySelector('.cs-subtile');
           var bevL = tileG.querySelector('.cs-subtile-bevel-l');
           var bevR = tileG.querySelector('.cs-subtile-bevel-r');
@@ -1790,39 +1680,39 @@
                         (vp === 'llms' && bKey !== csState.brand);
           tileG.classList.toggle('is-dimmed', dimTile);
         });
-        if (l3El) {
-          var l3EdgeX = 164 + 2 * mapU(0.01) * 172;
-          var l3StopX = Math.max(116, l3EdgeX - 16);
-          var l3Path = l3El.querySelector('.cs-leader path');
-          var l3Rect = l3El.querySelector('.cs-leader rect');
-          var l3Text = l3El.querySelector('.cs-leader text');
-          if (l3Path) l3Path.setAttribute('d', 'M 18 ' + cy3 + ' L ' + l3StopX.toFixed(1) + ' ' + cy3);
-          if (l3Rect) {
-            l3Rect.setAttribute('x', (l3StopX - 3).toFixed(1));
-            l3Rect.setAttribute('y', (cy3 - 3).toFixed(1));
+        if (l2El) {
+          var l2EdgeX = 164 + 2 * mapU(0.01) * 172;
+          var l2StopX = Math.max(116, l2EdgeX - 16);
+          var l2Path = l2El.querySelector('.cs-leader path');
+          var l2Rect = l2El.querySelector('.cs-leader rect');
+          var l2Text = l2El.querySelector('.cs-leader text');
+          if (l2Path) l2Path.setAttribute('d', 'M 18 ' + cy2 + ' L ' + l2StopX.toFixed(1) + ' ' + cy2);
+          if (l2Rect) {
+            l2Rect.setAttribute('x', (l2StopX - 3).toFixed(1));
+            l2Rect.setAttribute('y', (cy2 - 3).toFixed(1));
           }
-          if (l3Text) l3Text.setAttribute('y', (cy3 - 9).toFixed(1));
+          if (l2Text) l2Text.setAttribute('y', (cy2 - 9).toFixed(1));
         }
 
-        var l5El = csSvg.querySelector('.cs-layer[data-cs-layer="5"]');
-        if (l5El) {
-          var cy5 = CS_CY[5];
-          var gBev = bev5;
-          var oBL = csIsoPt(pose.u0, pose.v0, cy5, 0);
-          var oBT = csIsoPt(pose.u1, pose.v0, cy5, 0);
-          var oFR = csIsoPt(pose.u1, pose.v1, cy5, 0);
-          var oFB = csIsoPt(pose.u0, pose.v1, cy5, 0);
+        var l4El = csSvg.querySelector('.cs-layer[data-cs-layer="4"]');
+        if (l4El) {
+          var cy4 = CS_CY[4];
+          var gBev = bev4;
+          var oBL = csIsoPt(pose.u0, pose.v0, cy4, 0);
+          var oBT = csIsoPt(pose.u1, pose.v0, cy4, 0);
+          var oFR = csIsoPt(pose.u1, pose.v1, cy4, 0);
+          var oFB = csIsoPt(pose.u0, pose.v1, cy4, 0);
           var slitHw = uSpan * 0.052;
           var slitV0 = mapV(0.41);
           var slitV1 = mapV(0.59);
 
-          var gBevL = l5El.querySelector('.cs-gate-bevel-l');
-          var gBevR = l5El.querySelector('.cs-gate-bevel-r');
-          var gantry = l5El.querySelector('.cs-gate-gantry');
-          var rulings = l5El.querySelector('#cs-gate-rulings');
-          var shHatch = l5El.querySelector('.cs-shutter-hatch');
-          var gBus = l5El.querySelector('.cs-gate-bus');
-          var gRip = l5El.querySelector('.cs-ripple');
+          var gBevL = l4El.querySelector('.cs-gate-bevel-l');
+          var gBevR = l4El.querySelector('.cs-gate-bevel-r');
+          var gantry = l4El.querySelector('.cs-gate-gantry');
+          var rulings = l4El.querySelector('#cs-gate-rulings');
+          var shHatch = l4El.querySelector('.cs-shutter-hatch');
+          var gBus = l4El.querySelector('.cs-gate-bus');
+          var gRip = l4El.querySelector('.cs-ripple');
 
           if (gBevL) gBevL.setAttribute('points', fmtPts([oBL, oFB, [oFB[0], oFB[1] + gBev], [oBL[0], oBL[1] + gBev]]));
           if (gBevR) gBevR.setAttribute('points', fmtPts([oFB, oFR, [oFR[0], oFR[1] + gBev], [oFB[0], oFB[1] + gBev]]));
@@ -1833,10 +1723,10 @@
                         ' L ' + oFB[0].toFixed(1) + ',' + oFB[1].toFixed(1) + ' Z';
           GATE_LANES.forEach(function (lane) {
             var lu = mapU(lane.u);
-            var sBL = csIsoPt(lu - slitHw, slitV0, cy5, 0);
-            var sBT = csIsoPt(lu + slitHw, slitV0, cy5, 0);
-            var sFR = csIsoPt(lu + slitHw, slitV1, cy5, 0);
-            var sFB = csIsoPt(lu - slitHw, slitV1, cy5, 0);
+            var sBL = csIsoPt(lu - slitHw, slitV0, cy4, 0);
+            var sBT = csIsoPt(lu + slitHw, slitV0, cy4, 0);
+            var sFR = csIsoPt(lu + slitHw, slitV1, cy4, 0);
+            var sFB = csIsoPt(lu - slitHw, slitV1, cy4, 0);
             gantryD += ' M ' + sBL[0].toFixed(1) + ',' + sBL[1].toFixed(1) +
                        ' L ' + sBT[0].toFixed(1) + ',' + sBT[1].toFixed(1) +
                        ' L ' + sFR[0].toFixed(1) + ',' + sFR[1].toFixed(1) +
@@ -1847,8 +1737,8 @@
           if (rulings) {
             var ruleSegs = [];
             function addRule(uA, vA, uB, vB) {
-              var pA = csIsoPt(uA, vA, cy5, 0);
-              var pB = csIsoPt(uB, vB, cy5, 0);
+              var pA = csIsoPt(uA, vA, cy4, 0);
+              var pB = csIsoPt(uB, vB, cy4, 0);
               ruleSegs.push('M ' + pA[0].toFixed(1) + ',' + pA[1].toFixed(1) + ' L ' + pB[0].toFixed(1) + ',' + pB[1].toFixed(1));
             }
             [0.16, 0.27, 0.73, 0.84].forEach(function (rv) {
@@ -1869,23 +1759,23 @@
           if (shHatch) shHatch.setAttribute('points', outerPts);
           if (gRip) gRip.setAttribute('points', outerPts);
           if (gBus) {
-            var b0 = csIsoPt(mapU(0.03), mapV(0.04), cy5, 0);
-            var b1 = csIsoPt(mapU(0.03), mapV(0.96), cy5, 0);
-            var b2 = csIsoPt(mapU(0.97), mapV(0.96), cy5, 0);
+            var b0 = csIsoPt(mapU(0.03), mapV(0.04), cy4, 0);
+            var b1 = csIsoPt(mapU(0.03), mapV(0.96), cy4, 0);
+            var b2 = csIsoPt(mapU(0.97), mapV(0.96), cy4, 0);
             gBus.setAttribute('points', fmtPts([b0, b1, b2]));
           }
 
-          var l5EdgeX = 164 + 2 * pose.u0 * 172;
-          var l5StopX = Math.max(116, l5EdgeX - 16);
-          var l5Path = l5El.querySelector('.cs-leader path');
-          var l5Rect = l5El.querySelector('.cs-leader rect');
-          var l5Text = l5El.querySelector('.cs-leader text');
-          if (l5Path) l5Path.setAttribute('d', 'M 18 ' + cy5 + ' L ' + l5StopX.toFixed(1) + ' ' + cy5);
-          if (l5Rect) {
-            l5Rect.setAttribute('x', (l5StopX - 3).toFixed(1));
-            l5Rect.setAttribute('y', (cy5 - 3).toFixed(1));
+          var l4EdgeX = 164 + 2 * pose.u0 * 172;
+          var l4StopX = Math.max(116, l4EdgeX - 16);
+          var l4Path = l4El.querySelector('.cs-leader path');
+          var l4Rect = l4El.querySelector('.cs-leader rect');
+          var l4Text = l4El.querySelector('.cs-leader text');
+          if (l4Path) l4Path.setAttribute('d', 'M 18 ' + cy4 + ' L ' + l4StopX.toFixed(1) + ' ' + cy4);
+          if (l4Rect) {
+            l4Rect.setAttribute('x', (l4StopX - 3).toFixed(1));
+            l4Rect.setAttribute('y', (cy4 - 3).toFixed(1));
           }
-          if (l5Text) l5Text.setAttribute('y', (cy5 - 9).toFixed(1));
+          if (l4Text) l4Text.setAttribute('y', (cy4 - 9).toFixed(1));
 
           csSvg.querySelectorAll('[data-cs-gate-lane]').forEach(function (slot) {
             var lIdx = Number(slot.getAttribute('data-cs-gate-lane'));
@@ -1898,10 +1788,10 @@
             var bladeHatch = slot.querySelector('.cs-gate-blade-hatch');
 
             var sPts = fmtPts([
-              csIsoPt(lu - slitHw, slitV0, cy5, 0),
-              csIsoPt(lu + slitHw, slitV0, cy5, 0),
-              csIsoPt(lu + slitHw, slitV1, cy5, 0),
-              csIsoPt(lu - slitHw, slitV1, cy5, 0)
+              csIsoPt(lu - slitHw, slitV0, cy4, 0),
+              csIsoPt(lu + slitHw, slitV0, cy4, 0),
+              csIsoPt(lu + slitHw, slitV1, cy4, 0),
+              csIsoPt(lu - slitHw, slitV1, cy4, 0)
             ]);
             if (collar) collar.setAttribute('points', sPts);
             if (blade) blade.setAttribute('points', sPts);
@@ -1909,10 +1799,10 @@
 
             if (jaws) {
               var jw = slitHw * 1.18;
-              var jb0 = csIsoPt(lu - jw, mapV(0.36), cy5, 0);
-              var jb1 = csIsoPt(lu + jw, mapV(0.36), cy5, 0);
-              var jf0 = csIsoPt(lu - jw, mapV(0.64), cy5, 0);
-              var jf1 = csIsoPt(lu + jw, mapV(0.64), cy5, 0);
+              var jb0 = csIsoPt(lu - jw, mapV(0.36), cy4, 0);
+              var jb1 = csIsoPt(lu + jw, mapV(0.36), cy4, 0);
+              var jf0 = csIsoPt(lu - jw, mapV(0.64), cy4, 0);
+              var jf1 = csIsoPt(lu + jw, mapV(0.64), cy4, 0);
               jaws.setAttribute('d',
                 'M ' + jb0[0].toFixed(1) + ',' + jb0[1].toFixed(1) + ' L ' + jb1[0].toFixed(1) + ',' + jb1[1].toFixed(1) +
                 ' M ' + jf0[0].toFixed(1) + ',' + jf0[1].toFixed(1) + ' L ' + jf1[0].toFixed(1) + ',' + jf1[1].toFixed(1)
@@ -1927,13 +1817,8 @@
         }
       }
 
-      var c56 = document.getElementById('cs-conduit-5-6');
+      var c45 = document.getElementById('cs-conduit-4-5');
       var vMid = mapV(0.50);
-      var tokAnchors = [
-        [mapU(0.22), mapV(0.22)],
-        [mapU(0.50), mapV(0.50)],
-        [mapU(0.78), mapV(0.78)]
-      ];
       var brandKeys = ['netflix', 'plum', 'spotify'];
       var brandAnchors = [
         [mapU(0.125), mapV(0.125)],
@@ -1945,41 +1830,36 @@
         [mapU(GATE_LANES[1].u), vMid],
         [mapU(GATE_LANES[2].u), vMid]
       ];
-      var tokLift = 3.5 * (1 - flatMix);
 
       for (var li = 0; li < 3; li++) {
-        var p1 = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[1], 0);
-        var p2Bot = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[2], 0);
-        var p2Top = csIsoPt(tokAnchors[li][0], tokAnchors[li][1], CS_CY[2], tokLift);
+        var p1 = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[1], 0);
         var bLift = (csState.brand === brandKeys[li]) ? 2.8 * (1 - flatMix) : 0;
-        var p3Bot = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[3], 0);
-        var p3Top = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[3], bLift);
-        var p4 = csIsoPt(gateAnchors[li][0], gateAnchors[li][1], CS_CY[4], 0);
+        var p2Bot = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[2], 0);
+        var p2Top = csIsoPt(brandAnchors[li][0], brandAnchors[li][1], CS_CY[2], bLift);
+        var p3 = csIsoPt(gateAnchors[li][0], gateAnchors[li][1], CS_CY[3], 0);
 
-        updateConduitSlot(0, li, p1[0], p1[1] - 2, p2Bot[0], p2Bot[1] + 2, '');
-        updateConduitSlot(1, li, p2Top[0], p2Top[1] - 1, p3Bot[0], p3Bot[1] + bev3 * 0.65, '');
-        updateConduitSlot(2, li, p3Top[0], p3Top[1] - 1, p4[0], p4[1] + 4, '');
+        updateConduitSlot(0, li, p1[0], p1[1] - 2, p2Bot[0], p2Bot[1] + bev2 * 0.65, '');
+        updateConduitSlot(1, li, p2Top[0], p2Top[1] - 1, p3[0], p3[1] + 4, '');
       }
 
       GATE_LANES.forEach(function (lane, idx) {
         var lu = mapU(lane.u);
+        var p3 = csIsoPt(lu, vMid, CS_CY[3], 0);
         var p4 = csIsoPt(lu, vMid, CS_CY[4], 0);
         var p5 = csIsoPt(lu, vMid, CS_CY[5], 0);
-        var p6 = csIsoPt(lu, vMid, CS_CY[6], 0);
         var laneTripped = !!(csState.trippedGates[lane.gates[0]] || csState.trippedGates[lane.gates[1]]);
         var laneDim = vp === 'llms' && idx !== 2;
 
-        updateConduitSlot(3, idx, p4[0], p4[1] - 1, p5[0], p5[1] + 1, laneDim ? 'cs-chan-dim' : '');
+        updateConduitSlot(2, idx, p3[0], p3[1] - 1, p4[0], p4[1] + 1, laneDim ? 'cs-chan-dim' : '');
         updateConduitSlot(
-          4, idx,
-          p5[0], p5[1] - 1,
-          p6[0], p6[1] + 3,
+          3, idx,
+          p4[0], p4[1] - 1,
+          p5[0], p5[1] + 3,
           (isBlocked || laneTripped) ? 'cs-chan-blocked' : (laneDim ? 'cs-chan-dim' : '')
         );
       });
-      if (c56) c56.classList.toggle('is-blocked', isBlocked);
+      if (c45) c45.classList.toggle('is-blocked', isBlocked);
 
-      updateTokenLattice(mapU, mapV, flatMix, vp);
       for (var di = 0; di < dynamicUpdaters.length; di++) {
         dynamicUpdaters[di](mapU, mapV, rF, bev1, flatMix);
       }
@@ -1996,47 +1876,47 @@
       });
     }
 
-    // Morph all 6 isometric strata + 3-channel conduits + right-pane panels across Desktop, Mobile, Essay, and llms.txt
+    // Morph all 5 isometric strata + 3-channel conduits + right-pane panels across Desktop, Mobile, Article, and llms.txt
     var llmsOrigCopy = null;
     function syncLlmsChapterCopy(isLlms) {
+      var l4Title = csRoot.querySelector('#layer-4 .cs-chap-title');
+      var l4Desk = csRoot.querySelector('#layer-4 .cs-copy-desktop');
+      var l4Mob = csRoot.querySelector('#layer-4 .cs-mobile-summary');
       var l5Title = csRoot.querySelector('#layer-5 .cs-chap-title');
       var l5Desk = csRoot.querySelector('#layer-5 .cs-copy-desktop');
       var l5Mob = csRoot.querySelector('#layer-5 .cs-mobile-summary');
-      var l6Title = csRoot.querySelector('#layer-6 .cs-chap-title');
-      var l6Desk = csRoot.querySelector('#layer-6 .cs-copy-desktop');
-      var l6Mob = csRoot.querySelector('#layer-6 .cs-mobile-summary');
       var g3Label = csRoot.querySelector('[data-cs-gate="3"] .cs-mono');
       var g6Label = csRoot.querySelector('[data-cs-gate="6"] .cs-mono');
       if (!llmsOrigCopy) {
         llmsOrigCopy = {
+          l4Title: l4Title ? l4Title.innerHTML : '',
+          l4Desk: l4Desk ? l4Desk.innerHTML : '',
+          l4Mob: l4Mob ? l4Mob.innerHTML : '',
           l5Title: l5Title ? l5Title.innerHTML : '',
           l5Desk: l5Desk ? l5Desk.innerHTML : '',
           l5Mob: l5Mob ? l5Mob.innerHTML : '',
-          l6Title: l6Title ? l6Title.innerHTML : '',
-          l6Desk: l6Desk ? l6Desk.innerHTML : '',
-          l6Mob: l6Mob ? l6Mob.innerHTML : '',
           g3: g3Label ? g3Label.textContent : '03 · Article Integrity',
           g6: g6Label ? g6Label.textContent : '06 · AI Summary'
         };
       }
       if (isLlms) {
-        if (l5Title) l5Title.innerHTML = 'Keep <em class="serif-em">agent context</em> accurate automatically.';
-        var llmsL5Body = 'AI tools only represent your work well when the source stays in sync. Every build automatically verifies article integrity and regenerates the plain-text summary so models never read stale context. Turn off a check below to see how a tripped rule pauses a release.';
+        if (l4Title) l4Title.innerHTML = 'Keep <em class="serif-em">agent context</em> accurate automatically.';
+        var llmsL4Body = 'AI tools only represent your work well when the source stays in sync. Every build automatically verifies article integrity and regenerates the plain-text summary so models never read stale context. Turn off a check below to see how a tripped rule pauses a release.';
+        if (l4Desk) l4Desk.textContent = llmsL4Body;
+        if (l4Mob) l4Mob.textContent = 'Every build verifies article integrity and regenerates the plain-text summary so AI tools never read stale context.';
+        if (l5Title) l5Title.innerHTML = 'Same source, compiled for <em class="serif-em">AI agents</em>.';
+        var llmsL5Body = 'When layout, styling, and content stay cleanly separated, the visual stack can drop away entirely. The same source compiles straight into clean, structured Markdown at /llms.txt and /llms-full.txt for any AI tool or workflow.';
         if (l5Desk) l5Desk.textContent = llmsL5Body;
-        if (l5Mob) l5Mob.textContent = 'Every build verifies article integrity and regenerates the plain-text summary so AI tools never read stale context.';
-        if (l6Title) l6Title.innerHTML = 'Same source, compiled for <em class="serif-em">AI agents</em>.';
-        var llmsL6Body = 'When layout, styling, and content stay cleanly separated, the visual stack can drop away entirely. The same source compiles straight into clean, structured Markdown at /llms.txt and /llms-full.txt for any AI tool or workflow.';
-        if (l6Desk) l6Desk.textContent = llmsL6Body;
-        if (l6Mob) l6Mob.textContent = 'The visual stack drops away and the same source compiles straight into structured Markdown at /llms.txt and /llms-full.txt.';
+        if (l5Mob) l5Mob.textContent = 'The visual stack drops away and the same source compiles straight into structured Markdown at /llms.txt and /llms-full.txt.';
         if (g3Label) g3Label.textContent = '01 · Article Integrity';
         if (g6Label) g6Label.textContent = '02 · AI Summary';
       } else {
+        if (l4Title) l4Title.innerHTML = llmsOrigCopy.l4Title;
+        if (l4Desk) l4Desk.innerHTML = llmsOrigCopy.l4Desk;
+        if (l4Mob) l4Mob.innerHTML = llmsOrigCopy.l4Mob;
         if (l5Title) l5Title.innerHTML = llmsOrigCopy.l5Title;
         if (l5Desk) l5Desk.innerHTML = llmsOrigCopy.l5Desk;
         if (l5Mob) l5Mob.innerHTML = llmsOrigCopy.l5Mob;
-        if (l6Title) l6Title.innerHTML = llmsOrigCopy.l6Title;
-        if (l6Desk) l6Desk.innerHTML = llmsOrigCopy.l6Desk;
-        if (l6Mob) l6Mob.innerHTML = llmsOrigCopy.l6Mob;
         if (g3Label) g3Label.textContent = llmsOrigCopy.g3;
         if (g6Label) g6Label.textContent = llmsOrigCopy.g6;
       }
@@ -2063,16 +1943,16 @@
 
       csRoot.classList.toggle('is-llms-mode', isLlms);
       syncLlmsChapterCopy(isLlms);
+      var l4SvgLabel = csSvg ? csSvg.querySelector('.cs-layer[data-cs-layer="4"] .cs-leader text') : null;
       var l5SvgLabel = csSvg ? csSvg.querySelector('.cs-layer[data-cs-layer="5"] .cs-leader text') : null;
-      var l6SvgLabel = csSvg ? csSvg.querySelector('.cs-layer[data-cs-layer="6"] .cs-leader text') : null;
+      var l4ChapNum = csRoot.querySelector('#layer-4 .cs-chap-num');
       var l5ChapNum = csRoot.querySelector('#layer-5 .cs-chap-num');
-      var l6ChapNum = csRoot.querySelector('#layer-6 .cs-chap-num');
-      if (l5SvgLabel) l5SvgLabel.textContent = isLlms ? '01 · Guardrails' : '05 · Guardrails';
-      if (l6SvgLabel) l6SvgLabel.textContent = isLlms ? '02 · Surfaces' : '06 · Surfaces';
-      if (l5ChapNum) l5ChapNum.textContent = isLlms ? '01 / Guardrails' : '05 / Guardrails';
-      if (l6ChapNum) l6ChapNum.textContent = isLlms ? '02 / Surfaces' : '06 / Surfaces';
+      if (l4SvgLabel) l4SvgLabel.textContent = isLlms ? '01 · Guardrails' : '04 · Guardrails';
+      if (l5SvgLabel) l5SvgLabel.textContent = isLlms ? '02 · Surfaces' : '05 · Surfaces';
+      if (l4ChapNum) l4ChapNum.textContent = isLlms ? '01 / Guardrails' : '04 / Guardrails';
+      if (l5ChapNum) l5ChapNum.textContent = isLlms ? '02 / Surfaces' : '05 / Surfaces';
       if (vpChanged && isLlms) {
-        if (csState.activeLayer < 5) setCsActiveLayer(5);
+        if (csState.activeLayer < 4) setCsActiveLayer(4);
         if (chaptersScroll) chaptersScroll.scrollTo({ top: 0, behavior: JM.isReduced() ? 'auto' : 'smooth' });
       }
 
@@ -2195,7 +2075,7 @@
     function fireCsUpstream(startLayer) {
       if (!csSvg) return;
       var blocked = getTrippedIds().length > 0;
-      for (var c = startLayer; c <= 5; c++) {
+      for (var c = startLayer; c <= 4; c++) {
         (function (cid) {
           var cg = csSvg.querySelector('.cs-conduit[data-cs-conduit="' + cid + '"]');
           if (!cg || cg.classList.contains('is-blocked')) return;
@@ -2203,7 +2083,7 @@
           window.setTimeout(function () { cg.classList.remove('is-firing'); }, 1000);
         })(c);
       }
-      var maxLayer = blocked ? 5 : 6;
+      var maxLayer = blocked ? 4 : 5;
       for (var l = startLayer; l <= maxLayer; l++) {
         (function (lid) {
           var el = csSvg.querySelector('.cs-layer[data-cs-layer="' + lid + '"]');
@@ -2464,7 +2344,7 @@
       });
     });
 
-    // Layer 03: Brand Scopes
+    // Layer 02: Expression & Brand Scopes
     function setCsBrand(key) {
       var d = csBrandData[key];
       if (!d) return;
@@ -2482,7 +2362,7 @@
       if (bArrow) bArrow.textContent = d.arrow;
       if (bDesc) bDesc.innerHTML = d.descHtml;
       renderFullCausalStack();
-      fireCsUpstream(3);
+      fireCsUpstream(2);
     }
 
     csRoot.querySelectorAll('#cs-brand-tabs [data-cs-brand-btn]').forEach(function (bBtn) {
@@ -2496,12 +2376,12 @@
         tile.addEventListener('click', function (e) {
           e.stopPropagation();
           setCsBrand(tile.getAttribute('data-cs-brand-tile'));
-          setCsActiveLayer(3);
+          setCsActiveLayer(2);
         });
       });
     }
 
-    // Layer 04: Frost Blur & Contours
+    // Layer 03: Frost Blur & Contours
     var blurSlider = document.getElementById('cs-blur-slider');
     var wavesBtn = document.getElementById('cs-waves-toggle');
     if (blurSlider) {
@@ -2512,7 +2392,7 @@
         if (readout) readout.textContent = csState.blurPx.toFixed(1) + 'px';
       });
       blurSlider.addEventListener('change', function () {
-        fireCsUpstream(4);
+        fireCsUpstream(3);
       });
     }
     if (wavesBtn) {
@@ -2523,11 +2403,11 @@
         var demoWaves = document.getElementById('cs-glass-waves-demo');
         if (demoWaves) demoWaves.classList.toggle('is-off', !csState.wavesOn);
         renderFullCausalStack(false, false);
-        fireCsUpstream(4);
+        fireCsUpstream(3);
       });
     }
 
-    // Layer 05: Guardrails Switches
+    // Layer 04: Guardrails Switches
     function syncGateStateUI(lastToggledId) {
       var tripped = getTrippedIds();
       var isBlocked = tripped.length > 0;

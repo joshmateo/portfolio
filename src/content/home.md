@@ -23,7 +23,7 @@ hawkins:
   ariaLabel: "Hawkins at Netflix: Design intelligence and unified system (NDA, available on request)"
   plateLabel: "FIG. 00 / NETFLIX · HAWKINS"
   plateAction: "NDA · On Request"
-  description: "Architected the Consumer Design System across TV, Web, Android, iOS, and Email surfaces."
+  description: "Architected and led the Consumer Design System across TV, Web, Android, iOS, and Email."
   badge: "NDA"
 architectureFooter:
   gatePassLog: "All 6 checks passing · ready to ship."
@@ -41,48 +41,44 @@ architectureFooter:
 ---
 ## Approach
 
-When anything can be generated, drifting toward average is easy. I lead teams where *brand* and *product* meet, pairing systems thinking with deep craft and *heart* so what ships still feels unmistakable.
+When anything can be generated, drifting toward average is easy. I lead where *brand* and *product* meet by pairing systems thinking with deep craft and *heart* so the work stays unmistakable.
 
 ### Trust
 Heading: Skip the *rulebooks*.
-Strong foundations should create freedom, not bureaucracy. I hire experts with sharp taste, give them room to bring their own flavor, and trust their instincts.
+Strong foundations leave room for judgment. I look for talented leaders with sharp taste, give them room to bring their own flavor, and get out of the way.
 
 ### Transparency
 Heading: Work through the *mud* together.
-Titles don't ship great products. I lead side by side with the team, working through hard problems openly and keeping the momentum real.
+Titles don't ship good work. I stay close to the craft, work through hard problems in the open, and keep momentum honest.
 
 ### Curiosity
 Heading: Build for how it *feels*.
-Scale only matters if people love what we ship. I build teams that experiment freely and enjoy the work, because that energy always drives better outcomes.
+Scale only matters if the work still has a pulse. I create environments where the team can experiment openly and enjoy the process of creation.
 
 ## Under the Hood
 Eyebrow: Under the Hood
 Heading: Anyone can *generate*, but not everyone can *create*.
 
-What better way to showcase systems thinking than showcasing it. I set the direction and guided the build with AI rather than hand-coding every line myself, using a Swiss-inspired grid and plain rules that keep each page honest before it ships.
+To capture this intent, I set the direction and guided the build with AI rather than hand-coding every line. I defined a Swiss-inspired grid, an illustration and shape system, and plain rules that keep each page honest before it ships.
 
-Checks catch spacing, contrast, and layout drift automatically, and any exceptions stay visible instead of disappearing quietly. When people talk about encoding craft, this is the simplest way to do it without losing individual or brand flavor.
+Checks catch spacing, contrast, and layout drift automatically, and any exceptions stay visible instead of disappearing quietly. When people talk about encoding craft, this is the simplest way to do it without losing quality.
 
 ### 01 / Layout
-Heading: Encode the *constraints* before anyone builds.
-Good structure keeps a product calm. Every page shares the same 12-column rhythm, giving big visuals room to breathe on a desktop monitor and folding down cleanly on a phone without losing the plot.
+Heading: Define the creative *foundation*.
+Every page shares the same 12-column grid system. Big visuals get room to breathe on desktop, and the layout adapts on mobile to better fit the form factor, including the content.
 
-### 02 / Theme
-Heading: Define *intent*, not hex codes.
-Hardcoded styles break the moment a product scales. Every surface, border, and piece of type pulls from a small set of semantic roles instead. Flip between dark and light below to see the entire system adapt together while keeping readability intact.
+### 02 / Expression
+Heading: Codify the *intent*.
+Scaling intent is the way forward in an agentic format. Theming is one way to capture brand intent, pairing directly with semantic roles or shared meaning. I've defined a headless system called Opal, where each of my personal sites applies its own flavor.
 
-### 03 / Expression
-Heading: Hold the structure steady so the *brand* never flattens.
-Left unchecked, systems and models sand everything down to the same average. Each case study here shares the same underlying layout and typography while carrying the distinct color and energy of its brand.
+### 03 / Craft
+Heading: Structure alone produces *forgettable* software.
+Turning what we believe is good into repeatable patterns expands design systems into platform design. I blended an editorial format with abstract visuals and textures to amplify concepts where a visual didn't exist.
 
-### 04 / Craft
-Heading: Turn *intuition* into repeatable craft.
-Structure alone produces forgettable software. Layering light glass over quiet linework, sharp corners, and calm play-once motion encodes warmth and tactile depth directly into the components, without getting in the way of reading.
+### 04 / Guardrails
+Heading: Encoded *standards* show up as guardrails.
+When output moves fast, quality can't rely on memory or manual policing. Six automatic checks verify contrast, links, articles, mobile editing, and motion rules before anything goes live.
 
-### 05 / Guardrails
-Heading: Bake *standards* in so quality scales with speed.
-When output is fast, quality cannot rely on memory or manual policing. Before any update goes live, six automatic checks verify contrast, links, articles, mobile editing, and motion rules so broken work never ships. Turn off any check below to see how a tripped rule pauses a release.
-
-### 06 / Surfaces
-Heading: One architecture, *dynamic* across every surface.
-When content, structure, and standards are cleanly separated, the same source compiles naturally for wherever it lands: a full spread on desktop, a tighter read on mobile, a quiet article layout, or structured plain text for AI tools.
+### 05 / Surfaces
+Heading: One source for every *surface*.
+Separating content, structure, and standards lets one source adapt wherever it lands: a full spread on desktop, a tighter read on mobile, a quiet article layout, or plain text for AI tools. Deterministic pipelines let me write content once and reach multiple form factors and audiences.

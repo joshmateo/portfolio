@@ -83,13 +83,13 @@
     --cs-brand-accent-ink: var(--brand-amplify-ink);
   }
 
-  /* Scope Expression brand overrides strictly to affected stack layers (03 -> 04 -> 06 + upstream conduits) and the 03 Expression preview */
+  /* Scope Expression brand overrides strictly to affected stack layers (02 -> 03 -> 05 + upstream conduits) and the 02 Expression preview */
+  .cs-modal .cs-svg .cs-layer[data-cs-layer="2"],
   .cs-modal .cs-svg .cs-layer[data-cs-layer="3"],
-  .cs-modal .cs-svg .cs-layer[data-cs-layer="4"],
-  .cs-modal .cs-svg .cs-layer[data-cs-layer="6"],
+  .cs-modal .cs-svg .cs-layer[data-cs-layer="5"],
+  .cs-modal .cs-svg #cs-conduit-2-3,
   .cs-modal .cs-svg #cs-conduit-3-4,
   .cs-modal .cs-svg #cs-conduit-4-5,
-  .cs-modal .cs-svg #cs-conduit-5-6,
   .cs-modal #cs-brand-tabs,
   .cs-modal #cs-brand-specimen {
     --cs-accent: var(--cs-brand-accent);
@@ -323,7 +323,7 @@
     transform: translateY(-2px);
   }
 
-  .cs-svg.is-blocked .cs-layer[data-cs-layer="6"] {
+  .cs-svg.is-blocked .cs-layer[data-cs-layer="5"] {
     opacity: 0.26 !important;
   }
 
@@ -332,12 +332,11 @@
     opacity: 0.96 !important;
   }
 
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="6"] { transform: translateY(290px); }
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="5"] { transform: translateY(174.5px); }
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="4"] { transform: translateY(58px); }
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="3"] { transform: translateY(-62px); }
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="2"] { transform: translateY(-176.5px); }
-  .cs-svg.is-collapsed .cs-layer[data-cs-layer="1"] { transform: translateY(-292.5px); }
+  .cs-svg.is-collapsed .cs-layer[data-cs-layer="5"] { transform: translateY(278px); }
+  .cs-svg.is-collapsed .cs-layer[data-cs-layer="4"] { transform: translateY(138.5px); }
+  .cs-svg.is-collapsed .cs-layer[data-cs-layer="3"] { transform: translateY(-4px); }
+  .cs-svg.is-collapsed .cs-layer[data-cs-layer="2"] { transform: translateY(-138px); }
+  .cs-svg.is-collapsed .cs-layer[data-cs-layer="1"] { transform: translateY(-272.5px); }
 
   .cs-svg.is-collapsed .cs-plinth-shadow {
     opacity: 0;
@@ -360,30 +359,27 @@
     pointer-events: none;
   }
 
-  /* LLMS.TXT Mode — strip visual UI layers (01-04) & center pure Guardrails (01) + Surfaces (02) */
+  /* LLMS.TXT Mode — strip visual UI layers (01-03) & center pure Guardrails (01) + Surfaces (02) */
   .cs-modal.is-llms-mode .cs-layer[data-cs-layer="1"],
   .cs-modal.is-llms-mode .cs-layer[data-cs-layer="2"],
   .cs-modal.is-llms-mode .cs-layer[data-cs-layer="3"],
-  .cs-modal.is-llms-mode .cs-layer[data-cs-layer="4"],
   .cs-modal.is-llms-mode .cs-conduit[data-cs-conduit="1"],
   .cs-modal.is-llms-mode .cs-conduit[data-cs-conduit="2"],
   .cs-modal.is-llms-mode .cs-conduit[data-cs-conduit="3"],
-  .cs-modal.is-llms-mode .cs-conduit[data-cs-conduit="4"],
   .cs-modal.is-llms-mode .cs-plinth-shadow {
     opacity: 0 !important;
     pointer-events: none;
   }
 
+  .cs-modal.is-llms-mode .cs-svg:not(.is-collapsed) .cs-layer[data-cs-layer="4"],
   .cs-modal.is-llms-mode .cs-svg:not(.is-collapsed) .cs-layer[data-cs-layer="5"],
-  .cs-modal.is-llms-mode .cs-svg:not(.is-collapsed) .cs-layer[data-cs-layer="6"],
-  .cs-modal.is-llms-mode .cs-svg:not(.is-collapsed) .cs-conduit[data-cs-conduit="5"] {
-    transform: translateY(224px);
+  .cs-modal.is-llms-mode .cs-svg:not(.is-collapsed) .cs-conduit[data-cs-conduit="4"] {
+    transform: translateY(216px);
   }
 
   .cs-modal.is-llms-mode #layer-1,
   .cs-modal.is-llms-mode #layer-2,
   .cs-modal.is-llms-mode #layer-3,
-  .cs-modal.is-llms-mode #layer-4,
   .cs-modal.is-llms-mode [data-cs-gate="1"],
   .cs-modal.is-llms-mode [data-cs-gate="2"],
   .cs-modal.is-llms-mode [data-cs-gate="4"],

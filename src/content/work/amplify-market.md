@@ -19,7 +19,7 @@ heroLogoW: 120
 heroLogoH: 30
 label: "Amplify Market"
 posterName: "Amplify Market"
-posterDesc: "Empowering a shared learning platform for teachers."
+posterDesc: "A shared platform for education built for a digital-first era."
 posterLogoW: 120
 posterLogoH: 30
 logoInk: "dark"
