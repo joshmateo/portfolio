@@ -216,16 +216,22 @@ function buildLlmsTxt(siteData) {
   if (person.jobTitle || person.worksFor?.name) {
     lines.push(`- **Current Role:** ${person.jobTitle}${person.worksFor?.name ? ` at ${person.worksFor.name}` : ''}`);
   }
-  lines.push('- **Career Arc:** Netflix · Spotify · Square · Amplify · The Barbarian Group');
+  lines.push(`- **Career Arc:** ${site.careerArc || 'Netflix · Spotify · Square · Amplify · Barbarian'}`);
   if (Array.isArray(person.knowsAbout) && person.knowsAbout.length > 0) {
     lines.push(`- **Core Expertise:** ${person.knowsAbout.join(', ')}`);
   }
   lines.push('');
 
   lines.push('## Leadership Approach', '');
-  lines.push('- **Skip the rulebooks:** Strong foundations should create freedom, not bureaucracy. Hire experts with sharp taste, give them room to bring their own flavor, and trust their instincts.');
-  lines.push('- **Work through the mud together:** Titles do not ship great products. Lead side by side with the team, working through hard problems openly and keeping momentum real.');
-  lines.push('- **Build for how it feels:** Scale only matters if people love what ships. Build teams that experiment freely and enjoy the work, because that energy drives better outcomes.');
+  if (Array.isArray(site.approachTenets) && site.approachTenets.length > 0) {
+    for (const t of site.approachTenets) {
+      lines.push(`- **${t.heading}:** ${t.copy}`);
+    }
+  } else {
+    lines.push('- **Skip the rulebooks:** Strong foundations should create freedom, not bureaucracy. I hire experts with sharp taste, give them room to bring their own flavor, and trust their instincts.');
+    lines.push("- **Work through the mud together:** Titles don't ship great products. I lead side by side with the team, working through hard problems openly and keeping the momentum real.");
+    lines.push('- **Build for how it feels:** Scale only matters if people love what we ship. I build teams that experiment freely and enjoy the work, because that energy always drives better outcomes.');
+  }
   lines.push('');
 
   lines.push('## Pages', '');

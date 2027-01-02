@@ -137,9 +137,13 @@ function createEditorialComponents({ siteData }) {
       let textHtml = textMatch ? textMatch[1].trim() : '';
       let mediaHtml = mediaMatch ? mediaMatch[1].trim() : '';
 
-      // Deterministically condense multi-paragraph spreads for mobile (desktop copy unchanged)
+      // Deterministically condense multi-paragraph spreads for mobile (or apply explicit mobile-summary override)
+      const explicitMobile = attrs['mobile-summary'] ? String(attrs['mobile-summary']).trim() : '';
       const bodyParas = [...textHtml.matchAll(/<p class="editorial-body">([\s\S]*?)<\/p>/g)].map((m) => stripTagsPlain(m[1]));
-      if (bodyParas.length > 1) {
+      if (explicitMobile && bodyParas.length > 0) {
+        textHtml = textHtml.replace(/class="editorial-body"/g, 'class="editorial-body case-desktop-p"')
+          + `\n          <p class="editorial-body case-mobile-summary">${escapeHtml(explicitMobile)}</p>`;
+      } else if (bodyParas.length > 1) {
         const res = condenseCaseParagraphs(bodyParas);
         const mobileText = res.text || bodyParas[0];
         textHtml = textHtml.replace(/class="editorial-body"/g, 'class="editorial-body case-desktop-p"')

@@ -8,7 +8,16 @@ import { ROOT, SRC, PUBLIC, DIST, read, write, escapeHtml } from './compiler/uti
 import { buildCss } from './compiler/tokens.mjs';
 import { renderTemplate, createRegistry } from './compiler/components.mjs';
 import { injectMobileEnhancements } from './compiler/condenser.mjs';
-import { parseFrontmatter, loadWritingArticles, loadLabs } from './compiler/content.mjs';
+import { parseFrontmatter, loadSiteContent, loadWritingArticles, loadLabs } from './compiler/content.mjs';
+import {
+  renderInlineMarkdown,
+  compileCaseStudyMarkdown,
+  compile404Markdown,
+  injectHomeContent,
+  injectAboutContent,
+  injectLabsArchiveContent,
+  injectLabStudyNotes,
+} from './compiler/markdown.mjs';
 import {
   buildSitemap,
   buildRobots,
@@ -117,7 +126,7 @@ function routeStyleForPage(key, projectSlugs, articleSlugs) {
   return null;
 }
 
-function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, totalItems) {
+function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, totalItems, archiveMeta = {}) {
   const startIdx = (pageNum - 1) * WRITING_PER_PAGE;
   const cards = pageItems
     .map((item) => {
@@ -144,13 +153,20 @@ function buildWritingArchiveTemplate(pageKey, pageItems, pageNum, totalPages, to
         </nav>`
     : '';
 
+  const eyebrow = archiveMeta.eyebrow || 'Archive / Writing & Speaking';
+  const headingLead = archiveMeta.headingLead || 'Writing &';
+  const headingEm = archiveMeta.headingEm || 'Speaking';
+  const subheadHtml = archiveMeta.subhead
+    ? renderInlineMarkdown(archiveMeta.subhead)
+    : 'Notes on design systems, brand-to-product craft, and leading teams at scale. <a href="/rss.xml">Subscribe via RSS</a>.';
+
   return `<ui-layout page="${escapeHtml(pageKey)}" mode="custom" active="writing">
   <header class="case-header">
     <div class="frame grid-12">
-      <p class="case-header-eyebrow">Archive / Writing &amp; Speaking</p>
+      <p class="case-header-eyebrow">${escapeHtml(eyebrow)}</p>
       <div class="case-header-title">
-        <h1 class="case-display">Writing &amp; <em>Speaking</em></h1>
-        <p class="case-subhead">Notes on design systems, brand-to-product craft, and leading teams at scale. <a href="/rss.xml">Subscribe via RSS</a>.</p>
+        <h1 class="case-display">${escapeHtml(headingLead)} <em>${escapeHtml(headingEm)}</em></h1>
+        <p class="case-subhead">${subheadHtml}</p>
       </div>
     </div>
   </header>
@@ -274,11 +290,11 @@ function ensureDevSymlink(target, linkPath) {
 
 function build({ dev = false, quiet = false } = {}) {
   const tokens = JSON.parse(read('src/tokens.json'));
-  const rawSiteData = JSON.parse(read('src/data/site.json'));
+  const { rawSiteData, contentDocs, caseStudies } = loadSiteContent();
 
   // 1. Auto-discover folder-based articles (src/content/writing/<slug>/) and labs (src/labs/<slug>/)
   const discoveredArticles = loadWritingArticles(rawSiteData);
-  const discoveredLabs = loadLabs(rawSiteData);
+  const discoveredLabs = loadLabs(rawSiteData, contentDocs.labs);
   const publicLabs = discoveredLabs.filter((l) => !l.noindex);
 
   const defaultOg = rawSiteData.site?.defaultWritingOg || {
@@ -288,7 +304,7 @@ function build({ dev = false, quiet = false } = {}) {
     ogImageAlt: `${rawSiteData.site?.name || 'Josh Mateo'} portfolio cover`,
   };
 
-  // Merge external speaking/writing entries from site.json with discovered folder articles
+  // Merge external speaking/writing entries from site.md with discovered folder articles
   const mergedWriting = [
     ...(rawSiteData.writing || []),
     ...discoveredArticles
@@ -338,14 +354,46 @@ function build({ dev = false, quiet = false } = {}) {
   // Build merged pages registry (single source of truth)
   const mergedPages = { ...rawSiteData.pages };
   const pageSources = new Map();
+  const caseStudyByKey = new Map(caseStudies.map((cs) => [cs.pageKey, cs]));
 
   for (const [key, meta] of Object.entries(rawSiteData.pages)) {
-    pageSources.set(key, { kind: 'static', srcRel: `src/pages/${meta.output}`, isLab: false });
+    if (key === 'index' && contentDocs.home) {
+      pageSources.set(key, {
+        kind: 'content-slot',
+        srcRel: 'src/content/home.md',
+        html: injectHomeContent(read('src/pages/index.html'), contentDocs.home, rawSiteData.projects),
+        isLab: false,
+      });
+    } else if (key === 'about' && contentDocs.about) {
+      pageSources.set(key, {
+        kind: 'content-slot',
+        srcRel: 'src/content/about.md',
+        html: injectAboutContent(read('src/pages/about.html'), contentDocs.about),
+        isLab: false,
+      });
+    } else if (key === '404' && contentDocs.notFound) {
+      pageSources.set(key, {
+        kind: 'markdown-page',
+        srcRel: 'src/content/404.md',
+        html: compile404Markdown(contentDocs.notFound.data, contentDocs.notFound.body),
+        isLab: false,
+      });
+    } else if (caseStudyByKey.has(key)) {
+      const cs = caseStudyByKey.get(key);
+      pageSources.set(key, {
+        kind: 'case-study',
+        srcRel: cs.sourcePath,
+        html: compileCaseStudyMarkdown(cs.frontmatter, cs.body),
+        isLab: false,
+      });
+    } else {
+      pageSources.set(key, { kind: 'static', srcRel: `src/pages/${meta.output}`, isLab: false });
+    }
   }
 
   for (const article of discoveredArticles) {
     if (mergedPages[article.slug]) {
-      throw new Error(`Duplicate page key "${article.slug}" between src/data/site.json and ${article.sourcePath}`);
+      throw new Error(`Duplicate page key "${article.slug}" between site pages and ${article.sourcePath}`);
     }
     mergedPages[article.slug] = article.pageMeta;
     pageSources.set(article.slug, {
@@ -387,7 +435,14 @@ function build({ dev = false, quiet = false } = {}) {
     pageSources.set(pageKey, {
       kind: 'generated',
       srcRel: `<generated:${output}>`,
-      html: buildWritingArchiveTemplate(pageKey, slice, p, totalWritingPages, archiveWriting.length),
+      html: buildWritingArchiveTemplate(
+        pageKey,
+        slice,
+        p,
+        totalWritingPages,
+        archiveWriting.length,
+        rawSiteData.site.writingArchive || {}
+      ),
       isLab: false,
     });
   }
@@ -407,7 +462,9 @@ function build({ dev = false, quiet = false } = {}) {
 
   if (fs.existsSync(customLabsHtmlPath)) {
     const rawCustomLabs = fs.readFileSync(customLabsHtmlPath, 'utf8');
-    const { data: labsFm, body: labsBody } = parseFrontmatter(rawCustomLabs, 'src/labs/index.html');
+    const { data: rawLabsFm, body: labsBody } = parseFrontmatter(rawCustomLabs, 'src/labs/index.html');
+    const labsFm = { ...rawLabsFm, ...(contentDocs.labs?.data || {}) };
+    const hydratedLabsBody = injectLabsArchiveContent(labsBody.trim(), contentDocs.labs);
     const hasHomeCss = fs.existsSync(customLabsCssPath);
     const hasHomeJs = fs.existsSync(customLabsJsPath);
     const rawHomeCss = hasHomeCss ? fs.readFileSync(customLabsCssPath, 'utf8') : '';
@@ -443,7 +500,7 @@ function build({ dev = false, quiet = false } = {}) {
     pageSources.set('labs-index', {
       kind: 'labs-home',
       srcRel: 'src/labs/index.html',
-      html: labsBody.trim(),
+      html: hydratedLabsBody,
       isLab: true,
       labsHome: {
         hasCss: hasHomeCss,
@@ -491,7 +548,7 @@ function build({ dev = false, quiet = false } = {}) {
     pageSources.set(pageKey, {
       kind: 'lab',
       srcRel: `src/labs/${lab.slug}/index.html`,
-      html: lab.body,
+      html: injectLabStudyNotes(lab.body, lab.dossier),
       lab,
       isLab: true,
     });
@@ -542,12 +599,12 @@ function build({ dev = false, quiet = false } = {}) {
     validRoutes.add(`/${p.output}`);
   }
 
-  // Ensure every template in src/pages/ is registered in src/data/site.json
+  // Ensure every template in src/pages/ is registered in src/content/
   const registeredStaticOutputs = new Set(Object.values(rawSiteData.pages).map((p) => p.output));
   for (const rel of walkHtml(path.join(SRC, 'pages'))) {
     if (!registeredStaticOutputs.has(rel)) {
       throw new Error(
-        `Unregistered template src/pages/${rel} (add an entry with output "${rel}" to src/data/site.json or move articles into src/content/writing/)`
+        `Unregistered template src/pages/${rel} (add a content entry with output "${rel}" under src/content/)`
       );
     }
   }
@@ -566,6 +623,9 @@ function build({ dev = false, quiet = false } = {}) {
   for (const [key, meta] of pageEntries) {
     const srcInfo = pageSources.get(key);
     const srcHtml = srcInfo.kind === 'static' ? read(srcInfo.srcRel) : srcInfo.html;
+    for (const sm of srcHtml.matchAll(/<!--SLOT:([a-zA-Z0-9_-]+)-->/g)) {
+      allPageErrors.push(`${srcInfo.srcRel}: unreplaced content slot "<!--SLOT:${sm[1]}-->"`);
+    }
     const declaredPage = srcHtml.match(/<ui-layout\b[^>]*\bpage="([^"]+)"/)?.[1];
     if (declaredPage !== key) {
       allPageErrors.push(

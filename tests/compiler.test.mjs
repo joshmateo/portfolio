@@ -3,8 +3,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderTemplate, createRegistry } from '../compiler/components.mjs';
 import { resolveThemeValue, contrastRatio, minifyCss, validateCssCustomProperties, validateRouteCss, buildCss } from '../compiler/tokens.mjs';
-import { extractArticleCopyText, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads, findOpalPreloadIssues, findRectReadsInRaf, collectSvgClasses, findSvgTransformBoxGaps, validateSourceConstraints } from '../compiler/gates.mjs';
-import { parseFrontmatter } from '../compiler/content.mjs';
+import { extractArticleCopyText, validateVerbatimArticles, validateOutput, validateLabCss, validateSocialMetadata, validateLearnedConstraints, findRootScrollbarRules, findMissingLabPreloads, findOpalPreloadIssues, findRectReadsInRaf, collectSvgClasses, findSvgTransformBoxGaps, validateSourceConstraints } from '../compiler/gates.mjs';
+import { parseFrontmatter, loadSiteContent } from '../compiler/content.mjs';
+import { readImageDimensions, renderInlineMarkdown, compileArticleMarkdown, compileCaseStudyMarkdown } from '../compiler/markdown.mjs';
+import { injectMobileEnhancements } from '../compiler/condenser.mjs';
 import { buildRss, buildRobots, buildSitemap, buildLlmsFullTxt } from '../compiler/seo.mjs';
 import { CATALOG_PATH, buildSystemCatalog } from '../.agents/skills/portfolio-design-system/scripts/sync-catalog.mjs';
 
@@ -1017,3 +1019,161 @@ describe('[data-unmanaged] escape hatch', () => {
   });
 });
 
+describe('Markdown Content CMS (src/content/*.md)', () => {
+  it('parses nested YAML maps, lists of maps, and multiline block scalars in parseFrontmatter()', () => {
+    const raw = `---
+name: "Josh Mateo"
+hero:
+  line1: "Shaping the"
+  archWord: "architecture"
+nav:
+  - id: work
+    label: "Work"
+  - id: about
+    label: "About"
+summary: >-
+  First folded line
+  and second line.
+---
+Body prose.
+`;
+    const { data, body } = parseFrontmatter(raw, 'sample.md');
+    assert.equal(data.name, 'Josh Mateo');
+    assert.deepEqual(data.hero, { line1: 'Shaping the', archWord: 'architecture' });
+    assert.deepEqual(data.nav, [
+      { id: 'work', label: 'Work' },
+      { id: 'about', label: 'About' },
+    ]);
+    assert.equal(data.summary, 'First folded line and second line.');
+    assert.equal(body.trim(), 'Body prose.');
+  });
+
+  it('auto-detects PNG, JPEG, GIF, WebP, and SVG dimensions from public/media/', () => {
+    assert.deepEqual(readImageDimensions('/media/cover.png'), { width: 1024, height: 576 });
+    assert.deepEqual(readImageDimensions('/media/writing/blending-brand-and-product/02-hawkins-config.jpg'), { width: 1600, height: 900 });
+    assert.deepEqual(readImageDimensions('/media/square/09-Add-To-Cart.gif'), { width: 1280, height: 900 });
+    assert.deepEqual(readImageDimensions('/media/home/spotify-02.webp'), { width: 2368, height: 1332 });
+    assert.deepEqual(readImageDimensions('/media/logos/spotify.svg'), { width: 512, height: 123 });
+  });
+
+  it('renders inline Markdown across em, serif-em, kw-callout, and external/internal links', () => {
+    assert.equal(
+      renderInlineMarkdown('Brand & *product* with **craft** and [Medium ↗](https://example.com) or [About](/about.html).'),
+      'Brand &amp; <em>product</em> with <strong>craft</strong> and <a href="https://example.com" target="_blank" rel="noopener noreferrer">Medium ↗</a> or <a href="/about.html">About</a>.'
+    );
+    assert.equal(
+      renderInlineMarkdown('Anyone can *generate*.', { emMode: 'serif-em' }),
+      'Anyone can <em class="serif-em">generate</em>.'
+    );
+    assert.equal(
+      renderInlineMarkdown('Skip the *rulebooks*.', { emMode: 'kw-callout' }),
+      'Skip the <span class="kw-callout">rulebooks</span>.'
+    );
+  });
+
+  it('compiles case study Markdown preserving inline <em> in lead, {bleed} gallery boundaries, and Mobile: overrides', () => {
+    const md = `
+## 01 / Context
+Lead: Extending inventory *online* for sellers.
+
+### Spread: Research {align=left}
+Heading: Selling without friction.
+Mobile: Custom short mobile summary override.
+
+First desktop paragraph with details.
+
+Second desktop paragraph with details.
+
+![Cover](/media/cover.png){fig="FIG. 01"}
+
+### Gallery {cols=2}
+![One](/media/home/square.webp){fig="FIG. 02A"}
+![Two](/media/home/amplify.webp){fig="FIG. 02B"}
+
+![Full Bleed](/media/home/spotify-02.webp){bleed}
+`;
+    const uiHtml = compileCaseStudyMarkdown({ slug: 'square', headline: 'Test' }, md);
+    assert.ok(uiHtml.includes('lead="Extending inventory <em>online</em> for sellers."'));
+    assert.ok(uiHtml.includes('mobile-summary="Custom short mobile summary override."'));
+    // {bleed} image must sit outside <ui-media-grid>
+    const afterGrid = uiHtml.split('</ui-media-grid>')[1] || '';
+    assert.ok(afterGrid.includes('<ui-media bleed="true" src="/media/home/spotify-02.webp" width="2368" height="1332" alt="Full Bleed" />'));
+  });
+
+  it('compiles article Markdown with auto image dimensions, notes, quotes, lists, and diagrams', () => {
+    const md = `
+![Cover alt](/media/cover.png "Visible caption"){wide hero}
+
+::note[Originally on [Medium ↗](https://medium.com).]
+
+Opening paragraph with *emphasis*.
+
+> A clear point of view scales.
+
+## First Section
+
+1. Point one
+2. Point two
+`;
+    const out = compileArticleMarkdown(md, 'demo-post');
+    assert.ok(out.includes('<ui-article-figure wide="true" priority="high" src="/media/cover.png" width="1024" height="576" caption="Visible caption" alt="Cover alt" />'));
+    assert.ok(out.includes('<p class="article-note">Originally on <a href="https://medium.com" target="_blank" rel="noopener noreferrer">Medium ↗</a>.</p>'));
+    assert.ok(out.includes('<ui-article-quote>\n    A clear point of view scales.\n  </ui-article-quote>'));
+    assert.ok(out.includes('<ui-article-section heading="First Section">'));
+    assert.ok(out.includes('<ol>\n      <li>Point one</li>\n      <li>Point two</li>\n    </ol>'));
+  });
+
+  it('treats verbatimSha256 as opt-in and warn-only by default (never blocking casual edits)', () => {
+    const html = '<main><article class="article-body"><p>Edited prose with <a href="https://example.com/orig">orig</a>.</p></article></main>';
+    // 1. Omitted verbatimSha256: zero errors, zero warnings
+    const unlocked = validateVerbatimArticles(
+      { articles: [{ slug: 'post', externalHref: 'https://example.com/orig', verbatimSha256: '' }] },
+      { post: html },
+      { quiet: true }
+    );
+    assert.equal(unlocked.warnings.length, 0);
+
+    // 2. Drifted verbatimSha256: returns warning without throwing by default
+    const drifted = validateVerbatimArticles(
+      { articles: [{ slug: 'post', externalHref: 'https://example.com/orig', verbatimSha256: 'deadbeef' }] },
+      { post: html },
+      { quiet: true }
+    );
+    assert.equal(drifted.warnings.length, 1);
+    assert.match(drifted.warnings[0], /prose differs from opt-in verbatimSha256 lock/);
+
+    // 3. Explicit strict mode throws
+    assert.throws(
+      () =>
+        validateVerbatimArticles(
+          { articles: [{ slug: 'post', externalHref: 'https://example.com/orig', verbatimSha256: 'deadbeef' }] },
+          { post: html },
+          { strict: true, quiet: true }
+        ),
+      /Verbatim article lint failed/
+    );
+  });
+
+  it('honors data-mobile-summary overrides and never throws on short/casual prose in injectMobileEnhancements()', () => {
+    const indexHtml = '<p class="cs-lead">Short casual punchline.</p><p class="cs-chap-copy" data-mobile-summary="Hand-tuned summary.">Long desktop chapter explanation.</p>';
+    const enhanced = injectMobileEnhancements(indexHtml, 'index');
+    assert.ok(enhanced.includes('<p class="cs-lead cs-mobile-summary">Short casual punchline.</p>'));
+    assert.ok(enhanced.includes('<p class="cs-chap-copy cs-mobile-summary">Hand-tuned summary.</p>'));
+  });
+
+  it('rejects unreplaced <!--SLOT:*--> placeholders in validateOutput() and loads full site content', () => {
+    const validRoutes = new Set(['/']);
+    const slotHtml = `<!DOCTYPE html><html><head>
+      <link rel="stylesheet" href="/styles/main.css?v=m1">
+      <script src="/scripts/core.js?v=c1" defer></script>
+    </head><body><main id="main"><h1>Home</h1><!--SLOT:missing-copy--></main></body></html>`;
+    assert.throws(
+      () => validateOutput(slotHtml, 'index.html', validRoutes, ['/styles/main.css?v=m1'], ['/scripts/core.js?v=c1'], ''),
+      /unreplaced content slot "<!--SLOT:missing-copy-->"/
+    );
+
+    const { rawSiteData, caseStudies } = loadSiteContent();
+    assert.equal(rawSiteData.site.name, 'Josh Mateo');
+    assert.equal(caseStudies.length, 3);
+  });
+});

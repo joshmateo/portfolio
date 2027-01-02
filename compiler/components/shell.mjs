@@ -406,7 +406,7 @@ function createShellComponents({ siteData, cssHash, jsHashes, themeColors = { in
     layout(attrs, slot) {
       const pageKey = attrs.page;
       const pageMeta = pages[pageKey];
-      if (!pageMeta) throw new Error(`Missing page metadata for "${pageKey}" in site.json`);
+      if (!pageMeta) throw new Error(`Missing page metadata for "${pageKey}" under src/content/`);
 
       const isCustom = attrs.mode === 'custom';
       const active = attrs.active || '';

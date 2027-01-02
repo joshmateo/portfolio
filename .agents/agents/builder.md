@@ -62,14 +62,14 @@ Opal is headless: semantic HTML, ARIA, keyboard and focus mechanics, `data-*` st
 3. **Voice & Verbatim Integrity:**
    - Write in Josh's warm, plain-English voice grounded in craft and people (never compiler or whitepaper jargon).
    - Always use **Article** (never "Essay") in UI copy and metadata.
-   - Zero em-dashes (`—`) in site UI copy or `src/data/site.json`.
-   - **Never rewrite, paraphrase, or edit prose** inside `verbatimSha256`-locked syndicated articles (`src/content/writing/*/index.html`), and never alter `<figcaption>` text on locked articles.
+   - Zero em-dashes (`—`) in site UI copy or `src/content/site.md`.
+   - Preserve prose inside opt-in `verbatimSha256`-locked syndicated articles (`src/content/writing/*/index.md`) unless the user explicitly asks to edit them (run `npm run content:rehash` if updating a locked article).
 4. **Layout, Assets & Mobile Grammar:**
-   - Use root-relative paths (`/media/...`, `/work/...`) with explicit `width`, `height`, and descriptive `alt` text on every image.
-   - Add `rel="noopener noreferrer"` on every `target="_blank"` link.
-   - Preserve `white-space: nowrap` classes on split decorated words, `data-carousel="rail"` on mobile horizontal snap rails, single-seam adjacent section dividers, and clean sentence grammar for `compiler/condenser.mjs` mobile summaries.
+   - Use root-relative paths (`/media/...`, `/work/...`) with descriptive `alt` text on every image (`compiler/markdown.mjs` auto-detects `width`/`height` from `public/`).
+   - Add `rel="noopener noreferrer"` on every `target="_blank"` link (automatic for external `[label](https://...)` Markdown links).
+   - Preserve `white-space: nowrap` classes on split decorated words, `data-carousel="rail"` on mobile horizontal snap rails, single-seam adjacent section dividers, and optional `Mobile:` summary overrides where helpful.
 5. **SEO & Redirects:**
-   - When renaming or moving any published route, add the old path to `legacyFrom` in `src/data/site.json` (never emit `noindex` on redirect stubs). Keep `title`, `description`, `ogTitle`, and `ogDescription` unique across indexed pages.
+   - When renaming or moving any published route, add the old path to `legacyFrom` in that page's `src/content/**/*.md` frontmatter (never emit `noindex` on redirect stubs). Keep `title`, `description`, `ogTitle`, and `ogDescription` unique across indexed pages.
 6. **Return Format:**
    - Reply concisely with bullets covering: (1) *Files changed*, (2) *Template / copy summary*, and (3) *Metadata, verbatim-lock, or redirect impacts for `lead`*.
 

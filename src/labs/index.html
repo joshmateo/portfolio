@@ -60,15 +60,15 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
       <aside class="dm-float-rail" data-dm-dossier aria-label="Laboratory Dossier and Study Index">
         <div class="dm-float-card dm-float-card--top">
           <header class="dm-grid-row dm-row-top">
-            <div class="dm-cell dm-cell--rail dm-big-num" data-dm-big-num>01</div>
+            <div class="dm-cell dm-cell--rail dm-big-num" data-dm-big-num><!--SLOT:labs-init-num--></div>
             <div class="dm-cell dm-cell--span2 dm-top-meta">
-              <h1 class="dm-panel-h1" data-dm-panel-h1>SCULPT</h1>
-              <span class="dm-top-domain" data-dm-domain>TOPOGRAPHY</span>
+              <h1 class="dm-panel-h1" data-dm-panel-h1><!--SLOT:labs-init-h1--></h1>
+              <span class="dm-top-domain" data-dm-domain><!--SLOT:labs-init-domain--></span>
             </div>
             <div class="dm-cell dm-top-status">
               <div class="dm-status-line">
                 <span class="dm-status-dot" data-dm-dot aria-hidden="true"></span>
-                <span data-dm-status>ACTIVE</span>
+                <span data-dm-status><!--SLOT:labs-init-status--></span>
               </div>
             </div>
           </header>
@@ -78,17 +78,12 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
               <span>NOTES</span>
             </div>
             <div class="dm-cell dm-cell--span2 dm-story-cell">
-              <p class="dm-dos-inquiry" data-dm-desc>
-                Life isn't truly flat. Inspired by the Japanese water patterns in traditional kimono textiles and the sleeves on my legs, this piece gives suspended contour lines real depth.
-              </p>
+              <p class="dm-dos-inquiry" data-dm-desc><!--SLOT:labs-init-desc--></p>
             </div>
             <div class="dm-cell dm-tools-cell">
               <span class="dm-micro-label">TOOLS INSIDE</span>
               <ul class="dm-tool-list" data-dm-tools>
-                <li>Home sculpture</li>
-                <li>Shape Depth 0..1.6</li>
-                <li>Multi-shape 1..6</li>
-                <li>Save + SVG</li>
+<!--SLOT:labs-init-tools-->
               </ul>
             </div>
           </div>
@@ -99,15 +94,15 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
             </div>
             <div class="dm-cell dm-spec-unit">
               <span class="dm-micro-label">ENGINE</span>
-              <strong data-dm-spec-0>3D Contours</strong>
+              <strong data-dm-spec-0><!--SLOT:labs-init-spec0--></strong>
             </div>
             <div class="dm-cell dm-spec-unit">
               <span class="dm-micro-label">SURFACE</span>
-              <strong data-dm-spec-1>Multi-Shape</strong>
+              <strong data-dm-spec-1><!--SLOT:labs-init-spec1--></strong>
             </div>
             <div class="dm-cell dm-spec-unit">
               <span class="dm-micro-label">RUNTIME</span>
-              <strong data-dm-fps>NO-COLLIDE 3D</strong>
+              <strong data-dm-fps><!--SLOT:labs-init-fps--></strong>
             </div>
           </div>
         </div>
@@ -168,4 +163,5 @@ tags: ["Glass","WebGL2","Swiss","Optics"]
 
     <div class="dm-cursor-tag" data-dm-float-tag aria-hidden="true">ENTER STUDY ↗</div>
   </section>
+  <!--SLOT:labs-dossier-json-->
 </ui-layout>
