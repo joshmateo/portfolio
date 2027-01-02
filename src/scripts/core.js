@@ -527,14 +527,30 @@
     }
   };
 
-  // 2. Dynamic tenure calculation (auto-updates from career start year)
+  // 2. Dynamic tenure & footer copyright range (auto-updates every year without rebuilds)
+  var nowYear = new Date().getFullYear();
   var tenureEls = document.querySelectorAll('[data-tenure-start]');
   if (tenureEls.length) {
-    var nowYear = new Date().getFullYear();
     tenureEls.forEach(function (el) {
       var start = parseInt(el.getAttribute('data-tenure-start'), 10);
       if (start && nowYear >= start) {
         el.textContent = (nowYear - start) + '+ Years';
+      }
+    });
+  }
+  var copyrightEls = document.querySelectorAll('[data-copyright-start]');
+  if (copyrightEls.length) {
+    copyrightEls.forEach(function (el) {
+      var start = parseInt(el.getAttribute('data-copyright-start'), 10);
+      if (!start) return;
+      var range = nowYear > start ? (start + '\u2013' + nowYear) : String(start);
+      var tag = (el.tagName || '').toLowerCase();
+      if (tag === 'svg') {
+        el.setAttribute('aria-label', 'Copyright Josh Mateo, ' + range + ', Seattle, WA');
+      } else if (tag === 'textpath') {
+        el.textContent = '\u00A9 JOSH MATEO \u00B7 ' + range + ' \u00B7 SEATTLE, WA \u00B7 \u00A9 JOSH MATEO \u00B7 ' + range + ' \u00B7 SEATTLE, WA \u00B7';
+      } else {
+        el.textContent = '\u00A9 Josh Mateo \u00B7 ' + range + ' \u00B7 Seattle, WA';
       }
     });
   }
