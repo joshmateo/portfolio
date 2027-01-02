@@ -135,7 +135,7 @@ node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs
 | `<ui-quote>` | slot | `class`, `kicker`, `variant` |
 | `<ui-rail>` | slot | *(none)* |
 | `<ui-split>` | slot | `class`, `label` |
-| `<ui-spread>` | slot | `align`, `class`, `heading`, `kicker` |
+| `<ui-spread>` | slot | `align`, `class`, `heading`, `kicker`, `mobile-summary` |
 | `<ui-spread-media>` | slot | *(none)* |
 | `<ui-spread-text>` | slot | *(none)* |
 | `<ui-square-editor>` | self-closing | `alt`, `fig` |
@@ -145,40 +145,57 @@ node .agents/skills/portfolio-design-system/scripts/sync-catalog.mjs
 
 ### Case Study Template Skeleton
 
-```html
-<ui-layout page="<slug>" headline="Case study headline with <em>emphasis</em>.">
-  <ui-overview num="00" label="Overview" lead="Short overview lead.">
-    <ui-col><p class="editorial-body">Context paragraph.</p></ui-col>
-    <ui-col><p class="editorial-body">Outcome paragraph.</p></ui-col>
-  </ui-overview>
+```markdown
+---
+slug: "<slug>"
+output: "work/<slug>.html"
+url: "/work/<slug>.html"
+tag: "Brand"
+figure: "04"
+years: "2024–2026"
+role: "Product Design Lead"
+responsibilities: "Strategy · Design Systems"
+scope: "Web · Mobile"
+headline: "Case study headline."
+title: "Case Study Title | Josh Mateo"
+ogDescription: "Concise OG summary."
+ogImage: "/media/cover.png"
+ogImageAlt: "Alt text for OG image"
+---
+## 00 / Overview
+Lead: Short overview lead with *emphasis*.
 
-  <ui-heading num="01" title="Context" lead="Chapter lead statement." />
+Left column paragraph.
 
-  <ui-spread align="left" kicker="Topic" heading="Spread heading.">
-    <ui-spread-text>
-      <p class="editorial-body">Body copy.</p>
-    </ui-spread-text>
-    <ui-spread-media>
-      <ui-media variant="inline" src="/media/..." width="1600" height="1000" fig="FIG. 01" alt="Descriptive alt text." />
-    </ui-spread-media>
-  </ui-spread>
+Right column paragraph.
 
-  <ui-media-grid cols="2" kicker="Explorations" intro="Optional intro copy.">
-    <ui-media variant="inline" src="/media/..." width="1280" height="900" fig="FIG. 02A" alt="First plate." />
-    <ui-media variant="inline" src="/media/..." width="1280" height="900" fig="FIG. 02B" alt="Second plate." />
-  </ui-media-grid>
+## 01 / Context
+Lead: Chapter lead statement.
 
-  <ui-index-grid cols="4" kicker="Key Takeaways">
-    <ui-index-item num="01 / Label">Takeaway summary.</ui-index-item>
-  </ui-index-grid>
+### Spread: Topic {align=left}
+Heading: Spread heading.
+Mobile: Optional explicit 1-sentence mobile summary.
 
-  <ui-quote>Pull quote text.</ui-quote>
-</ui-layout>
+Desktop paragraph one.
+
+Desktop paragraph two.
+
+![Descriptive alt text](/media/...){fig="FIG. 01"}
+
+### Gallery: Explorations {cols=2}
+Intro: Optional intro copy.
+![First plate](/media/...){fig="FIG. 02A"}
+![Second plate](/media/...){fig="FIG. 02B"}
+
+### Index: Key Takeaways {cols=4}
+- **01 / Label**: Takeaway summary.
+
+> “Pull quote text.”
 ```
 
-### Article Template Skeleton (`src/content/writing/<slug>/index.html`)
+### Article Markdown Skeleton (`src/content/writing/<slug>/index.md`)
 
-```html
+```markdown
 ---
 title: "Article Title"
 pageTitle: "Article Title | Josh Mateo"
@@ -194,20 +211,17 @@ description: "Unique meta description."
 ogTitle: "Article Title | Josh Mateo"
 ogDescription: "Unique OG description."
 ogImage: "/media/cover.png"
-ogImageWidth: 1344
-ogImageHeight: 756
 ogImageAlt: "Alt text for OG image"
 ---
-<ui-layout page="<slug>" active="writing">
-  <ui-article-figure wide="true" priority="high" src="/media/..." width="1200" height="700" alt="Hero illustration alt text." />
-  <ui-article-section>
-    <p>Opening paragraph.</p>
-  </ui-article-section>
-  <ui-article-section heading="Section Heading">
-    <p>Body paragraph.</p>
-  </ui-article-section>
-  <ui-article-quote>Highlighted callout.</ui-article-quote>
-</ui-layout>
+![Hero illustration alt text](/media/... "Optional visible caption"){wide hero}
+
+Opening paragraph.
+
+> Highlighted callout.
+
+## Section Heading
+
+Body paragraph.
 ```
 
 ## 4. Stylesheet Layer & Source Footprint

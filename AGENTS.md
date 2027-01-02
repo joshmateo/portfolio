@@ -6,15 +6,18 @@ This repository is the source of truth for **joshmateo.com**. Never edit compile
 
 ## 1. Authoritative Source Files
 - **Tokens:** `src/tokens.json` (33 primitive colors, 3 font stacks, typography/space/motion primitives, Ink/Paper polarity themes, 23 WCAG 2.2 AA contrast pairs per theme).
-- **Site Metadata:** `src/data/site.json` (core routes, `nav`/`footerNav`, case studies, external talks, default writing OG card, `legacyFrom` redirect maps).
-- **Folder-Based Writing:** `src/content/writing/<slug>/index.html` (single source of truth via frontmatter — metadata, `verbatimSha256` lock, tags, featured order — compiled to `/writing/<slug>.html`, `/writing/<slug>.md`, `/rss.xml`, and paginated `/writing/`).
-- **Isolated Labs:** `src/labs/<slug>/` (`index.html` with frontmatter + optional `lab.css` wrapped in `@layer labs` + optional route-scoped ES module `lab.js`, compiled to `/labs/<slug>/` with `/labs/index.html` compiling its isolated `labs-home.css` + `labs-home.js`).
-- **Styles:** Core `src/styles/{base,layout,components,utilities}.css` compiled into `styles/main.css?v=<hash>` (`<= 95 KB`), plus route-scoped `src/styles/routes/{home,about,case,article}.css` compiled into `styles/{home,about,case,article}.css?v=<hash>` (`<= 180 KB` combined per route), all strictly layered under `@layer opal, tokens, base, layout, components, utilities, labs;` (`opal` is `opal/structural.css`, lowest precedence).
-- **Page Templates:** `src/pages/**/*.html` using build-time `<ui-*>` components via the `compiler/components.mjs` barrel.
+- **Markdown Content CMS (`src/content/`):** Single human-editable source of truth for all site copy, SEO/OG metadata, and `legacyFrom` redirect maps (see [`src/content/README.md`](src/content/README.md)):
+  - `src/content/site.md` (global bio, `nav`/`footerNav`, external talks, `/writing/` header, default writing OG card).
+  - `src/content/{home,about,404,labs}.md` (Home + `#architecture` copy, About timeline/spreads, 404 copy, and Labs archive + per-study dossiers/notes).
+  - `src/content/work/<slug>.md` (case study metadata, Home poster row fields, and Markdown chapters/spreads/galleries/specimens, compiled to `/work/<slug>.html`).
+  - `src/content/writing/<slug>/index.md` (Markdown articles with frontmatter, auto-sized figures, optional opt-in `verbatimSha256` warning lock, tags, and featured order — compiled to `/writing/<slug>.html`, `/writing/<slug>.md`, `/rss.xml`, and paginated `/writing/`).
+- **Isolated Labs:** `src/labs/<slug>/` (`index.html` with frontmatter + optional `lab.css` wrapped in `@layer labs` + optional route-scoped ES module `lab.js`, compiled to `/labs/<slug>/` with `/labs/index.html` compiling its isolated `labs-home.css` + `labs-home.js` hydrated from `src/content/labs.md`).
+- **Styles:** Core `src/styles/{base,layout,components,utilities}.css` compiled into `styles/main.css?v=<hash>` (`<= 95 KB`), plus route-scoped `src/styles/routes/{home,about,case,article}.css` compiled into `styles/{home,about,case,article}.css?v=<hash>` (`<= 180 KB` combined per route), all strictly layered under `@layer opal, tokens, base, layout, components, utilities, labs;` (`opal` is `@joshmateo/opal/structural.css`, lowest precedence).
+- **Page Templates:** `src/pages/{index,about}.html` structural/SVG shells (injected via `<!--SLOT:*-->` markers from `src/content/{home,about}.md`) using build-time `<ui-*>` components via the `compiler/components.mjs` barrel.
 - **Runtime:** `src/scripts/` (`core.js` shared everywhere + route-scoped `home.js`, `about.js`, `case.js`, copied to `dist/scripts/`).
 - **Static Assets:** `public/` (`CNAME`, `public/media/`, `public/fonts/`, copied verbatim to `dist/`).
-- **Opal (headless core):** `opal/` (`OPAL.md` generated from `manifest.json`, `contract.json`, `structural.css`, `primitives/<name>/`, `tools/`, `test/`) plus `.agents/scope.json` role globs. See §5.
-- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `content.mjs`, `components.mjs` barrel over `components/{parser,shell,editorial,specimens}.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
+- **Opal (headless core):** `@joshmateo/opal` npm package (`node_modules/@joshmateo/opal/OPAL.md`, `contract.json`, `structural.css`, `primitives/<name>/`, `tools/`) plus `.agents/scope.json` role globs. See §5.
+- **Compiler:** `build.mjs` orchestrating `compiler/` (`tokens.mjs`, `content.mjs`, `markdown.mjs`, `rehash-content.mjs`, `components.mjs` barrel over `components/{parser,shell,editorial,specimens}.mjs`, `condenser.mjs`, `gates.mjs`, `seo.mjs`, `utils.mjs`).
 
 ---
 
@@ -22,11 +25,11 @@ This repository is the source of truth for **joshmateo.com**. Never edit compile
 Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exported by `compiler/components.mjs`) instead of copying raw HTML blocks across pages.
 
 ### Page & Layout
-- `<ui-layout page="..." mode="custom|case|article" active="...">` — page shell, `<head>`, JSON-LD, masthead (`site.json` `nav`), route-scoped CSS/JS links, and footer (`site.json` `footerNav`).
+- `<ui-layout page="..." mode="custom|case|article" active="...">` — page shell, `<head>`, JSON-LD, masthead (`site.md` `nav`), route-scoped CSS/JS links, and footer (`site.md` `footerNav`).
 - `<ui-overview>` / `<ui-heading>` / `<ui-split>` / `<ui-col>` / `<ui-rail>` — broadsheet chapter headers and 12-column editorial grids.
 
 ### Editorial & Media
-- `<ui-spread align="left|right" kicker="..." heading="...">` with `<ui-spread-text>` and `<ui-spread-media>` — case study and About spreads (auto-condenses multi-paragraph prose for mobile).
+- `<ui-spread align="left|right" kicker="..." heading="..." mobile-summary="...">` with `<ui-spread-text>` and `<ui-spread-media>` — case study and About spreads (auto-condenses multi-paragraph prose for mobile, or uses optional `Mobile:` / `mobile-summary` override).
 - `<ui-media>` — figure plate with explicit `width`/`height`, `loading`/`fetchpriority`, optional scroll viewport, and mobile asset curation.
 - `<ui-media-grid cols="2|3" inline="true|false">` — responsive gallery that automatically emits `data-carousel="rail"` on mobile (unless reduced to a single visible asset via `.mobile-single-media`).
 - `<ui-index-grid cols="2|3|4" variant="principles">` + `<ui-index-item>` — key takeaways, principles, and structured index grids (`cols="4"` and `variant="principles"` automatically emit `data-carousel="rail"`).
@@ -71,9 +74,9 @@ Always reuse or extend `<ui-*>` components in `compiler/components/` (re-exporte
 7. **Copy & Voice Standards:**
    - Write in Josh's warm, plain-English voice — grounded in craft and people, never compiler or whitepaper jargon.
    - Use **Article** (never "Essay") in all user-facing copy and metadata.
-   - Zero em-dashes (`—`) in site UI copy (exempts verbatim SHA-256 locked syndicated articles). Enforced by Gate 5.
-   - Mobile copy summaries on `about.html`, case studies, and `#architecture` must pass the deterministic grammar linter in `build.mjs`.
-8. **Canonical URLs, Permanent Redirect Registry & Robots Discipline:** Canonical case study slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`, and articles live under `/writing/*.html`. Never delete or rename a previously published URL without adding its old path to `legacyFrom` (array of historical paths) in `src/data/site.json` so `build.mjs` emits a static permanent redirect (`<link rel="canonical">` + `meta http-equiv="refresh" content="0"` + `window.location.replace`, **never** combined with `noindex` — enforced by `build.mjs`). Keep `robots.txt` open to AI crawlers (`User-agent: *`) while disallowing `/llms.txt`, `/llms-full.txt`, `/writing/*.md`, and `/rss.xml` for `User-agent: Googlebot` so machine-readable dumps and XML feeds do not trigger Search Console indexing warnings.
+   - Zero em-dashes (`—`) in site UI copy (`src/content/*.md`, exempting syndicated article prose). Enforced by Gate 5.
+   - Mobile copy summaries on `about.html`, case studies, and `#architecture` honor optional `Mobile:` overrides in `src/content/*.md` and auto-condense gracefully without failing CI on short/casual prose; `verbatimSha256` on syndicated articles is opt-in and warn-only (`npm run content:rehash` updates hashes).
+8. **Canonical URLs, Permanent Redirect Registry & Robots Discipline:** Canonical case study slugs are `/work/spotify-encore.html`, `/work/square-online-store.html`, and `/work/amplify-market.html`, and articles live under `/writing/*.html`. Never delete or rename a previously published URL without adding its old path to `legacyFrom` (array of historical paths) in the corresponding `src/content/**/*.md` frontmatter so `build.mjs` emits a static permanent redirect (`<link rel="canonical">` + `meta http-equiv="refresh" content="0"` + `window.location.replace`, **never** combined with `noindex` — enforced by `build.mjs`). Keep `robots.txt` open to AI crawlers (`User-agent: *`) while disallowing `/llms.txt`, `/llms-full.txt`, `/writing/*.md`, and `/rss.xml` for `User-agent: Googlebot` so machine-readable dumps and XML feeds do not trigger Search Console indexing warnings.
 9. **Multi-Viewport Collision Prevention & Fixed/Sticky Stage Rules (`CRITICAL_VIEWPORTS`):** Use `100dvh` with `100vh` fallbacks on full-viewport stages so iPadOS/iOS browser chrome never clips bottom controls; pair JS layout mode switches with `window.matchMedia(...)` (never raw `clientWidth` against CSS breakpoints, which diverges across `scrollbar-gutter: stable`); constrain sticky lab stages and right-rail stacks on short-landscape heights (`max-height: 860px` / `600px`) with `minmax(0, 1fr)` grid tracks rather than fixed `min-height` inflation; and keep every route clean across all 10 `CRITICAL_VIEWPORTS` in `tests/visual/helpers.mjs` (`1440×900`, `1280×720`, `1180×700`, `1025×660`, `1024×660`, `820×1180`, `768×1024`, `680×900`, `375×812`, `320×568`), enforced by `npm run test:a11y` in CI.
 
 ---

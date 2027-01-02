@@ -178,6 +178,27 @@ const STUDIES = [
   },
 ];
 
+(() => {
+  const el = typeof document !== 'undefined' ? document.getElementById('labs-dossier-data') : null;
+  if (!el) return;
+  try {
+    const items = JSON.parse(el.textContent || '[]');
+    if (!Array.isArray(items)) return;
+    for (const patch of items) {
+      if (!patch || typeof patch !== 'object') continue;
+      const target = STUDIES.find(
+        (s) => s.id === patch.id || (patch.slug && s.href === `/labs/${patch.slug}/`)
+      );
+      if (!target) continue;
+      for (const key of ['name', 'domain', 'status', 'desc', 'inquiry', 'fps', 'specs', 'tools']) {
+        if (patch[key] !== undefined) target[key] = patch[key];
+      }
+    }
+  } catch {
+    /* keep static fallback STUDIES */
+  }
+})();
+
 export function mount(opts = {}) {
   if (typeof window.__labsTeardown === 'function') {
     try { window.__labsTeardown(); } catch { /* ignore */ }

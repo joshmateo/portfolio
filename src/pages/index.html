@@ -6,15 +6,13 @@
 
       <div class="frame hero-stepped-shell">
         <h1 class="hero-h1 hero-h1--stepped" id="hero-h1">
-          <span class="hero-step hero-step--1">Shaping the</span>
-          <span class="hero-step hero-step--2"><a class="hero-arch-link" id="hero-arch-door" href="#architecture" data-opal-open="architecture" aria-label="architecture" aria-haspopup="dialog" aria-controls="architecture" aria-expanded="false"><em class="serif-em">architecture</em></a></span>
-          <span class="hero-step hero-step--3">for quality.</span>
+          <!--SLOT:home-hero-->
         </h1>
       </div>
     </section>
 
     <a class="scroll-toast" id="scroll-toast" href="#approach">
-      <span class="scroll-toast-label">Scroll to explore</span>
+      <span class="scroll-toast-label"><!--SLOT:scroll-label--></span>
       <span class="scroll-toast-arrow" aria-hidden="true">↓</span>
     </a>
 
@@ -23,28 +21,26 @@
         <div class="frame approach-tenets-grid">
           <div class="grid-12 approach-manifesto-wrap">
             <div class="approach-manifesto-rail">
-              <h2 class="section-num">01 / Approach</h2>
+              <h2 class="section-num"><!--SLOT:section-approach--></h2>
             </div>
             <div class="approach-manifesto-body">
-              <p class="manifesto-copy">When anything can be generated, drifting toward average is easy. I lead teams where <em class="serif-em">brand</em> and <em class="serif-em">product</em> meet, pairing systems thinking with deep craft and <em class="serif-em">heart</em> so what ships still feels unmistakable.</p>
+              <!--SLOT:approach-manifesto-->
             </div>
           </div>
 
           <div class="approach-cols" data-carousel="rail">
             <article class="approach-row" data-tenet="0">
-              <p class="approach-eyebrow"><span>Trust</span></p>
-              <h3 class="approach-statement">Skip the <span class="kw-callout">rulebooks</span>.</h3>
+              <!--SLOT:tenet-0-head-->
               <div class="approach-illustration" aria-hidden="true">
                 <span class="pr pr-tl"></span><span class="pr pr-tr"></span><span class="pr pr-bl"></span><span class="pr pr-br"></span>
                 <span class="plate-fig">FIG. 01.1</span>
                 <svg class="approach-glyph" id="approach-glyph-trust" viewBox="0 0 320 180" fill="none"></svg>
               </div>
-              <p class="approach-copy">Strong foundations should create freedom, not bureaucracy. I hire experts with sharp taste, give them room to bring their own flavor, and trust their instincts.</p>
+              <!--SLOT:tenet-0-copy-->
             </article>
 
             <article class="approach-row" data-tenet="1">
-              <p class="approach-eyebrow"><span>Transparency</span></p>
-              <h3 class="approach-statement">Work through the <span class="kw-callout">mud</span> together.</h3>
+              <!--SLOT:tenet-1-head-->
               <div class="approach-illustration" aria-hidden="true">
                 <span class="pr pr-tl"></span><span class="pr pr-tr"></span><span class="pr pr-bl"></span><span class="pr pr-br"></span>
                 <span class="plate-fig">FIG. 01.2</span>
@@ -75,18 +71,17 @@
                   </g>
                 </svg>
               </div>
-              <p class="approach-copy">Titles don't ship great products. I lead side by side with the team, working through hard problems openly and keeping the momentum real.</p>
+              <!--SLOT:tenet-1-copy-->
             </article>
 
             <article class="approach-row" data-tenet="2">
-              <p class="approach-eyebrow"><span>Curiosity</span></p>
-              <h3 class="approach-statement">Build for how it <span class="kw-callout">feels</span>.</h3>
+              <!--SLOT:tenet-2-head-->
               <div class="approach-illustration" aria-hidden="true">
                 <span class="pr pr-tl"></span><span class="pr pr-tr"></span><span class="pr pr-bl"></span><span class="pr pr-br"></span>
                 <span class="plate-fig">FIG. 01.3</span>
                 <svg class="approach-glyph" id="approach-glyph-curiosity" viewBox="0 0 320 180" fill="none"></svg>
               </div>
-              <p class="approach-copy">Scale only matters if people love what we ship. I build teams that experiment freely and enjoy the work, because that energy always drives better outcomes.</p>
+              <!--SLOT:tenet-2-copy-->
             </article>
           </div>
         </div>
@@ -96,118 +91,12 @@
     <section class="work-section" id="work">
       <div class="frame grid-12 work-head-grid work-head-wrap">
         <div class="work-head-num">
-          <h2 class="section-num">02 / Selected Work</h2>
+          <h2 class="section-num"><!--SLOT:section-work--></h2>
         </div>
       </div>
 
       <ol class="poster-list" id="poster-list" data-carousel="rail" data-carousel-dock=".work-head-num">
-        <li class="poster-item">
-          <div class="poster-row poster-row--static"
-               role="group"
-               aria-label="Hawkins at Netflix: Design intelligence and unified system (NDA, available on request)"
-               data-brand="netflix"
-               data-plate-case="netflix-hawkins"
-               data-plate-label="FIG. 00 / NETFLIX · HAWKINS"
-               data-plate-action="NDA · On Request">
-            <div class="frame grid-12">
-              <div class="poster-project">
-                <h3 class="poster-project-name">Hawkins</h3>
-              </div>
-              <div class="poster-logo-col">
-                <img class="poster-logo poster-logo--netflix" src="/media/logos/netflix.svg" width="126" height="34" loading="lazy" decoding="async" alt="Netflix">
-              </div>
-              <p class="poster-desc">Architected the Consumer Design System across TV, Web, Android, iOS, and Email surfaces.</p>
-              <div class="poster-end">
-                <span class="poster-nda">NDA</span>
-                <svg class="poster-link-icon poster-link-icon--lock" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <rect x="6.5" y="12.5" width="15" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
-                  <path d="M9.75 12.5V9.5a4.25 4.25 0 0 1 8.5 0v3" stroke="currentColor" stroke-width="1.5"/>
-                  <circle cx="14" cy="17.75" r="1.4" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="poster-item">
-          <a class="poster-row" href="/work/spotify-encore.html"
-             data-brand="spotify"
-             data-logo-ink="dark"
-             data-plate-case="spotify"
-             data-plate-label="FIG. 01 / SPOTIFY · ENCORE"
-             data-plate-action="Inspect →">
-            <div class="frame grid-12">
-              <div class="poster-project">
-                <h3 class="poster-project-name">Encore</h3>
-              </div>
-              <div class="poster-logo-col">
-                <img class="poster-logo poster-logo--spotify" src="/media/logos/spotify.svg" width="512" height="123" loading="lazy" decoding="async" alt="Spotify">
-              </div>
-              <p class="poster-desc">Building a case for infrastructure that creates scalable cohesion between brand and product.</p>
-              <div class="poster-end">
-                <svg class="poster-link-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <g class="icon-arrow">
-                    <path d="M5 14h17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-                    <path d="M16.5 7.5L23 14l-6.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </a>
-        </li>
-
-        <li class="poster-item">
-          <a class="poster-row" href="/work/square-online-store.html"
-             data-brand="square"
-             data-plate-case="square"
-             data-plate-label="FIG. 02 / SQUARE · ONLINE STORE"
-             data-plate-action="Inspect →">
-            <div class="frame grid-12">
-              <div class="poster-project">
-                <h3 class="poster-project-name">Online Store</h3>
-              </div>
-              <div class="poster-logo-col">
-                <img class="poster-logo poster-logo--square" src="/media/logos/square.svg" width="88" height="22" loading="lazy" decoding="async" alt="Square">
-              </div>
-              <p class="poster-desc">Extending a Square merchant's capabilities beyond brick &amp; mortar.</p>
-              <div class="poster-end">
-                <svg class="poster-link-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <g class="icon-arrow">
-                    <path d="M5 14h17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-                    <path d="M16.5 7.5L23 14l-6.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </a>
-        </li>
-
-        <li class="poster-item">
-          <a class="poster-row" href="/work/amplify-market.html"
-             data-brand="amplify"
-             data-logo-ink="dark"
-             data-plate-case="amplify"
-             data-plate-label="FIG. 03 / AMPLIFY · AMPLIFY MARKET"
-             data-plate-action="Inspect →">
-            <div class="frame grid-12">
-              <div class="poster-project">
-                <h3 class="poster-project-name">Amplify Market</h3>
-              </div>
-              <div class="poster-logo-col">
-                <img class="poster-logo poster-logo--amplify" src="/media/logos/amplify.svg" width="120" height="30" loading="lazy" decoding="async" alt="Amplify">
-              </div>
-              <p class="poster-desc">Empowering a shared learning platform for teachers.</p>
-              <div class="poster-end">
-                <svg class="poster-link-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <g class="icon-arrow">
-                    <path d="M5 14h17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-                    <path d="M16.5 7.5L23 14l-6.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </a>
-        </li>
+<!--SLOT:poster-list-items-->
       </ol>
 
       <div class="hover-plate" id="hover-plate" data-brand="spotify" aria-hidden="true">
@@ -230,7 +119,7 @@
     <section class="writing-section" id="writing">
       <div class="frame grid-12">
         <div class="writing-rail">
-          <h2 class="section-num">03 / Writing &amp; Speaking</h2>
+          <h2 class="section-num"><!--SLOT:section-writing--></h2>
         </div>
 
         <div class="writing-list-wrap">
@@ -440,17 +329,12 @@
 
           <div class="cs-chapters" id="cs-chapters-scroll" tabindex="0" autofocus>
             <header class="cs-intro">
-              <span class="cs-eyebrow">Under the Hood</span>
-              <h2 class="cs-h1" id="cs-modal-title">Anyone can <em class="serif-em">generate</em>, but not everyone can <em class="serif-em">create</em>.</h2>
-              <p class="cs-lead">What better way to showcase systems thinking than showcasing it. I set the direction and guided the build with AI rather than hand-coding every line myself, using a Swiss-inspired grid and plain rules that keep each page honest before it ships.</p>
-              <p class="cs-lead">Checks catch spacing, contrast, and layout drift automatically, and any exceptions stay visible instead of disappearing quietly. When people talk about encoding craft, this is the simplest way to do it without losing individual or brand flavor.</p>
+              <!--SLOT:arch-intro-->
             </header>
 
             <!-- 01 / LAYOUT -->
             <section class="cs-chapter" id="layer-1" data-cs-observe="1">
-              <span class="cs-chap-num">01 / Layout</span>
-              <h3 class="cs-chap-title">Encode the <em class="serif-em">constraints</em> before anyone builds.</h3>
-              <p class="cs-chap-copy">Good structure keeps a product calm. Every page shares the same 12-column rhythm, giving big visuals room to breathe on a desktop monitor and folding down cleanly on a phone without losing the plot.</p>
+              <!--SLOT:arch-chap-1-->
               <div class="cs-live-box">
                 <div class="cs-tabs" id="cs-rail-tabs">
                   <button type="button" class="cs-tab is-active" data-cs-rail="3">3 / 9 Split</button>
@@ -467,9 +351,7 @@
 
             <!-- 02 / THEME -->
             <section class="cs-chapter" id="layer-2" data-cs-observe="2">
-              <span class="cs-chap-num">02 / Theme</span>
-              <h3 class="cs-chap-title">Define <em class="serif-em">intent</em>, not hex codes.</h3>
-              <p class="cs-chap-copy">Hardcoded styles break the moment a product scales. Every surface, border, and piece of type pulls from a small set of semantic roles instead. Flip between dark and light below to see the entire system adapt together while keeping readability intact.</p>
+              <!--SLOT:arch-chap-2-->
               <div class="cs-live-box">
                 <div class="cs-tabs" id="cs-polarity-tabs">
                   <button type="button" class="cs-tab is-active" data-cs-pol="ink">Ink (Dark)</button>
@@ -488,9 +370,7 @@
 
             <!-- 03 / EXPRESSION -->
             <section class="cs-chapter" id="layer-3" data-cs-observe="3">
-              <span class="cs-chap-num">03 / Expression</span>
-              <h3 class="cs-chap-title">Hold the structure steady so the <em class="serif-em">brand</em> never flattens.</h3>
-              <p class="cs-chap-copy">Left unchecked, systems and models sand everything down to the same average. Each case study here shares the same underlying layout and typography while carrying the distinct color and energy of its brand.</p>
+              <!--SLOT:arch-chap-3-->
               <div class="cs-live-box">
                 <div class="cs-tabs" id="cs-brand-tabs">
                   <button type="button" class="cs-tab is-active" data-cs-brand-btn="plum">Personal</button>
@@ -526,9 +406,7 @@
 
             <!-- 04 / CRAFT -->
             <section class="cs-chapter" id="layer-4" data-cs-observe="4">
-              <span class="cs-chap-num">04 / Craft</span>
-              <h3 class="cs-chap-title">Turn <em class="serif-em">intuition</em> into repeatable craft.</h3>
-              <p class="cs-chap-copy">Structure alone produces forgettable software. Layering light glass over quiet linework, sharp corners, and calm play-once motion encodes warmth and tactile depth directly into the components, without getting in the way of reading.</p>
+              <!--SLOT:arch-chap-4-->
               <div class="cs-live-box">
                 <div class="cs-craft-controls">
                   <label class="cs-mono cs-slider-label" for="cs-blur-slider">Glass Blur <strong id="cs-blur-readout">2.5px</strong></label>
@@ -560,34 +438,23 @@
 
             <!-- 05 / GUARDRAILS -->
             <section class="cs-chapter" id="layer-5" data-cs-observe="5">
-              <span class="cs-chap-num">05 / Guardrails</span>
-              <h3 class="cs-chap-title">Bake <em class="serif-em">standards</em> in so quality scales with speed.</h3>
-              <p class="cs-chap-copy">When output is fast, quality cannot rely on memory or manual policing. Before any update goes live, six automatic checks verify contrast, links, articles, mobile editing, and motion rules so broken work never ships. Turn off any check below to see how a tripped rule pauses a release.</p>
+              <!--SLOT:arch-chap-5-->
               <div class="cs-live-box">
                 <div class="cs-gate-list" id="cs-gate-list">
-                  <ui-cs-gate num="1" label="01 · Shared Colors" />
-                  <ui-cs-gate num="2" label="02 · Readable Contrast" />
-                  <ui-cs-gate num="3" label="03 · Article Integrity" />
-                  <ui-cs-gate num="4" label="04 · Mobile Editing" />
-                  <ui-cs-gate num="5" label="05 · Links &amp; UI Craft" />
-                  <ui-cs-gate num="6" label="06 · AI Summary" />
+                  <!--SLOT:arch-gates-->
                 </div>
                 <div class="cs-gate-foot">
-                  <span class="cs-gate-log" id="cs-gate-log">All 6 checks passing · ready to ship.</span>
-                  <button type="button" class="cs-gate-reset-link" id="cs-gate-reset" hidden>Restore all checks</button>
+                  <!--SLOT:arch-gate-foot-->
                 </div>
               </div>
             </section>
 
             <!-- 06 / SURFACES -->
             <section class="cs-chapter cs-chapter--last" id="layer-6" data-cs-observe="6">
-              <span class="cs-chap-num">06 / Surfaces</span>
-              <h3 class="cs-chap-title">One architecture, <em class="serif-em">dynamic</em> across every surface.</h3>
-              <p class="cs-chap-copy">When content, structure, and standards are cleanly separated, the same source compiles naturally for wherever it lands: a full spread on desktop, a tighter read on mobile, a quiet article layout, or structured plain text for AI tools.</p>
+              <!--SLOT:arch-chap-6-->
               <div class="cs-out-preview" id="cs-out-preview"></div>
               <div class="cs-repo-foot">
-                <span class="cs-mono">It's fun to build things 🤓</span>
-                <a class="cs-repo-link" href="https://github.com/joshmateo/portfolio" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+                <!--SLOT:arch-repo-foot-->
               </div>
             </section>
           </div>

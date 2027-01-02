@@ -19,6 +19,7 @@
     "test:visual:update": "playwright test --update-snapshots",
     "serve": "python3 -m http.server 8000 --directory dist",
     "opal:check": "node node_modules/@joshmateo/opal/tools/headless-lint.mjs && node node_modules/@joshmateo/opal/tools/contract-check.mjs --strict dist/styles/main.css",
+    "content:rehash": "node compiler/rehash-content.mjs",
     "audit": "node compiler/audit.mjs",
     "parity": "node tests/parity.mjs"
   },

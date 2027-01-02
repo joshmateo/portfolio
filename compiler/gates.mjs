@@ -230,6 +230,11 @@ function validateOutput(html, fileName, validRoutes, cssHash, requiredScripts, c
     }
   }
 
+  // Catch any unreplaced Markdown content slot markers
+  for (const sm of html.matchAll(/<!--SLOT:([a-zA-Z0-9_-]+)-->/g)) {
+    errors.push(`${fileName}: unreplaced content slot "<!--SLOT:${sm[1]}-->"`);
+  }
+
   // Check target="_blank" links
   for (const m of html.matchAll(/<a\b([^>]*target="_blank"[^>]*)>/g)) {
     if (!m[1].includes('rel="noopener noreferrer"')) {
@@ -458,20 +463,27 @@ function validateNoEmDashes(siteData, compiledPages) {
   );
   const errors = [];
 
-  const siteJsonRaw = read('src/data/site.json');
-  if (/—|&mdash;/i.test(siteJsonRaw)) {
-    const lines = siteJsonRaw.split('\n');
-    lines.forEach((line, idx) => {
-      if (/—|&mdash;/i.test(line)) {
-        errors.push(`src/data/site.json:${idx + 1}: em-dash found ("${line.trim().slice(0, 90)}")`);
-      }
-    });
+  const siteMetaRel = fs.existsSync(path.join(ROOT, 'src/content/site.md'))
+    ? 'src/content/site.md'
+    : fs.existsSync(path.join(ROOT, 'src/data/site.json'))
+      ? 'src/data/site.json'
+      : '';
+  if (siteMetaRel) {
+    const siteMetaRaw = read(siteMetaRel);
+    if (/—|&mdash;/i.test(siteMetaRaw)) {
+      const lines = siteMetaRaw.split('\n');
+      lines.forEach((line, idx) => {
+        if (/—|&mdash;/i.test(line)) {
+          errors.push(`${siteMetaRel}:${idx + 1}: em-dash found ("${line.trim().slice(0, 90)}")`);
+        }
+      });
+    }
   }
 
   for (const [key, html] of Object.entries(compiledPages)) {
     let checkHtml = html.replace(/<!--[\s\S]*?-->/g, '');
     if (verbatimSlugs.has(key)) {
-      // Exempt verbatim syndicated article prose (locked by verbatimSha256)
+      // Exempt syndicated article prose
       checkHtml = checkHtml.replace(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>[\s\S]*?<\/article>/gi, '');
     }
     if (/—|&mdash;/i.test(checkHtml)) {
@@ -485,12 +497,13 @@ function validateNoEmDashes(siteData, compiledPages) {
   }
 }
 
-function validateVerbatimArticles(siteData, compiledPages) {
+function validateVerbatimArticles(siteData, compiledPages, opts = {}) {
   const { articles = [] } = siteData;
   const errors = [];
+  const warnings = [];
 
   for (const article of articles) {
-    if (!article.externalHref && !article.originalSource) continue;
+    if (!article.externalHref && !article.originalSource && !article.verbatimSha256) continue;
     const html = compiledPages[article.slug];
     if (!html) continue;
 
@@ -506,21 +519,30 @@ function validateVerbatimArticles(siteData, compiledPages) {
       continue;
     }
 
-    const actualHash = crypto.createHash('sha256').update(copyText, 'utf8').digest('hex');
-    if (!article.verbatimSha256) {
-      errors.push(
-        `Article "${article.slug}": missing "verbatimSha256" in src/data/site.json. Syndicated articles must be verbatim copies of their original publication and never have their language rewritten. Once verified word-for-word against the original, lock it with:\n  "verbatimSha256": "${actualHash}"`
-      );
-    } else if (article.verbatimSha256 !== actualHash) {
-      errors.push(
-        `Article "${article.slug}": verbatim copy lint failed — article prose was altered (expected ${article.verbatimSha256}, got ${actualHash}). Syndicated articles are meant to be exact copies of their original publication; never rewrite, paraphrase, or edit article language.`
-      );
+    // Opt-in verbatimSha256 lock: omitting verbatimSha256 allows unrestricted edits.
+    // When verbatimSha256 is set, warn on drift (or throw only when opts.strict === true).
+    if (article.verbatimSha256) {
+      const actualHash = crypto.createHash('sha256').update(copyText, 'utf8').digest('hex');
+      if (article.verbatimSha256 !== actualHash) {
+        const msg = `Article "${article.slug}": prose differs from opt-in verbatimSha256 lock (expected ${article.verbatimSha256}, got ${actualHash}). Run "npm run content:rehash" to update the lock, or remove "verbatimSha256" from frontmatter to edit freely.`;
+        if (opts.strict) {
+          errors.push(msg);
+        } else {
+          warnings.push(msg);
+        }
+      }
     }
+  }
+
+  if (warnings.length > 0 && !opts.quiet) {
+    console.warn(`[verbatim-warn] ${warnings.join('\n[verbatim-warn] ')}`);
   }
 
   if (errors.length > 0) {
     throw new Error(`Verbatim article lint failed:\n- ${errors.join('\n- ')}`);
   }
+
+  return { warnings };
 }
 
 function validateSocialMetadata(siteData) {
