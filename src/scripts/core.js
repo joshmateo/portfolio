@@ -543,7 +543,7 @@
     copyrightEls.forEach(function (el) {
       var start = parseInt(el.getAttribute('data-copyright-start'), 10);
       if (!start) return;
-      var range = nowYear > start ? (start + '\u2013' + nowYear) : String(start);
+      var range = String(Math.max(start, nowYear));
       var tag = (el.tagName || '').toLowerCase();
       if (tag === 'svg') {
         el.setAttribute('aria-label', 'Copyright Josh Mateo, ' + range + ', Seattle, WA');
