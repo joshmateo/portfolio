@@ -3,7 +3,7 @@ output: "index.html"
 url: "/"
 legacyFrom: ["system.html"]
 title: "Josh Mateo | Product Design Leader at Netflix"
-description: "Design Intelligence & architecture leader at Netflix. Josh's team is defining cross-platform standards, semantics, and product evidence across TV, mobile, and web."
+description: "Design Intelligence leader at Netflix. Josh's team is defining cross-platform standards, semantics, and product evidence across TV, mobile, and web."
 ogTitle: "Josh Mateo | Product Design Leader at Netflix"
 ogDescription: "Shaping the architecture for quality. Product Design Leader at Netflix."
 ogImage: "/media/cover.png"
@@ -20,7 +20,7 @@ sections:
   writing: "03 / Writing & Speaking"
 hawkins:
   name: "Hawkins"
-  ariaLabel: "Hawkins at Netflix: Design intelligence and unified system (NDA, available on request)"
+  ariaLabel: "Hawkins at Netflix, a design system powering the Consumer platform (NDA, available on request)"
   plateLabel: "FIG. 00 / NETFLIX · HAWKINS"
   plateAction: "NDA · On Request"
   description: "Architected and led the Consumer Design System across TV, Web, Android, iOS, and Email."
@@ -41,7 +41,7 @@ architectureFooter:
 ---
 ## Approach
 
-When anything can be generated, drifting toward average is easy. I lead where *brand* and *product* meet by pairing systems thinking with deep craft and *heart* so the work stays unmistakable.
+When anything can be generated, drifting toward average is easy. I lead organizations where *brand* and *product* meet by pairing systems thinking with deep craft and *heart* so the work stays unmistakable.
 
 ### Trust
 Heading: Skip the *rulebooks*.
@@ -59,26 +59,26 @@ Scale only matters if the work still has a pulse. I create environments where th
 Eyebrow: Under the Hood
 Heading: Anyone can *generate*, but not everyone can *create*.
 
-To capture this intent, I set the direction and guided the build with AI rather than hand-coding every line. I defined a Swiss-inspired grid, an illustration and shape system, and plain rules that keep each page honest before it ships.
+This portfolio is an example of that ethos. I guided the build with AI instead of hand-coding every file. An opinionated swiss-inspired grid, splash of organic illustration, and plain rules keep each page honest before it ships.
 
-Checks catch spacing, contrast, and layout drift automatically, and any exceptions stay visible instead of disappearing quietly. When people talk about encoding craft, this is the simplest way to do it without losing quality.
+Automated checks catch spacing, contrast, and layout drift early. I've got exceptions remaining visible instead of hiding quietly and five layers underneath turn those standards into a repeatable habit without softening the craft.
 
 ### 01 / Layout
 Heading: Define the creative *foundation*.
-Every page shares the same 12-column grid system. Big visuals get room to breathe on desktop, and the layout adapts on mobile to better fit the form factor, including the content.
+Every page shares a 12-column grid. Big visuals get room to breathe on desktop. Mobile layouts adjust to fit the screen and its content.
 
 ### 02 / Expression
 Heading: Codify the *intent*.
-Scaling intent is the way forward in an agentic format. Theming is one way to capture brand intent, pairing directly with semantic roles or shared meaning. I've defined a headless system called Opal, where each of my personal sites applies its own flavor.
+Scaling intent is the way forward in an agentic format. Theming is one way to capture brand intent, pairing directly with semantic roles or shared meaning. I’ve defined a headless system called Opal, where each of my personal sites applies its own flavor.
 
 ### 03 / Craft
-Heading: Structure alone produces *forgettable* software.
-Turning what we believe is good into repeatable patterns expands design systems into platform design. I blended an editorial format with abstract visuals and textures to amplify concepts where a visual didn't exist.
+Heading: Create *repeatable* structure.
+Turning what we believe is good into repeatable patterns expands design systems into platform design. I blended an editorial format with abstract visuals and textures to amplify concepts where a visual didn’t exist.
 
 ### 04 / Guardrails
-Heading: Encoded *standards* show up as guardrails.
-When output moves fast, quality can't rely on memory or manual policing. Six automatic checks verify contrast, links, articles, mobile editing, and motion rules before anything goes live.
+Heading: Encode *standards* as guardrails.
+Speed fails when quality relies on memory or manual review. Six quality checks verify contrast, links, articles, mobile editing, and motion rules.
 
 ### 05 / Surfaces
-Heading: One source for every *surface*.
-Separating content, structure, and standards lets one source adapt wherever it lands: a full spread on desktop, a tighter read on mobile, a quiet article layout, or plain text for AI tools. Deterministic pipelines let me write content once and reach multiple form factors and audiences.
+Heading: Define one source for every *surface*.
+Separating content, structure, and standards lets one source adapt cleanly. It can render as a desktop spread, a tighter mobile read, a quiet article, or plain text for AI tools. Deterministic pipelines let me write once and reach different formats.
